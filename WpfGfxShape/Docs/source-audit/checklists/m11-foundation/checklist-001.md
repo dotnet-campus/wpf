@@ -1,0 +1,99 @@
+# M11 组页001
+
+[索引](index.md) · [规则](../rules.md) · [下一页](checklist-002.md) · [物理路径](../../inventory/m11-foundation/files-001.md)
+
+23组/23文件；全部 PendingExpansion / NotReviewed，方法 Unknown / MethodInventoryIncomplete。每组仅一个同号文件；queue链接注明真实分区，不把分区算作组。候选默认NE0=NeedsEvidence（无已确认入口）；C2/C3也只是待证样本，详见[映射](../../plans/m11-foundation/mapping.md)。
+三个子门分别包含完整签名/定义行/条件/原methodId与共享去重、逐签名每批1–5方法（复杂者独占）及支持/映射处置、证据与父项同步回读。支持项须核可执行内容、零方法证据、配置/生成合同与producer/consumer；不可解析保持NeedsEvidence。Unmapped不跳审、不凭同名缺失判缺实现；不预造空review。
+
+- [ ] M11-S2-G001 — M11-F001；[queue A3](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G002 — M11-F002；[queue A3](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G003 — M11-F003；[queue A3](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G004 — M11-F004；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G005 — M11-F005；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G006 — M11-F006；[queue A3](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G007 — M11-F007；[queue A3](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G008 — M11-F008；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G009 — M11-F009；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G010 — M11-F010；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G011 — M11-F011；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G012 — M11-F012；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G013 — M11-F013；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G014 — M11-F014；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G015 — M11-F015；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C2 NeedsEvidence。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G016 — M11-F016；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C2 NeedsEvidence。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G017 — M11-F017；[queue A4](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G018 — M11-F018；[queue A4](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G019 — M11-F019；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G020 — M11-F020；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G021 — M11-F021；[queue A4](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C3 NeedsEvidence。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G022 — M11-F022；[queue A4](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C3 NeedsEvidence。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。
+- [ ] M11-S2-G023 — M11-F023；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点与有限拆批。
+  - [ ] 逐签名只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项与唯一续接同步回读。

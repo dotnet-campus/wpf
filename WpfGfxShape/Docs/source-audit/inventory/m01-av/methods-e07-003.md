@@ -1,0 +1,17 @@
+# M01 E07 方法003：分配、时间与诊断
+
+[类型/去重/父门](types-e07.md) · [001](methods-e07-001.md) · [002](methods-e07-002.md) · [签名框003](../../checklists/m01-av/methods-e07-003.md)
+Owner M01-F053=core/av/samplequeue.cpp；根路径见types。按物理定义顺序续接；嵌套类型完整限定，SAL及const保留。
+
+| ID（前缀M01-F053-） | 完整限定签名 | 定义范围 | 状态/候选入口 |
+|---|---|---|---|
+| M018 | `HRESULT SampleQueue::AllocateSample(__out IMFSample **ppISample)` | 1366–1416 | Reviewed；[独立报告](../../reviews/m01-av/M01-E07-M018.md)1–24全文写后回读，真实框已勾；格式/continuity、HAL/SW surface、零时间/时长、sample及EVR引用/失败输出，对照FrameOwner bitmap分配/finally及SystemVideoSample所有权局部；[I001/M018-N01](../../issues/m01-av/M01-E07-I001.md) CandidateOnly/NeedsEvidence；M019仅必要Cleanup局部不计审查 |
+| M019 | `void SampleQueue::ReleaseSample(__deref_inout IMFSample **ppISample)`（static） | 1427–1441 | Reviewed；[报告M019段](../../reviews/m01-av/M01-E07-M019-M021.md#m019--m01-f053-m019)全文回读，真实框已勾；COM/EVR引用与候选Close有限局部；[I001/M019-N01](../../issues/m01-av/M01-E07-I001.md#m019m021既有报告登记闭环) CandidateOnly/NeedsEvidence、Confirmed0；不把GC视为同义 |
+| M020 | `void SampleQueue::CalculateNextTime(__in SampleQueue::StateViewLogicalSample sampleView, __in LONGLONG currentTime, __out LONGLONG *pLastTime, __out LONGLONG *pNextTime) const` | 1457–1497 | Reviewed；[报告M020段](../../reviews/m01-av/M01-E07-M019-M021.md#m020--m01-f053-m020)全文回读，真实框已勾；严格next/等时last、哨兵与候选单pending有限局部；[I001/M020-N01](../../issues/m01-av/M01-E07-I001.md#m019m021既有报告登记闭环) CandidateOnly/NeedsEvidence、Confirmed0 |
+| M021 | `HRESULT SampleQueue::ValidateAndGetMixSample(__in BYTE sampleToUse, __out IMFSample **ppISample)` | 1511–1600 | Reviewed；[报告M021段](../../reviews/m01-av/M01-E07-M019-M021.md#m021--m01-f053-m021复杂单方法)全文回读，真实框已勾；continuity替换/复用、引用与失败输出有限局部；[I001/M021-N01](../../issues/m01-av/M01-E07-I001.md#m019m021既有报告登记闭环) CandidateOnly/NeedsEvidence、Confirmed0；复杂单方法 |
+| M022 | `void SampleQueue::DumpState(__in PCSTR method, __in const SampleQueue::StateView &startStateView, __in const SampleQueue::StateView &endStateView, __in LONGLONG currentTime)` | 1611–1622 | Reviewed；[独立报告](../../reviews/m01-av/M01-E07-M022.md)全文写后回读，真实框已勾；诊断顺序、候选命令队列/发布计数局部；[I001/M022-N01](../../issues/m01-av/M01-E07-I001.md#m022m025有限静态证据) CandidateOnly/NeedsEvidence |
+| M023 | `void SampleQueue::DumpSamples(__in const SampleQueue::StateView &startStateView, __in const SampleQueue::StateView &endStateView)` | 1633–1659 | Reviewed；[独立报告](../../reviews/m01-av/M01-E07-M023.md)全文写后回读，真实框已勾；双视图三槽日志、候选Frame快照/seek复位/Epoch与计数局部；[I001/M023-N01](../../issues/m01-av/M01-E07-I001.md#m022m025有限静态证据) CandidateOnly/NeedsEvidence |
+| M024 | `void SampleQueue::DumpTime(__in PCSTR method, __in LONGLONG currentTime)` | 1670–1683 | Reviewed；[独立报告](../../reviews/m01-av/M01-E07-M024.md)全文写后回读，真实框已勾；原样时间日志、候选Position/PTS/时钟与锁局部；[I001/M024-N01](../../issues/m01-av/M01-E07-I001.md#m022m025有限静态证据) CandidateOnly/NeedsEvidence |
+| M025 | `BYTE SampleQueue::ChooseCompositionSample(__in bool rechooseSample, __in bool allowForwardSamples, __in LONGLONG currentTime, __in const SampleQueue::StateView &stateView)` | 1694–1782 | Reviewed；[独立报告](../../reviews/m01-av/M01-E07-M025.md)全文写后回读，真实框已勾；复杂单方法：过去/未来/保留/暂停与角色排除、候选单pending/复位/计数/锁局部；[I001/M025-N01](../../issues/m01-av/M01-E07-I001.md#m022m025有限静态证据) CandidateOnly/NeedsEvidence；inline仅必要局部不计E08审查 |
+
+本页无本地#if；三个Dump定义不因debug调用者而漏计。末方法前注释误写DumpTime，不另造方法。候选均CandidateOnly/NeedsEvidence，不证明等价或缺实现。三页10+7+8=25；F054声明去重，F055六inline归E08，不计此25。当前进度及续接仅见[唯一review index](../../reviews/m01-av/index.md)；本页不维护动态计数，方法Reviewed不等于映射/支持/配置、问题或父验收完成。

@@ -1,0 +1,90 @@
+# M09 组页001
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m09-targets/queue-001.md) · [物理路径](../../inventory/m09-targets/files-001.md)
+
+21组/33文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
+
+- [ ] M09-S2-T01 — T01a/T01b；[queue T01](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T02 — T02a/T02b；[queue T02](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T03 — T03a/T03b；[queue T03](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T04 — T04a/T04b；[queue T04](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T05 — T05a/T05b；[queue T05](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T06 — T06；[queue T06](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-T07 — T07；[queue T07](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M01 — M01a/M01b；[queue M01](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M02 — M02a/M02b；[queue M02](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M03 — M03a/M03b；[queue M03](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M04 — M04；[queue M04](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M05 — M05；[queue M05](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M06 — M06；[queue M06](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M07 — M07；[queue M07](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M08 — M08；[queue M08](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M09 — M09；[queue M09](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M10 — M10；[queue M10](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M11 — M11a/M11b；[queue M11](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M12 — M12a/M12b；[queue M12](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M13 — M13a/M13b；[queue M13](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M09-S2-M14 — M14a/M14b；[queue M14](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。

@@ -1,0 +1,9 @@
+# R04/C06 / M01-F023-M082 / N82 静态补证
+
+**原版失败合同**（路径相对 `src/Microsoft.DotNet.Wpf/src/WpfGfx`）：`core/av/EvrPresenter.h:220–222` 声明 `SetRenderingPrefs(DWORD dwRenderFlags)`；`core/av/evrpresenter.cpp:3723–3731` 在 `TRACEF` 后直接 `RRETURN(E_NOTIMPL)`，不读取 flags，也不保存偏好。
+
+**调用方与可达性**：在 `src` 搜索 `SetRenderingPrefs` 仅命中声明与定义；`IMFVideoDisplayControl|MR_VIDEO_RENDER_SERVICE` 的命中只证接口暴露或服务请求，不能证明调用了 setter。`evrpresenter.cpp:858–875` 在检查输出指针及关闭状态后可通过渲染服务返回此接口，`1557–1559` 也在 `GetInterface` 暴露同一接口。`core/av/wmpstateengine.cpp:1128–1149` 创建 presenter；`core/av/WmpClientSite.cpp:200–211,221–230` 将其传入外部 EVR 的 `InitializeRenderer` 并处理该初始化调用的 HRESULT。此处没有直接调用 setter，也不能把初始化的失败传播视为对 setter 返回值的处理。未定位实际调用方；其传播、忽略或回退均 Unknown，不排除外部 COM 或间接分派路径。
+
+**候选入口及配置边界**：搜索 `WpfGfxShape/Code` 的 `SetRenderingPrefs`、`IMFVideoDisplayControl`、`MFVideoRenderPrefs`、`MR_VIDEO_RENDER_SERVICE` 及 `Render(ing)?[_ ]?(Prefs|Preferences|Flags)|Video.*Flags|Set.*Preference` 无命中；`Core/Av` 的 `E_NOTIMPL|80004001` 命中不能凭同值作映射，例如 `VideoSlave.cs:83–88` 是无 composition 时退出视频注册，并非偏好设置。原版 `core/av/av.vcxproj:3–31,55–64` 静态列出 Win32/x64/arm64 的 Debug/Release 及 presenter 编译项，`core/dll/wpfgfx.vcxproj:106–108` 引用该项目。候选 `WpfGfxShape.csproj:3–16,34–41` 声明 NativeAOT 共享库、条件化托管验收命名及 CsWin32；`NativeMethods.txt:1–27` 未列该接口或 setter。原版静态可暴露接口不证明指定配置实际调用 setter；候选也未定位同职责入口、HRESULT 适配或配置绑定。实际配置可达性仍 Unknown，不排除异名、间接、生成或外部路径。
+
+**处置**：N82 保持 `CandidateOnly / NeedsEvidence`、Confirmed0；不判等价、不等价、缺实现或缺陷。有限组、覆盖键、组外片及 known/Reviewed/Confirmed/NotImplemented 净增均为 0；M01 仍为 51/51 有限组、Reviewed1026/known1026、组外 0 片/0 键，完整分母 Unknown / MethodInventoryIncomplete。N82 窄门与 C06/R04/M01/全 13 模块正式父门不勾。x86 Managed / x64 Managed / x86 Native / x64 Native 四格 `NotRun`，`Stage3GlobalLocked`。不重开 N80/N81，不并审 M083，不扩绘制、格式协商或 C07；仅源码和配置只读、文档落盘，无终端脚本、再委派、源码修改、构建测试运行或 artifacts 处理。续接见[唯一动态索引](index.md#stage2-evidence-blocker)。

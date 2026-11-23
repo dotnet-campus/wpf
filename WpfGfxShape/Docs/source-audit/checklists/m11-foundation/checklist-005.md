@@ -1,0 +1,98 @@
+# M11 组页005
+
+[索引与子门定义](index.md) · [规则](../rules.md) · [前页](checklist-004.md) · [后页](checklist-006.md) · [路径001](../../inventory/m11-foundation/files-001.md) / [002](../../inventory/m11-foundation/files-002.md)
+
+23组/23文件；方法 Unknown / MethodInventoryIncomplete，NotReviewed。默认NE0 NeedsEvidence（无已确认入口）；G096–097的C4也为NeedsEvidence，见[映射](../../plans/m11-foundation/mapping.md)。子门含完整签名/分支/去重、有限方法审查与支持/映射合同、证据状态同步回读；配置/脚本只登记不运行，不预造review。
+
+- [ ] M11-S2-G093 — M11-F093；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G094 — M11-F094；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G095 — M11-F095；[queue A1](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G096 — M11-F096；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C4 NeedsEvidence。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G097 — M11-F097；[queue A2](../../plans/m11-foundation/queue-001.md)；PendingExpansion；C4 NeedsEvidence。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G098 — M11-F098；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G099 — M11-F099；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G100 — M11-F100；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G101 — M11-F101；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G102 — M11-F102；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G103 — M11-F103；[queue A5](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G104 — M11-F104；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G105 — M11-F105；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G106 — M11-F106；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G107 — M11-F107；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G108 — M11-F108；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G109 — M11-F109；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G110 — M11-F110；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G111 — M11-F111；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G112 — M11-F112；[queue B](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G113 — M11-F113；[queue C](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G114 — M11-F114；[queue C](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M11-S2-G115 — M11-F115；[queue C](../../plans/m11-foundation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及支持/映射处置。
+  - [ ] 证据状态同步回读。

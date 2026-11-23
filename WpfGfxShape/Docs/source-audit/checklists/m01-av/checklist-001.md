@@ -1,0 +1,79 @@
+# M01 组任务001：A01–A10、B01–B08
+
+[模块](index.md) · [规则](../rules.md) · [下一页](checklist-002.md)
+原fileId均为M01-F前缀；原完整路径及候选/风险/拆分顺序以链接queue同号行为准。以下均PendingExpansion、NotReviewed；勾父项须三个子项及完整方法/支持子页全部完成。
+
+- [ ] M01-S2-A01 · F001–F002 · [原A01](../../plans/m01-av/queue-a.md)
+  - [ ] 建完整方法签名清单/条件去重并拆1–5方法有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；展开全部独立签名框后只领取有限未勾方法；无方法文件须支持证据/处置。
+  - [ ] 文档证据/映射缺口/问题待证和父状态同步，实际回读。
+- [ ] M01-S2-A02 · F006–F007 · [原A02](../../plans/m01-av/queue-a.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框，支持项证据/处置不可跳过。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-A03 · F039–F040 · [原A03](../../plans/m01-av/queue-a.md)
+  - [ ] 建完整方法签名清单，与A04 inline去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-A04 · F041 · [原A04](../../plans/m01-av/queue-a.md)
+  - [ ] 建inline完整方法签名清单/与A03去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-A05 · F042–F043 · [原A05](../../plans/m01-av/queue-a.md)
+  - [ ] [方法清单](../../inventory/m01-av/methods-a05.md)已列4显式定义/5配置键；与A06声明归属局部核对已记，完整包含/配置闭包Unknown，综合门不勾。
+  - [ ] [逐签名框](methods-a05.md)5/5 Reviewed；M004-R/D互斥且各有独立报告，配置/支持S01–S06未闭合，不以方法已审勾综合门。
+  - [ ] 报告、方法框、inventory及I009已同步写后读；完整映射/CandidateOnly及验收仍NeedsEvidence，父组不勾，唯一累计见[索引](../../reviews/m01-av/index.md)。
+- [ ] M01-S2-A06 · F044 · [原A06](../../plans/m01-av/queue-a.md)
+  - [ ] [完整14签名inventory](../../inventory/m01-av/methods-a06.md)已展开，与A05声明局部去重；包含/实例/配置闭包Unknown，综合门不勾。
+  - [ ] [逐签名框](methods-a06.md)14/14已勾、inventory14行Reviewed；末四方法报告完整回读后仅补登记至220/known220，不重复计审。支持/声明/配置/实例及候选双向映射仍Unknown，综合门不勾。
+  - [ ] 报告、方法框、inventory、I009与索引已同步并逐文件写后立即回读；完整性/验收仍NeedsEvidence，父组不勾，唯一累计见[索引](../../reviews/m01-av/index.md)。下一仅queue-a组名A07 — F074 WmpClientSite.cpp；F075 WmpClientSite.h，不展开；Stage3 GlobalLocked直到全部13模块第二阶段完成且另获修复授权。
+- [ ] M01-S2-A07 · F074–F075 · [原A07](../../plans/m01-av/queue-a.md)
+  - [ ] [完整26签名inventory](../../inventory/m01-av/methods-a07.md)及续页已列13定义＋13宏体；实例配置/包含及支持闭包Unknown，综合门不勾。
+  - [ ] 逐签名框26/26已勾、inventory26行Reviewed；最后M009–013五独立证据段写后完整回读再登记，当前Reviewed246 / known246，A07 26/26；mapping/finding NeedsEvidence(I010)，支持/双向映射/CandidateOnly与验收待证，综合门不勾。
+  - [ ] [最后五项报告](../../reviews/m01-av/M01-A07-F075-009-013.md)、签名框、inventory、I010及索引已同步写后回读；父门保持未勾。下一仅queue-a组名A08 — F072 Wmp11ClientSite.cpp；F073 Wmp11ClientSite.h，不展开。Stage3 GlobalLocked直到全部13模块第二阶段完成且另获修复授权。
+- [ ] M01-S2-A08 · F072–F073 · [原A08](../../plans/m01-av/queue-a.md)
+  - [ ] [完整24签名inventory](../../inventory/m01-av/methods-a08.md)及续页已列9显式＋15宏实例；支持/配置闭包Unknown，综合门不勾。
+  - [ ] 逐签名已勾已知24/24、inventory 24行Reviewed；M019–M024两批3+3六独立段写后全文回读再勾真实F073-M010–M015/登记，当前Reviewed270 / known270、A08已知24/24；支持/配置/候选闭包/综合验收Unknown，本汇总门不勾。
+  - [ ] [五方法独立证据段](../../reviews/m01-av/M01-A08-M009-M013.md)均写后全文回读再勾框/登记，两页框及inventory已回读；I011/索引同步。mapping/finding NeedsEvidence，支持/双向映射/验收Unknown，父门不勾；最后六宏见[M019–M021](../../reviews/m01-av/M01-A08-M019-M021.md)及[M022–M024](../../reviews/m01-av/M01-A08-M022-M024.md)；两批index/I011同步写后读。下一真实queue只名称A09 — F015 DummyPlayer.cpp；F016 DummyPlayer.h，不展开。GlobalStage3Locked直到全部13模块阶段二完成并另获修复授权。
+- [ ] M01-S2-A09 · F015–F016 · [原A09](../../plans/m01-av/queue-a.md)
+  - [ ] [签名inventory](../../inventory/m01-av/methods-a09.md)及宏续页已展开已知22项；完整支持/配置/去重闭包Unknown，综合门不勾。
+  - [ ] 方法静态进度唯一见[当前review索引](../../reviews/m01-av/index.md)；原Reviewed276 / known292、A09 6/22为M002–M006批历史，不作当前累计。真实方法框与inventory已有显式13及F016宏9登记；Reviewed292 / known292，A09 22/22已知，三批3+3+3独立段写后全文回读，完整M01分母Unknown；RelatedCandidate，mapping/finding NeedsEvidence，不推等价或缺实现；综合门不勾。
+  - [ ] [I012](../../issues/m01-av/M01-AV-I012.md)记录黑帧、ready、尺寸及COM所有权责任；禁止fallback不免除对照，不预设修复。原“下一M007”为历史续接，当前有限范围及累计统一见[唯一索引](../../reviews/m01-av/index.md)。支持/配置/双向映射/验收Unknown未勾，NotRun；GlobalStage3Locked直到全部13模块第二阶段完成且另获修复授权。
+- [ ] M01-S2-A10 · F078–F079 · [原A10](../../plans/m01-av/queue-a.md)
+  - [ ] 建大类全部方法签名清单/条件去重，再按合同拆有限批，复杂一方法。
+  - [ ] 各方法小批只读审查：PendingExpansion；禁止用整类一框替代签名框。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B01 · F045–F046 · [原B01](../../plans/m01-av/queue-b.md)
+  - [ ] 建完整方法签名清单/与B02去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B02 · F047 · [原B02](../../plans/m01-av/queue-b.md)
+  - [ ] 建inline/枚举分类及完整签名清单，与B01去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框，无方法须证据及处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B03 · F058–F059 · [原B03](../../plans/m01-av/queue-b.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B04 · F067–F068 · [原B04](../../plans/m01-av/queue-b.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B05 · F083–F084 · [原B05](../../plans/m01-av/queue-b.md)
+  - [ ] 建完整方法签名清单/与B06去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B06 · F085 · [原B06](../../plans/m01-av/queue-b.md)
+  - [ ] 建inline完整方法清单/与B05去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B07 · F080–F081 · [原B07](../../plans/m01-av/queue-b.md)
+  - [ ] 建极大类全部签名/条件/匿名体清单，与B08去重；每批1–5方法、复杂单独。
+  - [ ] 各方法小批只读审查：PendingExpansion；禁止整类/整文件打钩替代方法框。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-B08 · F082 · [原B08](../../plans/m01-av/queue-b.md)
+  - [ ] 建inline完整方法清单/与B07去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+
+本页18组/31文件；所有父项未完成；映射缺口与NeedsEvidence处置均遵循rules，x86/x64/托管NotRun。

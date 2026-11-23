@@ -1,0 +1,90 @@
+# M08 组页005
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m08-device/queue-002.md) · [物理路径003](../../inventory/m08-device/files-003.md) · [上一页](checklist-004.md) · [下一页](checklist-006.md)
+
+21组/32文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。S13四变体分别保留；S17六文件逐个盘点，不作为一批全读；模板/特化/包含者交叉去重。
+
+- [ ] M08-S2-S12 — S12；[queue S12](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-S13 — S13a/S13b/S13c/S13d；[queue S13](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-S14 — S14a/S14b；[queue S14](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-S15 — S15a/S15b；[queue S15](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-S16 — S16a/S16b；[queue S16](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-S17 — S17a/S17b/S17c/S17d/S17e/S17f；[queue S17](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X01 — X01；[queue X01](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X02 — X02；[queue X02](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X03 — X03；[queue X03](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X04 — X04；[queue X04](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X05 — X05；[queue X05](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X06 — X06；[queue X06](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X07 — X07；[queue X07](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X08 — X08；[queue X08](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X09 — X09；[queue X09](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X10 — X10；[queue X10](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X11 — X11；[queue X11](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X12 — X12；[queue X12](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X13 — X13；[queue X13](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X14 — X14；[queue X14](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X15 — X15；[queue X15](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。

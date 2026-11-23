@@ -1,0 +1,74 @@
+# M10 组页001
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m10-abi/queue-001.md) · [物理路径001](../../inventory/m10-abi/files-001.md) · [下一页](checklist-002.md)
+
+17组/29文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
+
+- [ ] M10-S2-A01 — A01a/A01b；[queue A01](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A02 — A02a/A02b；[queue A02](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A03 — A03a/A03b；[queue A03](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A04 — A04a/A04b；[queue A04](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A05 — A05a/A05b；[queue A05](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A06 — A06a/A06b；[queue A06](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A07 — A07a/A07b；[queue A07](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A08 — A08a/A08b；[queue A08](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A09 — A09a/A09b；[queue A09](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A10 — A10a/A10b；[queue A10](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A11 — A11a/A11b；[queue A11](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A12 — A12a/A12b；[queue A12](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A13 — A13；[queue A13](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A14 — A14；[queue A14](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A15 — A15；[queue A15](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A16 — A16；[queue A16](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D01 — D01；[queue D01](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。

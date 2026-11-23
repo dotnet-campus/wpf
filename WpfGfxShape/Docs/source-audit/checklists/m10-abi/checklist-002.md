@@ -1,0 +1,74 @@
+# M10 组页002
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m10-abi/queue-001.md) · [物理路径001](../../inventory/m10-abi/files-001.md) / [002](../../inventory/m10-abi/files-002.md) · [上一页](checklist-001.md) · [下一页](checklist-003.md)
+
+17组/20文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
+
+- [ ] M10-S2-D02 — D02；[queue D02](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D03 — D03；[queue D03](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D04 — D04a/D04b；[queue D04](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D05 — D05；[queue D05](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D06 — D06；[queue D06](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-D07 — D07；[queue D07](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C01 — C01；[queue C01](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C02 — C02；[queue C02](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C03 — C03；[queue C03](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C04 — C04；[queue C04](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C05 — C05；[queue C05](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C06 — C06；[queue C06](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C07 — C07；[queue C07](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C08 — C08；[queue C08](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C09 — C09a/C09b；[queue C09](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C10 — C10a/C10b；[queue C10](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-C11 — C11；[queue C11](../../plans/m10-abi/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。

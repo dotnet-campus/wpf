@@ -1,0 +1,88 @@
+# M12 组页006
+
+C12文档转录核对：本页20个真实单文件组逐项对应inventory F103–F122；Q03=G103–G106，Q02=G118，Q08=G107–G117/G119–G122；说明F118不重计为生成输出。
+
+[索引与子门定义](index.md) · [规则](../rules.md) · [前页](checklist-005.md) · [路径](../../inventory/m12-generation/files-003.md)
+
+20组/20文件；全部PendingExpansion / NotReviewed，方法Unknown / MethodInventoryIncomplete，映射NeedsEvidence。三个子门的完整要求见索引；生成/工具/支持项须证据处置，不自动零方法，不预造review。G118为说明，归Q02；Q08仅15个ABI/协议输出，producer/consumer与生成合同仍待证。
+
+- [ ] M12-S2-G103 — M12-F103；[queue Q03](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G104 — M12-F104；[queue Q03](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G105 — M12-F105；[queue Q03](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G106 — M12-F106；[queue Q03](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G107 — M12-F107；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G108 — M12-F108；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G109 — M12-F109；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G110 — M12-F110；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G111 — M12-F111；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G112 — M12-F112；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G113 — M12-F113；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G114 — M12-F114；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G115 — M12-F115；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G116 — M12-F116；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G117 — M12-F117；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G118 — M12-F118；[queue Q02](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G119 — M12-F119；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G120 — M12-F120；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G121 — M12-F121；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。
+- [ ] M12-S2-G122 — M12-F122；[queue Q08](../../plans/m12-generation/queue-001.md)；PendingExpansion。
+  - [ ] 完整盘点与拆批。
+  - [ ] 方法审查及生成/工具/支持/映射处置。
+  - [ ] 证据状态同步回读。

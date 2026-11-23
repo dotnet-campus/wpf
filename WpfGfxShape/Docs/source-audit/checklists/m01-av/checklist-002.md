@@ -1,0 +1,81 @@
+# M01 组任务002：C01–C07、D01–D05、E01–E08
+
+[模块](index.md) · [规则](../rules.md) · [前页](checklist-001.md) · [后页](checklist-003.md)
+fileId均M01-F前缀，实际路径/候选/风险/拆分方向回连原queue同号行。20组/36文件；D01 已知8个定义均 Reviewed，但完整定义/支持闭包仍未完成。
+
+- [ ] M01-S2-C01 · F010–F011 · [原C01](../../plans/m01-av/queue-c.md)
+  - [ ] 补未读尾部并建全部类型/完整签名清单，拆1–5方法批、复杂单独。
+  - [ ] 各方法小批只读审查：PendingExpansion；先全部签名框，后领有限未勾方法；支持项证据/处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-C02 · F021–F022 · [原C02](../../plans/m01-av/queue-c.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-C03 · F026–F027 · [原C03](../../plans/m01-av/queue-c.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；映射未知也逐项排查，不推缺实现。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-C04 · F050–F051 · [原C04](../../plans/m01-av/queue-c.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-C05 · F056–F057 · [原C05](../../plans/m01-av/queue-c.md)
+  - [ ] 建完整方法签名清单/条件去重并拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；逐签名框及支持处置。
+  - [ ] 文档证据/状态同步并回读。
+- [ ] M01-S2-C06 · F023–F024 · [原C06](../../plans/m01-av/queue-c.md)
+  - [ ] 建大类全部完整签名清单，与C07去重，按合同拆有限批。
+  - [ ] 各方法小批只读审查：PendingExpansion；复杂方法独占，不整类打钩。
+  - [ ] 文档证据/状态同步并回读：[N80](../../reviews/m01-av/reconciliation-r04-c06-m080-n80.md)及[N81 定向补证](../../reviews/m01-av/reconciliation-r04-c06-m081-n81.md)已落盘回读；N80 同职责入口及分别重置、N81 同职责双输出读回仍待证；[N82 定向补证](../../reviews/m01-av/reconciliation-r04-c06-m082-n82.md)已落盘回读，调用方处理、候选入口及实际配置可达性仍待证；[N83 定向补证](../../reviews/m01-av/reconciliation-r04-c06-m083-n83.md)已落盘回读，未定位同职责候选 getter 或实际调用点，传播、输出成功门及实际配置可达性仍待证，不替代整组验收。
+- [ ] M01-S2-C07 · F025 · [原C07](../../plans/m01-av/queue-c.md)
+  - [ ] 建inline/模板/条件完整签名清单，与C06去重并拆有限批。
+  - [ ] 各方法小批只读审查：正式验收待证；[八个有限 Reviewed 签名框](methods-c07.md)保留，支持与候选闭包未完成。
+  - [ ] 文档证据/状态同步并回读：[N03](../../reviews/m01-av/reconciliation-r04-c07-m003-n03.md)及[N05 定向补证](../../reviews/m01-av/reconciliation-r04-c07-m005-n05.md)已落盘回读，不替代整组正式对账。
+- [ ] M01-S2-D01 · F012–F013 · [原D01](../../plans/m01-av/queue-d.md)
+  - [ ] 完整定义闭包展开：已转录8个已知手写定义独立签名框/B001–B008；D001/D002仅声明跨文件定义位置、包含/宏/WPP及CandidateOnly边界未闭合，原局部清单转录勾不再冒充完整组展开，见[methods-d01](methods-d01.md)。
+  - [ ] 全部方法及支持有限静态排查：8个已知定义已勾且各有review；声明定义补证、支持/配置处置未完成，I001模块验收另保持待证。
+  - [ ] 本组最终文档证据/状态同步并回读：B008本批交付已完成；完整闭包和最终双向对账仍待完成，不提前勾组门。
+- [ ] M01-S2-D02 · F019–F020 · [原D02](../../plans/m01-av/queue-d.md)
+  - [ ] 完整定义/支持展开：18已知实体/B009–B023已转录[完整签名框](methods-d02.md)，保留ID；宏/WPP/SDK/ABI配置及CandidateOnly闭包仍Unknown，不能勾完整展开门。
+  - [ ] 各方法小批只读审查：B009–B020、B021/M001–M002、B022/M003–M004、B023/M005及[B024/M006](../../reviews/m01-av/M01-B024-M006.md)已各独立Reviewed并勾18/已知18，M01累计26；已补实际回读上一轮M017及索引/组页17/18状态，本轮仅交付M018 placement delete并同步五份文档回读。M018调用WPFFree(ProcessHeap,pv)，非空操作；候选UnmappedNeedsEvidence，不推NotImplemented。历史规划B023保留，不新增methodId/分母；I002 NeedsEvidence，宏/WPP配置及未知支持闭包独立未勾，不填零；18/18不替代此父门。
+  - [ ] 本组最终文档证据/状态同步并回读：本次先回读B020 review、方法框、方法行、I002，补齐滞后索引/组页并回读，保留Dispose勾选；随后同一执行者串行3+3核六宏算符，各自独立review/勾选。完整组闭包/双向对账尚未完成，不重造ID或提前勾组门；累计及续接以[review索引](../../reviews/m01-av/index.md)为准。
+- [ ] M01-S2-D03 · F060–F061 · [原D03](../../plans/m01-av/queue-d.md)
+  - [ ] 完整闭包展开：两文件全文已读，2类型、24显式定义+12宏inline=36已知定义、5仅声明均落[methods-003](../../inventory/m01-av/methods-003.md)/[types-003](../../inventory/m01-av/types-003.md)及[独立签名框](methods-d03.md)；配置/WPP/包含者及CandidateOnly闭包Unknown，不勾完整门。
+  - [ ] 有限静态排查：逐方法交付及实际勾选见[独立签名框](methods-d03.md)，证据见[方法清单](../../inventory/m01-av/methods-003.md)，累计与下一实体只维护[唯一索引](../../reviews/m01-av/index.md)，本组不复制进度计数；[I003](../../issues/m01-av/M01-AV-I003.md) NeedsEvidence，模块验收另列D03-S004，其余方法及支持未完成。
+    - [x] D001–D005仅声明静态支持处置：纯虚Run及四private禁复制/赋值声明各独立证据/勾选，见[支持处置页](../../reviews/m01-av/d03-declaration-support.md)；派生定义另owner，不计方法Reviewed。D03-S001–S005仍待证，不能以本子项代替完整静态排查或模块验收。
+  - [ ] 本组最终文档/双向对账未完成；本声明小批已同步支持页、inventory、方法支持框、组页、review索引、I003及queue-d/宏证据并逐份回读，不追认历史回读。累计及下一唯一小批以[review索引](../../reviews/m01-av/index.md)为准；下一逻辑组D04未审文件，D03已列待证独立保留，父门保持未勾。
+- [ ] M01-S2-D04 · F037–F038 · [原D04](../../plans/m01-av/queue-d.md)
+  - [ ] 完整闭包门：两文件全文及嵌套EventItem、12显式+9宏inline已落[方法清单](../../inventory/m01-av/methods-d04-001.md)/[类型页](../../inventory/m01-av/types-d04-001.md)，另4仅声明；配置/包含/生成闭包Unknown，不能勾父门；旧P02-R1仅来源引用。
+  - [ ] 有限静态排查：21个已知定义均有独立review及[方法框](methods-d04.md)；本次后9宏串行三小批各3，报告/方法框/inventory/唯一索引各批同步回读后才继续，见[R013–R015](../../reviews/m01-av/M01-D04-R013-015.md)、[R016–R018](../../reviews/m01-av/M01-D04-R016-018.md)、[R019–R021](../../reviews/m01-av/M01-D04-R019-021.md)。I004继续NeedsEvidence；known计数仅局部，完整分母Unknown。累计和唯一续接只维护[review索引](../../reviews/m01-av/index.md)。4仅声明另派从D04-D001开始，本次未审；未知支持/配置/候选闭包未完成，父框不勾。
+  - [ ] 本组最终文档/双向对账未完成；本次仅后9宏有限审查落盘回读，分配/释放/placement与禁复制声明不混淆，配置仍Unknown，支持及父门保持空框。无阶段二验收完成决定，运行NotRun，第三阶段GlobalLocked直到全部13模块第二阶段全局门完成。
+- [ ] M01-S2-D05 · F076–F077 · [原D05](../../plans/m01-av/queue-d.md)
+  - [x] 有限既有文档对账：[D05 短账](../../reviews/m01-av/reconciliation-r05-d05.md)已落盘并全文回读；三页库存、R001–R064 的 64 个专属单元及[64 个真实 Reviewed 框](methods-d05.md)逐键对应。52 条配对声明不重计；旧 PendingExpansion 占位不作新任务。
+  - [ ] 整组覆盖与支持验收：[D05-S001–S005](methods-d05.md#声明配置父门)、[I005](../../issues/m01-av/M01-AV-I005.md)、实际配置/ABI、调用及候选双向闭包未完成，不勾组父门。仅有限对账，M01 正式验收不变。
+- [ ] M01-S2-E01 · F014 · [原E01](../../plans/m01-av/queue-e.md)
+  - [ ] 完整展开门：[types及五页inventory](../../inventory/m01-av/types-e01.md)既有128定义（8显式＋114 NOTIMPL＋6分配实例）、20仅声明不计known。方法框六页128/128已齐全：[001](methods-e01-001.md)、[002](methods-e01-002.md)、[003](methods-e01-003.md)、[004](methods-e01-004.md)、[005](methods-e01-005.md)、[006](methods-e01-006.md)，25/25/25/25/25/3；支持/配置/外部定义闭包Partial/NeedsEvidence，完整展开父门仍未勾。
+  - [x] 有限既有文档对账：[E01 短账](../../reviews/m01-av/reconciliation-r06-e01.md)已落盘并全文回读；128既有定义键对应五页库存、26份报告和六页真实Reviewed框。M08设备及M11宏支持只引用；旧首审入口不再调度。
+  - [ ] 整组覆盖与支持验收：20条仅声明 owner、实际配置/ABI及候选双向闭包仍 Unknown / NeedsEvidence；组和全部父门不勾。
+- [ ] M01-S2-E02 · F017–F018 · [原E02](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E02 短账](../../reviews/m01-av/reconciliation-r06-e02.md)已落盘并全文回读；21 个既有定义键对应库存、报告与真实 Reviewed 框，旧 PendingExpansion 不再调度。
+  - [ ] 整组覆盖与支持验收：[E02-S001–S004](methods-e02.md)、[E02-I001](../../issues/m01-av/M01-E02-I001.md)、实际配置及候选双向闭包仍待证。
+- [ ] M01-S2-E03 · F034–F035 · [原E03](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E03 短账](../../reviews/m01-av/reconciliation-r06-e03.md)已落盘并全文回读；F034/F035 16 键对应真实框，F036 留 E04。
+  - [ ] 整组覆盖与支持验收：[E03-S001–S004](../../inventory/m01-av/types-e03.md#支持验收未证不勾)、I001、实际配置及候选双向闭包仍待证。
+- [ ] M01-S2-E04 · F036 · [原E04](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E04 短账](../../reviews/m01-av/reconciliation-r06-e04.md)已落盘并全文回读；唯一 inline 对应库存、报告段与真实框，F035 声明不重计。
+  - [ ] 整组覆盖与支持验收：I001、实际配置与候选双向闭包仍待证。
+- [ ] M01-S2-E05 · F031–F032 · [原E05](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E05 短账](../../reviews/m01-av/reconciliation-r06-e05.md)已落盘并全文回读；9 显式和 6 宏实例对应报告及真实框。
+  - [ ] 整组覆盖与支持验收：I001、S001–S004、实际配置与候选双向闭包仍待证。
+- [ ] M01-S2-E06 · F062–F063 · [原E06](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E06 短账](../../reviews/m01-av/reconciliation-r06-e06.md)已落盘并全文回读；7 显式和 6 宏实例对应报告及真实框。
+  - [ ] 整组覆盖与支持验收：I001、S001–S004、实际配置及候选双向闭包仍待证。
+- [ ] M01-S2-E07 · F053–F054 · [原E07](../../plans/m01-av/queue-e.md)
+  - [x] [完整类型/声明去重](../../inventory/m01-av/types-e07.md)及[三页25完整签名框](methods-e07.md)已写后回读；10+7+8，F055六inline仍归E08；复杂方法单独。
+  - [x] 有限既有文档对账：[E07 短账](../../reviews/m01-av/reconciliation-r06-e07.md)已落盘并全文回读；三页 25 个真实 Reviewed 框对应报告，替代旧 1/25 调度摘要。
+  - [ ] 支持/配置/映射及[I001](../../issues/m01-av/M01-E07-I001.md)验收Unknown/NeedsEvidence；组父门不勾。
+- [ ] M01-S2-E08 · F055 · [原E08](../../plans/m01-av/queue-e.md)
+  - [x] 有限既有文档对账：[E08 短账](../../reviews/m01-av/reconciliation-r06-e08.md)已落盘并全文回读；六 inline 对应库存、报告和真实框，F054 声明不重计。
+  - [ ] 整组覆盖与支持验收：I001、实际配置及候选双向闭包仍待证。
+
+所有组父项仍未完成；每批实际勾方法后同步父条件，NeedsEvidence和运行NotRun不得伪关闭。

@@ -1,0 +1,93 @@
+# M13 组任务002：G024–G045
+
+[模块/验收门](index.md) · [规则](../rules.md) · [前页](checklist-001.md)
+来源：[queue-001](../../plans/m13-support/queue-001.md)、[inventory F024–F045](../../inventory/m13-support/files-001.md)。所有fileId前缀M13:；同号G/F一对一，均PendingExpansion，支持/生成项不自动免审。
+
+- [ ] M13-S2-G024 · Q03 · {F024} · exts/debug.hxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G025 · Q03 · {F025} · dumptable.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G026 · Q01 · {F026} · exts.vcxproj
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：项目配置/导入/源清单/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G027 · Q03 · {F027} · help.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G028 · Q03 · {F028} · helpers.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G029 · Q03 · {F029} · helpers.hxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G030 · Q03 · {F030} · hwndlookup.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：核未列Compile适用性；方法/支持及映射处置，不自动排除。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G031 · Q03 · {F031} · milanalyze.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：核未列Compile适用性；方法/支持及映射处置，不自动排除。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G032 · Q03 · {F032} · mildbglib.hxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G033 · Q03 · {F033} · milexts.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G034 · Q03 · {F034} · milresource.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G035 · Q03 · {F035} · precomp.cpp
+  - [ ] 完整签名/定义/包含与条件展开去重，拆有限批。
+  - [ ] PendingExpansion：逐方法或零方法证据及PCH合同/映射处置，不自动免审。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G036 · Q03 · {F036} · precomp.hxx
+  - [ ] 完整签名/定义/包含与条件展开去重，拆有限批。
+  - [ ] PendingExpansion：逐方法或零方法证据及PCH合同/映射处置，不自动免审。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G037 · Q03 · {F037} · stackcapture.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G038 · Q03 · {F038} · stackcapture.hxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：独立方法框后逐方法审查；支持证据/处置及映射缺口排查。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G039 · Q03 · {F039} · vsprite.cxx
+  - [ ] 完整签名/定义/条件展开去重，拆有限方法批。
+  - [ ] PendingExpansion：核未列Compile适用性；方法/支持及映射处置，不自动排除。
+  - [ ] 方法/支持/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G040 · Q01 · {F040} · wpfx.def
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：导出/producer-consumer/配置适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G041 · Q01 · {F041} · Wpfx.sln
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：项目引用/配置/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G042 · Q01 · {F042} · Directory.Build.Props
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：导入/配置/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G043 · Q01 · {F043} · Graphics.Paths.props
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：路径/导入/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G044 · Q01 · {F044} · Graphics.props
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：配置/processed复制/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。
+- [ ] M13-S2-G045 · Q01 · {F045} · core/Directory.Build.Props
+  - [ ] 核内容/可执行性及签名；无方法须有逐文件证据。
+  - [ ] PendingExpansion：导入/配置/producer-consumer及适用分支取证处置，不自动免审。
+  - [ ] 支持/方法/review/问题待证及父状态同步并回读。

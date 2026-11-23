@@ -5,6 +5,7 @@
 ## 当前入口
 
 - [唯一当前恢复与产品状态](current/current-recovery.md)
+- [wpfgfx逐模块源码审查专门入口](source-audit/README.md)：模块计划、清单、小批审查、问题与修复验收分层；调度仍只见current。
 - [严格双进程对照合同](current/current-comparison-contract.md)
 - [当前严格验收矩阵与执行顺序](current/current-validation-matrix.md)
 

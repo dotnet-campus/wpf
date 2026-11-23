@@ -1,0 +1,90 @@
+# M08 组页006
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m08-device/queue-002.md) · [物理路径003](../../inventory/m08-device/files-003.md) · [上一页](checklist-005.md)
+
+21组/21文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。模板定义、实例化、显式特化及包含者交叉去重，不按头文件重复造方法分母。
+
+- [ ] M08-S2-X16 — X16；[queue X16](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X17 — X17；[queue X17](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X18 — X18；[queue X18](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X19 — X19；[queue X19](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X20 — X20；[queue X20](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X21 — X21；[queue X21](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X22 — X22；[queue X22](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X23 — X23；[queue X23](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X24 — X24；[queue X24](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X25 — X25；[queue X25](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X26 — X26；[queue X26](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X27 — X27；[queue X27](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X28 — X28；[queue X28](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X29 — X29；[queue X29](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X30 — X30；[queue X30](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X31 — X31；[queue X31](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X32 — X32；[queue X32](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X33 — X33；[queue X33](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X34 — X34；[queue X34](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X35 — X35；[queue X35](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-X36 — X36；[queue X36](../../plans/m08-device/queue-002.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。

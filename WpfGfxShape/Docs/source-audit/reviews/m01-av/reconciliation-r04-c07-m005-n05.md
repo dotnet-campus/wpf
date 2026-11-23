@@ -1,0 +1,11 @@
+# R04/C07 / M01-F025-M005 / N05 静态补证
+
+仅核一条原版当前设备消费边与候选 `InitializeMediaDeviceConsumer` 的交接边。原版在 `src/` 搜索直接的 `CurrentRenderDevice(` 形式只命中声明和定义；在 `src/Microsoft.DotNet.Wpf/src/WpfGfx` 查该标识符也无其他命中。以下是同一字段的实际消费者，不冒称 getter 调用者；未排除搜索边界外、生成或间接引用。
+
+**原版身份与持有期**（相对 `src/Microsoft.DotNet.Wpf/src/WpfGfx`）：`core/av/EvrPresenter.inl:82–90` 只借出 `m_pCurrentRenderDevice`，不 AddRef、不加锁。`core/av/evrpresenter.cpp:3455–3489` 的 `NewRenderDevice` 更新该字段；`SetInterface` 使 `pMixerDevice` 与该字段指向同一个 `CD3DDeviceLevel1`，两者一并传给实际消费者 `EvrPresenter::NewMixerDevice`。字段持有引用，替换时释放旧引用，析构释放当前引用（同文件 2637–2646）；局部 mixer 引用在本调用 Cleanup 释放。`core/av/util.cpp:137–179`、`core/hw/d3ddevice.cpp:6520–6526` 显示实际消费者经 `GetUnderlyingDevice` 触发栈上 `MediaDeviceConsumer`，接收同一包装器的 `m_pD3DDevice`；consumer 与输出各获引用，前者析构释放，后者由 `NewMixerDevice` 在 Cleanup 释放（同文件 `evrpresenter.cpp:1354–1399`）。`core/av/dxvamanagerwrapper.cpp:137–175` 在自己的锁内保存该原生指针的引用并传给 DXVA manager；包装器引用不随调用者 Cleanup 释放，按该方法的替换或清空分支更新。不推断外部 manager 内部所有权。引用语义据 `shared/util/UtilLib/UtilMisc.h:67–69`，未验证预处理产物。
+
+**原版线程**：`core/av/EvrPresenter.h:504–511` 的字段注释指向合成线程访问或不可变，不是 getter 的运行时约束。`NewMixerDevice` 同步进入，先取底层指针，再进入 presenter 的 `m_csEntry` 进行关闭检查和设备重置；DXVA 包装器另有锁。`D3DCREATE_MULTITHREADED` 是 DBG 下检查的设备标志，不证明 getter 调用线程，也不能把后段锁当作对前段取指针的保护。
+
+**候选**：`WpfGfxShape/Code/WpfGfxShape/Core/Direct3D9Device.cs:50–53,584–597` 声明接口并实现同步交接：判 consumer 非空，`Device` 判 `_device` 非空后把该实例当前保存的 `IDirect3DDevice9*` 原样传给 `SetDirect3DDevice9`。此边不 AddRef、不进入设备 guard、不加锁、不切线程；`5296–5338` 的 Dispose 检查活动 entry/资源使用上下文并释放、清空 `_device`，不能据此推断本交接与 Dispose 互斥。生产源码 `WpfGfxShape/Code` 内按 `InitializeMediaDeviceConsumer`、`IDirect3D9MediaDeviceConsumer` 搜索仅命中此声明/实现位置；在项目源码按 `SetDirect3DDevice9(` 搜索仅命中接口与转发，未定位具体调用者或接收实现。只证传入指针与该实例字段一致，不能证明该实例是目标媒体路径的当前渲染设备、接收方自行保留引用或执行线程。
+
+**配置与处置**：`core/av/av.vcxproj:42–70` 列出 presenter、util 且无逐项条件；候选 `WpfGfxShape.csproj:3–16` 可见默认 `net10.0` NativeAOT shared library 和非 AOT managed acceptance 的条件命名，均不证明实际宿主接入或生成闭包。不扩回退、取帧或其他消费者。候选实际调用/实现、设备选择、持有期和线程仍待证：`CandidateOnly / NeedsEvidence`、Confirmed0；不判等价、不等价或缺实现。保留既有 Reviewed，方法、覆盖、发现净增 0；窄门和父门不勾。x86 Managed / x64 Managed / x86 Native / x64 Native 四格 `NotRun`，`Stage3GlobalLocked`。续接仅见[唯一动态索引](index.md#stage2-evidence-blocker)。

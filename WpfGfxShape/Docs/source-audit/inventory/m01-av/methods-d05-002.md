@@ -1,0 +1,36 @@
+# D05 方法source与映射 2/3
+
+[上一页及路径约定](methods-d05-001.md) · [inline/宏](methods-d05-003.md) · [独立框](../../checklists/m01-av/methods-d05.md)
+
+沿用F076/F077、A/B；source均SourceLocated，所有候选均仅相关入口、UnmappedNeedsEvidence；逐行review状态以末列为准。完整限定名及调用约定从h/cpp合并去重，非行为结论。
+
+| methodId | 完整签名 | F076定义 / F077匹配声明 | 候选映射/review |
+|---|---|---|---|
+| M01-F076-M027 | void STDMETHODCALLTYPE CWmpEventHandler::MediaCollectionChange(void) | 730–735 / 102 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R027](../../reviews/m01-av/M01-D05-R027-031.md#r027--m01-f076-m027mediacollectionchange) |
+| M01-F076-M028 | void STDMETHODCALLTYPE CWmpEventHandler::MediaCollectionAttributeStringAdded(BSTR bstrAttribName, BSTR bstrAttribVal) | 744–752 / 103 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R028](../../reviews/m01-av/M01-D05-R027-031.md#r028--m01-f076-m028mediacollectionattributestringadded) |
+| M01-F076-M029 | void STDMETHODCALLTYPE CWmpEventHandler::MediaCollectionAttributeStringRemoved(BSTR bstrAttribName, BSTR bstrAttribVal) | 762–770 / 104 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R029](../../reviews/m01-av/M01-D05-R027-031.md#r029--m01-f076-m029mediacollectionattributestringremoved) |
+| M01-F076-M030 | void STDMETHODCALLTYPE CWmpEventHandler::MediaCollectionAttributeStringChanged(BSTR bstrAttribName, BSTR bstrOldAttribVal, BSTR bstrNewAttribVal) | 780–789 / 105 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R030](../../reviews/m01-av/M01-D05-R027-031.md#r030--m01-f076-m030mediacollectionattributestringchanged) |
+| M01-F076-M031 | void STDMETHODCALLTYPE CWmpEventHandler::PlaylistCollectionChange(void) | 798–803 / 106 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R031](../../reviews/m01-av/M01-D05-R027-031.md#r031--m01-f076-m031playlistcollectionchange) |
+| M01-F076-M032 | void STDMETHODCALLTYPE CWmpEventHandler::PlaylistCollectionPlaylistAdded(BSTR bstrPlaylistName) | 812–817 / 107 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R032](../../reviews/m01-av/M01-D05-R032-036.md#r032--m01-f076-m032playlistcollectionplaylistadded) |
+| M01-F076-M033 | void STDMETHODCALLTYPE CWmpEventHandler::PlaylistCollectionPlaylistRemoved(BSTR bstrPlaylistName) | 826–831 / 108 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R033](../../reviews/m01-av/M01-D05-R032-036.md#r033--m01-f076-m033playlistcollectionplaylistremoved) |
+| M01-F076-M034 | void STDMETHODCALLTYPE CWmpEventHandler::PlaylistCollectionPlaylistSetAsDeleted(BSTR bstrPlaylistName, VARIANT_BOOL varfIsDeleted) | 841–849 / 109 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R034](../../reviews/m01-av/M01-D05-R032-036.md#r034--m01-f076-m034playlistcollectionplaylistsetasdeleted) |
+| M01-F076-M035 | void STDMETHODCALLTYPE CWmpEventHandler::ModeChange(BSTR ModeName, VARIANT_BOOL NewValue) | 858–863 / 110 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R035](../../reviews/m01-av/M01-D05-R032-036.md#r035--m01-f076-m035modechange) |
+| M01-F076-M036 | void STDMETHODCALLTYPE CWmpEventHandler::MediaError(__in_ecount(1) IDispatch *pMediaObject) | 872–907 / 111 | A:42错误事件/B状态相关；UnmappedNeedsEvidence；I005；[Reviewed R036](../../reviews/m01-av/M01-D05-R032-036.md#r036--m01-f076-m036mediaerror) |
+| M01-F076-M037 | void STDMETHODCALLTYPE CWmpEventHandler::OpenPlaylistSwitch(__in_ecount(1) IDispatch *pItem) | 916–921 / 112 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R037](../../reviews/m01-av/M01-D05-R037-041.md#r037--m01-f076-m037openplaylistswitch) |
+| M01-F076-M038 | void STDMETHODCALLTYPE CWmpEventHandler::DomainChange(BSTR strDomain) | 930–935 / 113 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R038](../../reviews/m01-av/M01-D05-R037-041.md#r038--m01-f076-m038domainchange) |
+| M01-F076-M039 | void STDMETHODCALLTYPE CWmpEventHandler::SwitchedToPlayerApplication(void) | 944–949 / 114 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R039](../../reviews/m01-av/M01-D05-R037-041.md#r039--m01-f076-m039switchedtoplayerapplication) |
+| M01-F076-M040 | void STDMETHODCALLTYPE CWmpEventHandler::SwitchedToControl(void) | 958–963 / 115 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R040](../../reviews/m01-av/M01-D05-R037-041.md#r040--m01-f076-m040switchedtocontrol) |
+| M01-F076-M041 | void STDMETHODCALLTYPE CWmpEventHandler::PlayerDockedStateChange(void) | 972–977 / 116 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R041](../../reviews/m01-av/M01-D05-R037-041.md#r041--m01-f076-m041playerdockedstatechange) |
+| M01-F076-M042 | void STDMETHODCALLTYPE CWmpEventHandler::PlayerReconnect(void) | 986–991 / 117 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R042](../../reviews/m01-av/M01-D05-R042-046.md#r042--m01-f076-m042playerreconnect) |
+| M01-F076-M043 | void STDMETHODCALLTYPE CWmpEventHandler::Click(short nButton, short nShiftState, long fX, long fY) | 1000–1005 / 118 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R043](../../reviews/m01-av/M01-D05-R042-046.md#r043--m01-f076-m043click) |
+| M01-F076-M044 | void STDMETHODCALLTYPE CWmpEventHandler::DoubleClick(short nButton, short nShiftState, long fX, long fY) | 1014–1019 / 119 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R044](../../reviews/m01-av/M01-D05-R042-046.md#r044--m01-f076-m044doubleclick) |
+| M01-F076-M045 | void STDMETHODCALLTYPE CWmpEventHandler::KeyDown(short nKeyCode, short nShiftState) | 1028–1033 / 120 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R045](../../reviews/m01-av/M01-D05-R042-046.md#r045--m01-f076-m045keydown) |
+| M01-F076-M046 | void STDMETHODCALLTYPE CWmpEventHandler::KeyPress(short nKeyAscii) | 1042–1047 / 121 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R046](../../reviews/m01-av/M01-D05-R042-046.md#r046--m01-f076-m046keypress) |
+| M01-F076-M047 | void STDMETHODCALLTYPE CWmpEventHandler::KeyUp(short nKeyCode, short nShiftState) | 1056–1061 / 122 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R047](../../reviews/m01-av/M01-D05-R047-051.md#r047--m01-f076-m047keyup) |
+| M01-F076-M048 | void STDMETHODCALLTYPE CWmpEventHandler::MouseDown(short nButton, short nShiftState, long fX, long fY) | 1070–1080 / 123 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R048](../../reviews/m01-av/M01-D05-R047-051.md#r048--m01-f076-m048mousedown) |
+| M01-F076-M049 | void STDMETHODCALLTYPE CWmpEventHandler::MouseMove(short nButton, short nShiftState, long fX, long fY) | 1089–1099 / 124 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R049](../../reviews/m01-av/M01-D05-R047-051.md#r049--m01-f076-m049mousemove) |
+| M01-F076-M050 | void CWmpEventHandler::DisconnectStateEngine(void) | 1109–1115 / 130–133 | A:16–19/73–108、B:77–88/819–897生命周期相关；UnmappedNeedsEvidence；I005；[Reviewed R050](../../reviews/m01-av/M01-D05-R047-051.md#r050--m01-f076-m050disconnectstateengine) |
+| M01-F076-M051 | void STDMETHODCALLTYPE CWmpEventHandler::MouseUp(short nButton, short nShiftState, long fX, long fY) | 1124–1129 / 125 | A/B；UnmappedNeedsEvidence；I005；[Reviewed R051](../../reviews/m01-av/M01-D05-R047-051.md#r051--m01-f076-m051mouseup) |
+| M01-F076-M052 | HRESULT CWmpEventHandler::RaiseEvent(__in AVEvent avEventType, __in HRESULT failureHr = S_OK) | 1138–1152 / 151–155 | A:42–69/110–173；事件桥、错误传播及引用相关；UnmappedNeedsEvidence；I005；[Reviewed R052](../../reviews/m01-av/M01-D05-R052.md) |
+
+M052默认值在h参数名hr，cpp名failureHr，非两个重载；void返回回调也是真实定义，不因忽略通知而从方法清单剔除。两页合计52个cpp定义均已独立静态Reviewed，非Equivalent/Passed；F077 inline/宏 12 项的既有 Reviewed 记录见[库存003](methods-d05-003.md)及[D05 短账](../../reviews/m01-av/reconciliation-r05-d05.md)；本页不重计，支持与完整父门未完成。

@@ -1,0 +1,90 @@
+# M08 组页002
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m08-device/queue-001.md) · [路径001](../../inventory/m08-device/files-001.md) · [路径002](../../inventory/m08-device/files-002.md) · [上一页](checklist-001.md) · [下一页](checklist-003.md)
+
+21组/38文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
+
+- [ ] M08-S2-H30 — H30a/H30b；[queue H30](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H31 — H31a/H31b；[queue H31](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H32 — H32；[queue H32](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H36 — H36a/H36b；[queue H36](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H37 — H37；[queue H37](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H38 — H38a/H38b；[queue H38](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H39 — H39a/H39b；[queue H39](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H40 — H40a/H40b；[queue H40](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H41 — H41a/H41b；[queue H41](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H42 — H42a/H42b；[queue H42](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H43 — H43a/H43b；[queue H43](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H44 — H44；[queue H44](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H45 — H45a/H45b；[queue H45](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H46 — H46a/H46b；[queue H46](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H47 — H47a/H47b；[queue H47](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H48 — H48a/H48b；[queue H48](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H49 — H49a/H49b；[queue H49](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H50 — H50a/H50b；[queue H50](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H51 — H51a/H51b；[queue H51](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H52 — H52a/H52b；[queue H52](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。
+- [ ] M08-S2-H53 — H53；[queue H53](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批。
+  - [ ] 逐签名有限只读审查及支持/映射处置。
+  - [ ] 证据、状态、父项、唯一续接同步并回读。

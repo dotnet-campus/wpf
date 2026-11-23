@@ -1,0 +1,90 @@
+# M08 组页001
+
+[模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m08-device/queue-001.md) · [物理路径001](../../inventory/m08-device/files-001.md) · [下一页](checklist-002.md)
+
+21组/37文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门按规则执行：完整签名/定义行/条件/原methodId及共享去重；逐签名有限审查及支持/映射处置；证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
+
+- [ ] M08-S2-H01 — H01a/H01b；[queue H01](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H02 — H02a/H02b；[queue H02](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H03 — H03a/H03b；[queue H03](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H04 — H04a/H04b；[queue H04](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H05 — H05a/H05b；[queue H05](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H06 — H06a/H06b；[queue H06](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H15 — H15a/H15b；[queue H15](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H16 — H16a/H16b；[queue H16](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H17 — H17a/H17b；[queue H17](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H18 — H18a/H18b；[queue H18](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H19 — H19；[queue H19](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H20 — H20a/H20b；[queue H20](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H21 — H21；[queue H21](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H22 — H22a/H22b；[queue H22](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H23 — H23；[queue H23](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H24 — H24；[queue H24](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H25 — H25；[queue H25](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H26 — H26a/H26b；[queue H26](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H27 — H27a/H27b；[queue H27](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H28 — H28a/H28b；[queue H28](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M08-S2-H29 — H29a/H29b；[queue H29](../../plans/m08-device/queue-001.md)；PendingExpansion。
+  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
+  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
