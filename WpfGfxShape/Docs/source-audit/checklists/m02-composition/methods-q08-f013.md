@@ -2,7 +2,7 @@
 
 [组入口与支持](methods-q08.md) · [F014 类内与宏签名](methods-q08-f014.md)
 
-F013 定义定位按源顺序编号；下面按合同排批。同一行首方法名与紧邻的上一行返回类型组成定义签名。`h:` 是 F014 配对声明，不加分母；`static`、`virtual`、`override` 和默认参数按声明补记。45 项中 27 项静态 Reviewed，18 项未审。条件位置见[支持账](methods-q08.md#pending-evidence)；除列出的函数体条件外，不为条件控制流另计定义。
+F013 定义定位按源顺序编号；下面按合同排批。同一行首方法名与紧邻的上一行返回类型组成定义签名。`h:` 是 F014 配对声明，不加分母；`static`、`virtual`、`override` 和默认参数按声明补记。45 项均已静态 Reviewed，0 项未审；不代表正式验收。条件位置见[支持账](methods-q08.md#pending-evidence)；除列出的函数体条件外，不为条件控制流另计定义。
 
 <a id="construction-next"></a>
 
@@ -172,7 +172,7 @@ F013 定义定位按源顺序编号；下面按合同排批。同一行首方法
 <a id="present-next"></a>
 
 ## B33 · 呈现（独占，静态已审）
-- [x] **M02-F013-M013** `HRESULT CComposition::Present(__in_ecount(1) CPartitionManager* pPartitionManager) override` · cpp:971–974 签名、975–1068 体，h:152–154；`DEBUG`:1053 · [review](../../reviews/m02-composition/M02-F013-M013.md)。`source=SourceLocated / mapping=NeedsEvidence / review=Reviewed / finding=NeedsEvidence`；四格 `NotRun`。
+- [x] **M02-F013-M013** `HRESULT CComposition::Present(__in_ecount(1) CPartitionManager* pPartitionManager) override` · cpp:971–974 签名、975–1068 体，h:152–154；`DEBUG`:1053 · [review](../../reviews/m02-composition/q08-presentation-timing-contract.md#b33-present-static-evidence)。`source=SourceLocated / mapping=NeedsEvidence / review=Reviewed / finding=NeedsEvidence`；四格 `NotRun`。
 
 <a id="rendering-status-next"></a>
 
@@ -193,7 +193,7 @@ F013 定义定位按源顺序编号；下面按合同排批。同一行首方法
 <a id="notify-present-listeners-next"></a>
 
 ## B37 · 呈现回告（独占，静态已审）
-- [x] **M02-F013-M043** `void CComposition::NotifyPresentListeners(MilPresentationResults::Enum ePresentationResults, UINT uiRefreshRate, QPC_TIME qpcPresentationTime)` · cpp:2379–2384 签名、2385–2421 体，h:478–482 · [review](../../reviews/m02-composition/M02-F013-M043.md)。`source=SourceLocated / mapping=NeedsEvidence / review=Reviewed / finding=NeedsEvidence`；四格 `NotRun`。
+- [x] **M02-F013-M043** `void CComposition::NotifyPresentListeners(MilPresentationResults::Enum ePresentationResults, UINT uiRefreshRate, QPC_TIME qpcPresentationTime)` · cpp:2379–2384 签名、2385–2421 体，h:478–482 · [review](../../reviews/m02-composition/q08-presentation-timing-contract.md#b37-notify-present-listeners-static-evidence)。`source=SourceLocated / mapping=NeedsEvidence / review=Reviewed / finding=NeedsEvidence`；四格 `NotRun`。
 
 <a id="notify-tier-change-next"></a>
 

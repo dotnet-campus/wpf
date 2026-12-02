@@ -1,0 +1,52 @@
+# M02-S2-Q24：HWND 渲染目标
+
+[组](checklist-001.md#q24-expansion-next) · [队列](../../plans/m02-composition/queue-001.md#L35) · [物理登记](../../inventory/m02-composition/files-001.md#L55) · [组账](../../reviews/m02-composition/q24-hwnd-target.md) · [唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)。owner M02/D/Q24。
+
+F043 `core/uce/hwndtarget.cpp:1–1333`：29 个类外定义。F044 `hwndtarget.h:1–214`：3 个显式内联、h:32 六个 `DECLARE_METERHEAP_CLEAR` 运算符（`MemUtils.h:229–235`）、h:43 三个 `DECLARE_COM_BASE` 转发（`milcom.h:53–57`）；共享模板和配对声明不重复计。两文件无本地预处理条件定义；运行时分支随各批核。以下类名均为 `CSlaveHWndRenderTarget`，省略 SAL，数字为定义首行；每个批号在组账使用 `q24-bNN` 锚。候选比较边不计入原分母。
+
+- [x] <a id="q24-b01"></a>B01 · F043:M001 `CSlaveHWndRenderTarget(CComposition* pComposition)` · 42，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b01)
+- [x] <a id="q24-b02"></a>B02 · F043:M008 `HRESULT ProcessCreate(CMilSlaveHandleTable* pHandleTable, const MILCMD_HWNDTARGET_CREATE* pCmd)` · 398，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b02)
+- [x] <a id="q24-b03"></a>B03 · F043:M009 `HRESULT ProcessSuppressLayered(CMilSlaveHandleTable* pHandleTable, const MILCMD_HWNDTARGET_SUPPRESSLAYERED* pCmd)` · 422。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b03)
+- [x] B03 · F043:M010 `HRESULT ProcessDpiChanged(CMilSlaveHandleTable* pHandleTable, const MILCMD_HWNDTARGET_DPICHANGED* pCmd)` · 431。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b03)
+- [x] <a id="q24-b04"></a>B04 · F043:M011 `HRESULT CalculateWindowRect()` · 451，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b04)
+- [x] <a id="q24-b05"></a>B05 · F043:M012 `HRESULT ProcessUpdateWindowSettings(CMilSlaveHandleTable* pHandleTable, const MILCMD_TARGET_UPDATEWINDOWSETTINGS* pCmd)` · 511，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b05)
+- [x] <a id="q24-b06"></a>B06 · F043:M013 `HRESULT ProcessSetClearColor(CMilSlaveHandleTable* pHandleTable, const MILCMD_TARGET_SETCLEARCOLOR* pCmd)` · 660。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b06)
+- [x] B06 · F043:M014 `HRESULT ProcessSetFlags(CMilSlaveHandleTable* pHandleTable, const MILCMD_TARGET_SETFLAGS* pCmd)` · 689。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b06)
+- [x] <a id="q24-b07"></a>B07 · F043:M016 `HRESULT SetNewUCETargetFlags(MilRTInitialization::Flags NewUCETargetFlags)` · 764。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b07)
+- [x] B07 · F043:M017 `HRESULT UpdateRenderTargetFlags()` · 788。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b07)
+- [x] <a id="q24-b08"></a>B08 · F043:M018 `HRESULT UpdateRenderTargetFlags(MilRTInitialization::Flags UCETargetFlags)` · 802，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b08)
+- [x] <a id="q24-b09"></a>B09 · F043:M019 `HRESULT EnsureRenderTargetInternal()` · 846，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b09)
+- [x] <a id="q24-b10"></a>B10 · F043:M020 `HRESULT UpdateWindowSettingsInternal()` · 916，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b10)
+- [x] <a id="q24-b11"></a>B11 · F043:M015 `HRESULT ProcessInvalidate(CMilSlaveHandleTable* pHandleTable, const MILCMD_TARGET_INVALIDATE* pCmd, LPCVOID pPayload, UINT cbPayload)` · 721，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b11)
+- [x] <a id="q24-b12"></a>B12 · F043:M021 `HRESULT InvalidateInternal(const MilRectF* pRect = NULL)` · 969。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b12)
+- [x] B12 · F043:M022 `HRESULT SendInvalidRegions()` · 996。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b12)
+- [x] <a id="q24-b13"></a>B13 · F043:M003 `HRESULT Render(bool* pfNeedsPresent)` · 82，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b13)
+- [x] <a id="q24-b14"></a>B14 · F043:M004 `HRESULT Present()` · 263，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b14)
+- [x] <a id="q24-b15"></a>B15 · F043:M023 `HRESULT HandleWindowErrors(HRESULT hr)` · 1034，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b15)
+- [x] <a id="q24-b16"></a>B16 · F043:M024 `void SetScreenAccessDenied()` · 1146。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b16)
+- [x] B16 · F044:M012 `void InvalidateWindow()` · h:89。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b16)
+- [x] <a id="q24-b17"></a>B17 · F043:M005 `BOOL PostDisplayAvailabilityMessage(int displayCount)` · 320。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b17)
+- [x] <a id="q24-b18"></a>B18 · F043:M006 `HRESULT NotifyDisplaySetChange(bool invalid, int oldDisplayCount, int displayCount)` · 350，独占。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b18)
+- [x] <a id="q24-b19"></a>B19 · F043:M007 `void GetIntersectionWithDisplay(UINT iDisplay, CMILSurfaceRect& rcIntersection)` · 377。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b19)
+- [x] B19 · F043:M025 `HRESULT WaitForVBlank()` · 1226。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b19)
+- [x] B19 · F043:M027 `void AdvanceFrame(UINT uFrameNumber)` · 1268。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b19)
+- [x] B19 · F043:M028 `HRESULT GetNumQueuedPresents(UINT* puNumQueuedPresents)` · 1285。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b19)
+- [x] <a id="q24-b20"></a>B20 · F043:M029 `HRESULT GetBaseRenderTargetInternal(IRenderTargetInternal** ppIRT)` · 1315。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b20)
+- [x] B20 · F044:M010 `HRESULT STDMETHODCALLTYPE HrFindInterface(REFIID riid, void** ppvObject)` · h:45。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b20)
+- [x] B20 · F044:M011 `bool IsOfType(MIL_RESOURCE_TYPE type) const` · h:56。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b20)
+- [x] <a id="q24-b21"></a>B21 · F043:M002 `~CSlaveHWndRenderTarget()` · 67。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b21)
+- [x] B21 · F043:M026 `void ReleaseResources()` · 1254。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b21)
+- [x] <a id="q24-b22"></a>B22 · F044:M007 `ULONG STDMETHODCALLTYPE AddRef()` · h:43。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b22)
+- [x] B22 · F044:M008 `ULONG STDMETHODCALLTYPE Release()` · h:43。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b22)
+- [x] B22 · F044:M009 `HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppvObject)` · h:43。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b22)
+- [x] <a id="q24-b23"></a>B23 · F044:M001 `inline void* __cdecl operator new(size_t cb)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b23)
+- [x] B23 · F044:M002 `inline void* __cdecl operator new[](size_t cb)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b23)
+- [x] B23 · F044:M003 `inline void __cdecl operator delete(void* pv)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b23)
+- [x] B23 · F044:M004 `inline void __cdecl operator delete[](void* pv)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b23)
+- [x] <a id="q24-b24"></a>B24 · F044:M005 `inline void* __cdecl operator new(size_t cb, void* pv)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b24)
+- [x] B24 · F044:M006 `inline void __cdecl operator delete(void* pv, void*)` · h:32。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-b24)
+
+- [x] <a id="q24-s01"></a>S01 · F043 PCH、SDK、计量、HRESULT 仪表与窗口消息支持。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-s01)
+- [x] <a id="q24-s02"></a>S02 · F044 配对声明、布局、宏配置及 DPI/COM 聚合支持。[证据](../../reviews/m02-composition/q24-hwnd-target.md#q24-s02)
+- [x] <a id="q24-reconciliation"></a>[局部静态对账](../../reviews/m02-composition/q24-hwnd-target.md#q24-reconciliation)，不代替正式验收。
+- [ ] 正式支持/映射验收：`mapping=NeedsEvidence / finding=NeedsEvidence`；四格 NotRun，Stage3GlobalLocked。

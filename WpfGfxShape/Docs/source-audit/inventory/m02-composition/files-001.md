@@ -12,7 +12,7 @@ S=`src/Microsoft.DotNet.Wpf/src/WpfGfx/core/uce/`，表中路径拼接S，保留
 |---|---|---|---|---|
 | M02-F001 | alphamaskwrapper.cpp | NE | 遮罩入口待核 | Q01 |
 | M02-F002 | alphamaskwrapper.h | NE | 遮罩声明/内联待核 | Q01 |
-| M02-F003 | apifunc.cpp | NE | API入口待核，物理归M02 | Q02 |
+| M02-F003 | apifunc.cpp | NE | 39 个原定义均静态 Reviewed；支持 2/2，正式验收待证 | [Q02 静态对账](../../checklists/m02-composition/methods-q02.md#q02-reconciliation) |
 | M02-F004 | clientchannel.cpp | NE | 25 个独立定义均静态 Reviewed；正式验收待证 | [Q03 F004 签名](../../checklists/m02-composition/methods-q03.md) |
 | M02-F005 | clientchannel.h | NE | 18 个独立定义均静态 Reviewed；配对声明不重计，支持配置已登记，正式验收待证 | [Q03 F005 签名与支持](../../checklists/m02-composition/methods-q03-f005.md) |
 | M02-F006 | clientchanneltables.cpp | NE | 8 个显式定义，8/8 静态 Reviewed；正式验收待证 | [Q04 签名与支持项](../../checklists/m02-composition/methods-q04.md) |
@@ -37,24 +37,24 @@ S=`src/Microsoft.DotNet.Wpf/src/WpfGfx/core/uce/`，表中路径拼接S，保留
 | M02-F025 | drawingcontext.cpp | NE | 87 定义（86 类外、1 自由函数），87 静态 Reviewed（B01–B14、B25–B97）；[局部对账](../../reviews/m02-composition/q14-static-reconciliation.md)，条件/计量待证 | [Q14](../../checklists/m02-composition/methods-q14.md) |
 | M02-F026 | drawingcontext.h | NE | 14 定义（8 类内、6 宏），14 静态 Reviewed（B15–B24，仅方法静态完成）；配对声明不重计，布局待证 | [Q14](../../checklists/m02-composition/methods-q14.md) |
 | M02-F027 | generated_process_message.inl | G | 生成分派 switch，Q08/F013:M005 的支持片段；独立方法 0，[支持清单](../../checklists/m02-composition/methods-q15.md)，协议验收待证 | [Q15](../../checklists/m02-composition/checklist-001.md#q15-expansion-next) |
-| M02-F028 | generated_resource_factory.cpp | G | 1–42自动生成标记/工厂入口 | Q16 |
-| M02-F029 | generated_resource_factory.h | G | 1–35自动生成标记/内联析构亦待枚举 | Q16 |
-| M02-F030 | geometry_api.cpp | NE | 几何API待核，物理归M02 | Q17 |
-| M02-F031 | global.cpp | NE | 全局支持待核 | Q18 |
-| M02-F032 | global.h | NE | 声明/宏/内联待核 | Q18 |
-| M02-F033 | glyphcacheslave.cpp | NE | 字形缓存桥待核 | Q19 |
-| M02-F034 | glyphcacheslave.h | NE | 声明/内联待核 | Q19 |
-| M02-F035 | graphwalker.cpp | NE | 图遍历待核 | Q20 |
-| M02-F036 | graphwalker.h | NE | 声明/内联待核 | Q20 |
-| M02-F037 | handletable.cpp | NE | 句柄表待核 | Q21 |
-| M02-F038 | handletable.h | NE | 声明/内联待核 | Q21 |
-| M02-F039 | htmaster.cpp | NE | 主表待核 | Q22 |
-| M02-F040 | htmaster.h | NE | 声明/内联待核 | Q22 |
-| M02-F041 | htslave.cpp | NE | 从表待核 | Q23 |
-| M02-F042 | htslave.h | NE | 声明/内联待核 | Q23 |
-| M02-F043 | hwndtarget.cpp | NE | 窗口目标待核 | Q24 |
-| M02-F044 | hwndtarget.h | NE | 声明/内联待核 | Q24 |
-| M02-F045 | idrawingcontext.h | NE | 接口支持，纯声明/内联不得预判为零 | Q25 |
+| M02-F028 | generated_resource_factory.cpp | G | 工厂定义 F028:M001，见 Q16 清单 | [Q16/B01](../../checklists/m02-composition/methods-q16.md#q16-b01) |
+| M02-F029 | generated_resource_factory.h | G | 类内虚析构 F029:M001；工厂配对声明不重计 | [Q16/B02](../../checklists/m02-composition/methods-q16.md#q16-b02) |
+| M02-F030 | geometry_api.cpp | NE | 几何桥自由函数已枚举，物理归 M02；绑定及 ABI 待证 | [Q17](../../checklists/m02-composition/methods-q17.md) |
+| M02-F031 | global.cpp | NE | 全局对象与四个物理方法已枚举 | [Q18](../../checklists/m02-composition/methods-q18.md) |
+| M02-F032 | global.h | NE | 配对和 extern 声明，无独立定义 | [Q18](../../checklists/m02-composition/methods-q18.md) |
+| M02-F033 | glyphcacheslave.cpp | NE | 类外定义已枚举 | [Q19](../../checklists/m02-composition/methods-q19.md) |
+| M02-F034 | glyphcacheslave.h | NE | 类内方法及计量宏运算符已枚举，配对声明去重 | [Q19](../../checklists/m02-composition/methods-q19.md) |
+| M02-F035 | graphwalker.cpp | NE | 类外定义已枚举 | [Q20](../../checklists/m02-composition/methods-q20.md) |
+| M02-F036 | graphwalker.h | NE | 类内方法与计量宏运算符已枚举；声明去重 | [Q20](../../checklists/m02-composition/methods-q20.md) |
+| M02-F037 | handletable.cpp | NE | 类外定义已枚举，布局及绑定待证 | [Q21](../../checklists/m02-composition/methods-q21.md) |
+| M02-F038 | handletable.h | NE | 类内构造与分配宏已枚举，配对声明去重 | [Q21](../../checklists/m02-composition/methods-q21.md) |
+| M02-F039 | htmaster.cpp | NE | 类外方法已枚举；主从绑定待证 | [Q22](../../checklists/m02-composition/methods-q22.md) |
+| M02-F040 | htmaster.h | NE | 宏运算符已枚举，声明去重 | [Q22](../../checklists/m02-composition/methods-q22.md) |
+| M02-F041 | htslave.cpp | NE | 类外定义和跟踪支持已对账；正式待证 | [Q23](../../checklists/m02-composition/methods-q23.md#q23-reconciliation) |
+| M02-F042 | htslave.h | NE | 内联、宏运算符和布局支持已对账；正式待证 | [Q23](../../checklists/m02-composition/methods-q23.md#q23-reconciliation) |
+| M02-F043 | hwndtarget.cpp | NE | 类外方法已枚举；窗口目标合同待证 | [Q24](../../checklists/m02-composition/methods-q24.md) |
+| M02-F044 | hwndtarget.h | NE | 内联及宏实例已枚举，配对声明去重 | [Q24](../../checklists/m02-composition/methods-q24.md) |
+| M02-F045 | idrawingcontext.h | NE | 一条默认内联；纯虚声明回连 Q14 | [Q25](../../checklists/m02-composition/methods-q25.md) |
 
 本页NE=42、G=3；没有移出物理分母的文件。来源置信度：路径/生成标记高，功能用途仅文件级推断。
 未全面读方法体，不建立SourceLocated方法行，不报告方法覆盖率。项目Include大小写不是第二份物理文件。

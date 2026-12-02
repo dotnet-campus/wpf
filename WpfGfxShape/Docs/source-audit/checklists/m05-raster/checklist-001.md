@@ -6,34 +6,42 @@
 
 - [ ] M05-S2-Q01 · A · M05-F001,M05-F002 · [原Q01](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：覆盖表示→累积→输出。
+  - 有限交付：[Q01 组账及局部对账](methods-q01.md#q01-reconciliation) · [类进度](class-progress.md) · [验收待证](methods-q01.md#q01-acceptance-evidence)；不替代以下正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q02 · A · M05-F003,M05-F004 · [原Q02](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：边输入→AA扫描→span输出。
+  - 有限交付：[Q02 组末与待证](methods-q02.md#q02-closeout) · [类进度](class-progress.md)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q03 · B · M05-F005,M05-F006 · [原Q03](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：采样参数→寻址→插值输出。
+  - 有限交付：[Q03 物理支持与组末](methods-q03-002.md#q03-closeout) · [类进度](class-progress.md)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q04 · T · M05-F007,M05-F008 · [原Q04](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：bounds状态→绘制入口→结果。
+  - 有限交付：[Q04 宏、支持与组末](methods-q04.md#q04-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q05 · B · M05-F009,M05-F010 · [原Q05](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：刷子状态→span生成→清理。
+  - 有限交付：[Q05 支持与组末](methods-q05.md#q05-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q06 · T · M05-F011,M05-F012 · [原Q06](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：缓冲身份→交换/更新→释放。
+  - 有限交付：[Q06 局部对账](methods-q06.md#q06-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q07 · P · M05-F013,M05-F014 · [原Q07](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：构建输入→操作拼接→提交/失败。
+  - 有限交付：[Q07 局部对账](methods-q07.md#q07-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q08 · P · M05-F015,M05-F016 · [原Q08](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：渲染参数→管线执行→完成/失败。
+  - 有限交付：[Q08 局部对账](methods-q08.md#q08-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q09 · B · M05-F017,M05-F018 · [原Q09](../../plans/m05-raster/queue-001.md) · PendingExpansion
@@ -42,58 +50,72 @@
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q10 · B · M05-F019,M05-F020 · [原Q10](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：bitmap来源→采样关联→回收。
+  - 有限交付：[Q10 局部对账](methods-q10.md#q10-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q11 · A · M05-F021,M05-F022 · [原Q11](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：clip表示→边界求交→消费。
+  - 有限交付：[Q11 局部对账](methods-q11.md#q11-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q12 · G · M05-F023,M05-F024 · [原Q12](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：painter状态→覆盖/颜色→目标写入。
+  - 有限交付：[Q12 扫描与组末](methods-q12.md#q12-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q13 · G · M05-F025,M05-F026 · [原Q13](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：run输入→缓存/定位→消费。
+  - 有限交付：[Q13 局部对账](methods-q13.md#q13-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q14 · T · M05-F027,M05-F028 · [原Q14](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：窗口目标→尺寸/状态→呈现。
+  - 有限交付：[Q14 局部对账](methods-q14.md#q14-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q15 · S · M05-F029,M05-F030 · [原Q15](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：初始化配置→适用分支→调用方。
+  - 有限交付：[Q15 局部对账](methods-q15.md#q15-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q16 · T · M05-F031,M05-F032 · [原Q16](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：创建参数→中间缓冲→寿命/失败。
+  - 有限交付：[Q16 局部对账](methods-q16.md#q16-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q17 · T · M05-F033,M05-F034 · [原Q17](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：GDI资源→更新区→呈现/释放。
+  - 有限交付：[Q17 局部对账](methods-q17.md#q17-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q18 · A · M05-F035,M05-F036 · [原Q18](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：栅格接口→扫描选择→输出。
+  - 有限交付：[Q18 局部对账](methods-q18.md#q18-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q19 · T · M05-F037,M05-F038 · [原Q19](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：表面状态→绘制/层→读写/释放。
+  - 有限交付：[Q19 局部对账](methods-q19.md#q19-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q20 · S · M05-F039,M05-F040 · [原Q20](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：PCH源→包含/宏→来源/分支。
+  - 有限交付：[Q20 物理支持](support-q20.md#q20-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q21 · P · M05-F041 · [原Q21](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：构建声明/定义→操作关联→消费者。
+  - 有限交付：[Q21 局部对账](methods-q21.md#q21-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q22 · S · M05-F042 · [原Q22](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：聚合入口→跨模块include→定义归属。
+  - 有限交付：[Q22 聚合支持](support-q22.md#q22-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q23 · S · M05-F043 · [原Q23](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：项目配置→物理项对账→架构。
+  - 有限交付：[Q23 项目支持](support-q23.md#q23-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 

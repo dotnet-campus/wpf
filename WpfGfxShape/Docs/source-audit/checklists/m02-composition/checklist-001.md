@@ -4,13 +4,15 @@
 fileId前缀均为M02-；组内集合逐行转录原queue，路径回连模块inventory。Q03 已展开且 43/43 方法静态 Reviewed；Q04 已展开且 8/8 方法静态 Reviewed。Q05 已展开 15 个原定义，15 静态 Reviewed、0 未审。Q06 已展开 16 个原定义，16 静态 Reviewed、0 未审。Q07 已展开 3 个原定义，3 静态 Reviewed、0 未审；Q08 已展开 64 个原定义，8 静态 Reviewed、56 未审。六组正式组门均未勾，本页其余组仍 PendingExpansion / NotReviewed。不创建空方法页或 review。
 展开须含自由函数、构析、运算符、模板、宏、内联、匿名体和条件分支，声明/定义/包含者及CandidateOnly去重。审查须记录正常/边界/失败、ABI、所有权、锁/回调/设备寿命和候选调用链。
 
-- [ ] M02-S2-Q01 · C · {F001,F002} · [原Q01](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q01-expansion-next"></a>
+- [ ] M02-S2-Q01 · C · {F001,F002} · [原Q01](../../plans/m02-composition/queue-001.md#L12)
+  - [x] [签名及支持项已展开](methods-q01.md)。
+  - [ ] [有限审查及正式支持/映射](methods-q01.md)：[局部静态对账](methods-q01.md#q01-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q02 · A · {F003} · [原Q02](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q02-expansion-next"></a>
+- [ ] M02-S2-Q02 · A · {F003} · [原Q02](../../plans/m02-composition/queue-001.md#L13)
+  - [x] [签名及支持项已展开](methods-q02.md)。
+  - [ ] [有限审查及正式支持/映射](methods-q02.md)：[局部静态对账](methods-q02.md#q02-reconciliation)及 [B27/B28 所有权合同](methods-q02.md#q02-glyph-buffer-disposition)已静态落账，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
 <a id="q03"></a>
 
@@ -99,47 +101,64 @@ fileId前缀均为M02-；组内集合逐行转录原queue，路径回连模块in
 
 - [ ] M02-S2-Q15 · E · {F027} · [原Q15](../../plans/m02-composition/queue-001.md) · [Inventory](../../inventory/m02-composition/files-001.md#L39)
   - [x] [F027 支持清单](methods-q15.md)已展开：Q08/F013:M005 内联 switch，独立方法 0，case 不重计。
-  - [ ] 支持分段静态审查：[B01 首段传输](methods-q15.md#q15-b01)、[B02 定长与默认出口](methods-q15.md#q15-b02)、[B03 参考线变长更新](methods-q15.md#q15-b03)、[B04 通知与 tier](methods-q15.md#q15-b04)、[B05 VBlank 与呈现](methods-q15.md#q15-b05)、[B06 通道句柄](methods-q15.md#q15-b06)已勾，其余支持、生成配置及映射待证。
+  - [ ] [支持分段静态审查](methods-q15.md)：[局部静态对账](methods-q15.md#q15-static-reconciliation)已交付；正式支持处置、生成配置及映射仍待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q16 · E · {F028,F029} · [原Q16](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整签名含生成头可执行析构/定义位置展开去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；生成合同及映射缺口排查不可跳过。
+<a id="q16-expansion-next"></a>
+
+- [ ] M02-S2-Q16 · E · {F028,F029} · [原Q16](../../plans/m02-composition/queue-001.md#L27)
+  - [x] [独立签名已展开并去重](methods-q16.md)，工厂复杂项独占。
+  - [ ] [有限审查及生成/映射待证](methods-q16.md)：B01/B02 和[局部静态对账](methods-q16.md#q16-reconciliation)已交付；正式支持与映射待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q17 · D · {F030} · [原Q17](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占；物理owner不转M04/M10。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q17-expansion-next"></a>
+
+- [ ] M02-S2-Q17 · D · {F030} · [原Q17](../../plans/m02-composition/queue-001.md#L28)
+  - [x] [独立签名已展开并去重](methods-q17.md)，物理 owner 不转 M04/M10。
+  - [ ] [有限审查及支持/映射](methods-q17.md)：已交付[局部静态对账](methods-q17.md#q17-reconciliation)，正式支持与映射待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q18 · F · {F031,F032} · [原Q18](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q18-expansion-next"></a>
+
+- [ ] M02-S2-Q18 · F · {F031,F032} · [原Q18](../../plans/m02-composition/queue-001.md#L29)
+  - [x] [独立签名及支持项已展开](methods-q18.md)。
+  - [ ] [有限方法审查及支持/映射](methods-q18.md)：[局部静态对账](methods-q18.md#q18-reconciliation)已交付，正式支持与映射待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q19 · E · {F033,F034} · [原Q19](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q19-expansion-next"></a>
+
+- [ ] M02-S2-Q19 · E · {F033,F034} · [原Q19](../../plans/m02-composition/queue-001.md#L30)
+  - [x] [独立签名、宏及支持项已展开](methods-q19.md)。
+  - [ ] [有限审查及支持/映射待证](methods-q19.md)：[局部静态对账](methods-q19.md#q19-reconciliation)已交付，正式处置未勾。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q20 · C · {F035,F036} · [原Q20](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q20-expansion-next"></a>
+
+- [ ] M02-S2-Q20 · C · {F035,F036} · [原Q20](../../plans/m02-composition/queue-001.md#L31)
+  - [x] [独立签名及支持项已展开](methods-q20.md)。
+  - [ ] [有限审查及支持/映射](methods-q20.md)：[局部静态对账](methods-q20.md#q20-reconciliation)已交付，正式处置未勾。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q21 · A · {F037,F038} · [原Q21](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q21-expansion-next"></a>
+
+- [ ] M02-S2-Q21 · A · {F037,F038} · [原Q21](../../plans/m02-composition/queue-001.md#L32)
+  - [x] [独立签名及支持项已展开](methods-q21.md)。
+  - [ ] [有限审查及支持/映射](methods-q21.md)：[局部静态对账](methods-q21.md#q21-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q22 · A · {F039,F040} · [原Q22](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q22-expansion-next"></a>
+
+- [ ] M02-S2-Q22 · A · {F039,F040} · [原Q22](../../plans/m02-composition/queue-001.md#L33)
+  - [x] [独立签名及支持项已展开](methods-q22.md)。
+  - [ ] [有限审查及正式支持/映射](methods-q22.md)：[局部静态对账](methods-q22.md#q22-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q23 · A · {F041,F042} · [原Q23](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q23-expansion-next"></a>
+- [ ] M02-S2-Q23 · A · {F041,F042} · [原Q23](../../plans/m02-composition/queue-001.md#L34)
+  - [x] [独立签名及支持项已展开](methods-q23.md)。
+  - [ ] [有限审查及正式支持/映射](methods-q23.md)：[局部静态对账](methods-q23.md#q23-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q24 · D · {F043,F044} · [原Q24](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；支持项证据/处置、映射缺口排查不可跳过。
+<a id="q24-expansion-next"></a>
+- [ ] M02-S2-Q24 · D · {F043,F044} · [原Q24](../../plans/m02-composition/queue-001.md#L35)
+  - [x] [独立签名及支持项已展开](methods-q24.md)。
+  - [ ] [有限审查及正式支持/映射](methods-q24.md)：[局部静态对账](methods-q24.md#q24-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
-- [ ] M02-S2-Q25 · C · {F045} · [原Q25](../../plans/m02-composition/queue-001.md)
-  - [ ] 完整方法签名/定义行/条件展开并与Q14去重，拆1–5方法有限批，复杂方法独占。
-  - [ ] PendingExpansion：展开独立方法框后有限逐方法只读审查；接口不预判零方法，支持证据及映射排查不可跳过。
+<a id="q25-expansion-next"></a>
+- [ ] M02-S2-Q25 · C · {F045} · [原Q25](../../plans/m02-composition/queue-001.md#L36)
+  - [x] [独立签名与支持项已展开](methods-q25.md)，Q14 覆盖实现不重计。
+  - [ ] [有限审查及正式支持/映射](methods-q25.md)：[局部静态对账](methods-q25.md#q25-reconciliation)已交付，正式处置待证。
   - [ ] 方法/review/问题待证及父状态文档同步，实际回读。
 
 本页25组/45文件，20对+5单；单组Q02/Q07/Q15/Q17/Q25。所有父项未完成，x86/x64/托管NotRun；Stage3=GlobalLocked。

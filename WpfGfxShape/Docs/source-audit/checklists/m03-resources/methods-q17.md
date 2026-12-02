@@ -1,0 +1,27 @@
+# M03/S/Q17 当前值工具签名与支持
+
+[任务](checklist-001.md#q17-expansion) · [队列](../../plans/m03-resources/queue-001.md#L27) · [物理](../../inventory/m03-resources/files-001.md#L43) · [组账](../../reviews/m03-resources/q17-current-value.md)。F032 `CurrentValue.cpp:1–326` 和 F033 `CurrentValue.h:1–263` 均已分段全读。六外置、两模板及五内联键；F033:121–170 的六个配对声明不重计，实例及消费者不迁入。无本地条件增减、匿名体或函数宏定义。
+
+- [x] <a id="q17-b01"></a>B01 · F033:M001 `template<typename TResourceType> HRESULT GetTypeSpecificResource(__in_ecount_opt(1) CMilSlaveResource* pResource, IN MIL_RESOURCE_TYPE type, __deref_out_ecount_opt(1) TResourceType** ppSpecificResource)` · 26–55；独占。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b01)
+- [x] <a id="q17-b02"></a>B02 · F033:M002 `template<typename TBaseType, typename TResourceType> HRESULT GetCurrentValue(__in_ecount(1) const TBaseType* pBaseValue, __in_ecount_opt(1) CMilSlaveResource* pAnimations, MIL_RESOURCE_TYPE type, __out_ecount(1) TBaseType* pCurrentValue)` · 76–114；独占。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b02)
+- [x] <a id="q17-b03"></a>B03 · F033:M003 `inline HRESULT GetDoubleCurrentValue(__in_ecount(1) const DOUBLE* prBaseValue, __in_ecount_opt(1) CMilSlaveResource* pDoubleAnimations, __out_ecount(1) DOUBLE* prCurrentValue)` · 176–191。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b03)
+- [x] B03 · F033:M004 `inline HRESULT GetPointCurrentValue(__in_ecount(1) const MilPoint2D* pBaseValue, __in_ecount_opt(1) CMilSlaveResource* pPointAnimations, __out_ecount(1) MilPoint2D* pCurrentValue)` · 193–208。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b03)
+- [x] B03 · F033:M005 `inline HRESULT GetRectCurrentValue(__in_ecount(1) const MilPointAndSizeD* pBaseRectangleValue, __in_ecount_opt(1) CMilSlaveResource* pRectangleAnimations, __out_ecount(1) MilPointAndSizeD* pCurrentRectangleValue)` · 210–225。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b03)
+- [x] B03 · F033:M006 `inline HRESULT GetColorCurrentValue(__in_ecount(1) const MilColorF* pBaseColorValue, __in_ecount_opt(1) CMilSlaveColor* pColorAnimations, __out_ecount_opt(1) MilColorF* pCurrentColorValue)` · 227–244。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b03)
+- [x] B03 · F033:M007 `inline HRESULT GetSizeCurrentValue(__in_ecount(1) const MilSizeD* pBaseSizeValue, __in_ecount_opt(1) CMilSlaveResource* pSizeAnimations, __out_ecount(1) MilSizeD* pCurrentSizeValue)` · 246–261。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b03)
+- [x] <a id="q17-b04"></a>B04 · F032:M001 `HRESULT GetMatrixCurrentValue(__in_ecount_opt(1) CMilTransformDuce* pResource, __deref_out_ecount_opt(1) const CMILMatrix** ppMatrix)` · 25–51。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b04)
+- [x] B04 · F032:M002 `HRESULT GetGeometryCurrentValue(__in_ecount_opt(1) CMilGeometryDuce* pResource, __deref_out_ecount_opt(1) IShapeData** ppShapeData)` · 61–84。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b04)
+- [x] <a id="q17-b05"></a>B05 · F032:M003 `HRESULT GetBitmapCurrentValue(__in_ecount_opt(1) CMilImageSource* pImageSource, __deref_out_ecount_opt(1) IWGXBitmapSource** ppBitmapSource)` · 96–117；引用合同独占。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b05)
+- [x] <a id="q17-b06"></a>B06 · F032:M004 `HRESULT SetLineCurrentValue(__in_ecount(1) const MilPoint2D* pBasePoint0Value, __in_ecount_opt(1) CMilSlaveResource* pPoint0Animations, __in_ecount(1) const MilPoint2D* pBasePoint1Value, __in_ecount_opt(1) CMilSlaveResource* pPoint1Animations, __inout_ecount(1) CLine* pLineCurrentValue)` · 129–175；独占。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b06)
+- [x] <a id="q17-b07"></a>B07 · F032:M005 `HRESULT GetRectangleCurrentValue(__in_ecount(1) const MilPointAndSizeD* pBaseRectangleValue, __in_ecount_opt(1) CMilSlaveResource* pRectangleAnimations, DOUBLE rRadiusXBaseValue, __in_ecount_opt(1) CMilSlaveResource* pRadiusXAnimations, DOUBLE rRadiusYBaseValue, __in_ecount_opt(1) CMilSlaveResource* pRadiusYAnimations, __out_ecount(1) MilPointAndSizeF* pRectCurrentValue, __out_ecount(1) FLOAT* pRadiusXCurrentValue, __out_ecount(1) FLOAT* pRadiusYCurrentValue)` · 186–247；独占。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b07)
+- [x] <a id="q17-b08"></a>B08 · F032:M006 `HRESULT AddEllipseCurrentValueToShape(__in_ecount(1) const MilPoint2D* pCenterBaseValue, __in_ecount_opt(1) CMilSlaveResource* pCenterAnimations, DOUBLE rRadiusXBaseValue, __in_ecount_opt(1) CMilSlaveResource* pRadiusXAnimations, DOUBLE rRadiusYBaseValue, __in_ecount_opt(1) CMilSlaveResource* pRadiusYAnimations, __inout_ecount(1) CShape* pEllipseShapeCurrentValue)` · 259–323；独占。头声明末参名为 `pRectangleShapeCurrentValue`，不另计。[证据](../../reviews/m03-resources/q17-current-value.md#q17-b08)
+
+- [x] <a id="q17-s01"></a>S01 · F032 的 PCH、注释/分隔，无额外定义。[证据](../../reviews/m03-resources/q17-current-value.md#q17-s01)
+- [x] <a id="q17-s02"></a>S02 · F033 的配对声明、模板约束说明、注释/分隔；候选值资源不计。[证据](../../reviews/m03-resources/q17-current-value.md#q17-s02)
+
+<a id="q17-open-evidence"></a>
+
+- [ ] B01–B03 类型化、失败输出及实际 ABI；[判据](../../reviews/m03-resources/q17-current-value.md#q17-b01)。
+- [ ] B04–B08 借用/引用、部分写、实际几何消费；[判据](../../reviews/m03-resources/q17-current-value.md#q17-b04)。
+- [ ] S01/S02 有效包含、模板发射及 ABI；[判据](../../reviews/m03-resources/q17-current-value.md#q17-s01)。
+- [x] <a id="q17-reconciliation"></a>[组末物理覆盖及局部对账](../../reviews/m03-resources/q17-current-value.md#q17-reconciliation)（不替代正式门）。

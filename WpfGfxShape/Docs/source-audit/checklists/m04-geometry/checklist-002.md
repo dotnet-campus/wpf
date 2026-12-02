@@ -1,75 +1,75 @@
 # M04 组任务002：Q21–Q37
 
 [模块/验收门](index.md) · [规则](../rules.md) · [前页](checklist-001.md)
-fileId前缀M04-；真实集合逐行转录queue-001，不把Q26误写为连续区间。全组PendingExpansion / NotReviewed，三个子门及父框均未完成；完整展开/支持/映射义务见模块和rules，不预造空review。
+fileId前缀M04-；真实集合逐行转录queue-001，不把Q26误写为连续区间。Q21 已有静态交付，Q22 已有静态交付，Q23 已有静态交付，Q24 已有静态交付，Q25 已有文本支持交付，Q26 已有静态交付，Q27 已有支持范围记录但正文待证，Q28 已有静态交付，Q29 已有静态交付，Q30 已有支持交付，Q31 已有静态交付，Q32 已有静态交付，Q33 已有文本支持交付，Q34 已有静态交付，Q35 已有静态交付，Q36、Q37 已静态交付并回读，三个子门及父框均未完成；完整展开/支持/映射义务见模块和rules，不预造空review。
 
-- [ ] M04-S2-Q21 · N · {F035,F036} · [原Q21](../../plans/m04-geometry/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
+- [ ] M04-S2-Q21 · N · {F035,F036} · [原Q21](../../plans/m04-geometry/queue-001.md#L31) · [紧凑组账](methods-q21.md)
+  - [ ] 类成员与自由助手共 77 条已文本对账；实际配置待证。
+  - [ ] [B01 输入与分类](methods-q21.md#q21-input)、[B02 行列式谓词](methods-q21.md#q21-determinants)、[B03 交点坐标](methods-q21.md#q21-coordinates) 、[B04 YX 排序](methods-q21.md#q21-yx) 、[B05 共段与侧判定](methods-q21.md#q21-common-side) 、[B06 支持与组末](methods-q21.md#q21-closeout) 已静态交付；Q21-NE01–06 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q22 · P · {F037} · [原Q22](../../plans/m04-geometry/queue-001.md)
-  - [ ] 线表示/内联完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，不假定零方法。
+- [ ] M04-S2-Q22 · P · {F037} · [原Q22](../../plans/m04-geometry/queue-001.md#L32) · [组账](methods-q22.md)
+  - [ ] 四类 38 条本地条件定义已核；无体声明及实际配置待证。
+  - [ ] [线形状、标记与堆宏](methods-q22.md#q22-closeout) 已静态交付；Q22-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q23 · P · {F038} · [原Q23](../../plans/m04-geometry/queue-001.md)
-  - [ ] population接口/局部定义完整签名/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，不假定零方法。
+- [ ] M04-S2-Q23 · P · {F038} · [原Q23](../../plans/m04-geometry/queue-001.md#L33) · [组账](methods-q23.md)
+  - [ ] 两个定义及七条声明已文本分列。
+  - [ ] [接口、构析与生产者](methods-q23.md#q23-closeout) 已静态交付；Q23-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q24 · P · {F039} · [原Q24](../../plans/m04-geometry/queue-001.md)
-  - [ ] 适配/转发完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，不假定零方法。
+- [ ] M04-S2-Q24 · P · {F039} · [原Q24](../../plans/m04-geometry/queue-001.md#L34) · [组账](methods-q24.md)
+  - [ ] 一类 10 条已文本对账。
+  - [ ] [适配、转发与冲刷](methods-q24.md#q24-closeout) 已静态交付；Q24-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q25 · S · {F040,F041} · [原Q25](../../plans/m04-geometry/queue-001.md)
-  - [ ] PCH/include/宏及执行定义分类，完整签名/条件展开去重并拆1–5方法有限批。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/配置适用性处置及映射排查，不假定零方法。
+- [ ] M04-S2-Q25 · S · {F040,F041} · [原Q25](../../plans/m04-geometry/queue-001.md#L35) · [支持账](support-q25.md)
+  - [ ] 两文件全文零本地定义；PCH 输入及包含顺序已对账。
+  - [ ] [PCH 文本合同](support-q25.md#q25-closeout) 已交付；Q25-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q26 · T · {F042,F044} · [原Q26](../../plans/m04-geometry/queue-001.md)
-  - [ ] scanner实现/头完整签名/定义行/条件展开去重，按链/事件/相交合同拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，F043仅引用Q27。
+- [ ] M04-S2-Q26 · T · {F042,F044} · [原Q26](../../plans/m04-geometry/queue-001.md#L36) · [职责账](methods-q26.md)
+  - [ ] B01–B18 共 258 条已文本对账；派生消费及实际配置待证。
+  - [ ] [B01](methods-q26.md#q26-workspace)、[B02](methods-q26.md#q26-input-finish)、[B03](methods-q26.md#q26-events)、[B04](methods-q26.md#q26-chain-build)、[B05](methods-q26.md#q26-chain-state)、[B06](methods-q26.md#q26-active-list)、[B07](methods-q26.md#q26-junction)、[B08](methods-q26.md#q26-junction-access)、[B09](methods-q26.md#q26-chain-cursor)、[B10](methods-q26.md#q26-chain-split)、[B11](methods-q26.md#q26-neighbor-split)、[B12](methods-q26.md#q26-chain-classify)、[B13](methods-q26.md#q26-chain-access)、[B14](methods-q26.md#q26-vertex-model)、[B15](methods-q26.md#q26-vertex-predicates)、[B16](methods-q26.md#q26-pools-heaps)、[B17](methods-q26.md#q26-intersection-records)、[B18](methods-q26.md#q26-closeout) 已交付，待证保留，F043 独归 Q27。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q27 · S · {F043} · [原Q27](../../plans/m04-geometry/queue-001.md)
-  - [ ] 扫描算法说明来源/内容分类，核执行内容；若有方法则完整签名/条件展开去重并拆有限批。
-  - [ ] PendingExpansion：有限逐方法审查或零方法证据；扫描不变量/实现关联/适用性处置，不可解析保留NeedsEvidence。
+- [ ] M04-S2-Q27 · S · {F043} · [原Q27](../../plans/m04-geometry/queue-001.md#L37) · [支持账](support-q27.md)
+  - [ ] 文件与可辨认片段已登记；全文、图示及嵌入内容待证，不认定零方法。
+  - [ ] [扫描线索与实现引用](support-q27.md#q27-closeout) 已交付；Q27-NE01 保留。
   - [ ] 支持/方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q28 · P · {F045,F046} · [原Q28](../../plans/m04-geometry/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
+- [ ] M04-S2-Q28 · P · {F045,F046} · [原Q28](../../plans/m04-geometry/queue-001.md#L38) · [职责账](methods-q28.md)
+  - [ ] 两类共 71 条已文本对账；实际配置及消费待证。
+  - [ ] [B01](methods-q28.md#q28-shape-lifetime)、[B02](methods-q28.md#q28-construction)、[B03 与组末](methods-q28.md#q28-closeout) 已静态交付；Q28-NE01–03 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q29 · P · {F047,F048} · [原Q29](../../plans/m04-geometry/queue-001.md)
-  - [ ] 基类全部签名/定义行/条件展开去重，再按合同拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；禁止整类勾选，支持处置及映射缺口排查。
+- [ ] M04-S2-Q29 · P · {F047,F048} · [原Q29](../../plans/m04-geometry/queue-001.md#L39) · [职责账](methods-q29.md)
+  - [ ] B01–B20 共 33 条已文本对账；实际配置和消费待证。
+  - [ ] [边界返回约定](methods-q29.md#q29-bound-status) 已登记；[容差与变换](methods-q29.md#q29-tolerance) 已登记；[分派](methods-q29.md#q29-widen-dispatch) 已登记；[命中及面积](methods-q29.md#q29-hit) 已登记；[几何操作](methods-q29.md#q29-operations) 已登记；[输出与组末](methods-q29.md#q29-closeout) 已交付；Q29-NE01–07 保留，正式门未勾。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q30 · P · {F049} · [原Q30](../../plans/m04-geometry/queue-001.md)
-  - [ ] builder/sink完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，不假定零方法。
+- [ ] M04-S2-Q30 · P · {F049} · [原Q30](../../plans/m04-geometry/queue-001.md#L40) · [支持账](support-q30.md)
+  - [ ] 六条纯虚声明、一个别名，已证零本地体。
+  - [ ] [builder/sink 接合](support-q30.md#q30-closeout) 已文本交付；Q30-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q31 · P · {F050} · [原Q31](../../plans/m04-geometry/queue-001.md)
-  - [ ] 数据接口/枚举/内联完整签名/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；布局/所有权支持处置及映射排查，不假定零方法。
+- [ ] M04-S2-Q31 · P · {F050} · [原Q31](../../plans/m04-geometry/queue-001.md#L41) · [组账](methods-q31.md)
+  - [ ] 本地两构析、24 条纯虚声明及别名已分列。
+  - [ ] [枚举与借用](methods-q31.md#q31-closeout) 已静态交付；Q31-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q32 · C · {F051} · [原Q32](../../plans/m04-geometry/queue-001.md)
-  - [ ] 形状适配/展平完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，不假定零方法。
+- [ ] M04-S2-Q32 · C · {F051} · [原Q32](../../plans/m04-geometry/queue-001.md#L42) · [组账](methods-q32.md)
+  - [ ] 一类 11 条本地体已对账。
+  - [ ] [状态、展平及回调](methods-q32.md#q32-closeout) 已静态交付；Q32-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q33 · S · {F052} · [原Q33](../../plans/m04-geometry/queue-001.md)
-  - [ ] 源项/相对路径/配置执行内容分类，若有方法则完整签名/条件展开去重并拆1–5方法有限批。
-  - [ ] PendingExpansion：有限逐方法审查或零方法证据；配置差异/producer/consumer适用性处置，不运行；映射排查。
+- [ ] M04-S2-Q33 · S · {F052} · [原Q33](../../plans/m04-geometry/queue-001.md#L43) · [支持账](support-q33.md)
+  - [ ] 22 个源项及零本地定义已文本对账。
+  - [ ] [相对路径与声明配置](support-q33.md#q33-closeout) 已交付；实际求值/产物待证。
   - [ ] 支持/方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q34 · T · {F053,F054} · [原Q34](../../plans/m04-geometry/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
+- [ ] M04-S2-Q34 · T · {F053,F054} · [原Q34](../../plans/m04-geometry/queue-001.md#L44) · [组账](methods-q34.md)
+  - [ ] 一类 15 条已文本对账，Q03 派生体不复计。
+  - [ ] [状态、交点及输出](methods-q34.md#q34-closeout) 已交付；Q34-NE01 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q35 · W · {F055,F056} · [原Q35](../../plans/m04-geometry/queue-001.md)
-  - [ ] widener/sink全部签名/定义行/条件展开去重，按端帽/连接/虚线合同拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；禁止整类勾选，支持处置及映射缺口排查。
+- [ ] M04-S2-Q35 · W · {F055,F056} · [原Q35](../../plans/m04-geometry/queue-001.md#L45) · [职责账](methods-q35.md)
+  - [ ] B01–B87 共 201 条已文本对账；实际配置及调用兼容性待证。
+  - [ ] [接口及入口](methods-q35.md#q35-sink-interface) 及[遍历](methods-q35.md#q35-widener-traversal) 已登记，Q35-NE01–14 保留，见[段、矩阵与组末](methods-q35.md#q35-closeout)，另见[虚线逐片输出](methods-q35.md#q35-dasher-output)，另见[虚线相位](methods-q35.md#q35-dash-sequence)，另见[虚线缓冲](methods-q35.md#q35-dash-buffer)，另见[普通笔连接](methods-q35.md#q35-simple-joins)，已登记[普通笔与端帽](methods-q35.md#q35-simple-stroke)，另见[笔接口与偏移](methods-q35.md#q35-pen-state)，已登记[命中 sink](methods-q35.md#q35-hit-sink)，另有[边界 sink](methods-q35.md#q35-bounds-sink)，已登记[形状输出](methods-q35.md#q35-shape-sink)，另见[视域与标记](methods-q35.md#q35-widener-aux)。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q36 · T · {F057,F058} · [原Q36](../../plans/m04-geometry/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
+- [ ] M04-S2-Q36 · T · {F057,F058} · [原Q36](../../plans/m04-geometry/queue-001.md#L46) · [职责账](methods-q36.md)
+  - [ ] B01–B15 共 39 条／3 类已文本对账；实际配置待证。
+  - [ ] [组末](methods-q36.md#q36-closeout)已静态交付；Q36-NE01–02 保留。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M04-S2-Q37 · N · {F059,F060} · [原Q37](../../plans/m04-geometry/queue-001.md)
-  - [ ] 支持/数值/变换定义分类，完整签名/条件展开去重并拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查，M11仅引用不转owner。
+- [ ] M04-S2-Q37 · N · {F059,F060} · [原Q37](../../plans/m04-geometry/queue-001.md#L47) · [职责账](methods-q37.md)
+  - [ ] B01–B26 共 78 条／5 类已文本对账；实际配置待证。
+  - [ ] [B27 支持及局部对账](methods-q37.md#q37-closeout)已静态交付；Q37-NE01–03 保留，M11 仅引用不转 owner。
   - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
 
 本页尾页17组/26文件，9对+8单（Q22/Q23/Q24/Q27/Q30/Q31/Q32/Q33）；为保持原queue顺序不补造组。两页37组/60文件，Q26={F042,F044}、Q27={F043}互斥。x86/x64/托管NotRun，Stage3=GlobalLocked。

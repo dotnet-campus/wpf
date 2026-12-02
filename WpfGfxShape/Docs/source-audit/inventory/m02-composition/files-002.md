@@ -6,35 +6,35 @@
 
 | fileId | 原始物理路径（S+） | 分类 | 用途/纳入依据 | 唯一组 |
 |---|---|---|---|---|
-| M02-F046 | partition.cpp | NE | 分区待核 | Q26 |
-| M02-F047 | partition.h | NE | 声明/内联待核 | Q26 |
-| M02-F048 | partitionmanager.cpp | NE | 分区管理待核 | Q27 |
-| M02-F049 | partitionmanager.h | NE | 声明/内联待核 | Q27 |
+| M02-F046 | partition.cpp | NE | 状态位写入及条件日志已枚举 | [Q26](../../checklists/m02-composition/methods-q26.md) |
+| M02-F047 | partition.h | NE | 构析、查询及支持片已枚举 | [Q26](../../checklists/m02-composition/methods-q26.md) |
+| M02-F048 | partitionmanager.cpp | NE | 类外定义及条件体已枚举 | [Q27](../../checklists/m02-composition/methods-q27.md) |
+| M02-F049 | partitionmanager.h | NE | 内联、分配实例及支持已枚举 | [Q27](../../checklists/m02-composition/methods-q27.md) |
 | M02-F050 | partitionthread.cpp | NE | 分区线程待核 | Q28 |
 | M02-F051 | partitionthread.h | NE | 声明/内联待核 | Q28 |
-| M02-F052 | precomp.cpp | NE | 预编译支持，仍核本地定义 | Q29 |
-| M02-F053 | precomp.hpp | NE | 聚合依赖支持，宏/内联待核 | Q29 |
-| M02-F054 | precompctx.cpp | NE | 预处理上下文待核 | Q30 |
-| M02-F055 | precompctx.h | NE | 声明/内联待核 | Q30 |
-| M02-F056 | Prerender3DContext.cpp | NE | 3D预渲染待核 | Q31 |
-| M02-F057 | Prerender3DContext.h | NE | 声明/内联待核 | Q31 |
-| M02-F058 | printtarget.cpp | NE | 打印目标待核 | Q32 |
-| M02-F059 | printtarget.h | NE | 声明/内联待核 | Q32 |
-| M02-F060 | render3dcontext.cpp | NE | 3D渲染待核 | Q33 |
-| M02-F061 | Render3DContext.h | NE | 声明/内联待核 | Q33 |
-| M02-F062 | RenderDataBounder.cpp | NE | 绘制边界待核 | Q34 |
-| M02-F063 | RenderDataBounder.h | NE | 声明/内联待核 | Q34 |
-| M02-F064 | rendertarget.cpp | NE | 目标基类待核 | Q35 |
-| M02-F065 | RenderTarget.h | NE | 声明/内联待核 | Q35 |
+| M02-F052 | precomp.cpp | NE | PCH 生产单元，零本地定义 | [Q29](../../checklists/m02-composition/methods-q29.md#q29-s01) |
+| M02-F053 | precomp.hpp | NE | 聚合依赖与对象宏，零本地定义 | [Q29](../../checklists/m02-composition/methods-q29.md#q29-s02) |
+| M02-F054 | precompctx.cpp | NE | 类外定义及条件诊断已枚举 | [Q30](../../checklists/m02-composition/methods-q30.md) |
+| M02-F055 | precompctx.h | NE | 内联、分配实例及支持已枚举 | [Q30](../../checklists/m02-composition/methods-q30.md) |
+| M02-F056 | Prerender3DContext.cpp | NE | 类外定义和遍历支持已枚举 | [Q31](../../checklists/m02-composition/methods-q31.md) |
+| M02-F057 | Prerender3DContext.h | NE | 内联、清零堆及布局已枚举 | [Q31](../../checklists/m02-composition/methods-q31.md) |
+| M02-F058 | printtarget.cpp | NE | 类外定义及绘制分派已枚举 | [Q32](../../checklists/m02-composition/methods-q32.md) |
+| M02-F059 | printtarget.h | NE | 内联、清零堆及布局已枚举 | [Q32](../../checklists/m02-composition/methods-q32.md) |
+| M02-F060 | render3dcontext.cpp | NE | 类外定义和条件清理已枚举 | [Q33](../../checklists/m02-composition/methods-q33.md) |
+| M02-F061 | Render3DContext.h | NE | 内联、清零堆及布局已枚举 | [Q33](../../checklists/m02-composition/methods-q33.md) |
+| M02-F062 | RenderDataBounder.cpp | NE | 类外定义及边界分派已静态对账 | [Q34](../../checklists/m02-composition/methods-q34.md) |
+| M02-F063 | RenderDataBounder.h | NE | 分配实例及布局支持已静态对账 | [Q34](../../checklists/m02-composition/methods-q34.md) |
+| M02-F064 | rendertarget.cpp | NE | 类外定义及分派已静态对账 | [Q35](../../checklists/m02-composition/methods-q35.md) |
+| M02-F065 | RenderTarget.h | NE | 内联、堆实例及支持已静态对账 | [Q35](../../checklists/m02-composition/methods-q35.md) |
 | M02-F066 | rendertargetmanager.cpp | NE | 目标管理待核 | Q36 |
 | M02-F067 | rendertargetmanager.h | NE | 声明/内联待核 | Q36 |
 | M02-F068 | resslave.cpp | NE | 资源从端待核 | Q37 |
 | M02-F069 | resslave.h | NE | 声明/内联待核 | Q37 |
-| M02-F070 | rsapi.cpp | NE | 资源API待核 | Q38 |
-| M02-F071 | rsapi.h | NE | 声明/内联待核 | Q38 |
-| M02-F072 | samethreadcomposition.cpp | NE | 同线程合成待核 | Q39 |
-| M02-F073 | samethreadcomposition.h | NE | 声明/内联待核 | Q39 |
-| M02-F074 | schedule-manifest.xml | D | 已读1–30：旧ETW事件描述，数据支持 | Q40 |
+| M02-F070 | rsapi.cpp | NE | 三个自由函数及支持已静态对账 | [Q38](../../checklists/m02-composition/methods-q38.md) |
+| M02-F071 | rsapi.h | NE | 零本地定义，声明支持已对账 | [Q38](../../checklists/m02-composition/methods-q38.md) |
+| M02-F072 | samethreadcomposition.cpp | NE | 类外定义及条件日志已枚举 | [Q39](../../checklists/m02-composition/methods-q39.md) |
+| M02-F073 | samethreadcomposition.h | NE | 清零堆实例及配对声明已枚举 | [Q39](../../checklists/m02-composition/methods-q39.md) |
+| M02-F074 | schedule-manifest.xml | D | 已读1–350：旧 ETW 数据，零定义，支持已静态对账 | [Q40](../../checklists/m02-composition/methods-q40.md) |
 | M02-F075 | schedulemanager.cpp | NE | 调度待核 | Q41 |
 | M02-F076 | schedulemanager.h | NE | 声明/内联待核 | Q41 |
 | M02-F077 | serverchannel.cpp | NE | 服务端通道待核 | Q42 |
@@ -51,7 +51,7 @@
 | M02-F088 | VisualCacheSet.cpp | NE | 缓存集合待核 | Q49 |
 | M02-F089 | VisualCacheSet.h | NE | 声明/内联待核 | Q49 |
 | M02-F090 | vt_api.cpp | NE | 视觉目标API待核 | Q50 |
-| M02-F091 | ZOrderedRect.h | NE | 排序矩形支持，模板/内联待核 | Q51 |
+| M02-F091 | ZOrderedRect.h | NE | 两个内联构造及声明/配置支持；[阶段二签名与证据](../../checklists/m02-composition/methods-q51.md) | Q51 |
 
 ## 文件分母对账
 

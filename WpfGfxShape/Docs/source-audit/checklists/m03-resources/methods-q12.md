@@ -1,0 +1,87 @@
+# M03/B/Q12 画刷实现器签名及支持账
+
+[任务](checklist-001.md#q12-expansion) · [物理](../../inventory/m03-resources/files-001.md#L33) · [队列](../../plans/m03-resources/queue-001.md#L22) · [索引与分支](q12-expansion-index.md) · [组账](../../reviews/m03-resources/q12-brush-realizer.md)。C、R、I 分别为 `CBrushRealizer`、`CBrushResourceRealizer`、`CImmediateBrushRealizer`。键按物理文件归属，F022 的 M035 未分配（不是遗漏定义）；同签名的互斥分支归一键。除特别标注外，不以局部诊断分支增减定义。采用限定定义索引、F023 声明和结构/分支命中核验，不宣称逐行读完 F022。
+
+- [x] <a id="q12-b01"></a>B01 · F022:M008 `C::CBrushRealizer()` · 269–277，F023:45。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b01)
+- [x] B01 · F022:M015 `R::CBrushResourceRealizer(__inout_ecount(1) CMilBrushDuce* pBrushResource)` · 522–528，F023:148–150。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b01)
+- [x] B01 · F022:M023 `I::CImmediateBrushRealizer()` · 806–811，F023:209。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b01)
+- [x] <a id="q12-b02"></a>B02 · F022:M009 `C::~CBrushRealizer()` · 289–292，F023:46 virtual；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b02)
+- [x] <a id="q12-b03"></a>B03 · F022:M016 `R::~CBrushResourceRealizer()` · 539–542，F023:151 virtual；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b03)
+- [x] <a id="q12-b04"></a>B04 · F022:M024 `I::~CImmediateBrushRealizer()` · 823–826，F023:210；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b04)
+- [x] <a id="q12-b05"></a>B05 · F022:M003 `HRESULT C::CreateResourceRealizer(__inout_ecount(1) CMilBrushDuce* pBrushResource, __deref_out_ecount(1) CBrushRealizer** ppBrushRealizer)` · 97–122，F023:49–52 static；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b05)
+- [x] <a id="q12-b06"></a>B06 · F022:M004 `HRESULT C::CreateImmediateRealizer(__in_ecount(1) CMILBrush* pMILBrush, __in_ecount_opt(1) IMILEffectList* pIEffect, bool fSkipMetaFixups, __deref_out_ecount(1) CBrushRealizer** ppBrushRealizer)` · 135–163，F023:54–59 static；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b06)
+- [x] <a id="q12-b07"></a>B07 · F022:M005 `HRESULT C::CreateImmediateRealizer(__in_ecount(1) const MilColorF* pColor, __deref_out_ecount(1) CBrushRealizer** ppBrushRealizer)` · 177–199，F023:61–64 static；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b07)
+- [x] <a id="q12-b08"></a>B08 · F022:M006 `HRESULT C::CreateNullBrush(__deref_out_ecount(1) CBrushRealizer** ppBrushRealizer)` · 212–231，F023:66–68 static；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b08)
+- [x] <a id="q12-b09"></a>B09 · F023:M001 `virtual __out_ecount_opt(1) const CMILBrush* C::GetRealizedBrushNoRef() const` · 101。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b09)
+- [x] B09 · F023:M014 `HRESULT I::GetRealizedEffectsNoRef(__deref_out_ecount_opt(1) IMILEffectList** ppIEffectList) override` · 240–246。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b09)
+- [x] <a id="q12-b10"></a>B10 · F022:M011 `__out_ecount_opt(1) CMILBrush* C::GetRealizedBrushNoRef(bool fConvertNULLToTransparent)` · 368–383，F023:89–92 virtual。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b10)
+- [x] B10 · F022:M007 `float C::GetOpacityFromRealizedBrush()` · 244–258，F023:97。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b10)
+- [x] <a id="q12-b11"></a>B11 · F022:M018 `bool R::RealizedBrushMayNeedNonPow2Tiling(__in_ecount(1) const BrushContext* pBrushContext) const` · 656–663，F023:153–155 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b11)
+- [x] B11 · F022:M019 `bool R::RealizedBrushWillHaveSourceClip() const` · 676–679，F023:156 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b11)
+- [x] B11 · F022:M020 `bool R::RealizedBrushSourceClipMayBeEntireSource(__in_ecount_opt(1) const BrushContext* pBrushContext) const` · 695–710，F023:157–159 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b11)
+- [x] <a id="q12-b12"></a>B12 · F022:M027 `bool I::RealizedBrushMayNeedNonPow2Tiling(__in_ecount(1) const BrushContext* pBrushContext) const` · 888–903，F023:222–224 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b12)
+- [x] B12 · F022:M028 `bool I::RealizedBrushWillHaveSourceClip() const` · 916–933，F023:225 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b12)
+- [x] B12 · F022:M029 `bool I::RealizedBrushSourceClipMayBeEntireSource(__in_ecount_opt(1) const BrushContext* pBrushContext) const` · 949–961，F023:226–228 override。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b12)
+- [x] <a id="q12-b13"></a>B13 · F022:M001 `void DbgAssertEffectWellKnown(__in_ecount_opt(1) IMILEffectList* pEffect)` · DBG 1202–1249（29 声明），非 DBG 31 无名参数空体；同键，独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b13)
+- [x] <a id="q12-b14"></a>B14 · F022:M002 `HRESULT GetAlphaScaleFromEffect(__in_ecount_opt(1) const IMILEffectList* pEffect, __out_ecount(1) float* pflAlphaScale)` · 45–85，DBG 67–73；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b14)
+- [x] <a id="q12-b15"></a>B15 · F022:M010 `void C::SetRealizedBrush(__inout_ecount_opt(1) CMILBrush* pRealizedBrush, bool fSkipMetaFixups)` · 308–355，F023:103–106；DBG 320–325、341–346；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b15)
+- [x] <a id="q12-b16"></a>B16 · F022:M012 `void C::FreeRealizationResources()` · 396–408，F023:87 virtual；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b16)
+- [x] <a id="q12-b17"></a>B17 · F022:M013 `void C::RestoreMetaIntermediates()` · 423–426，F023:85 virtual；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b17)
+- [x] <a id="q12-b18"></a>B18 · F022:M014 `HRESULT C::ReplaceBrushMetaIntermedateWithInternalIntermediate(IMILResourceCache::ValidIndex uOptimalRealizationCacheIndex, DisplayId realizationDestination)` · 450–483，F023:108–111；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b18)
+- [x] <a id="q12-b19"></a>B19 · F022:M036 `void C::PutBackBrushMetaIntermediate()` · 497–511，F023:115；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b19)
+- [x] <a id="q12-b20"></a>B20 · F022:M017 `HRESULT R::EnsureRealization(UINT uAdapterIndex, DisplayId realizationDestination, __inout_ecount_opt(1) BrushContext* pBrushContext, __in_ecount(1) const CContextState* pContextState, __inout_ecount(1) CIntermediateRTCreator* pIRenderTargetCreator)` · 560–643，F023:161–167 override；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b20)
+- [x] <a id="q12-b21"></a>B21 · F022:M021 `void R::FreeRealizationResources()` · 722–727，F023:170 override；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b21)
+- [x] <a id="q12-b22"></a>B22 · F022:M022 `HRESULT R::GetRealizedEffectsNoRef(__deref_out_ecount_opt(1) IMILEffectList** ppIEffectList)` · 739–795，F023:172–174 override；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b22)
+- [x] <a id="q12-b23"></a>B23 · F022:M025 `void I::SetMILBrush(__inout_ecount(1) CMILBrush* pMILBrush, __inout_ecount_opt(1) IMILEffectList* pIEffectList, bool fSkipMetaFixups)` · 838–849，F023:212–216；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b23)
+- [x] <a id="q12-b24"></a>B24 · F022:M026 `void I::SetSolidColorBrush(__in_ecount(1) const MilColorF* pColor)` · 862–874，F023:218–220；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b24)
+- [x] <a id="q12-b25"></a>B25 · F022:M030 `HRESULT I::EnsureRealization(UINT uAdapterIndex, DisplayId realizationDestination, __inout_ecount_opt(1) BrushContext* pBrushContext, __in_ecount(1) const CContextState* pContextState, __inout_ecount(1) CIntermediateRTCreator* pIRenderTargetCreator)` · 978–1012，F023:230–236 override；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b25)
+- [x] <a id="q12-b26"></a>B26 · F022:M031 `void I::RestoreMetaIntermediates()` · 1024–1030，F023:238 override；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b26)
+- [x] <a id="q12-b27"></a>B27 · F022:M032 `void I::SetEffect(__inout_ecount_opt(1) IMILEffectList* pIEffectList, bool fSkipMetaFixups)` · 1046–1106，F023:250–253；DBG 1059–1064、1090–1095；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b27)
+- [x] <a id="q12-b28"></a>B28 · F022:M033 `HRESULT I::ReplaceEffectMetaIntermedateWithInternalIntermediate(IMILResourceCache::ValidIndex uOptimalRealizationCacheIndex, DisplayId realizationDestination)` · 1129–1159，F023:255–258；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b28)
+- [x] <a id="q12-b29"></a>B29 · F022:M034 `void I::PutBackEffectMetaIntermediate()` · 1174–1187，F023:260；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b29)
+- [x] <a id="q12-b30"></a>B30 · F023:M002 `__allocator inline __bcount(cb) void* __cdecl R::operator new(size_t cb)` · 176 → `MemUtils.h:222`。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b30)
+- [x] B30 · F023:M003 `__allocator inline __bcount(cb) void* __cdecl R::operator new[](size_t cb)` · 176 → 宏:223。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b30)
+- [x] B30 · F023:M008 `__allocator inline __bcount(cb) void* __cdecl I::operator new(size_t cb)` · 207 → 宏:222。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b30)
+- [x] B30 · F023:M009 `__allocator inline __bcount(cb) void* __cdecl I::operator new[](size_t cb)` · 207 → 宏:223。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b30)
+- [x] <a id="q12-b31"></a>B31 · F023:M004 `inline void __cdecl R::operator delete(void* pv)` · 176 → 宏:224。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b31)
+- [x] B31 · F023:M005 `inline void __cdecl R::operator delete[](void* pv)` · 176 → 宏:225。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b31)
+- [x] B31 · F023:M010 `inline void __cdecl I::operator delete(void* pv)` · 207 → 宏:224。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b31)
+- [x] B31 · F023:M011 `inline void __cdecl I::operator delete[](void* pv)` · 207 → 宏:225。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b31)
+- [x] <a id="q12-b32"></a>B32 · F023:M006 `inline __bcount(cb) void* __cdecl R::operator new(size_t cb, __bcount(cb) void* pv)` · 176 → 宏:226；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b32)
+- [x] <a id="q12-b33"></a>B33 · F023:M007 `inline void __cdecl R::operator delete(void* pv, void*)` · 176 → 宏:227；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b33)
+- [x] <a id="q12-b34"></a>B34 · F023:M012 `inline __bcount(cb) void* __cdecl I::operator new(size_t cb, __bcount(cb) void* pv)` · 207 → 宏:226；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b34)
+- [x] <a id="q12-b35"></a>B35 · F023:M013 `inline void __cdecl I::operator delete(void* pv, void*)` · 207 → 宏:227；独占。[证据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b35)
+
+- [x] <a id="q12-s01"></a>S01 · F022:1–1254 非定义范围：[支持与物理分片证据](../../reviews/m03-resources/q12-coverage.md#q12-s01)。
+- [x] <a id="q12-s02"></a>[证据](../../reviews/m03-resources/q12-coverage.md#q12-s02) · S02 · F023:1–100,102–175,177–206,208–239,247–270：声明、纯虚、成员及包含，配对定义不重计。176、207 按调用点展开 ALLOC，源宏不迁入。候选 `Direct3D9ImmediateBrushRealizer` 不入原分母。
+
+<a id="q12-open-evidence"></a>
+
+- [ ] B01 构造、发布与借用期限；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b01)。
+- [ ] B02 当前实现持有引用及实际恢复时序；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b02)。
+- [ ] B03 列表与反向借用；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b03)。
+- [ ] B04 效果释放及 meta 恢复次序；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b04)。
+- [ ] B05 工厂发布、OOM 与借用；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b05)。
+- [ ] B06 即时发布及 skip 路径；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b06)。
+- [ ] B07 纯色发布与实际绘制；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b07)。
+- [ ] B08 空实现工厂、OOM 与缓存消费；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b08)。
+- [ ] B09 借用与虚调用 ABI；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b09)。
+- [ ] B10 空画刷回退、位图不透明度与寿命；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b10)。
+- [ ] B11 派生转发及裁剪前置；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b11)。
+- [ ] B12 即时裁剪前置及释放态；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b12)。
+- [ ] B13 DBG 有效分支与诊断；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b13)。
+- [ ] B14 失败输出和实际调用；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b14)。
+- [ ] B15 QI、skip 与引用；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b15)。
+- [ ] B16 先恢复后释放与虚分派；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b16)。
+- [ ] B17 刷/效果槽和虚分派；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b17)。
+- [ ] B18 设备选择及纹理移交；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b18)。
+- [ ] B19 还原及引用余额；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b19)。
+- [ ] B20 上下文生产与失败参考计数；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b20)。
+- [ ] B21 清理顺序及实际借用期限；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b21)。
+- [ ] B22 效果借用、失败与重建；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b22)。
+- [ ] B23 即时前置、skip 及持有；[判据](../../reviews/m03-resources/q12-brush-realizer.md#q12-b23)。
+- [ ] B24–B29 设置/恢复前提、失败后的状态与实际引用；[B24–B29](../../reviews/m03-resources/q12-brush-realizer.md#q12-b24)。
+- [ ] B30–B35 实际 allocator 重载、数组 ABI、异常配置及堆归属；[B30–B35](../../reviews/m03-resources/q12-brush-realizer.md#q12-b30)。
+- [ ] S02 有效包含、布局及持有边界；[判据](../../reviews/m03-resources/q12-coverage.md#q12-s02)。
+- [ ] S01 实际 PCH、计量与诊断配置；[判据](../../reviews/m03-resources/q12-coverage.md#q12-s01)。
+- [x] <a id="q12-reconciliation"></a>[组末局部对账](../../reviews/m03-resources/q12-coverage.md#q12-reconciliation)（不替代正式验收）。

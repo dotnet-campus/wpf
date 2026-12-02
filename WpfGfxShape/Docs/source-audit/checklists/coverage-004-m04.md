@@ -2,6 +2,16 @@
 
 [总索引](index.md) · [规则](rules.md)
 
+<a id="m04-stage2-q01-next"></a>
+
+## Q01 类优先展开：历史首批准备
+
+当前交付与待证回连 [Q01 紧凑组账](m04-geometry/methods-q01.md)和[权威类进度](m04-geometry/class-progress.md)；调度只见[唯一动态索引](../reviews/m01-av/index.md#stage2-evidence-blocker)。下文未读源码、零新增为文档对账时的历史快照。
+
+仅准备 [M04-S2-Q01](m04-geometry/checklist-001.md#L6)：[原队列 Q01](../plans/m04-geometry/queue-001.md#L11) ↔ [清册](../inventory/m04-geometry/files-001.md#L12)，域 C、F001 `AnimationPath.cpp` 与 F002 `AnimationPath.h`；沿路径状态 → 长度 → 位置/切向。Q14/Q07 仅前置合同，不扩大审查归属。本次直接核对这三项文档与 [C1 候选入口](../plans/m04-geometry/mapping.md#L9)，未读源码，不登记方法签名或数量。
+
+**首个可执行批**：先限 F001/F002 枚举定义、头内体、配对声明及条件；锁定路径状态所属首个执行类与物理键，再领取该类中路径状态首片（1–5 个已定位方法；复杂者独占），长度、位置/切向留后续。分列支持及调用方，不由文件名预造类型、签名或键；`Core/SoftwareAnimationPath.cs` 只作为 C1 反向定位入口，不推定等价。证据输出为签名/定义行及既有组任务回链、实际核读粒度与待证；本次未执行该批，仍 PendingExpansion / NotReviewed，正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
 ## 范围与读取证据
 
 仅文档核对，未子委派、未使用终端/脚本、未运行/构建/测试、未读取或修改源码。实际读取[模块索引](m04-geometry/index.md)1–31行、[清单001](m04-geometry/checklist-001.md)1–87行、[清单002](m04-geometry/checklist-002.md)1–75行、[原queue](../plans/m04-geometry/queue-001.md)1–53行及[inventory](../inventory/m04-geometry/files-001.md)1–76行；清单工具截断部分分别补读65–87、62–75行，未以总数替代逐行核对。另读rules。

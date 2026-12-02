@@ -1,91 +1,73 @@
 # M03 组任务002：Q22–Q42
 
 [模块/验收门](index.md) · [规则](../rules.md) · [前页](checklist-001.md) · [后页](checklist-003.md)
-fileId前缀M03-，集合逐行转录各链接queue；跨queue分页不改变组归属。全组PendingExpansion / NotReviewed；完整展开及支持/映射义务见模块和rules，不预造空review。
+fileId前缀M03-，集合逐行转录各链接queue；跨queue分页不改变组归属。未展开组为 PendingExpansion / NotReviewed；完整展开及支持/映射义务见模块和rules，不预造空review。
 
-- [ ] M03-S2-Q22 · D · {F041,F042} · [原Q22](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q23 · D · {F043,F044} · [原Q23](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q24 · I · {F045,F046} · [原Q24](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q25 · V · {F047} · [原Q25](../../plans/m03-resources/queue-001.md)
-  - [ ] 基类声明/本地内联分类，完整签名/定义行/条件展开去重并拆1–5方法有限批。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；不预判零方法，支持证据/处置及映射排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q26 · B · {F048,F049} · [原Q26](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q27 · V · {F050,F051} · [原Q27](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q28 · I · {F052,F053} · [原Q28](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q29 · E · {F054,F055} · [原Q29](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q30 · E · {F056,F057} · [原Q30](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q31 · G · {F058,F059} · [原Q31](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q32 · D · {F060,F061} · [原Q32](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q33 · S · {F062,F063} · [原Q33](../../plans/m03-resources/queue-001.md)
-  - [ ] 追踪/事件/配置及宏执行定义分类，完整签名/条件展开去重并拆1–5方法有限批。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q34 · G · {F064,F065} · [原Q34](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q35 · D · {F066,F067} · [原Q35](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q36 · V · {F068,F069} · [原Q36](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q37 · G · {F070,F071} · [原Q37](../../plans/m03-resources/queue-001.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q38 · D · {F072,F073} · [原Q38](../../plans/m03-resources/queue-002.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q39 · V · {F074,F075} · [原Q39](../../plans/m03-resources/queue-002.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q40 · G · {F076,F077} · [原Q40](../../plans/m03-resources/queue-002.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q41 · I · {F078,F079} · [原Q41](../../plans/m03-resources/queue-002.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
-- [ ] M03-S2-Q42 · B · {F080,F081} · [原Q42](../../plans/m03-resources/queue-002.md)
-  - [ ] 完整签名/定义行/条件展开去重，拆1–5方法有限批，复杂独占。
-  - [ ] PendingExpansion：独立方法框后有限逐方法只读审查；支持证据/处置及映射缺口排查。
-  - [ ] 方法/review/问题待证及父状态文档同步并实际回读。
+- [ ] <a id="q22-expansion"></a>M03-S2-Q22 · D · {F041,F042} · [原Q22](../../plans/m03-resources/queue-001.md#L32)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q22-diffuse-material.md)：12 定义、2 支持片；生成更新与通知成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q23-expansion"></a>M03-S2-Q23 · D · {F043,F044} · [原Q23](../../plans/m03-resources/queue-001.md#L33)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q23-directional-light.md)：13 定义、2 支持片；四个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q24-expansion"></a>M03-S2-Q24 · I · {F045,F046} · [原Q24](../../plans/m03-resources/queue-001.md#L34)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q24-double-buffered-bitmap.md)：18 定义、2 支持片，无待回挂生成定义。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q25-expansion"></a>M03-S2-Q25 · V · {F047} · [原Q25](../../plans/m03-resources/queue-001.md#L35)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q25-drawing.md)：2 内联、1 支持片；纯虚 Draw 是声明。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q26-expansion"></a>M03-S2-Q26 · B · {F048,F049} · [原Q26](../../plans/m03-resources/queue-001.md#L36)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q26-drawing-brush.md)：18 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q27-expansion"></a>M03-S2-Q27 · V · {F050,F051} · [原Q27](../../plans/m03-resources/queue-001.md#L37)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q27-drawing-group.md)：11 定义、2 支持片；四个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证（含求界限失败清理与遍历）。
+- [ ] <a id="q28-expansion"></a>M03-S2-Q28 · I · {F052,F053} · [原Q28](../../plans/m03-resources/queue-001.md#L38)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q28-drawing-image.md)：13 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q29-expansion"></a>M03-S2-Q29 · E · {F054,F055} · [原Q29](../../plans/m03-resources/queue-001.md#L39)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q29-drop-shadow-effect.md)：28 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证（含奇异变换、软件分配失败清理）。
+- [ ] <a id="q30-expansion"></a>M03-S2-Q30 · E · {F056,F057} · [原Q30](../../plans/m03-resources/queue-001.md#L40)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q30-effect.md)：18 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射及组验收待证（含三条 cache 声明的目标可见性）。
+- [ ] <a id="q31-expansion"></a>M03-S2-Q31 · G · {F058,F059} · [原Q31](../../plans/m03-resources/queue-001.md#L41)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q31-ellipse-geometry.md)：10 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q32-expansion"></a>M03-S2-Q32 · D · {F060,F061} · [原Q32](../../plans/m03-resources/queue-001.md#L42)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q32-emissive-material.md)：12 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q33-expansion"></a>M03-S2-Q33 · S · {F062,F063} · [原Q33](../../plans/m03-resources/queue-001.md#L43)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q33-etw-resource.md)：12 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射及组验收待证（含 provider 绑定及 flush）。
+- [ ] <a id="q34-expansion"></a>M03-S2-Q34 · G · {F064,F065} · [原Q34](../../plans/m03-resources/queue-001.md#L44)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q34-geometry.md)：14 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q35-expansion"></a>M03-S2-Q35 · D · {F066,F067} · [原Q35](../../plans/m03-resources/queue-001.md#L45)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q35-geometry3d.md)：8 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q36-expansion"></a>M03-S2-Q36 · V · {F068,F069} · [原Q36](../../plans/m03-resources/queue-001.md#L46)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q36-geometry-drawing.md)：10 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q37-expansion"></a>M03-S2-Q37 · G · {F070,F071} · [原Q37](../../plans/m03-resources/queue-001.md#L47)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q37-geometry-group.md)：10 定义、2 支持片；四个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q38-expansion"></a>M03-S2-Q38 · D · {F072,F073} · [原Q38](../../plans/m03-resources/queue-002.md#L9)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q38-geometry-model3d.md)：12 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q39-expansion"></a>M03-S2-Q39 · V · {F074,F075} · [原Q39](../../plans/m03-resources/queue-002.md#L10)
+  - [x] [局部类账与支持对账](../../reviews/m03-resources/q39-glyph-run-drawing.md)：10 定义、2 支持片；三个生成成员留 Q51。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q40-expansion"></a>M03-S2-Q40 · G · {F076,F077} · [原Q40](../../plans/m03-resources/queue-002.md#L11)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q40-glyph-run-geometry-sink.md)：27 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射和组验收待证（含 COM ABI、关闭与分配失败）。
+- [ ] <a id="q41-expansion"></a>M03-S2-Q41 · I · {F078,F079} · [原Q41](../../plans/m03-resources/queue-002.md#L12)
+  - [x] [生命周期与命令入口职责片](../../reviews/m03-resources/q41-glyph-run-resource.md)：5 定义。
+  - [x] [缓存选择与创建职责片](../../reviews/m03-resources/q41-glyph-run-resource.md)：7 定义。
+  - [x] [外层几何/显示/内联与嵌套字体缓存](../../reviews/m03-resources/q41-glyph-run-resource.md)：新增 22 定义。
+  - [x] [`CGlyphRunRealization` 与两文件支持](../../reviews/m03-resources/q41-glyph-run-realization.md)：35 定义、2 支持片，组共 69 定义。
+  - [ ] 正式支持、映射及组验收待证。
+- [ ] <a id="q42-expansion"></a>M03-S2-Q42 · B · {F080,F081} · [原Q42](../../plans/m03-resources/queue-002.md#L13)
+  - [x] [类账与支持对账](../../reviews/m03-resources/q42-gradient-brush.md)：12 定义、2 支持片，无生成本体回挂。
+  - [ ] 正式支持、映射及组验收待证。
 
 本页21组/41文件，20对+1单（Q25）；x86/x64/托管NotRun，Stage3=GlobalLocked。

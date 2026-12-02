@@ -9,8 +9,8 @@ Fnnn均表示M02-Fnnn；每个fileId只在本页或后页一组出现。文件�
 
 | 组 | 子域 | 唯一fileId | 候选入口 | 拆分顺序 | 风险/前置 |
 |---|---|---|---|---|---|
-| Q01 | C | F001,F002 | C6 | 所有权→遮罩状态→合成 | R4/R5；Q14 |
-| Q02 | A | F003 | C1 | 导出声明→参数→连接/通道转发 | R1；Q09/Q03，M10边界 |
+| Q01 | C | F001,F002 | C6 | 所有权→遮罩状态→合成；[阶段二展开](../../checklists/m02-composition/methods-q01.md) | R4/R5；Q14 |
+| Q02 | A | F003 | C1 | 导出声明→参数→连接/通道转发；[阶段二展开](../../checklists/m02-composition/methods-q02.md) | R1；Q09/Q03，M10边界 |
 | Q03 | A | F004,F005 | C1,C2 | 创建销毁→写命令→提交/flush；[阶段二展开](../../checklists/m02-composition/checklist-001.md#q03) | R1/R2/R3；Q06/Q04（依赖，不作本组扩审） |
 | Q04 | A | F006,F007 | C4 | 表生命周期→插入查询→释放；[阶段二展开](../../checklists/m02-composition/checklist-001.md#q04) | R3；Q21/Q22 |
 | Q05 | C | F008,F009 | C6 | 栈生命周期→push/pop→失败恢复；[阶段二展开](../../checklists/m02-composition/checklist-001.md#q05) | R4；Q25（仅依赖） |
@@ -24,16 +24,16 @@ Fnnn均表示M02-Fnnn；每个fileId只在本页或后页一组出现。文件�
 | Q13 | D | F023,F024 | C5 | DPI状态→坐标换算→变更传播；[阶段二展开](../../checklists/m02-composition/methods-q13.md)；[局部对账](../../reviews/m02-composition/q13-static-reconciliation.md) | R4/R5；Q24，M09 |
 | Q14 | C | F025,F026 | C6 | 上下文生命周期→状态栈→绘制→失败恢复；[阶段二展开](../../checklists/m02-composition/methods-q14.md) | R3/R4/R5；Q25/Q30/Q35 |
 | Q15 | E | F027 | C2,C4 | 包布局→命令case切片→错误/资源派发 | R1/R3；Q08/Q16，M12 |
-| Q16 | E | F028,F029 | C4 | 类型枚举→工厂构造→分配失败/清理 | R1/R3；Q37，M03/M12 |
-| Q17 | D | F030 | C7 | 自由函数枚举→参数/布局→几何桥 | R1/R4；M04/M10，不转owner |
-| Q18 | F | F031,F032 | C0 | 全局定义→初始化→终止/失败 | R2/R3/R6；Q45 |
-| Q19 | E | F033,F034 | C8 | 缓存生命周期→更新→失效 | R3/R5；M07/M08 |
-| Q20 | C | F035,F036 | C6 | walker状态→遍历→异常/栈恢复 | R3/R4；M03图结构 |
-| Q21 | A | F037,F038 | C4 | 布局/句柄→分配查询→失效回收 | R1/R3；Q46 |
-| Q22 | A | F039,F040 | C4 | 主表生命周期→复制/引用→释放 | R3；Q21/Q04 |
-| Q23 | A | F041,F042 | C4 | 从表生命周期→资源解析→销毁通知 | R1/R3；Q21/Q37 |
-| Q24 | D | F043,F044 | C5 | HWND/DPI→目标配置→present→丢设备 | R4/R5；Q13/Q35，M09 |
-| Q25 | C | F045 | C6 | 接口声明归并→本地内联→调用合同 | R1/R4；Q14，不预判零方法 |
+| Q16 | E | F028,F029 | C4 | 类型枚举→工厂构造→分配失败/清理；[阶段二展开](../../checklists/m02-composition/methods-q16.md) | R1/R3；Q37，M03/M12 |
+| Q17 | D | F030 | C7 | 自由函数枚举→参数/布局→几何桥；[阶段二展开](../../checklists/m02-composition/methods-q17.md) | R1/R4；M04/M10，不转owner |
+| Q18 | F | F031,F032 | C0 | 全局定义→初始化→终止/失败；[阶段二展开](../../checklists/m02-composition/methods-q18.md) | R2/R3/R6；Q45 |
+| Q19 | E | F033,F034 | C8 | 缓存生命周期→更新→失效；[阶段二展开](../../checklists/m02-composition/methods-q19.md) | R3/R5；M07/M08 |
+| Q20 | C | F035,F036 | C6 | walker状态→遍历→异常/栈恢复；[阶段二展开](../../checklists/m02-composition/methods-q20.md) | R3/R4；M03图结构 |
+| Q21 | A | F037,F038 | C4 | 布局/句柄→分配查询→失效回收；[阶段二展开](../../checklists/m02-composition/methods-q21.md) | R1/R3；Q46 |
+| Q22 | A | F039,F040 | C4 | 主表生命周期→复制/引用→释放；[阶段二展开](../../checklists/m02-composition/methods-q22.md) | R3；Q21/Q04 |
+| Q23 | A | F041,F042 | C4 | 从表生命周期→资源解析→销毁通知；[阶段二展开](../../checklists/m02-composition/methods-q23.md) | R1/R3；Q21/Q37 |
+| Q24 | D | F043,F044 | C5 | HWND/DPI→目标配置→present→丢设备；[阶段二展开](../../checklists/m02-composition/methods-q24.md) | R4/R5；Q13/Q35，M09 |
+| Q25 | C | F045 | C6 | 接口声明归并→本地内联→调用合同；[阶段二展开](../../checklists/m02-composition/methods-q25.md) | R1/R4；Q14，不预判零方法 |
 
 ## 本页对账与未决
 

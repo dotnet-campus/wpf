@@ -76,7 +76,7 @@
 
 **已交付：[B32 / M02-F013-M033 垂直同步等待](../../reviews/m02-composition/M02-F013-M033.md)。** 报告已全文回读，[签名](methods-q08-f013.md#wait-vblank-next)已勾；唯一续接见[权威索引](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
 
-**已交付：[B33 / M02-F013-M013 呈现](../../reviews/m02-composition/M02-F013-M013.md)。** 报告已全文回读，[独立签名](methods-q08-f013.md#present-next)已勾；唯一续接见[权威索引](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
+**已交付：[B33 / M02-F013-M013 呈现](../../reviews/m02-composition/q08-presentation-timing-contract.md#b33-present-static-evidence)。** 报告已全文回读，[签名](methods-q08-f013.md#present-next)已勾。
 
 **已交付：[B34 / M02-F013-M011 渲染状态分类](../../reviews/m02-composition/M02-F013-M011.md)。** 报告已全文回读，[独立签名](methods-q08-f013.md#rendering-status-next)已勾；唯一续接见[权威索引](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
 
@@ -84,7 +84,7 @@
 
 **已交付：[B36 / F013:M012、M040 通知装配与分发](../../reviews/m02-composition/M02-F013-M012-M040.md)。** [两签名](methods-q08-f013.md#render-notification-next)已勾，报告已回读。
 
-**已交付：[B37 / F013:M043 呈现回告](../../reviews/m02-composition/M02-F013-M043.md)。** [签名](methods-q08-f013.md#notify-present-listeners-next)已勾，报告已回读。
+**已交付：[B37 / F013:M043 呈现回告](../../reviews/m02-composition/q08-presentation-timing-contract.md#b37-notify-present-listeners-static-evidence)。** [签名](methods-q08-f013.md#notify-present-listeners-next)已勾，报告已回读。
 
 **已交付：[B38 / F013:M045 等级回告](../../reviews/m02-composition/M02-F013-M045.md)。** [签名](methods-q08-f013.md#notify-tier-change-next)已勾，报告已回读。
 
@@ -108,11 +108,13 @@
 
 **已交付：[B48 / F014:M015、M017–M019 通知标志与当前资源状态](../../reviews/m02-composition/M02-F014-B48.md)。** 报告已回读，[四签名](methods-q08-f014.md#resource-state-next)已勾。
 
-**已交付：[Q08 局部静态对账与支持边界](../../reviews/m02-composition/q08-static-reconciliation.md)。** 已同步 inventory 的旧计数及队列回链，不作为支持最终处置或正式验收证据。
+**已交付：[Q08 局部静态对账与支持边界](../../reviews/m02-composition/q08-static-reconciliation.md)。**
 
 <a id="pending-evidence"></a>
 
 ## 支持项与映射验收（均未处置完成）
+
+B33 / B37 的可观察判据见[呈现时点行为验收合同](../../reviews/m02-composition/q08-presentation-timing-contract.md)，不替代以下待证项。
 
 - [ ] **构建 / PCH / 生效分支。** `uce.vcxproj:3–28,29–52,64` 列 Debug/Release Win32、x64、arm64；静态库、C++ 属性导入、PCH 默认 `Use`、`precomp.cpp` 项为 `Create`、F013 明列于 `ClCompile`。包含链 `composition.cpp:12 → precomp.hpp:87 → uce.h:51 → composition.h`。下一取证：分别确认 Win32 与 x64 的项目求值、PCH、目标宏和链接归属；arm64 不是四格之一。
 - [ ] **条件 / 诊断。** F013:14–28 的 `PRERELEASE` 块把两个本地 fuzz 开关均写为 `0`；M005 条件位置为 241、307、417、463，均在同一个方法内。F013:1090/1119/2257 与 F014:518–521 受 `DBG` 控制；分别影响调试代码和字段布局。M005:389–397 的警告作用域与生成片段中的 `DEBUG` 另记，不与 `DBG` 混同。下一取证：双架构实际预处理、调试诊断和 ABI/布局；此处不改变或行使任何开关。
@@ -182,7 +184,7 @@
 
 - [ ] **F013:M033 垂直同步等待。** [B32](../../reviews/m02-composition/M02-F013-M033.md) 已核首 HWND 选择、HRESULT 与候选 DwmFlush/设备边；双架构绑定、遮挡与设备寿命、阻塞与错误传播仍待证。
 
-- [ ] **F013:M013 呈现。** [B33](../../reviews/m02-composition/M02-F013-M013.md) 已核遮挡、监听时基与目标管理器委托；双架构布局、等待与帧推进、部分失败、字形缓存寿命及通知仍待证。
+- [ ] **F013:M013 呈现。** [B33 静态证据](../../reviews/m02-composition/q08-presentation-timing-contract.md#b33-present-static-evidence)；双架构布局、等待与帧推进、部分失败、字形缓存寿命及通知仍待证。
 
 - [ ] **F013:M011 渲染状态分类。** [B34](../../reviews/m02-composition/M02-F013-M011.md) 已核精确码分类及直接消费边；双架构值绑定、未知正码、遮挡及设备变化后状态消费与通知仍待证。
 
@@ -190,7 +192,7 @@
 
 - [ ] **F013:M012、M040 通知装配与分发。** [B36](../../reviews/m02-composition/M02-F013-M012-M040.md) 已核载荷、阈值和首个负投递结果；双架构布局、部分失败、消息复制寿命与监听重入仍待证。
 
-- [ ] **F013:M043 呈现回告。** [B37](../../reviews/m02-composition/M02-F013-M043.md) 已核一次性订阅、消息和投递；双架构布局、时基、失败保留、重入与频道寿命仍待证。
+- [ ] **F013:M043 呈现回告。** [B37 静态证据](../../reviews/m02-composition/q08-presentation-timing-contract.md#b37-notify-present-listeners-static-evidence)；双架构布局、时基、失败保留、重入与频道寿命仍待证。
 
 - [ ] **F013:M045 等级回告。** [B38](../../reviews/m02-composition/M02-F013-M045.md) 已核固定 common 与软件回退；主动广播映射、布局、显示身份与投递保活仍待证。
 

@@ -1,0 +1,84 @@
+# M03/E/Q07 模糊效果签名索引
+
+[任务](checklist-001.md#q07-expansion) · [队列](../../plans/m03-resources/queue-001.md#L17) · [物理登记](../../inventory/m03-resources/files-001.md#L24) · [组账](../../reviews/m03-resources/q07-blur-effect.md)。C=`CMilBlurEffectDuce`，以下成员签名均归 C；未注明时无本地定义条件。F014:146 的六宏键归调用点（`MemUtils.h:229–235`），不重复计其本体。F013 以源码分段索引、F014 声明配对和结构命中核定覆盖，见[组末对账](../../reviews/m03-resources/q07-blur-coverage.md#q07-reconciliation)；不主张逐行全文回读。
+
+- [x] <a id="q07-b01"></a>B01 · F014:M001 `__override virtual bool IsOfType(MIL_RESOURCE_TYPE type) const` · 53–56。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b01)
+- [x] B01 · F014:M002 `override HRESULT PrepareSoftwarePass(__in const CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::DeviceHPC>* pRealizationSamplingToDevice, __inout CPixelShaderState* pPixelShaderState, __deref_out CPixelShaderCompiler** ppPixelShaderCompiler)` · 82–89。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b01)
+- [x] <a id="q07-b02"></a>B02 · F013:M001 `CMilBlurEffectDuce(DOUBLE radius, MilKernelType::Enum kernelType, MilEffectRenderingBias::Enum renderingBias)` · F013:44–54 / F014:153。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b02)
+- [x] B02 · F014:M009 `CMilBlurEffectDuce(__inout_ecount(1) CComposition* pComposition)` · 148–151。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b02)
+- [x] <a id="q07-b03"></a>B03 · F013:M002 `~CMilBlurEffectDuce()` · 61–69；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b03)
+- [x] <a id="q07-b04"></a>B04 · F013:M003 `HRESULT Create(DOUBLE radius, MilKernelType::Enum kernelType, MilEffectRenderingBias::Enum renderingBias, __deref_out CMilBlurEffectDuce** ppBlur)` · 83–106；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b04)
+- [x] <a id="q07-b05"></a>B05 · F013:M004 `HRESULT Initialize()` · 114–179；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b05)
+- [x] <a id="q07-b06"></a>B06 · F013:M006 `double GetRadius()` · 218–228；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b06)
+- [x] <a id="q07-b07"></a>B07 · F013:M005 `void GetScaledRadius(__in const CMILMatrix* pScaleTransform, __out UINT* pRadius)` · 192–206；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b07)
+- [x] <a id="q07-b08"></a>B08 · F013:M007 `void ApplyRadiusScaling(__in const CMILMatrix* pScaleTransform, __in UINT localSpaceRadius, __out UINT* scaledRadiusOut)` · 242–275；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b08)
+- [x] <a id="q07-b09"></a>B09 · F013:M008 `HRESULT CalculateGaussianSamplingWeightsFullKernel(__in UINT radius, __deref_out_xcount(2*radius+1) float** ppSamplingWeightsReplicate)` · 287–315；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b09)
+- [x] <a id="q07-b10"></a>B10 · F013:M009 `void CalculateSamplingWeights(__in UINT radius, __deref_out_xcount(radius+1) float** ppSamplingWeights, __in MilKernelType::Enum kernelType)` · 328–394；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b10)
+- [x] <a id="q07-b11"></a>B11 · F013:M010 `HRESULT ClearMarginPixels(__inout_ecount(width*height) UINT* pStart, UINT width, UINT height, UINT leftMargin, UINT topMargin, UINT rightMargin, UINT bottomMargin)` · 417–470；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b11)
+- [x] <a id="q07-b12"></a>B12 · F013:M011 `HRESULT ApplyEffect(__in CContextState* pContextState, __in CHwSurfaceRenderTarget* pDestRT, __in CMILMatrix* pScaleTransform, __in CD3DDeviceLevel1* pDevice, UINT uIntermediateWidth, UINT uIntermediateHeight, __in_opt CHwTextureRenderTarget* pImplicitInput)` · 483–501；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b12)
+- [x] <a id="q07-b13"></a>B13 · F013:M012 `HRESULT ApplyEffectSw(__in CContextState* pContextState, __in CSwRenderTargetSurface* pDestRT, __in CMILMatrix* pScaleTransform, UINT uIntermediateWidth, UINT uIntermediateHeight, __in_opt IWGXBitmap* pImplicitInput)` · 513–678；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b13)
+- [x] <a id="q07-b14"></a>B14 · F013:M013 `HRESULT ApplyGaussianBlurSw(__in_ecount(sourceWidth * sourceHeight * 4) BYTE* pInputOutputBuffer, __in_ecount(sourceWidth * sourceHeight * 4) BYTE* pIntermediateBuffer, UINT sourceWidth, UINT sourceHeight, UINT radius)` · 689–763；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b14)
+- [x] <a id="q07-b15"></a>B15 · F013:M014 `HRESULT ApplyBoxBlurSw(__in_ecount(sourceWidth * sourceHeight * 4) BYTE* pInputBuffer, __in_ecount(sourceWidth * sourceHeight * 4) BYTE* pOutputBuffer, UINT sourceWidth, UINT sourceHeight, UINT radius)` · 776–839；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b15)
+- [x] <a id="q07-b16"></a>B16 · F013:M015 `HRESULT ApplyEffectInPipeline(__in const CContextState* pContextState, __in const CMILMatrix* pScaleTransform, __in CD3DDeviceLevel1* pDevice, UINT uIntermediateWidth, UINT uIntermediateHeight, __in CHwTextureRenderTarget* pSourceRT, __in CD3DVidMemOnlyTexture* pDestRT)` · 853–864；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b16)
+- [x] <a id="q07-b17"></a>B17 · F013:M016 `HRESULT ApplyEffectImpl(__in const CContextState* pContextState, __in const CMILMatrix* pScaleTransform, __in CD3DDeviceLevel1* pDevice, UINT uIntermediateWidth, UINT uIntermediateHeight, __in CHwTextureRenderTarget* pSourceRT, __in_opt CHwSurfaceRenderTarget* pFinalDestRT, __in_opt CD3DVidMemOnlyTexture* pPipelineDestRT)` · 881–1346；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b17)
+- [x] <a id="q07-b18"></a>B18 · F013:M017 `HRESULT ExecutePasses(__in CD3DDeviceLevel1* pDevice, __in bool isHorizontal, __in bool isQuality, __in UINT radius, __in float destinationSize, __in float* pSamplingWeights, __in CD3DVidMemOnlyTexture* pTextureNoRef_A, __in CD3DVidMemOnlyTexture* pTexture_B, __in CD3DSurface* pSurface_B, __in_opt CD3DVidMemOnlyTexture* pTexture_C, __in_opt CD3DSurface* pSurface_C)` · 1361–1449；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b18)
+- [x] <a id="q07-b19"></a>B19 · F013:M018 `HRESULT TransformBoundsForInflation(__inout CMilRectF* bounds)` · 1460–1474；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b19)
+- [x] <a id="q07-b20"></a>B20 · F013:M019 `HRESULT GetLocalSpaceClipBounds(__in CRectF<CoordinateSpace::LocalRendering> unclippedBoundsLocalSpace, __in CRectF<CoordinateSpace::PageInPixels> clip, __in const CMatrix<CoordinateSpace::LocalRendering,CoordinateSpace::PageInPixels>* pWorldTransform, __out CRectF<CoordinateSpace::LocalRendering>* pClippedBoundsLocalSpace)` · 1489–1526；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b20)
+- [x] <a id="q07-b21"></a>B21 · F013:M020 `HRESULT SetupShader(__in CD3DDeviceLevel1* pDevice, bool isHorizontalPass, bool isMultiInputPass, float destinationSize, UINT cSamples, int sampleIndex, __in float* arrSamplingWeights)` · 1549–1615；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b21)
+- [x] <a id="q07-b22"></a>B22 · F013:M021 `HRESULT InitializeBlurFunction(bool fGaussian, bool fColor, GenerateColorsBlur* pProgram)` · 1664–1889；`DBG_DUMP` 1871–1874；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b22)
+- [x] <a id="q07-b23"></a>B23 · F013:M022 `C_u32x4 SetupBox(P_u32 pSource, C_u32 sourcePositionDelta, C_u32 sampleLength, C_u32 sourceWidth, P_u32x4 pLineSumBuffer, C_u32 lineSumBufferCount)` · 1910–1961；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b23)
+- [x] <a id="q07-b24"></a>B24 · F013:M023 `C_u32x4 MoveBoxToNextLine(P_u32 pSource, C_u32 sampleLength, C_u32 sourceWidth, P_u32x4 pLineSumBuffer, C_u32 lineSumBufferCount)` · 1981–2037；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b24)
+- [x] <a id="q07-b25"></a>B25 · F013:M024 `void SampleBox(C_u32 sampleLength, P_u32 pDst, P_u32x4 pLineSumBuffer, C_u32x4* pPreviousSumValue, C_f32x4 sampleLengthSquareReplicate)` · 2055–2067；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b25)
+- [x] <a id="q07-b26"></a>B26 · F013:M025 `void SampleGaussian(P_u32 pSource, C_u32 sourcePositionDelta, C_u32 sampleLength, P_u32 pDst, P_f32x1 pGaussianWeights)` · 2089–2103；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b26)
+- [x] <a id="q07-b27"></a>B27 · F013:M026 `C_u32 PackResult(C_u32x4 input)` · 2114–2120。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b27)
+- [x] B27 · F013:M027 `C_u32 DivideAndPackResult(C_u32x4 input, C_f32x4 divisor)` · 2136–2145。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b27)
+- [x] <a id="q07-b28"></a>B28 · F013:M028 `void TakeNSamples(C_u32 sampleCount, P_u32 pSource, C_u32 sourcePositionDelta, C_u32x4* result, P_f32x1 pGaussianWeights, bool fGaussian)` · 2170–2215；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b28)
+- [x] <a id="q07-b29"></a>B29 · F013:M029 `C_u32x4 Sample(P_u32 pSampleSource)` · 2228–2243。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b29)
+- [x] <a id="q07-b30"></a>B30 · F014:M003 `__allocator inline __bcount(cb) void* __cdecl operator new(size_t cb)` · 146 → 宏:230。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b30)
+- [x] B30 · F014:M004 `__allocator inline __bcount(cb) void* __cdecl operator new[](size_t cb)` · 146 → 宏:231。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b30)
+- [x] <a id="q07-b31"></a>B31 · F014:M005 `inline void __cdecl operator delete(void* pv)` · 146 → 宏:232。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b31)
+- [x] B31 · F014:M006 `inline void __cdecl operator delete[](void* pv)` · 146 → 宏:233。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b31)
+- [x] <a id="q07-b32"></a>B32 · F014:M007 `inline __bcount(cb) void* __cdecl operator new(size_t cb, __bcount(cb) void* pv)` · 146 → 宏:234；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b32)
+- [x] <a id="q07-b33"></a>B33 · F014:M008 `inline void __cdecl operator delete(void* pv, void*)` · 146 → 宏:235；独占。[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-b33)
+
+- [x] <a id="q07-s01"></a>S01 · F013 支持与源码索引覆盖，分片边界见[证据](../../reviews/m03-resources/q07-blur-effect.md#q07-s01)。
+- [x] <a id="q07-s02"></a>[证据](../../reviews/m03-resources/q07-blur-coverage.md#q07-s02) · S02 · F014 非定义行：包含、声明、`GenerateColorsBlurParams` 与 `__stdcall` 指针合同、上限常量和状态；声明不重计。`ProcessUpdate` / 通知定义回连 `marshal_generated.cpp:3328,3386,3397`（F097/Q51）。Q30、M06、C5 候选不迁入。
+
+<a id="q07-open-evidence"></a>
+
+- [ ] B01 实际类型/软件分派及 ABI；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b01)。
+- [ ] B02 默认/显式路径与初始化绑定；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b02)。
+- [ ] B03 行缓冲和动画最终释放；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b03)。
+- [ ] B04 分配、初始化失败与引用移交；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b04)。
+- [ ] B05 共享 shader、首次初始化及实际产物；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b05)。
+- [ ] B06 动画取值及数值边界；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b06)。
+- [ ] B07 半径取整与超范围；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b07)。
+- [ ] B08 缩放量化、半径上限及异常变换；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b08)。
+- [ ] B09 完整核、分配和输出边界；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b09)。
+- [ ] B10 半核量化、零及非法枚举；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b10)。
+- [ ] B11 边缘、有效区及部分写；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b11)。
+- [ ] B12 硬件分派、断言与最终面；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b12)。
+- [ ] B13 输入写回、锁及插值错误恢复；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b13)。
+- [ ] B14 左右边缘、双遍量化及失败可达性；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b14)。
+- [ ] B15 行缓冲、尺寸及 Box 边缘消费；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b15)。
+- [ ] B16 源纹理保留与流水线目标；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b16)。
+- [ ] B17 硬件目标、状态及回退；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b17)。
+- [ ] B18 分批、输出槽及设备状态；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b18)。
+- [ ] B19 膨胀边界、空域与实际精度；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b19)。
+- [ ] B20 奇异矩阵、裁剪与失败输出；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b20)。
+- [ ] B21 shader 槽、常量及状态；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b21)。
+- [ ] B22 生成发布、参数与跨架构；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b22)。
+- [ ] B23 首行列和及计数前提；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b23)。
+- [ ] B24 换行边界及列和；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b24)。
+- [ ] B25 窗口推进与像素舍入；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b25)。
+- [ ] B26 单像素方向、量化及实际调用；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b26)。
+- [ ] B27 位序、量化和饱和；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b27)。
+- [ ] B28 核索引、累加与生成消费；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b28)。
+- [ ] B29 通道位序及生成绑定；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b29)。
+- [ ] B30 分配、OOM 及数组发射；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b30)。
+- [ ] B31 实际重载及归堆；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b31)。
+- [ ] B32 实际调用、写范围及存储来源；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b32)。
+- [ ] B33 匹配释放及异常配置；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-b33)。
+- [ ] S01 计量、配置、静态槽及绑定；[判据](../../reviews/m03-resources/q07-blur-effect.md#q07-s01)。
+- [ ] S02 参数布局与实际绑定；[判据](../../reviews/m03-resources/q07-blur-coverage.md#q07-s02)。
+- [x] <a id="q07-reconciliation"></a>[物理覆盖核定与组末局部双向对账](../../reviews/m03-resources/q07-blur-coverage.md#q07-reconciliation)（不替代正式门）。
