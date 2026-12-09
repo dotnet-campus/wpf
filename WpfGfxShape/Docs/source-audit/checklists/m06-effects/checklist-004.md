@@ -1,86 +1,90 @@
 # M06 组任务004：C-FlushMemory–L-platform
 
 [模块](index.md) · [规则](../rules.md) · [上一页](checklist-003.md) · [原queue-002](../../plans/m06-effects/queue-002.md)
-20组/31文件；fileId为M06原键，路径见[files-002](../../inventory/m06-effects/files-002.md)、[files-003](../../inventory/m06-effects/files-003.md)。全部PendingExpansion / NotReviewed，mapping=NeedsEvidence；方法Unknown / MethodInventoryIncomplete，x86/x64/托管NotRun，Stage3=GlobalLocked。
+20组/31文件；fileId为M06原键，路径见[files-002](../../inventory/m06-effects/files-002.md)、[files-003](../../inventory/m06-effects/files-003.md)。各组正式门仍为 PendingExpansion / NotReviewed，mapping=NeedsEvidence；方法清单仍 Unknown / MethodInventoryIncomplete，C-FlushMemory 的有限已审键单列，不提升父状态。四格 NotRun，Stage3=GlobalLocked。
 展开须保留原methodId、完整签名、定义行与条件分支，纳入自由函数、构析、运算符、模板、宏、内联、嵌套/匿名体；声明/定义/包含者及CandidateOnly去重。每批1–5方法、复杂独占，不整类打钩。原queue候选/风险/前置仅为线索；P-shader唯一接收F062/F124，不复制公共声明分母。
 
-- [ ] M06-S2-C-FlushMemory · F097/F098 · [原C-FlushMemory](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：内存状态→刷新→失败。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Shuffle · F113 · [原C-Shuffle](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：调度输入→重排→消费。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-ShuffleRegs · F114/F115 · [原C-ShuffleRegs](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：寄存器状态→交换→完成。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Coder86 · F092 · [原C-Coder86](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：编码定义→架构分支→消费。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Assemble · F087/F088 · [原C-Assemble](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→发射→失败/收尾。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Dump · F095 · [原C-Dump](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：条件编译→格式→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-build · F120/F121 · [原P-build](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：项目→makefile。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-pch · F122/F123 · [原P-pch](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-caps · F116 · [原P-caps](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：来源→结构→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-d3dtypes · F117 · [原P-d3dtypes](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：来源→枚举/布局→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-d3dhal · F118 · [原P-d3dhal](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：来源→ABI→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-shim · F131 · [原P-shim](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：系统声明→条件→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-macros · F119 · [原P-macros](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：宏定义→展开→调用位置。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-reg · F129/F130 · [原P-reg](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：寄存器表示→读写→消费。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-rdtrans · F127/F128 · [原P-rdtrans](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：输入→转换切片→失败。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-trans · F125/F126 · [原P-trans](../../plans/m06-effects/queue-002.md) · PendingExpansion
+- [ ] <a id="c-flush-memory-task"></a>M06-S2-C-FlushMemory · [F097/F098](../../inventory/m06-effects/files-003.md#L20) · [原C-FlushMemory](../../plans/m06-effects/queue-002.md#L23) · 仅项目归属、数据声明及普通对象接口有限交付；4 个内联定义键有限 Reviewed，0 个正式类型闭包。
+  - **项目归属。** [F093](checklist-003.md#c-build-contract):40、56–62 在 `Compiler.vcxproj`（目标 `FXJITCompiler`）中直接列 F097 为无项目项本地条件的 `ClCompile`；F097:14 → [F109](checklist-003.md#c-pch-contract):23 → F098，F098 未单列为 `ClCompile`。共享项目与 PCH 证据不重计；不证明实际配置、编译或链接。
+  - **数据声明。** F098:30–32、64–88：`CFlushMemory` 未列基类，有四个私有实例字段：块链表头 `CChunk *m_pChunks`、可用区指针 `UINT8 *m_pAvailableMemory`、可用大小 `UINT32 m_uAvailableSize`、溢出标记 `BOOL m_fOverflow`。私有嵌套类型 `CChunk` 的 `CChunk * const m_pNext`（82）是不可重新赋值的后继指针，不限制所指对象为只读。`CFlushObject`（100–132）未列基类或实例字段；不据此推断布局、ABI 或生命周期。
+  - **已审：仅普通对象状态。** 以下签名与定义在 F098 同处，无本地条件，不重复计数。
+    - [x] `CFlushMemory::CFlushMemory()` · F098:33–39。两指针置空，大小置零，标记置 `FALSE`。
+    - [x] `CFlushMemory::CFlushMemory(CFlushMemory & holder)` · F098:42–53。接收非常量左值引用，逐项接收四个状态字段，再将源恢复为默认状态；不复制块内容，不证明移交后的外部引用或生命周期。
+    - [x] `BOOL CFlushMemory::WasOverflow() const` · F098:61。原样读取标记，不核标记何时设置。
+    - [x] `CFlushMemory::CChunk::CChunk(CChunk * pNext)` · F098:78–80。仅用实参初始化后继指针。
+  - [ ] **只登记，未审。** F098:55–60、62 的析构、`Alloc`／`Flush`，69–77 的 `CChunk` 分配／释放运算符，110–131 的 `CFlushObject` 普通及 placement 运算符，以及 F097:15 之后的定义均未核行为或完整绑定；不据此判缺实现。不审生成、机器码、执行权限操作、执行或漏洞利用。实际配置、布局、生命周期、消费者及 C4 映射待证；Confirmed / NotImplemented 净增 0，四格 NotRun，Stage3=GlobalLocked。
+- [ ] <a id="c-shuffle-next"></a>M06-S2-C-Shuffle · F113 · [原C-Shuffle](../../plans/m06-effects/queue-002.md#L24) · PendingExpansion / NotReviewed；与紧邻 C-ShuffleRegs 合记下列一个有界支持批，原组及文件键不合并。
+  - <a id="c-shuffle-support"></a>**物理归属。** [F093](checklist-003.md#c-build-contract):40、56–71 在 `FXJITCompiler` 中直接列 F113/F114 为无项目项本地条件的 `ClCompile`。F113:14、F114:14 均包含 F109 `precomp.h`，F109:23–30 静态带入公共声明及 F115；F115 未单列为 `ClCompile`。物理路径见 [F113–F115](../../inventory/m06-effects/files-003.md#L36)，共享项目、PCH 和声明证据只回链，不证明实际配置、编译或链接。
+  - **F113 声明与普通状态。** `Program.h`:370、375–376、410–414 提供 `CProgram` 相应成员声明；535–559、573–576 声明 `OpSpan` 的索引、链指针、状态指针和调度数据。F113:188–245 的本地 `CHookList` 声明头指针、当前数量及最大数量，`ShuffleCtx` 持有两个索引和一个 `CHookList` 值成员。仅核默认空态（191–196：头为空、两计数为零）与空态查询（197–200：仅检查头指针），不外推列表更新、不勾方法。
+  - [ ] **F113 未审账。** 定义定位：`CProgram` 的 `Shuffle`（26）、`CheckImplicitDependencies`（119）、`CheckFlagsDependencies`（146）、`ShuffleSpan`（248，252–254 有本地 `DBG` 条件）、`ChooseNextOperator`（346）、`AddHook`（357）、`AllocHook`（375）、`RecycleHook`（392）；`CHookList` 的 `AddAsFirst`、`Insert`、`Exclude`、`GetHead`、`GetMaxSize`（201–232）只登记。未作完整方法盘点或行为审查。
+- [ ] <a id="c-shuffle-regs-task"></a>M06-S2-C-ShuffleRegs · F114/F115 · [原C-ShuffleRegs](../../plans/m06-effects/queue-002.md#L25) · PendingExpansion / NotReviewed；回挂[同一有界支持批](#c-shuffle-support)。
+  - **F115 声明与普通状态。** F115:16–18、30–76：`CShuffleRecord` 公开继承 `CFlushObject`；私有字段为两个 `CRegID` 值、`UINT32` 变量标识及 `VariableType`，另有公开的同类型后继指针。仅核 F115:65–67 的三个 `const` 访问器按值返回对应字段。`Operator.h`:320 的 `m_pShuffles` 仅作静态数据接口回链；不推断实际布局、所有权或消费行为。
+  - [ ] **F114/F115 未审账。** F115:34–61 三个构造重载只登记；F115:63 的 `Assemble` 声明对应 F114:26 定义，F114:38–42、59–63、78–82 的平台条件只定位，不审其内容。实际生成或执行机制不在本批。两组实际配置、布局、所有权、消费与 C4 映射仍待证；`mapping=NeedsEvidence`，无新增 Reviewed、正式类型闭包、Confirmed 或 NotImplemented；正式门、四格 NotRun 与 Stage3=GlobalLocked 不变。
+- [ ] <a id="c-coder86-next"></a>M06-S2-C-Coder86 · [F092](../../inventory/m06-effects/files-003.md#L15) · [原C-Coder86](../../plans/m06-effects/queue-002.md#L26) · PendingExpansion / NotReviewed；与紧邻 C-Assemble 共用一个文档批，保留各自文件键。
+  - <a id="c-coder86-build-boundary"></a>**文档归属与构建文本边界。** 清册将 `core/fxjit/Compiler/Coder86.h` 归 C-Coder86，将同目录的 `Assemble.cpp`、`Assemble.h` 归 C-Assemble。[F093 既有项目账](checklist-003.md#c-build-contract)列 `Assemble.cpp` 为 `FXJITCompiler` 的显式 `ClCompile` 项；两头文件均未单列为 `ClCompile`。该账未见项目项本地条件；[既有 PCH 账](checklist-003.md#c-pch-contract)仅回链，不重计，也不据此确认两头文件的具体包含关系、实际配置、编译或链接。
+  - [ ] **两组均未审实现。** 未读取三份源码；指令编码、发射、机器码、执行、漏洞及利用均未审，不记录其细节。方法清单仍 Unknown / MethodInventoryIncomplete，mapping=NeedsEvidence；审查计数和正式门不变，四格 NotRun，Stage3=GlobalLocked。
+- [ ] M06-S2-C-Assemble · [F087/F088](../../inventory/m06-effects/files-003.md#L10) · [原C-Assemble](../../plans/m06-effects/queue-002.md#L27) · PendingExpansion / NotReviewed；只回挂[同一文档批](#c-coder86-build-boundary)。
+- [ ] <a id="c-dump-next"></a>M06-S2-C-Dump · [F095](../../inventory/m06-effects/files-003.md#L18) · [原C-Dump](../../plans/m06-effects/queue-002.md#L28) · 仅归属／配置文档核对；PendingExpansion / NotReviewed。
+  - **归属与声明。** 清册将 `core/fxjit/Compiler/Dump.cpp` 唯一归入 M06/C-Dump，保留 NE。[F093 既有项目账](checklist-003.md#c-build-contract)列其为 `FXJITCompiler` 的显式 `ClCompile` 项，项目本地未见条件式项目项或 `ExcludedFromBuild`；默认 PCH `Use` 与 F095 的 `precomp.h` 包含仅回链[既有 PCH 账](checklist-003.md#c-pch-contract)，不重计或改变文件归属。
+  - [ ] **待证与不审。** 既有项目账记有 `DBG_DUMP` 源内条件；它与项目项纳入是两层证据。实际导入、最终编译项、PCH 生效及各配置的宏取值／选支均未证，不按诊断用途排除。本批未打开源码，未审方法、输出编码、消费者或漏洞细节；方法清单仍 Unknown / MethodInventoryIncomplete，C4 mapping=NeedsEvidence，Reviewed、Confirmed / NotImplemented 净增 0，四格 NotRun，Stage3=GlobalLocked。
+- [ ] <a id="p-build-task"></a>M06-S2-P-build · [F120/F121](../../inventory/m06-effects/files-003.md#L43) · [原P-build](../../plans/m06-effects/queue-002.md#L29) · PendingExpansion / NotReviewed；保留 M06/P-build、B，与紧邻 P-pch 合记一个配置文本批。
+  - **F120 传统入口（1–6）。** 仅注释和 `!INCLUDE $(NTMAKEENV)\makefile.def`，未直接列源文件；注释指向 `sources`，不证明该文件存在或此入口被采用。
+  - **F121 项目声明。** 3–28 列 Debug／Release 各配 Win32、x64、arm64；29–41 声明 `StaticLibrary`、`CLRSupport=false`、`TargetName=FXJITPixelShader`，并列出 C++ props 及 `$(WpfCppProps)` 导入，63 行导入 C++ targets。本批不求值导入。
+  - **源码归属。** F121:52–62 显式列 `precomp.cpp`（F122／P-pch）、`pshader.cpp`（F124／P-shader）、`pstrans.cpp`（F125／P-trans）、`rdpstrans.cpp`（F127／P-rdtrans）、`shaderreg.cpp`（F129／P-reg）为 `ClCompile`；这些本地项无 `Condition` 或 `ExcludedFromBuild`。仅对照清册，不改归属、不读取其余翻译单元的实现，不据此断言生效项或实际产物。
+- [ ] <a id="p-pch-task"></a>M06-S2-P-pch · [F122/F123](../../inventory/m06-effects/files-003.md#L45) · [原P-pch](../../plans/m06-effects/queue-002.md#L30) · PendingExpansion / NotReviewed；保留 M06/P-pch、NE，项目配置回链 [P-build](#p-build-task)。
+  - **PCH 声明。** F121:42–51 的本地默认项为 `PrecompiledHeader=Use`、`PrecompiledHeaderFile=precomp.h`，保留继承包含目录并追加项目目录；53–55 仅对 F122 声明 `Create`。F122:14 仅包含 `precomp.h`（F123）；F121 未将 F123 单列为 `ClCompile`。
+  - **F123 文本（1–73）。** 只含注释、直接包含指令及 50 行 `#pragma warning(disable:4291)`，无本地条件分支或方法定义；14–44 聚合注解／适配／D3D 及翻译接口头，56–72 聚合 JIT、编译器及像素着色器头，只登记包含文本，不展开传递依赖。
+  - [ ] **两组待证。** 导入求值、传统入口适用性、最终编译项及 PCH 生效未证；不推断实际产物、SDK 解析、链接或实现行为。计数及正式状态见 [M06 模块账](index.md#p-build-local)。
+- [ ] <a id="p-caps-task"></a>M06-S2-P-caps · [F116](../../inventory/m06-effects/files-003.md#L39) · [原P-caps](../../plans/m06-effects/queue-002.md#L31) · PendingExpansion / NotReviewed；仅普通图形能力声明、数据模型与配置支持。
+  - **来源与条件。** F116:1–3 是仓内 .NET Foundation／MIT 声明，10–11 自述为 Direct3D 能力头；不据此认定原厂来源或 SDK 版本。15–23 为包含保护、未定义时默认 `DIRECT3D_VERSION=0x0900`、版本至少 `0x0900` 才纳入主体。25–27 仅 `_X86_` 或 `_IA64` 请求 `pack(4)`；477 的 `pack()` 在版本块内，不受该架构条件限制。仅记录指令文本，不推断宏实值、布局、ABI 或与 SDK 等价。
+  - **数据模型。** F116:29–71 定义 VS／PS 2.0 能力记录：`DWORD` 位标志、`INT` 动态／静态流控深度与临时量计数，PS 另含指令槽计数；配套位掩码与上下限是常量，不是运行时校验。73–166 的 `D3DCAPS9` 记录设备／适配器、呈现与渲染能力、纹理／流限制及着色器版本和上限；159–160 两子记录按值嵌入。169–474 按能力字段组织常量，如呈现间隔、纹理能力及顶点声明类型。F116:1–483 的声明与预处理形态核对仅见三个数据结构、对象式常量宏及配置指令，无本地函数／方法体或函数式宏，不造方法键。
+  - **静态包含及消费边界。** [既有 P-build／P-pch](#p-pch-task) 中，F121 未将 F116 单列 `ClCompile`；F122:14 → F123:39–40，先包含 F117 再包含 F116。F116:76 的 `DeviceType` 对应 F117:1253–1262 的 `D3DDEVTYPE` 声明，仅作类型依赖回链。`core/fxjit/PixelShader` 对三个能力类型名的检索，仅在 F116 命中；`WpfGfx/core` 的同名引用如 `common/Tier.h:27`、`hw/d3ddevice.h:961` 仅为候选，未绑定到此物理头，不判无消费者。
+  - [ ] **待证。** 原厂来源／版本、实际预处理与 PCH 选支、布局／ABI、能力数据提供者和消费者及 C0 映射仍待证；后续须核实际包含解析及消费者翻译单元绑定。不审发射、漏洞或利用。计数见[模块账](index.md#p-caps-local)。F117 另有令牌、位宽及函数式宏合同，不是轻量同合同；除包含和类型依赖回链外不展开。
+- [ ] <a id="p-d3dtypes-task"></a>M06-S2-P-d3dtypes · [F117](../../inventory/m06-effects/files-003.md#L40) · [原P-d3dtypes](../../plans/m06-effects/queue-002.md#L32) · PendingExpansion / NotReviewed；保留 M06/P-d3dtypes、NE。本批仅核普通图形数据、声明位宽与项目边界。
+  - **来源及条件。** F117:1–3 是仓内 .NET Foundation／MIT 声明，10–11 为文件自述，不证明原厂来源或 SDK 版本。15–33 有包含保护、`DIRECT3D_VERSION` 未定义时默认 `0x0900`、至少 `0x0900` 才纳入主体；仅 `_X86_` 或 `_IA64` 请求 `pack(4)`。1721 的 `pack()` 在版本块内、不受该架构条件限制；27–30、1722–1726 按 `_MSC_VER` 对警告设置执行恢复分支。仅记录预处理指令，不推断实际选支或生效布局。
+  - **普通图形声明与位宽。** F117:35–39 的 `D3DCOLOR` 条件式别名为 `DWORD`，41 的注释描述每通道 8 位，只取声明与注释，不审宏体。55–107 的 `D3DVECTOR` 为 3 个 `float`，`D3DCOLORVALUE` 为 4 个 `float`，`D3DRECT` 为 4 个 `LONG`；`D3DMATRIX` 的具名字段与 `float[4][4]` 是同一联合体的两种表示；`D3DVIEWPORT9` 声明 4 个 `DWORD`（位置和尺寸）及 2 个 `float`（深度范围）。1253–1286 为设备与多重采样枚举：均未显式指定底层类型，`FORCE_DWORD` 枚举项不等于已验证 ABI。1288–1319 的格式注释描述通道位数（例如 `A8L8` 为 2 字节、高字节是 alpha），不等于实际资源布局。
+  - **字段类型与布局边界。** F117:1485–1533 的表面／体积描述通过枚举表达格式、资源类型等，以 `DWORD` 声明用途、`UINT` 声明尺寸；`D3DBOX` 为 6 个 `UINT` 边界字段；锁定数据记录声明 `INT` 步幅和 `void*` 数据地址。按 Windows 类型约定，`DWORD`／`UINT` 为无符号 32 位，`LONG`／`INT` 为有符号 32 位；这是字段类型约定，不是 F117 自行定义或实测的枚举宽度、指针宽度、字段偏移、结构总大小及对齐。未核运行时资源布局、步幅单位或数据所有权。
+  - **项目边界（共享证据只回链）。** [P-build](#p-build-task)／[P-pch](#p-pch-task) 的 F121:29–62 声明静态库 `FXJITPixelShader`，F117 未被本地单列为 `ClCompile`；静态包含链为 F122:14 → F123:39 → F117。F123:40 的 F116 用到 `D3DDEVTYPE`，仅回链 [P-caps](#p-caps-task) 已登记的类型依赖；不新增分母或扩审其他文件。不能据此确定其他翻译单元的实际头解析、纳入、消费或链接。
+  - [ ] <a id="p-d3dtypes-unreviewed"></a>**未审／待证。** 函数式宏（含颜色宏）、着色器令牌及可执行编码、发射机制、漏洞和利用均未审、不提取；上述列明范围以外的声明和分支未作逐项核对，不据此断言全头无方法或缺实现。来源／版本、实际导入与 PCH 选支、编译器类型及布局、消费者绑定和 C0 映射仍待证。本批不建立方法键；计数及正式状态见[模块账](index.md#p-d3dtypes-local)。
+- [ ] <a id="p-d3dhal-task"></a>M06-S2-P-d3dhal · [F118](../../inventory/m06-effects/files-003.md#L41) · [原P-d3dhal](../../plans/m06-effects/queue-002.md#L33) · PendingExpansion / NotReviewed；仅普通图形接口与配置文本，与紧邻 P-shim 合记一批，保留 M06/P-d3dhal、NE。
+  - <a id="p-hal-shim-config"></a>**共享项目与包含边界（已核文本）。** [P-build／P-pch](#p-pch-task)：F121:34、42–62 声明导入、PCH 默认 `Use` 及 F122 `Create`；F118/F131 均未在本项目文本中单列为 `ClCompile`。F122:14 → F123；F123:15–16 先引入 SAL 相关头，24 直接包含 F131，39–42 先列 F117、F116 和 `warpplatform.h`，再直接包含 F118。这两个包含指令无本地条件；不等于已证明实际头解析、PCH 生效或产物。
+  - **F118 已核接口。** F118:1–3 是仓内 .NET Foundation／MIT 声明，不是原厂来源或 SDK 版本证据。F118:7–20 声明 13 个函数式宏接口，涉及图形着色器的寄存器、用法、指令属性及分量选择；22、48 的两个 `inline` 签名均接收一个 `DWORD`，分别返回 `D3DSHADER_PARAM_REGISTER_TYPE` 与 `UINT`。前者的类型声明位置为 F117:990–1015，仅回链。F118 本地无结构体声明、包含指令、包含保护或预处理条件；不据文件名认定外部 HAL 结构协议。
+  - [ ] <a id="p-d3dhal-unreviewed"></a>**F118 未审／待证。** 宏体、内联体和着色器令牌编码均未审，不建立方法键。F125:23 的包含与同文件 345、559 的同名引用仅为消费者候选，未核调用行为。原厂来源／版本、实际选支与头解析、类型／ABI、消费者绑定及 C0 映射待证；不审机器码实现、漏洞或利用。
+- [ ] <a id="p-shim-task"></a>M06-S2-P-shim · [F131](../../inventory/m06-effects/files-003.md#L54) · [原P-shim](../../plans/m06-effects/queue-002.md#L34) · PendingExpansion / NotReviewed；保留 M06/P-shim、NE，回挂[同批配置证据](#p-hal-shim-config)。
+  - **F131 已核声明与条件。** F131:1–3 为仓内 .NET Foundation／MIT 声明，10–11 为适用场景自述，不证明平台实际采用。15–21 仅在对应宏未定义时把 `XRESULT`、`XUINT16` 定义为 `long`、`unsigned short`；23–26 定义 `__INC_XCPUNKNWN__`、声明禁用 4201 并包含 `typedefs.h`，本头未恢复该警告设置。28–55 仅有带 SAL 长度注解的 `extern "C"`／`__cdecl` 的 `memset` 与 `memcpy` 声明，无本地函数体；不据此判定运行库绑定或平台 ABI。
+  - [ ] <a id="p-shim-unreviewed"></a>**F131 未审／待证。** `core/fxjit/Directory.Build.Props`:3 导入 `fxjit.props`，后者第 4 行列 Public 包含目录；候选 [F082](../../inventory/m06-effects/files-002.md#L54):1352–1369 上的同名保护块按文本会在该宏已定义时被跳过，前提是实际解析到 F082，未扩审其实现。F125:474、481 的同名引用仅为消费候选。实际导入／头解析、宏及诊断状态、平台类型／调用约定、CRT 或编译器内建绑定、消费者与 C0 映射待证；实现未审。两组计数见[模块账](index.md#p-d3dhal-local)。
+- [ ] <a id="p-macros-task"></a>M06-S2-P-macros · [F119](../../inventory/m06-effects/files-003.md#L42) · [原P-macros](../../plans/m06-effects/queue-002.md#L35) · PendingExpansion / NotReviewed；保留 M06/P-macros、NE。本批仅核普通数据、预处理条件与声明性合同。
+  - **来源与条件。** F119:1–3 是仓内 .NET Foundation／MIT 声明；10–11 自述为 Windows 头的适配层，并区分 Jolt 与其他客户端，不证明实际适用平台。F119:17、21、25、29、44 的 `#ifndef` 按名称决定是否提供对应宏，本批只核条件，不读宏体。48–50 仅在 `__STDCALL` 未定义时将其映射到 `__stdcall`；该条件检测宏是否已定义，不是架构测试，也不证明目标 ABI。
+  - **普通数据合同。** F119:35–41 分别按名称未定义才提供 `S_OK`／`S_FALSE`，文本使用 `XRESULT` 包装数值 0／1；`XRESULT` 仅回链 [F131 的条件别名](#p-shim-task)。F119:52–66 的独立后备常量为 `UINT_MAX=0xffffffff`、`E_FAIL=0x80004005L`、`E_OUTOFMEMORY=0x8007000EL`、`E_INVALIDARG=0x80070057L`，不推断表达式在实际目标上的类型转换。68–69 的两个对象式常量分别声明反汇编字符串长度 128 和最大纹理采样器数 16；不据常量推断缓冲区分配、边界检查或运行时行为。
+  - **包含顺序（共享证据只回链）。** [P-build／P-pch](#p-pch-task) 的 F121:52–62 未将 F119 单列为 `ClCompile`；F122:14 → F123，F123:24 先列 F131、33 直接列 F119，后列 F126（43）。F126:37–44 的同名长度和采样器常量后备值一致；若实际按该顺序解析且宏仍处于已定义状态，两个后备块不选中。只核这两组声明，不审 F126 实现或消费。
+  - [ ] <a id="p-macros-unreviewed"></a>**未审／待证。** 未读宏体、展开及调用行为，不读或提取可执行代码生成、机器码、漏洞或利用；上述范围之外未作逐项盘点，不建立方法键或推断完整分母。实际导入、头解析和选支、平台 ABI、消费者绑定与 C3 映射仍待证；须以实际配置及消费绑定证据核实，不能用包含文本替代。计数见[模块账](index.md#p-macros-local)。
+- [ ] <a id="p-reg-task"></a>M06-S2-P-reg · [F129/F130](../../inventory/m06-effects/files-003.md#L52) · [原P-reg](../../plans/m06-effects/queue-002.md#L36) · PendingExpansion / NotReviewed；保留 NE，仅核普通图形数据、声明、静态状态与所有权。
+  - **归属／数据。** [项目与 PCH](#p-pch-task)只回链：F121:61 列 F129 为 `ClCompile`，F129:14 → F123:71 → F130；F130 未单列为编译项。F130:18–22、32–87：`CPixelShaderRegisters` 无显式基类、构析、类静态字段或 `m_nIndex` 的原地初值；六个私有 `C_f32x4` 值数组按实例持有：颜色输出 4、常量 32、临时 32、后修饰源 32、采样器 16、暂存 32，另有一个 `INT32` 通道索引。不据此断言元素初值、实际布局或 ABI。
+  - **普通状态合同（F130，无本地预处理条件）。** `void CPixelShaderRegisters::SetIndex(INT32 nIndex)`（39–42）原样保存索引，不在此校验。`C_f32x4 *CPixelShaderRegisters::GetColorOutput()`（68–72）返回首个颜色输出元素的可写借用指针，不复制、不转移所有权，不能超出对象寿命。
+  - **普通掩码合同（F130，无本地预处理条件）。** `inline INT32 IsPredicateFalse(__in const PSTRPredInfo &predicateInfo)`（98–103）仅在谓词类别为常真且设置了反转标志时返回真。`inline INT32 IsMasked(__in UINT32 i, __in UINT8 writeMask, __in_opt const PSTRPredInfo *pPredicateInfo)`（113–148）接受空谓词；已知假谓词或分量索引不在 0–3 时返回真，其余仅在对应分量未被选中时返回真；不保存借用输入。
+  - **声明／所有权（声明和定义各只定位一次）。** `SetConstant(INT32 nChannel, ConstDef_F constant)`（F130:48–51／F129:24–42）按值接收常量；本地有常量槽上限检查，未见独立的通道参数校验，不推断调用者保证。`GetRegister(P_u8 *pPixelShaderState, const PSTRRegister *pRegister, C_f32x4 **ppRegisterOut)`（F130:57–61／F129:52–128）前两个参数为输入，末参为输出；已定位的输出赋值均指向本对象的数组元素，是非拥有借用，不是释放责任的转移。失败时不承诺输出内容。两签名头中返回 `XRESULT`、源中返回 `HRESULT`；不据拼写断言实际类型绑定。
+  - [ ] <a id="p-reg-unreviewed"></a>**未审／待证。** 两个源文件定义只核上述局部合同，不展开其余行为；F130:154–158 仅定位 `OFFSET_OF` 的 `__MACINTOSH__` 条件，不核宏体或实际选支。未审指令编码、发射、生成、执行或漏洞利用；未追消费者。实参约束、调用者的寿命保证、失败路径完整输出合同、实际配置／类型／ABI 和 C3 映射仍待证；须以配置、声明绑定和调用侧证据核实。计数见[模块账](index.md#p-reg-local)。
+- [ ] <a id="p-rdtrans-task"></a>M06-S2-P-rdtrans · [F127/F128](../../inventory/m06-effects/files-003.md#L50) · [原P-rdtrans](../../plans/m06-effects/queue-002.md#L37) · PendingExpansion / NotReviewed；保留 NE，仅核声明性类型、普通图形元数据和项目归属。
+  - **项目归属。** [F121／P-build](#p-build-task):40、52–62 声明目标 `FXJITPixelShader`，第 60 行直接列 F127 为 `ClCompile`，该项无本地条件或排除声明；F128 未单列。F127:14 包含 `precomp.h`，既有 [F123／P-pch](#p-pch-task):43–44 依次列 F126 和 F128；共享证据只回链，不证明实际导入、头解析或产物。
+  - **声明与元数据。** F127/F128:11 自述为 Direct3D Reference Device 的像素着色器组件，不证明 SDK 来源或版本。F128:15–30 声明 `RDPSTrans` 公开继承 `CPSTrans`，有 3 个受保护成员函数声明和公开构造／析构声明，无本地函数体或预处理分支。F128:26–29 列 2 个 `UINT32` 计数字段和 1 个 `BYTE*` 字段，均无原地初值；注释分别标为有效条目数、队列及已分配条目数。不推断布局、所有权或实际状态。F127:26 仅核构造签名与 F128:23 的参数类型顺序一致，形参名不同，不重计。
+  - [ ] <a id="p-rdtrans-unreviewed"></a>**实际未审／待证。** F127 仅读 1–26 行（止于构造签名），第 27 行至文件末未读，F128 的五项声明均未获实现审查；未作完整方法盘点。未审解码细节、发射、生成、运行机制或漏洞利用，未追调用、未复现。实际配置／头绑定、布局与 C3 映射仍待证；计数见[模块账](index.md#p-rdtrans-local)。
+- [ ] M06-S2-P-trans · F125/F126 · [原P-trans](../../plans/m06-effects/queue-002.md#L38) · PendingExpansion / NotReviewed；本批串行跳过，原队列位置与归属保留。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：输入/状态→逐指令小批→收尾。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-shader · F062/F124 · [原P-shader](../../plans/m06-effects/queue-002.md) · PendingExpansion
+- [ ] M06-S2-P-shader · F062/F124 · [原P-shader](../../plans/m06-effects/queue-002.md#L39) · PendingExpansion / NotReviewed；本批串行跳过，原队列位置与归属保留。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：接口→创建→执行入口→释放。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-L-build · F132/F134 · [原L-build](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：项目→makefile。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-L-pch · F135/F136 · [原L-pch](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-L-platform · F133 · [原L-platform](../../plans/m06-effects/queue-002.md) · PendingExpansion
+- [ ] <a id="l-build-task"></a>M06-S2-L-build · [F132/F134](../../inventory/m06-effects/files-003.md#L55) · [原L-build](../../plans/m06-effects/queue-002.md#L40) · PendingExpansion / NotReviewed；保留 B，与紧邻 L-pch 合记一个配置／聚合文本批，不合并原组。
+  - **F134 项目声明。** 3–28 列 Debug／Release 各配 Win32、x64、arm64；29–41 声明 `StaticLibrary`、`CLRSupport=false`、`TargetName=FXJITPlatform`，列出 C++ props 与 `$(WpfCppProps)` 导入；57 行列 C++ targets 导入。本批不求值导入。
+  - **F134 源码归属。** 49–56 显式列 `precomp.cpp`（F135／L-pch）和 `Platform.cpp`（F133／L-platform）为 `ClCompile`，本地项无 `Condition` 或 `ExcludedFromBuild`。F133 只据此回连原组，不打开、不计入本批文件数。
+  - **F132 传统入口（1–6）。** 仅注释和对 `$(NTMAKEENV)\makefile.def` 的 `!INCLUDE`，未直接列源文件；注释指向 `sources`，不证明该文件存在或此入口被采用。
+- [ ] <a id="l-pch-task"></a>M06-S2-L-pch · [F135/F136](../../inventory/m06-effects/files-003.md#L58) · [原L-pch](../../plans/m06-effects/queue-002.md#L41) · PendingExpansion / NotReviewed；保留 NE，项目证据回链 [L-build](#l-build-task)，不重计。
+  - **PCH 声明。** F134:42–52 声明默认 `Use`、头为 `precomp.h`，继承包含目录并追加项目目录；仅 F135 本地覆写为 `Create`。F136 不单列为 `ClCompile`。
+  - **本地聚合文本。** F135:1–16 只见注释及第 14 行包含 `precomp.h`。F136:23–33 依次包含 `wpfsdl.h`、`std.h`，在 `#undef NO_DEFAULT` 后包含 `warpplatform.h`、`types.h`、`SIMDJit.h`；全文件（1–35）无本地条件分支或方法定义。不展开所含头或传递依赖。
+  - [ ] **待证。** 导入求值、实际编译项和 PCH 生效、头解析、传统入口适用性及 C0 映射待证，不推断实际链接或产物。计数与门禁见[模块账](index.md#l-build-local)。
+- [ ] <a id="l-platform-task"></a>M06-S2-L-platform · [F133](../../inventory/m06-effects/files-003.md#L56) · [原L-platform](../../plans/m06-effects/queue-002.md#L42) · PendingExpansion / NotReviewed；原串行末项仅登记原归属与 [F134 既有项目声明回链](#l-build-task)，见[模块级有限文档对账](index.md#l-platform-local)。不与 L-build／L-pch 合批；F133 全文未读，接口与实现均未审，C5 mapping=NeedsEvidence。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：接口→分配/保护→释放。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。

@@ -1,0 +1,15 @@
+# M08 H77 普通前缓冲：同次创建、更新与失败寿命
+
+<a id="h77-front-buffer-review"></a>
+
+承接[唯一串行入口](../../reviews/m01-av/index.md#m08-serial-after-h77-present)。只核同一次提交内的普通资源交接、HRESULT 和寿命。按 H77a 定义行计三键，H77b 声明不计；直接显示查找是创建路径的同合同 helper。[`Present` 原证据](methods-h77-present.md#h77-present-review)只作调用上下文，不重审、不重计。
+
+- [x] H77a:715 · [`HRESULT CInteropDeviceBitmap::CreateFrontBuffer()`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.cpp#L714-L818)（[H77b:95](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.h#L95)）：由持实例锁的 `Present` 调用，入口无设备位图信息是断言。未发现该适配器的窗口化硬件设备时跳过设备及颜色源获取，保留 `S_OK`，但在共同出口报告 `fSucceeded=false`；成功 HRESULT 不等于已创建。已有设备时按用户显示获取 HAL 设备，在设备作用域取缓存，以全图边界创建颜色源：SharedSurface 取共享句柄，BitBlt 用非依赖颜色源，Software 用不请求共享句柄的颜色源。安装颜色源成功后写设备 LUID，随后才标成功；首错直达清理，保留本体 HRESULT。共同出口先归还设备、显示、缓存、临时颜色源及设备管理器的引用，再通知适配器状态。
+- [x] H77a:833 · [`HRESULT CInteropDeviceBitmap::GetDisplayFromUserDevice(const CDisplay **ppDisplay)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.cpp#L832-L865)（[H77b:96](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.h#L96)）：以用户表面存在为调用前提，取其设备及 D3D 对象；适配器没有监视器时才请求主监视器。随后由当前显示集合查监视器对应索引并取显示。失败透传，不另写失败输出；创建方将输出初始化为 `NULL`。[显示集合成功输出](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/common/display.cpp#L1126-L1146)另持一个显示引用，由创建方归还；helper 在共同出口归还用户设备、D3D 对象及显示集合引用。
+- [x] H77a:882 · [`HRESULT CInteropDeviceBitmap::UpdateFrontBuffer()`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.cpp#L881-L911)（[H77b:93](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.h#L93)）：脏区非空及颜色源有效是断言；无设备位图信息时返回 `S_OK`，不复制、不清脏区。有信息时先以整批脏区及用户表面调用 `UpdateSurface`；成功才逐区调用 `AddUpdateRect` 传播位图有效范围／跨设备脏区，并清空用户脏区计数。复制失败保留 HRESULT，绕过传播及清空；本体不撤回已安装的前缓冲，也不承诺底层复制是原子的。
+
+**同次交接（引用边不计）：** [安装](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/bitmapofdevicebitmaps.cpp#L199-L232)首次分配失败时不提交颜色源，成功时由 [位图信息持单独引用](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/bitmapofdevicebitmaps.cpp#L707-L727)，所以退出创建时归还临时引用并不卸载前缓冲。创建硬失败时 `Present` 跳过更新；无设备的 `S_OK` 路径仍进入更新，但无已装颜色源。创建未成功时，[既审状态通知](methods-h77-interop-bitmap-lifetime.md#h77-interop-bitmap-lifetime-review)另行处理软件回退或归还用户表面、释放硬件实现、禁用硬件并按回调状态通知；这与创建 HRESULT 是否成功是两件事。创建成功而更新失败则不回到创建清理重新通知；外层错误分类和软件快照职责沿用 `Present` 原账。`AddUpdateRect` 是 `void`，不把内部处理结果变成更新 HRESULT。
+
+**候选（不计）：** 已核 [`PresentLocked`](../../../Code/WpfGfxShape/Abi/InteropDeviceBitmapExports.cs#L564-L638) 与 [快照取用](../../../Code/WpfGfxShape/Abi/InteropDeviceBitmapExports.cs#L641-L651)。候选取用户表面的设备后检查状态，在该设备建共享纹理或渲染目标；获取纹理表面失败归还纹理，初始化清色失败归还并清除新硬件前缓冲和纹理状态。初始化成功后的矩形复制或读回失败，不在该出口撤销硬件前缓冲，也不替换 `Front`、清脏区或递增版本；读回成功后才发布快照，设备引用由 `finally` 归还。该调用链内未见原生的既有合成设备门、监视器到显示集合映射或逐区跨设备传播；候选三种模式的创建分派不等于更新机制逐一对应，不据局部缺边判 `NotImplemented`。
+
+**待证与验收：** 在获准的验收阶段逐项对照设备未就绪、创建失败、首次创建成功但同次更新失败及更新成功时的实际路径、持有引用、脏区、通知顺序和消费者可见内容；特别区分已装硬件前缓冲与已发布快照。有效配置、生产绑定、设备／显示路径、消费者行为及托管映射保持 `NeedsEvidence`。x86 Managed／x64 Managed／x86 Native／x64 Native 均 `NotRun`。仅静态文档审计，无运行或漏洞利用。

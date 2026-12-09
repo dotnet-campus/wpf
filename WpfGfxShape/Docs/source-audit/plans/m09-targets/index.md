@@ -38,6 +38,16 @@ RTLayer.inl、五个metaadjust头、项目/PCH/聚合头全部保留，不凭扩
 正式小批前补完整原签名/定义/条件变体、候选签名/调用者及去重；之后一类或1–5方法、复杂方法单独、大类续拆。
 所有模块阶段一及M13根对账之前不开第二阶段；第三阶段修复另行分派。
 
+## 阶段二首批登记（历史；现状见权威账）
+
+[基础状态、创建与引用有限交付及未闭环项](../../checklists/m09-targets/index.md#t01-local)已接替下方历史快照；唯一后继见[动态索引](../../reviews/m01-av/index.md#m09-t01-region-next)，未启动。
+
+<a id="t01-ordinary-next"></a>
+
+承接 [M08 S03／S04 有限结转](../../checklists/m08-device/index.md#s03-s04-effect-resource-local)，下一普通实现组为 **M09／T01（B，基础渲染目标）**。[原队列](queue-001.md#L12)、[物理键 T01a／T01b（`BaseRT.cpp`／`BaseRT.h`）](../../inventory/m09-targets/files-001.md#L14-L15)和[组清单](../../checklists/m09-targets/checklist-001.md#t01-task)一致，尚无本组逐签名审查交付。
+
+获准启动后，仅从 T01 的基础状态及创建／引用边界做首个有限批：先定位签名、定义、条件并去重，再选同职责 1–5 个定义；复杂项独占。输出、失败／释放和跨组实现不随批展开。现仅登记，不领取、不读源码、不改计数或正式门；唯一调度见[动态索引](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
+
 ## 实际取证与限制
 
 - 先最终全文回读M08已落地8文档（3清单、mapping、dependencies、2队列、index）；截断处续读到末尾。

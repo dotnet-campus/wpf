@@ -1,94 +1,119 @@
 # M06 组任务003：J-P_u32x2–C-Mapper
 
 [模块](index.md) · [规则](../rules.md) · [上一页](checklist-002.md) · [下一页](checklist-004.md)
-22组/30文件；fileId为M06原键，路径见[files-002](../../inventory/m06-effects/files-002.md)、[files-003](../../inventory/m06-effects/files-003.md)。全部PendingExpansion / NotReviewed，mapping=NeedsEvidence；方法Unknown / MethodInventoryIncomplete，x86/x64/托管NotRun，Stage3=GlobalLocked。
+22组/30文件；fileId为M06原键，路径见[files-002](../../inventory/m06-effects/files-002.md)、[files-003](../../inventory/m06-effects/files-003.md)。未展开组为 PendingExpansion / NotReviewed；F073、F037/F074、F075–F079、F057/F063 有本地有限证据账，所有正式门仍未勾。mapping=NeedsEvidence；方法Unknown / MethodInventoryIncomplete，x86/x64/托管NotRun，Stage3=GlobalLocked。
 保留原methodId、完整签名、定义行、条件分支，纳入自由函数、构析、运算符、模板、宏、内联、嵌套/匿名体；声明/定义/包含者与CandidateOnly去重。每批1–5方法、复杂独占，不整类打钩。指针默认顺序为声明/布局及内联→构析/转换→运算/访存→失败/消费者；原queue候选/风险/前置仅为线索。
 
-- [ ] M06-S2-J-P_u32x2 · F073 · [原J-P_u32x2](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] <a id="j-p-u32x2-task"></a>M06-S2-J-P_u32x2 · F073 · [原J-P_u32x2](../../plans/m06-effects/queue-001.md#L56) · [普通图形接口、声明布局及正常状态](methods-j-p-u32x2.md#j-p-u32x2-contract)：12 个本地定义有限 Reviewed，[3 条声明未审](methods-j-p-u32x2.md#j-p-u32x2-unreviewed)；正式门未勾。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核x86/短向量。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u32x4 · F037/F074 · [原J-P_u32x4](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] <a id="j-p-u32x4-task"></a>M06-S2-J-P_u32x4 · F037/F074 · [原J-P_u32x4](../../plans/m06-effects/queue-001.md#L57) · [普通图形接口、声明布局及正常状态](methods-j-p-u32x4.md#j-p-u32x4-contract)有限账已回读：F074 21 个定义有限 Reviewed，[F037 7 个定义仅登记、未审](methods-j-p-u32x4.md#j-p-u32x4-unreviewed)；mapping=NeedsEvidence，正式门未勾。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核对齐/向量。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u64x1 · F075 · [原J-P_u64x1](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] <a id="j-p-u64x1-task"></a>M06-S2-J-P_u64x1 · F075 · [原J-P_u64x1](../../plans/m06-effects/queue-001.md#L58) · [普通图形接口、声明布局及正常状态](methods-j-p-u64x1.md#j-p-u64x1-contract)一次交付：12 个本地定义有限 Reviewed，[3 条待绑定声明](methods-j-p-u64x1.md#j-p-u64x1-unreviewed)未审；正式门未勾。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核x86/位宽。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u64x2 · F076 · [原J-P_u64x2](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核宽访存。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u8 · F077 · [原J-P_u8](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核字节寻址。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u8x16 · F078 · [原J-P_u8x16](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核向量字节。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-P_u8x8 · F079 · [原J-P_u8x8](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：按指针默认顺序，核x86/字节。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-params · F057 · [原P-params](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：结构→布局→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-P-public · F063 · [原P-public](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：聚合→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-build · F093/F101 · [原C-build](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：项目→makefile。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-pch · F108/F109 · [原C-pch](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-BitArray · F089 · [原C-BitArray](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→位操作→边界。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Register · F112 · [原C-Register](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→架构枚举→使用方。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Operator · F104/F105 · [原C-Operator](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→构析→读写。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-OperatorFlags · F106 · [原C-OperatorFlags](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：属性→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-OperatorOpcodes · F107 · [原C-OperatorOpcodes](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：编码表→消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Program · F110/F111 · [原C-Program](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：上下文→阶段入口→释放。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-DependencyGraph · F094 · [原C-DependencyGraph](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：图表示→建边→消费。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Bubbler · F090/F091 · [原C-Bubbler](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：状态→重排→失败。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-FlowControl · F096 · [原C-FlowControl](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：块表示→分支→汇合。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Locator · F099/F100 · [原C-Locator](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：位置表示→查找→更新。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-C-Mapper · F102/F103 · [原C-Mapper](../../plans/m06-effects/queue-002.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：映射状态→分配→释放。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
+- [ ] <a id="j-p-u64x2-task"></a>M06-S2-J-P_u64x2 · F076 · [原J-P_u64x2](../../plans/m06-effects/queue-001.md#L59) · [普通图形接口、声明布局及正常状态](methods-j-p-u64x2.md#j-p-u64x2-contract)一次交付：12 个本地定义有限 Reviewed，[3 条待绑定声明](methods-j-p-u64x2.md#j-p-u64x2-unreviewed)未审；正式门未勾。
+  - [ ] 实际配置、绑定与布局待证：[NE01](methods-j-p-u64x2.md#j-p-u64x2-ne01)；正常图形 C2 映射待证：[NE02](methods-j-p-u64x2.md#j-p-u64x2-ne02)。
+  - [ ] [底层 NE03](methods-j-p-u64x2.md#j-p-u64x2-ne03)保持未审、未领取；[模块有限计数](index.md#j-p-u64x2-local)不改变正式父状态。
+- [ ] <a id="j-p-u8-task"></a>M06-S2-J-P_u8 · F077 · [原J-P_u8](../../plans/m06-effects/queue-001.md#L60) · [普通图形接口、声明布局及正常状态](methods-j-p-u8.md#j-p-u8-contract)有限逐键交付；[模块现行账](index.md#j-p-u8-local)维护计数，正式门未勾。
+  - [ ] 实际配置、绑定及布局：[NE01](methods-j-p-u8.md#j-p-u8-ne01)；正常图形 C2 映射：[NE02](methods-j-p-u8.md#j-p-u8-ne02)。
+  - [ ] [底层 NE03](methods-j-p-u8.md#j-p-u8-ne03)保持未审、未领取。
+- [ ] <a id="j-p-u8x16-task"></a>M06-S2-J-P_u8x16 · F078 · [原J-P_u8x16](../../plans/m06-effects/queue-001.md#L61) · [普通图形接口、声明布局及正常状态](methods-j-p-u8x16.md#j-p-u8x16-contract)：12 个本地定义有限 Reviewed，[3 条待绑定声明](methods-j-p-u8x16.md#j-p-u8x16-unreviewed)未审；正式门未勾。
+  - [ ] 实际配置、绑定及布局：[NE01](methods-j-p-u8x16.md#j-p-u8x16-ne01)；正常图形 C2 映射：[NE02](methods-j-p-u8x16.md#j-p-u8x16-ne02)。
+  - [ ] [底层 NE03](methods-j-p-u8x16.md#j-p-u8x16-ne03)未审、未领取；[模块计数](index.md#j-p-u8x16-local)不改变正式父状态。
+- [ ] <a id="j-p-u8x8-task"></a>M06-S2-J-P_u8x8 · F079 · [原J-P_u8x8](../../plans/m06-effects/queue-001.md#L62) · [普通图形接口、声明布局及正常状态](methods-j-p-u8x8.md#j-p-u8x8-contract)：12 个本地定义有限 Reviewed，[3 条待绑定声明](methods-j-p-u8x8.md#j-p-u8x8-unreviewed)未审；正式门未勾。
+  - [ ] 配置、绑定及布局：[NE01](methods-j-p-u8x8.md#j-p-u8x8-ne01)；正常图形 C2 映射：[NE02](methods-j-p-u8x8.md#j-p-u8x8-ne02)。
+  - [ ] [底层 NE03](methods-j-p-u8x8.md#j-p-u8x8-ne03)未审、未领取；[模块计数](index.md#j-p-u8x8-local)不改变正式父状态。
+- [ ] <a id="p-params-task"></a>M06-S2-P-params · F057 · [原P-params](../../plans/m06-effects/queue-001.md#L63) · [正常参数、布局及调用合同](methods-p-params.md#p-params-contract)有限交付；正式门未勾。
+  - [ ] [实际布局／绑定及映射待证](methods-p-params.md#p-params-ne)，计数见[模块现行账](index.md#p-params-local)。
+- [ ] <a id="p-public-task"></a>M06-S2-P-public · F063 · [原P-public](../../plans/m06-effects/queue-001.md#L64) · [普通图形聚合支持](#p-public-contract)已作有限静态核对；本地方法 0，正式门未勾。
+  - <a id="p-public-contract"></a>**聚合与条件。** [F063](../../inventory/m06-effects/files-002.md#L35) `core/fxjit/Public/public.h:1–16` 只有 `#pragma once`（12）及按序包含 `effectparams.h`（14）、`pshader.h`（15）。无本地 `#if`、架构／调试分支、类型／布局、方法声明或显式方法体；包含不转移归属，不产生新方法键。静态消费链：`core/sw/swlib/brushspan.cpp:23` → `precomp.hpp:54` → `core/api/api_include.h:53–55` → F063。`api_include.h:21–22,80` 是外层警告作用域，不是选入条件；`core/fxjit/PixelShader/precomp.h:70–72` 另有直接包含路径，仍先参数头后接口头，不重复计数。
+  - **声明与布局归属。** F057 `effectparams.h:28–34,43–137,143–154` 提供采样槽、像素状态、跨度参数及 `GenerateColorsEffect` 函数类型（单个参数块指针、无返回值）；字段与静态布局见 [P-params](methods-p-params.md#p-params-contract)。F062 `pshader.h:18–27,37–52,98–103` 声明 `PS_HRESULT`、前置类型及 `CPixelShaderCompiler` 的公开创建／引用操作与回调访问器；私有字段按声明顺序为 `unsigned` 引用计数、译器指针、纹理变量指针、`GenerateColorsEffect*`。F057 提供 F062 所用回调类型；F062 的访问器内联归 P-shader，仅核公开合同，不记 F063 定义、不宣称实测 ABI。
+  - **普通状态。** `brushspan.cpp:1644–1648,1660–1662,1681–1689,1712–1721`：跨度对象初始无回调；`PreparePass` 成功后从编译器取得借用回调，就绪时同步传入像素状态、跨度起点、像素数及目标缓冲区；清理先清空回调再释放编译器引用。这里只核声明的正常消费者，不审相邻组实现、漏洞、利用或机器码。
+  - [ ] <a id="p-public-ne"></a>**P-PUBLIC-NE01：** 实际预处理选入、x86/x64 布局／调用绑定及 C0 映射仍待证；`mapping=NeedsEvidence`。支持 1 文件，本地方法 Reviewed 净增 0、类 0；Confirmed / NotImplemented 无新增，模块分母仍 Unknown / MethodInventoryIncomplete，四格 NotRun，Stage3GlobalLocked。
+- [ ] <a id="c-build-task"></a>M06-S2-C-build · F093/F101 · [原C-build](../../plans/m06-effects/queue-002.md#L10) · 有限静态支持已核，正式门未勾。
+  - <a id="c-build-contract"></a>**项目声明。** [F093](../../inventory/m06-effects/files-003.md#L16) `Compiler.vcxproj:3–48,72` 声明 Debug/Release × Win32/x64/arm64、`StaticLibrary`、无 CLR、`TargetName=FXJITCompiler`；导入顺序为 VC Default.props → `$(WpfCppProps)` → VC props，末尾 VC targets。默认 `precomp.h` Use，继承 include 路径再加本目录，继承警告抑制再加 4467。项目本地未见条件式项目项或 `ExcludedFromBuild`；[J-build](support-j.md#j-build) 的上游 include 与导入待证不重复结算。`core/dll/wpfgfx.vcxproj:82–84` 有同 GUID 的直接 `ProjectReference`，只证文本引用，不证链接或产物。
+  - **源文件归属。** F093:51–71 本地显式列 15 个 `ClCompile`：F108 `precomp.cpp` 单列 Create；余下为 Assemble/F087、Bubbler/F090、DependencyGraph/F094、Dump/F095、FlowControl/F096、FlushMemory/F097、Locator/F099、Mapper/F102、Operator/F104、OperatorFlags/F106、OperatorOpcodes/F107、program/F110、Shuffle/F113、ShuffleRegs/F114（均 `.cpp`）。文件仍归各自组，不计为 C-build 的定义。`Dump.cpp:15,17,336` 有 PCH include 与 `DBG_DUMP` 条件；列为编译项不等于条件体生效，也不构成排除。
+  - **旧入口。** [F101](../../inventory/m06-effects/files-003.md#L24) `makefile:1–6` 注释指向同目录 `sources`（现目录未见该文件），唯一指令是 `!INCLUDE $(NTMAKEENV)\makefile.def`；无本地源清单、条件或命令体，不据此认定与 F093 同源集。
+- [ ] <a id="c-pch-task"></a>M06-S2-C-pch · F108/F109 · [原C-pch](../../plans/m06-effects/queue-002.md#L11) · 与 F093 的 Create/Use 为同一支持合同，有限静态支持已核，正式门未勾。
+  - <a id="c-pch-contract"></a>**包含与条件。** [F108/F109](../../inventory/m06-effects/files-003.md#L31)：`precomp.cpp:14` 仅包含 `precomp.h`；F093 所列其余 14 个翻译单元亦各有该直接 include（14 或 15 行）。`precomp.h:14–34` 依次聚合 SDK/注解头 `wpfsdl.h`、`sal.h`、`salextra.h`，以及 `types.h`、`warpplatform.h`、`SIMDJit.h` 和 11 个本地编译器头，末尾禁用警告 4291；本地无条件分支或宏定义。直接包含链中 `Public/SIMDJit.h:8–12` 仅在尚未定义 `WPFGFX_FXJIT_X86` 且定义了 `_X86_` 或 `_ARM_` 时将其设为 1；不把项目平台名或条件的 `#else` 注释当作实际分支证据。包含不转移声明或定义归属。
+  - [ ] <a id="c-support-ne"></a>**C-BUILD-NE01 / C-PCH-NE01：** 实际导入、项目引用绑定、最终编译项、旧入口源集、include 命中、PCH 生效与平台／诊断宏取值仍待证；C0 仅按支持证据处理，mapping=NeedsEvidence。4 个支持文件均无本地 C++ 方法声明／定义或类，Reviewed、Confirmed / NotImplemented 无净增；模块分母仍 Unknown / MethodInventoryIncomplete。未审底层可执行实现或漏洞利用，未推断产物。四格 NotRun，Stage3GlobalLocked。
+- [ ] <a id="c-bitarray-task"></a>M06-S2-C-BitArray · F089 · [原C-BitArray](../../plans/m06-effects/queue-002.md#L12) · [普通集合状态／布局逐键证据](methods-c-bitarray.md#c-bitarray-contract)已有限交付；正式门未勾。
+  - [ ] [实际类型／布局合同 NE01](methods-c-bitarray.md#c-bitarray-ne01)和[C4 正常集合映射 NE02](methods-c-bitarray.md#c-bitarray-ne02)仍待证；计数见[模块现行账](index.md#c-bitarray-local)。
+- [ ] <a id="c-register-task"></a>M06-S2-C-Register · [F112](../../inventory/m06-effects/files-003.md#L35) · [原队列](../../plans/m06-effects/queue-002.md#L13) · 仅符号枚举、数据表示和正常静态状态有限 Reviewed；正式门未勾。
+  - <a id="c-register-contract"></a>**符号和表示（`Register.h:14–138,150–192`）。** `WPFGFX_FXJIT_X86` 为真时，`RegGPR` 为 `reg_eax` 等 8 项，`RegMMX` 为 `reg_mm0…7`，`RegXMM` 为 `reg_xmm0…7`，组总容量 24；否则 `RegGPR` 为 `reg_rax` 等 16 项（含 `reg_r8…15`），`RegXMM` 为 `reg_xmm0…15`，无 MMX 组，组总容量 32。两分支枚举（含 `RegisterType`）底层类型均为 `UINT8`；`gsp/gbp/gax/gcx/gdx/gdi` 是对应 GPR 的别名，不增组容量。`gpr_none` 是组外哨兵（8 或 16），仅按声明作未用基址／索引标记，不与 `CRegID` 的未定义状态等同。`#else` 注释不证明实际平台选支。
+  - **正常状态。** `CRegID` 仅声明一个 `UINT8 m_bData`，以组和组内索引组成内部标识；默认构造和 `Clear()` 写入各分支容量值，`IsDefined()` 以小于该值为已定义。类型和索引读取只比较已定义且与相应组匹配的正常输入；原始整数入口只核有效扁平索引。相等性比较存储字节，包括默认与清空后的相同未定义值。以上不证明 ABI、物理寄存器宽度或保留集合。
+  - **显式定义键（类内定义；共用行只计一次，隐式特殊成员不计）。** 有限 Reviewed：构造 `CRegID()` :153、`CRegID(RegGPR)` :155、`CRegID(RegXMM)` :156、`CRegID(UINT32)` :158、`CRegID(RegisterType, UINT32)` :159–163；状态 `Clear()` :165、`IsDefined() const` :173；读取 `GPR() const` :167、`XMM() const` :168、`Index() const` :170、`IndexInGroup() const` :171、`GetRegType() const` :174；有效整数赋值 `operator=(UINT32)` :179；比较 `operator==(const CRegID&) const` :181、`operator!=(const CRegID&) const` :182。仅真分支另计 `CRegID(RegMMX)` :185、`MMX() const` :186。
+  - **留账未审。** `operator=(RegGPR)` :176、`operator=(RegXMM)` :177、仅真分支 `operator=(RegMMX)` :187，只登记签名，不归入正常状态 Reviewed。消费者、指令编码、机器码实现、漏洞分析与利用不审；不登记相邻文件的方法键。
+  - [ ] <a id="c-register-ne"></a>**C-REGISTER-NE01/02：** 实际类型、宏／断言生效、布局及消费者绑定未证；候选 C4 未建立同一表示／状态映射。沿用 [C-pch](#c-pch-contract) 条件证据，不重计；计数及门状态见[模块现行账](index.md#c-register-local)。
+- [ ] M06-S2-C-Operator · [F104/F105](../../inventory/m06-effects/files-003.md#L27) · [原队列](../../plans/m06-effects/queue-002.md#L14) · 仅符号、静态 IR 声明表示与正常元数据／状态有限 Reviewed；正式门未勾。
+  - <a id="c-operator-contract"></a>**符号与表示。** F105:25–45 的 `VariableType : UINT8` 两分支共用 `vtPointer/vtUINT32/vtXmm/vtXmmF1/vtXmmF4`，值 2 在 `WPFGFX_FXJIT_X86` 真／否则分别为 `vtMm/vtUINT64`，不从注释推断实际选支。F105:47–77、152、308–334：`COperator` 公开继承 `SOperator` 和 `CFlushObject`；IR 载有操作／引用类别、结果与三个操作数索引（0 表示未用），两处联合分别复用位移／数据指针和链接／立即参数；派生类声明图依赖、映射与位置状态，不据此认定所有权、有效联合成员或 ABI。`OpFlags`（F105:79–121）只核类别掩码及属性符号；F104:45–64 的 `CompareType/RoundingType` 仅核为本地 `UINT8` 枚举，不解释编码或用途。
+  - **构造与元数据键（除构造外均为 F105 类内 `const` 定义，按起始行登记）。** F105:155–161 与 F104:16–42 合计一个构造定义：复制操作和四个变量索引，临时标志和图计数清零，引用默认 Direct、位移置零，链接／映射相关指针置空，跨度索引置哨兵；不作完整初始化或生命周期保证。`GetFlags`:174；`IsControl`:179、`IsLoopStart`:184、`IsLoopRepeat`:189、`IsBranchSplit`:194、`IsBranchMerge`:199；`HasOutsideEffect`:204、`HasOutsideDependency`:209；`CanTakeOperand1FromMemory`:214、`CanTakeOperand2FromMemory`:219、`CanSwapOperands`:224；`ChangesZF`:229、`CalculatesZF`:234、`ConsumesZF`:239、`NoBubble`:245、`UsesMMX`:250；`IsIrregular`:265、`IsStandardBinary`:270、`IsStandardUnary`:275、`IsStandardMemDst`:280、`GetDataType`:286。只核正常 `m_ot` 的属性读取及掩码、开始／合并的直接符号比较、交换所需的 Direct 前置；`GetDataType` 读操作数类别而非保证结果类别。
+  - **正常符号状态键（F105，均为 `const`）。** `RegXMM{Result,Operand1,Operand2,Operand3}`:291–294，`RegGPR{Result,Operand1,Operand2,Operand3}`:303–306，只有宏真分支的 `RegMMX{Result,Operand1,Operand2,Operand3}`:297–300；各 4 键，只核已定义、组匹配时转交对应 `CRegID`，共享 [F112](#c-register-contract) 不重计。
+  - **留账未审。** F105 `GetBinaryOffset`:169、`HasImmediateByte`:255、`HasOpcodeSuffix`:260；`Assemble`、`AssembleBinary`、`AssembleUnary`、`AssembleMemDst`、`AssembleIrregular` 的 F105:163–167 与 F104:522/243/382/479/68 按签名去重，仅登记，不审实现。相邻 `CInstruction/CConnector`（F105:359–384）不扩审、不计入本类；不审机器码、发射／执行或漏洞利用。
+  - [ ] <a id="c-operator-ne"></a>**C-OPERATOR-NE01/02：** 实际宏、布局、所有权／生命周期、表定义及消费者绑定、C4 映射仍待证；详见[模块现行账](index.md#c-operator-local)。
+- [ ] M06-S2-C-OperatorFlags · [F106](../../inventory/m06-effects/files-003.md#L29) · [原队列](../../plans/m06-effects/queue-002.md#L15) · 普通属性符号、声明分组及静态数据有限 Reviewed；正式门未勾。
+  - <a id="c-operator-flags-contract"></a>**声明分组。** F106:15 为 PCH 引用；18–206 为共用 `Flags*` 宏组，按控制／指针、标量整数、向量整数及浮点归类；208–274 是 `WPFGFX_FXJIT_X86` 条件组，真分支为 `Mm` 相关，否分支为 `UINT64` 及相关转换。仅登记源码分组，不认定实际选支。普通属性只记数据类别、控制分类、操作数约束和外部效果／依赖等布尔元数据，不展开编码相关属性。
+  - **静态数据。** F106:276–281 定义一张 `const UINT32 COperator::sc_opFlags[]`，与 F105:331 的私有静态成员声明为同一键。初始化以 `OPERATIONS(DEFINE_OPFLAGS)` 将操作名对应至 `Flags*`；F061:255–260 的 `OpType` 使用同一列表，F105:174–177 的 `GetFlags()` 按 `m_ot` 读取。仅核源码层同序关系及普通读取；共享键不重计，不展开消费者。
+  - [ ] <a id="c-operator-flags-ne"></a>**C-OPERATOR-FLAGS-NE01：** 实际宏选支、预处理／链接结果、消费者绑定及 C4 映射仍待证；见[模块现行账](index.md#c-operator-flags-local)。不审编码、发射／执行或漏洞利用。
+- [ ] M06-S2-C-OperatorOpcodes · [F107](../../inventory/m06-effects/files-003.md#L30) · [原队列](../../plans/m06-effects/queue-002.md#L16) · 仅归属、静态表存在／类别与配置支持已核，正式门未勾。
+  - <a id="c-operator-opcodes-contract"></a>**静态表。** F107:277–278 定义一张 `const UINT32 COperator::sc_opCodes[]`，与 F105:332 的静态成员声明为同一键；属操作码静态数据表，与 F106 的属性表分列，不计为方法定义。编码值、表项细节、生成机制、机器码、消费者及利用留原组账未审，不据此判断缺实现。
+  - **配置支持。** F107:15 引用 `precomp.h`，210–275 有 `WPFGFX_FXJIT_X86` 条件分支；F093:3–28,42–48,67 声明 Debug/Release × Win32/x64/arm64，默认使用该 PCH，F107 为无本地条件的 `ClCompile` 项。沿用 [C-build](#c-build-contract)／[C-pch](#c-pch-contract) 证据，不重计。实际纳入、宏选支、绑定及 C4 映射待证，见[模块现行账](index.md#c-operator-opcodes-local)。
+- [ ] M06-S2-C-Program · [F110/F111](../../inventory/m06-effects/files-003.md#L33) · [原队列](../../plans/m06-effects/queue-002.md#L17) · 普通上下文、静态表示、配置和非执行生命周期有限交付；正式门未勾，完整方法清单未展开。
+  - <a id="c-program-contract"></a>**声明表示。** F111:16–30 前置声明、`MAX_FLOWS=5`、`VarDesc` 的 `UINT8` 3/1/4 位字段只记源码表示；32–61 的 `uu32x1/2/4` 分别持有 1/2/4 个 `UINT32`，63–75、147–154 为 `StaticStorage<El>` 的计数、类型指针及初始状态；465–468 是三个成员实例，不按实例重复计模板定义。181–201 声明基类、公开创建／销毁、私有构造／初始化和普通配置入口；420–427、441–462、470–506 将流、操作项、变量项、图、内存与配置分组，509–580 的 `SpanLink`／`OpSpan` 只记链接、索引、集合指针和标记的声明，不推定物理布局、图不变量或所有权。
+  - **配置边界。** F110:14 引用 PCH，F109:27 包含 F111；F093:42–46、68 声明默认 PCH 及无本地条件的 F110 编译项，复用 [C-build](#c-build-contract)／[C-pch](#c-pch-contract)，不重计。`WPFGFX_FXJIT_X86` 只记源码选支：F111:227–232 有真分支重载，271–285 有类型分类条件，338–341、487–490 与 F110:92–95、152–158 有否分支参数状态；`DBG_DUMP` 仅记 F111:323–327、432–439、493–495 与 F110:107–109 的条件声明／初值，不核诊断输出。注释不证明目标平台或实际宏值。
+  - <a id="c-program-keys"></a>**有限定义键。** 下列复选框只覆盖所述普通合同，除注明分支内字段外定义均为共用；声明与定义合计一键。待证与候选定位见 [NE01/02](index.md#c-program-local)。
+    - [x] `static __checkReturn HRESULT CProgram::Create(__in UINT16 usCallParametersSize, __deref_out CProgram **ppProgram)` · F111:185–188 ↔ F110:31–57。上下文分配失败返回 `E_OUTOFMEMORY`；初始化失败调用 `Destroy()` 并返回原状态；仅成功时写出指针，不主张失败清空输出。
+    - [x] `void CProgram::Destroy()` · F111:190 ↔ F110:60–67。按本地代码先将普通上下文内存交由局部持有者，再显式析构上下文；不下钻分配器，不将此结论外推至任何机器码缓冲区。
+    - [x] `CProgram::CProgram(CFlushMemory & memory, UINT16 usCallParametersSize)` · F111:193 ↔ F110:69–128。接收内存状态、保存参数大小；主要指针／计数与流状态从空／零起步，参数和诊断字段初始值依条件，不据此宣布所有成员都已初始化。
+    - [x] `__checkReturn HRESULT CProgram::Init()` · F111:195 ↔ F110:130–162。仅核普通上下文的占位存储、零变量索引约定、标识建立和失败返回接口；否分支另建参数标识，不追踪所调用的操作收集实现或阶段行为。
+    - [x] `void CProgram::SetMode(UINT32 uParameterIdx, INT32 nParameterValue)` · F111:199 ↔ F110:164–197。已列模式将非零转为真，未列编号不写状态；构造默认值见 F110:111–125，不核配置在阶段中的效果。
+    - [x] `bool uu32x1::operator==(uu32x1 const& that) const` · F111:35–38。比较单个字，不作转换。
+    - [x] `bool uu32x2::operator==(uu32x2 const& that) const` · F111:44–48。两个字均相等才为真。
+    - [x] `bool uu32x4::operator==(uu32x4 const& that) const` · F111:54–60。四个字均相等才为真；不是浮点数值比较。
+    - [x] `StaticStorage<El>::StaticStorage()` · F111:63–75。清零四个计数／位置字段并将两个指针置空；不含分配或拷贝。
+    - [x] `bool CProgram::VarIsInitialized(UINT32 uVarIndex) const` · F111:291–295。对有效索引读描述项标记，断言不是运行时保证；复用 [J-public](support-j-public.md) 的接口边。
+    - [x] `void CProgram::VarSetInitialized(UINT32 uVarIndex)` · F111:297–301。对有效索引只置标记；不保证实际值已产出。
+    - [x] `void CProgram::SetClientData(void *pClientData)` · F111:320。原样存入不透明指针，可为空；无解引用或接管，复用 [J-public](support-j-public.md) 的接口边。
+    - [x] `void* CProgram::GetClientData() const` · F111:321。返回此上下文所存指针，不延长目标寿命。
+  - [ ] <a id="c-program-unreviewed"></a>**留账未审。** F111:76–145 的存储辅助方法（含暂存、输出布局与复制），201–290、303–319、323–418、422、429–439 的其余方法／阶段声明或内联（含 `SnapData`、`Compile`、`GetCodeSize`、`CompressConstants`、`Assemble`、诊断输出）；F110:198 起的其余方法体及其他原组中承载的定义均不纳入。机器码生成／输出、执行、消费者及漏洞利用不核；未盘全、不推断缺实现。
+  - [ ] **正式验收仍待证：** [适用配置、布局、生命周期绑定及 C4 映射](index.md#c-program-local)。
+- [ ] <a id="c-dependency-graph-next"></a>M06-S2-C-DependencyGraph · [F094](../../inventory/m06-effects/files-003.md#L17) · [原C-DependencyGraph](../../plans/m06-effects/queue-002.md#L18) · 仅图记录与普通集合状态的静态表示有限交付；正式门未勾，方法清单未展开。
+  - <a id="c-dependency-graph-contract"></a>**F094 本地表示。** `CSpanList`（278–279、333–336）有两个 `protected OpSpan*` 字段 `m_pTodo`、`m_pDone`，分别表示待处理／已处理集合的表头；`CSpanListD`（1426）公开派生自 `CSpanList`，本轮仅确认类型关系。F094:14 的 PCH 引用复用 [C-pch](#c-pch-contract)，不重计。
+  - **共享节点与边。** 复用 [C-Program 声明账](#c-program-contract)，定义仍归 F111。`SpanLink`（509–516）以 `m_pProvider`、`m_pConsumer` 两个 `OpSpan*` 表示端点，以 `m_pNextProvider`、`m_pNextConsumer` 两个 `SpanLink*` 表示各自的后继链接。`OpSpan`（535–580）以 `m_uFirst`／`m_uLast` 表示首尾索引，`m_pConsumers`／`m_pProviders` 表示两组邻接表头；另列四个变量集合指针（550–559）、工作链接及两枚成员标记（561–568）、三个数值元数据字段与两个连接记录指针（570–579）。图集合顶层以 `m_uSpanCount` 和 `m_pSpanGraph` 表示计数和存储指针（F111:470–472）。这些声明不证明所有权、空值约定、图不变量或 ABI 布局。
+  - [ ] <a id="c-dependency-graph-unreviewed"></a>**留账未审。** F094 的全部方法体与完整方法清单均不在本轮；不核建边、遍历、阶段实现、消费者、攻击、漏洞、底层执行或代码生成。实际配置、布局、所有权与 C4 映射见[模块现行账](index.md#c-dependency-graph-local)，不据此推断缺实现。
+- [ ] <a id="c-bubbler-next"></a>M06-S2-C-Bubbler · [F090/F091](../../inventory/m06-effects/files-003.md#L13) · [原C-Bubbler](../../plans/m06-effects/queue-002.md#L19) · 普通类型、状态字段和构造时的状态绑定有限交付；完整方法清单仍 PendingExpansion，正式门未勾。
+  - <a id="c-bubbler-contract"></a>**本地类型与状态。** F091:25–28 声明 `CBubbler`，未列基类，公开接收 `CProgram*` 构造；59–62 声明三个私有字段：`CProgram * const m_pProgram`（指针本身不可重新赋值，指向对象不是 `const`）、`COperator **m_ppOperators`（操作项指针序列）及 `UINT32 m_uOperatorsCount`（计数）。F090:14 的 PCH 引用回链 [C-pch](#c-pch-contract)，不重计。
+    - [x] `CBubbler::CBubbler(CProgram * pProgram)` · F091:28 ↔ F090:16–21，同一签名键，所核构造段无本地条件。保存上下文指针，在构造时读取并保存操作项序列指针和计数；F111:249–254 的两个访问器直接返回上下文成员，仅作[共享接口证据](#c-program-contract)，不重计。这里只证实取值和保存，不推定接管所有权、刷新机制或后续有效期；构造内无空指针分支，不将本批外推为调用方前置条件已证。
+  - [ ] <a id="c-bubbler-unreviewed"></a>**留账未审。** F091:30–50 的普通构造之外的方法仅留范围；52–56 只登记 `DBG` 条件声明／内联位置，不核定义行为或实际选支。F090:23 起的其余定义不纳入，不审重排、失败路径、消费者、漏洞、利用、发射、执行或机器码；不推断缺实现。[适用配置、布局、生命周期及 C4 映射](index.md#c-bubbler-local)仍待证。
+- [ ] <a id="c-flow-control-next"></a>M06-S2-C-FlowControl · [F096](../../inventory/m06-effects/files-003.md#L19) · [原C-FlowControl](../../plans/m06-effects/queue-002.md#L20) · 仅类型声明、字段与非执行合同有限交付；方法清单仍 PendingExpansion，方法体 NotReviewed，正式门未勾。
+  - <a id="c-flow-control-contract"></a>**静态表示。** F096:15 引用 `precomp.h`，声明经 F109:27 指向 [C-Program 的 F111 `Program.h`](#c-program-contract)，归属不转移。F111:420–427 的 `CProgram::Flow` 是私有嵌套类型，记录 `COperator **m_prgOperators`（操作项指针序列）、`UINT32 m_uOperatorsCount`（计数）、`UINT32 m_uOperatorsAllocated`（容量）和 `bool m_fReversed`（状态标记）。F111:449–451 声明 `Flow m_flowMain` 和 `Flow m_flowSplit[MAX_FLOWS]`；F111:22 的 `MAX_FLOWS` 为 5，只证声明中的数组长度，不证运行时使用数量。
+  - **非执行合同。** F111:422 声明 `Flow()`，F096:26 仅定位对应定义，不审构造体。F111:206–207 的两个 `UINT32 uFlowID` 形参均有 `__in_range(0, (MAX_FLOWS-1))` 注解；这只是声明约束，不证明运行时校验。指针字段不证明所有权、有效期或 ABI 布局。
+  - [ ] <a id="c-flow-control-unreviewed"></a>**明确未审。** F096 全部方法体（含构造）、完整方法清单、分支与汇合行为、消费者、可执行调度／代码生成及漏洞利用均未审。本轮不拆执行批，不推断缺实现；[配置、布局及 C4 映射待证](index.md#c-flow-control-local)。
+- [ ] <a id="c-locator-next"></a>M06-S2-C-Locator · [F099/F100](../../inventory/m06-effects/files-003.md#L22) · [原C-Locator](../../plans/m06-effects/queue-002.md#L21) · 仅静态状态与项目归属有限交付；7 个 `CLocator` 定义键有限 Reviewed，0 个正式类型闭包。完整方法清单仍 PendingExpansion / MethodInventoryIncomplete，正式门未勾。
+  - <a id="c-locator-contract"></a>**本地声明与数据。** F100:30–39 的 `RegState` 含 `UINT32 m_uVarID[g_uRegsTotal]`，零表示空槽；`ExtRegState` 另有同长度的 `bool m_rgfIsInMemory` 数组。F100:56–57、93–99 的 `CLocator` 有 `m_pProgram`（上下文指针）、`m_prgVarState`（变量状态指针）、`m_uVarCount`（计数）、`m_regState`（槽位记录）四个私有字段。F099:37、74–79 的 `CVarState` 公开派生自 `CFlushObject`；一个 `UINT8 m_bData` 和三个掩码常量分别表示位置、当前在内存、曾在内存，后两者是不同标记。F099:90–96 的 `CLocatorState` 同样公开派生自 `CFlushObject`，仅声明 `m_pNextState` 和 `m_regState` 两个字段；尾随变量数组只见注释，不是成员声明。合计 5 个本地类型、10 个实例字段及 3 个掩码常量；F100:16–17 的前置声明不另计，不据此推定 ABI、所有权或生命周期。
+  - **项目归属。** [F093](#c-build-contract):63 在 `Compiler.vcxproj`（`FXJITCompiler`）中直接列 F099 为无项目项本地条件的 `ClCompile`；F099:14 → [F109](#c-pch-contract):26 → F100 是包含链，F100 未作为单独的 `ClCompile` 项列入。共享项目／PCH 证据不重计；只证项目文本，实际纳入、选支、链接与产物未证。
+  - **仅核普通数据可观察状态。** 以下声明与定义按同键记录，F099:68–71 的短访问器只作返回值语义的支撑，不另计。断言不视作发布构建的输入校验。
+    - [x] `CLocator::CLocator()` · F100:59–64。仅显式置空两个指针并将计数置零；未显式初始化槽位数组，不能据此读取默认槽位。
+    - [x] `UINT32 CLocator::GetVarID(CRegID reg) const` · F100:81 ↔ F099:444–450（定义形参名 `regID`）。对有效槽索引返回记录的变量 ID；零是空槽标记。
+    - [x] `CRegID CLocator::GetRegID(UINT32 uVarID) const` · F100:82 ↔ F099:461–467。对有效变量索引返回所记录的位置值。
+    - [x] `bool CLocator::IsInMemory(UINT32 uVarID) const` · F100:83 ↔ F099:477–485。读取当前在内存标记。
+    - [x] `bool CLocator::IsInRegister(UINT32 uVarID) const` · F100:84 ↔ F099:495–503。读取所记录位置是否已定义，不以当前内存标记推断。
+    - [x] `bool CLocator::WasInMemory(UINT32 uVarID) const` · F100:85 ↔ F099:515–523。读取曾在内存的标记，不等价于当前状态。
+    - [x] `void CLocator::SnapRegState(ExtRegState * pRegState) const` · F100:86 ↔ F099:534–546。向调用者提供的缓冲区写入所有槽位 ID；仅非零 ID 对应的内存标记会写入，空槽标记列保持调用者原值，不应视为已刷新。
+  - [ ] <a id="c-locator-unreviewed"></a>**明确未审。** F099:40–66 的 `CVarState` 构造和变更方法；F100:66–78 的 `Init`、控制方法与 `Setup`，及 F099:108–433 的初始化、状态更新与作用域相关定义，均未作行为审查或完整签名／条件绑定。实际配置、ABI、缓冲区及指针生命周期、消费者和 C4 映射未证（mapping=NeedsEvidence）；不推断缺实现。发射、执行、漏洞、利用和机器码实现不纳入；Confirmed / NotImplemented 净增 0，四格 NotRun，Stage3GlobalLocked。
+- [ ] <a id="c-mapper-task"></a>M06-S2-C-Mapper · [F102/F103](../../inventory/m06-effects/files-003.md#L25) · [原C-Mapper](../../plans/m06-effects/queue-002.md#L22) · 仅声明、普通状态与项目归属有限交付；5 个内联定义键有限 Reviewed，0 个正式类型闭包。完整方法清单仍 PendingExpansion / MethodInventoryIncomplete，正式门未勾。
+  - <a id="c-mapper-contract"></a>**本地声明与数据。** F103:59–74 声明 `CMapper` 及私有嵌套 `RegisterGroup`；后者有计数、轮转索引和指向只读寄存器 ID 的指针。F103:123–155 声明变量计数及偏移表指针、程序指针、操作与指令表指针、内嵌 `CLocator`、当前位置与上下文、帧大小与对齐、组记录、分配例外计数与定长数组，以及循环变量位集指针与大小。例外数组声明容量为 `sc_uMaxAllocExceptionCount = 6`，不代表有效条目数。`CMapper` 有 18 个无条件实例字段；`m_RegisterGroupMMX` 仅在 `#if WPFGFX_FXJIT_X86` 文本分支内，另计 1 个条件字段。F103:16–21 的前置声明不另计；不从成员声明推定所有权、有效期、实际选支或 ABI。
+  - **项目归属。** [F093](#c-build-contract):64 在 `Compiler.vcxproj`（`FXJITCompiler`）中直接列 F102 为无项目项本地条件的 `ClCompile`；F102:14 → [F109](#c-pch-contract):32 → F103 是包含链。F103 未单独列为 `ClCompile`。共享项目／PCH 证据不重计；只证项目文本，不证实际纳入、选支、链接或产物。
+  - **仅核普通状态。** 以下为 F103 同处声明／定义的内联键，不重复计数：
+    - [x] `UINT32 CMapper::GetFrameSize() const` · F103:65。原样返回记录的帧大小，不核计算过程。
+    - [x] `UINT32 CMapper::GetFrameAlignment() const` · F103:66。原样返回记录的帧对齐值，不核计算或有效性。
+    - [x] `UINT32 CMapper::RegisterGroup::Next(UINT32 u) const` · F103:76。对有效组内索引，返回下一索引，末项回到零；不改组状态，不推定对任意输入取模。
+    - [x] `void CMapper::RegisterGroup::Init(CRegID const *prgRegs, UINT32 uCount)` · F103:77–82。记录指针和计数并把轮转索引置零；不复制数组，也不从该方法推定所有权。
+    - [x] `void CMapper::ClearAllocExceptions()` · F103:110。仅把例外计数置零，不清写数组条目。
+  - [ ] <a id="c-mapper-unreviewed"></a>**明确未审。** F102 方法体、其余 F103 内联行为、完整签名／条件绑定及实际阶段均未审。分配、释放、溢出与帧计算、发射／机器码、安全敏感内容及漏洞利用不展开；实际配置、ABI、消费者及 C4 映射待证（mapping=NeedsEvidence）。不推断缺实现；Confirmed / NotImplemented 净增 0，四格 NotRun，Stage3GlobalLocked。
+- [ ] <a id="c-flush-memory-next"></a>M06-S2-C-FlushMemory · F097/F098 · [组任务004：有限证据及未审账](checklist-004.md#c-flush-memory-task) · [原C-FlushMemory](../../plans/m06-effects/queue-002.md#L23) · 仅跨页回链，不作续接；正式组门未勾，其余范围 PendingExpansion / NotReviewed。

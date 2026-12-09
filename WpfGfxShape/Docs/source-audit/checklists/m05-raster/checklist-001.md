@@ -46,6 +46,7 @@
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q09 · B · M05-F017,M05-F018 · [原Q09](../../plans/m05-raster/queue-001.md) · PendingExpansion
   - [ ] 建完整方法签名/条件去重清单并拆有限批：缓存键→实现寿命→失效。
+  - 有限交付：[Q09 外层缓存与组末](methods-q09.md#q09-closeout)；不替代正式项。
   - [ ] 逐方法小批只读审查：PendingExpansion；先展开独立签名框，支持文件逐项证据/处置，映射缺口按规则取证。
   - [ ] 同步文档证据、问题/待证、方法和父状态，实际回读。
 - [ ] M05-S2-Q10 · B · M05-F019,M05-F020 · [原Q10](../../plans/m05-raster/queue-001.md) · PendingExpansion

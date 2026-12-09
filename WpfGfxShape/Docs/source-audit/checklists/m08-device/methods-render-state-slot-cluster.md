@@ -1,0 +1,14 @@
+# M08 H57 通用 render-state 槽的写入、读回与 DBG 分支
+
+<a id="render-state-slot-cluster-review"></a>
+
+[唯一串行记录](../../reviews/m01-av/index.md#m08-h57-render-state-slot-cluster-next) · [职责范围](h57-remainder-clusters.md#render-state-slot-cluster) · [H57 组任务](checklist-003.md#h57-task) · [物理清单 H57a／H57b](../../inventory/m08-device/files-002.md#L38-L39) · [权威账](index.md#render-state-slot-cluster-local)。以下为 `CHwRenderStateManager` 的完整原定义，仅核普通图形状态、缓存和 HRESULT。
+
+- [x] `HRESULT CHwRenderStateManager::SetRenderState(D3DRENDERSTATETYPE, DWORD)` · [H57b 167–176](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L167-L176)：原样转发状态和值，直接返回内联入口结果；自身不查表、不写设备。
+- [x] `HRESULT CHwRenderStateManager::SetRenderStateInline(D3DRENDERSTATETYPE, DWORD)` · [H57b 219–245](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L219-L245)：`#if DBG` 下，`D3DRS_FILLMODE` 且启用 `tagWireframe` 时在查表前返回 `S_OK`，不写设备、不改槽，也不会在此设为线框。其余路径（含非 DBG）只有已知且同值才跳过并返回 `S_OK`；未知或异值转强写，透传其 HRESULT。
+- [x] `HRESULT CHwRenderStateManager::GetRenderState(D3DRENDERSTATETYPE, DWORD *) const` · [H57b 546–555](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L546-L555)：仅查本地表；已知时写出缓存值并返回 `S_OK`，未知时返回 `E_FAIL` 且不写输出。不查询设备，也不因 `tagWireframe` 改写读值。
+- [x] `HRESULT CHwRenderStateManager::ForceSetRenderState(D3DRENDERSTATETYPE, DWORD)` · [H57a 579–600](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.cpp#L579-L600)：不判重、不走内联的 DBG 跳过，直接向设备提交。在共同出口按同一 HRESULT 更新该槽并返回结果。成功记录请求值并标记已知；失败仅清已知位，不清存储值、不恢复旧状态，因此读回失败，后续同值普通写也不会命中（DBG 提前返回除外）。
+
+**共享合同与边证。** [H57b 标量表](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L719-L721)按状态枚举编号访问，由 [H57a 108–110](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.cpp#L108-L110)以 `NUM_D3DRS` 初始化。[H67b 判重](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwStateTable.h#L80-L95)、[条目](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwStateTable.h#L149-L191)、[读回](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwStateTable.h#L306-L333)与[更新](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwStateTable.h#L438-L472)只作支持：查询的范围／支持位检查是 DBG 断言，输出指针须有效；更新不检查支持位。默认路径的[线框／实心强写](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.cpp#L1512-L1519)、[填充模式／深度比较读端](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/d3drenderstate.cpp#L645-L684)及[裁剪开关链](methods-scissor-clip-state.md#scissor-clip-state-review)均只回链。
+
+**验键与待证。** 按实际物理清单、限定名、参数类型和 `const` 对照既有八片逐键账：本片四个定义无重键；H57b 659–662 是 H57a 强写的配对声明，DBG 条件不是额外定义。H67、默认状态和消费端不入计；不补造 methodId。[M01 既有同名候选线索](../../reviews/m01-av/M01-E01-H377-H395.md#m01-f014-h382)属 AV 包装审查，不能作为 H57 逐键映射；本批不扩查候选。候选逐键映射、生产绑定、有效 DBG 配置、设备实际状态及运行验收仍待证。后续验收需先绑定实际生产调用与配置，再核已知／未知读回、同值跳过、失败后失效及 DBG 线框跳过；本片静态结论不代表已验收。

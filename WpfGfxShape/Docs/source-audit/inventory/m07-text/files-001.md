@@ -6,25 +6,25 @@
 
 R=`src/Microsoft.DotNet.Wpf/src/WpfGfx/`；下表路径均相对R，保留实际大小写。
 实际对`core/glyph`递归枚举maxResults=500，返回13文件、0子目录，无截断提示，无排除。
-owner全部M07；枚举状态全部Enumerated；方法页全部未建，详细类型/方法Unknown / MethodInventoryIncomplete。
+owner全部M07；枚举状态全部Enumerated；已落盘的局部签名账见 F003/F008/F009。全模块详细类型/方法仍 Unknown / MethodInventoryIncomplete。
 NE=NeedsEvidence（来源/执行定义待核）；B=Build。NE12/B1，其他已确认分类均0，不表示无调试/生成等来源。
-全部mapping=NeedsEvidence、review=NotReviewed、finding=NoneRecorded（非无缺陷）；GateClosed；x86=NotRun、x64=NotRun。
+文件级正式验收仍为 GateClosed；mapping=NeedsEvidence、finding=NoneRecorded（非无缺陷）；x86=NotRun、x64=NotRun。规划 review 初始为 NotReviewed；局部签名审查以所链证据账为准。
 
 | fileId | 实际物理路径 | owner | 分类 | 唯一组 | 纳入理由/后续动作 |
 |---|---|---|---|---|---|
-| F001 | core/glyph/baseglyphpainter.cpp | M07 | NE | T-painter | 基础绘制实现；与头文件按完整签名去重 |
-| F002 | core/glyph/baseglyphpainter.h | M07 | NE | T-painter | 接口与内联保留；不能作为纯声明排除 |
-| F003 | core/glyph/baseglyphrun.h | M07 | NE | S-base | 基础run表示及可能内联；逐定义盘点 |
-| F004 | core/glyph/BitmapDbgIO.cpp | M07 | NE | D-bitmap | 条件辅助实现；来源及适用配置待核 |
-| F005 | core/glyph/BitmapDbgIO.h | M07 | NE | D-bitmap | 文件/位图读写类型；内联及BITMAP_IO待核 |
-| F006 | core/glyph/glyph.h | M07 | NE | A-export | 导出聚合及前置声明；需include消费者合同 |
-| F007 | core/glyph/glyph.vcxproj | M07 | B | A-build | 静态库配置/导入/编译项，保留非方法合同 |
-| F008 | core/glyph/glyphruncore.cpp | M07 | NE | S-storage | 存储实现；与GlyphRunCore.h声明去重 |
-| F009 | core/glyph/GlyphRunCore.h | M07 | NE | S-storage | CGlyphRunStorage与可执行内联；布局/条件待盘点 |
-| F010 | core/glyph/perf.cpp | M07 | NE | D-perf | 条件性能支持；不可凭文件名排除 |
-| F011 | core/glyph/perf.h | M07 | NE | D-perf | CPerfAcc/CPerfMeasure与条件定义待盘点 |
-| F012 | core/glyph/precomp.cpp | M07 | NE | A-pch | PCH入口；实际可执行定义及适用性待核 |
-| F013 | core/glyph/precomp.h | M07 | NE | A-pch | 聚合依赖/宏；跨模块include不转移owner |
+| F001 | core/glyph/baseglyphpainter.cpp | M07 | NE | T-painter | [类外定义签名账](../../checklists/m07-text/methods-t-painter.md#cbaseglyphrunpainter)；与头文件配对声明去重 |
+| F002 | core/glyph/baseglyphpainter.h | M07 | NE | T-painter | [构造与内联签名账](../../checklists/m07-text/methods-t-painter.md#cbaseglyphrunpainter)；仅声明及配置合同待证 |
+| F003 | core/glyph/baseglyphrun.h | M07 | NE | S-base | [基础 run 逐签名账](../../checklists/m07-text/methods-s-base.md#cbaseglyphrun)；局部定义已审，支持与兼容合同待证 |
+| F004 | core/glyph/BitmapDbgIO.cpp | M07 | NE | D-bitmap | [`CBitmapReader` 类外签名账](../../checklists/m07-text/methods-d-bitmap.md#cbitmapreader)；实际适用配置及其余类待证/未审 |
+| F005 | core/glyph/BitmapDbgIO.h | M07 | NE | D-bitmap | [`CBitmapReader` 内联签名账](../../checklists/m07-text/methods-d-bitmap.md#cbitmapreader)；配对声明去重，其他类型未审 |
+| F006 | core/glyph/glyph.h | M07 | NE | A-export | [聚合声明、实际源码消费者及静态布局边界](../../checklists/m07-text/support-a-export.md#a-export-local)；本地零方法，实际配置及 ABI 待证 |
+| F007 | core/glyph/glyph.vcxproj | M07 | B | A-build | [静态库配置、导入及编译项声明](../../checklists/m07-text/support-a-build-pch.md#a-build-local)；实际绑定待证 |
+| F008 | core/glyph/glyphruncore.cpp | M07 | NE | S-storage | [构析/初始化签名账](../../checklists/m07-text/methods-s-storage.md#cglyphrunstorage)（析构、初始化归本文件）；与头文件配对声明去重 |
+| F009 | core/glyph/GlyphRunCore.h | M07 | NE | S-storage | [构造与内联签名账](../../checklists/m07-text/methods-s-storage.md#cglyphrunstorage)；仅声明及跨层配置合同待证 |
+| F010 | core/glyph/perf.cpp | M07 | NE | D-perf | [条件导出签名账](../../checklists/m07-text/methods-d-perf.md#f010-perf)；互斥定义体分别登记 |
+| F011 | core/glyph/perf.h | M07 | NE | D-perf | [作用域计量签名账](../../checklists/m07-text/methods-d-perf.md#f011-perf)；未审签名与 P1–P3 待证同页保留 |
+| F012 | core/glyph/precomp.cpp | M07 | NE | A-pch | [PCH 入口本体仅直接包含](../../checklists/m07-text/support-a-build-pch.md#a-pch-local)；实际解析与适用性待证 |
+| F013 | core/glyph/precomp.h | M07 | NE | A-pch | [聚合头本体的直接包含边](../../checklists/m07-text/support-a-build-pch.md#a-pch-local)；传递宏待证，跨模块 include 不转移 owner |
 
 ## 唯一归属对账
 

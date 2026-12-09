@@ -2,13 +2,33 @@
 
 [模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m09-targets/queue-001.md) · [物理路径](../../inventory/m09-targets/files-001.md)
 
-21组/33文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
+21组/33文件；完整方法分母 `Unknown / MethodInventoryIncomplete`。下列局部证据以实际方法框为准；其余未审内容保持 `NotReviewed`。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
 
-- [ ] M09-S2-T01 — T01a/T01b；[queue T01](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+- [ ] <a id="t01-task"></a>M09-S2-T01 — T01a/T01b；[queue T01](../../plans/m09-targets/queue-001.md#L12)；`PendingExpansion`。
   - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M09-S2-T02 — T02a/T02b；[queue T02](../../plans/m09-targets/queue-001.md)；PendingExpansion。
+  - [ ] 逐签名只读审查；完成支持/生成合同及映射缺口处置。
+  - [ ] 全组方法、review、问题/待证和父项同步，更新唯一续接并回读。
+  - **上一有限批已交付：** [基础状态、创建与引用证据](t01-base-state-creation-reference.md) · [未闭环项](t01-base-state-creation-reference.md#t01-needs-evidence) · [权威账](index.md#t01-local)。以下各勾仅表示有限静态 `Reviewed`，定位键为物理 fileId＋定义起行，不另计头声明。
+    - [x] `T01a:32` `STDMETHODIMP CBaseRenderTarget::HrFindInterface(REFIID riid, void **ppvObject)`
+    - [x] `T01a:55` `CBaseRenderTarget::CBaseRenderTarget()`
+    - [x] `T01a:76` `CBaseRenderTarget::~CBaseRenderTarget()`
+    - [x] `T01a:107` `HRESULT CBaseRenderTarget::Init()`
+    - [x] `T01a:188` `STDMETHODIMP_(VOID) CBaseRenderTarget::GetBounds(MilRectF * const pBounds)`
+    - [x] `T01a:215` `const CMILMatrix * CBaseRenderTarget::GetDeviceTransform() const`
+  - <a id="t01-region-clip-alpha"></a> **本批有限静态交付：失效累积、清空、导出、裁剪与两个 alpha 阈值。** `a`／`b` 为 [T01a／T01b](../../inventory/m09-targets/files-001.md#L14-L15)。按物理定义键去重；前四项的头声明不另计，后两项是头内定义。六项均不在 `#if DBG` 定义块内；方法里的断言不作为发布路径的输入校验或错误返回。
+    - [x] `T01a:252` `HRESULT CBaseRenderTarget::InvalidateRect(__in_ecount(1) CMILSurfaceRect const *pRect)`（a251–288／b51–53）：空矩形仅置空失效标记并成功；非空先更新临时区域，再用 `RGN_OR` 合到累计区域，成功后按 `NULLREGION`／`COMPLEXREGION` 更新两标记。GDI 检查失败由共同出口返回，未显式回滚。
+    - [x] `T01a:293` `HRESULT CBaseRenderTarget::ClearInvalidatedRects()`（a292–306／b55）：先清累计区域，再清临时区域；两次均成功才清三个标记。第二次失败时累计区域已清，标记仍保留原值。
+    - [x] `T01a:311` `HRESULT CBaseRenderTarget::GetInvalidatedRegion(HRGN rgn, __deref_out RGNDATA **pRegion)`（a310–343／b126）：用成员累计区域查询大小，必要时扩容并更新容量；实际从入参 `rgn` 读出，仅断言返回大小相等。成功才把成员缓冲地址写给调用方，非所有权移交；读取失败不写出参，但先前成功的扩容不回滚。
+    - [x] `T01a:230` `bool CBaseRenderTarget::UpdateCurrentClip(__in_ecount(1) const CAliasedClip &aliasedClip)`（a229–239／b75–77）：把入参和 `m_rcBounds` 交给相交辅助函数，传 `m_rcCurrentClip` 地址接收结果，并直接返回该函数的布尔值；不从此体推断辅助函数的空交或写出细节。
+    - [x] `T01b:79` `bool CBaseRenderTarget::AlphaScalePreservesOpacity(FLOAT flAlphaScale) const`（b79–87）：断言输入在 `[0,1]`，返回 `1.0f - flAlphaScale < m_flAlphaMin`；计算出的差恰等阈值时为假。
+    - [x] `T01b:89` `bool CBaseRenderTarget::AlphaScaleEliminatesRenderOutput(FLOAT flAlphaScale) const`（b89–97）：同样的范围断言，返回 `flAlphaScale < m_flAlphaMin`；等于阈值时为假。两式共用上一批 `Init` 设定的阈值，但不是互补判断。
+    - [ ] 本批 `mapping=NeedsEvidence`：候选及实际生产绑定不重开。后续需分别对照空／非空／复杂失效、两次清空的部分失败、查询与导出句柄不同的尺寸及缓冲借用期、裁剪空交与输出、两种色域下阈值两侧及等号、双架构布局和错误合同。未判 `Equivalent`、`Confirmed` 或 `NotImplemented`；四格 `NotRun`，`Stage3=GlobalLocked`。
+  - <a id="t01-present-tail"></a> **本批有限静态交付：呈现决策与类内尾项。** [证据与显式定义差集](t01-present-tail.md#t01-explicit-delta) · [权威账](index.md#t01-local)。旧十二键只回链。
+    - [x] `T01a:363` `HRESULT CBaseRenderTarget::ShouldPresent(__in_ecount(1) RECT const *pInputRect, __out_ecount(1) CMILSurfaceRect *pResultRect, __inout_bcount((CDirtyRegion2::MaxDirtyRegionCount) * sizeof(RECT) + sizeof(RGNDATA)) RGNDATA **ppDirtyRegion, __out bool *fPresent)`（a362–449／b62–67）；[呈现分支与候选边](t01-present-tail.md#t01-present-decision)。
+    - [x] `T01a:455` `void CBaseRenderTarget::DbgAssertNothingInvalid() const`（a453–460／b69–71，`#if DBG`）；[条件诊断](t01-present-tail.md#t01-debug-tail)。
+    - [ ] [验收待证](t01-present-tail.md#t01-present-tail-needs-evidence)：实际配置、候选绑定、双架构区域及失败合同未闭环；组及父门保持未勾。
+- [ ] <a id="t02-task"></a>M09-S2-T02 — T02a/T02b；[queue T02](../../plans/m09-targets/queue-001.md#L13) · [物理键](../../inventory/m09-targets/files-001.md#L16-L17)；PendingExpansion。
+  - **下一有限工作包（仅登记）：** `CBaseSurfaceRenderTarget<TRenderTargetLayerData>` 的基础表面状态与生灭接缝。先对两文件做限定类型的实体定义定位、声明/显式实例化去重，审同职责的构造、析构及直接状态边；复杂层绘制和条件诊断只定位留账，不随批展开。实际执行仅从[唯一动态入口](../../reviews/m01-av/index.md#m09-t02-surface-state-next)接续。
   - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
   - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
   - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。

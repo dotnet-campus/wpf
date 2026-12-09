@@ -9,7 +9,7 @@ NE纳入来源/定义盘点，B纳入配置/包含合同；无排除。mapping=N
 |---|---|---|---|---|---|
 | F087 | core/fxjit/Compiler/Assemble.cpp | M06 | NE | C-Assemble | 编码定义 |
 | F088 | core/fxjit/Compiler/Assemble.h | M06 | NE | C-Assemble | 编码接口 |
-| F089 | core/fxjit/Compiler/BitArray.h | M06 | NE | C-BitArray | 位集/内联 |
+| F089 | core/fxjit/Compiler/BitArray.h | M06 | NE | C-BitArray | 位集/内联；[本地签名与布局证据](../../checklists/m06-effects/methods-c-bitarray.md#c-bitarray-contract) |
 | F090 | core/fxjit/Compiler/Bubbler.cpp | M06 | NE | C-Bubbler | 排序定义 |
 | F091 | core/fxjit/Compiler/Bubbler.h | M06 | NE | C-Bubbler | 排序接口 |
 | F092 | core/fxjit/Compiler/Coder86.h | M06 | NE | C-Coder86 | 编码/架构 |

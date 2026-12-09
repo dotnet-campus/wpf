@@ -4,91 +4,96 @@
 fileId为M06原inventory键；路径见[files-001](../../inventory/m06-effects/files-001.md)、[files-002](../../inventory/m06-effects/files-002.md)。22组/34文件，全部PendingExpansion / NotReviewed，mapping=NeedsEvidence；方法Unknown / MethodInventoryIncomplete，x86/x64/托管NotRun，Stage3=GlobalLocked。
 展开须保留原methodId、完整签名、定义行、条件分支，纳入自由函数、构析、运算符、模板、宏、内联、嵌套/匿名体；声明/定义/包含者与CandidateOnly去重。每批1–5方法，复杂独占，不整类打钩。原queue候选、风险、前置仅为线索，不是已证调用边或当前调度。
 
-- [ ] M06-S2-E-build · F003 · [原E-build](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] <a id="e-build-task"></a>M06-S2-E-build · F003 · [原E-build](../../plans/m06-effects/queue-001.md#L11) · PendingExpansion / NotReviewed
+  - **项目声明。** [原清册](../../inventory/m06-effects/files-001.md#L14)保留 F003 `common/effects/effects.vcxproj`，owner=M06，分类 B。[E-list 既有依赖截面](methods-e-list.md#L17)记 F003:4–35,42–58 声明静态库、Debug/Release × Win32/x64/arm64、导入与公共 PCH `Use`。仅记项目文本，不求值导入或判断实际编译项。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：配置→依赖。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-E-pch · F004/F005 · [原E-pch](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] <a id="e-pch-task"></a>M06-S2-E-pch · F004/F005 · [原E-pch](../../plans/m06-effects/queue-001.md#L12) · PendingExpansion / NotReviewed
+  - **PCH 支持。** [原清册](../../inventory/m06-effects/files-001.md#L15)保留 F004 `common/effects/precomp.cpp`、F005 `common/effects/precomp.hpp`，owner=M06，分类 NE。[既有截面](methods-e-list.md#L17)记 F004:6 引入共享头、项目记录 `precomp.cpp` 的 `Create`，F005:20–31 聚合 `std.h`、shared、内部 GUID 与本地声明，E-list 的 `effectlist.cpp:23` 是文本消费者。E-list 与传递包含仅回链，不纳入本批。
+  - **未审与待证。** 不重开项目或 PCH 文件，不据截面填零方法，不判条件展开、实际 PCH 生效或链接。两组共同的证据缺口、影响及下一取证动作见[模块账](index.md#e-build-pch-local)。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-E-list · F001/F002 · [原E-list](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→构析/QI→添加→读取→资源替换。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-build · F006/F007 · [原J-build](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-E-list · F001/F002 · [原E-list](../../plans/m06-effects/queue-001.md) · 有限静态交付，验收待证，正式组门未勾 · [组尾](methods-e-list.md#e-list-closeout)
+  - [x] 两物理文件签名／条件去重并分批，声明及跨组依赖不重复计。
+  - [x] 逐方法有限静态审查及支持处置已交付；映射未闭环单列为待证。
+  - [x] 同步证据账、待证、模块汇总与唯一续接，并回读。
+- [ ] M06-S2-J-build · F006/F007 · [原J-build](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j.md#j-build)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：父导入→include路径。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-collector-build · F009/F027 · [原J-collector-build](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-collector-build · F009/F027 · [原J-collector-build](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j.md#j-collector-build)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：项目→makefile。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-collector-pch · F029/F030 · [原J-collector-pch](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-collector-pch · F029/F030 · [原J-collector-pch](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j.md#j-collector-pch)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-typedefs · F082 · [原J-typedefs](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-typedefs · F082 · [原J-typedefs](../../plans/m06-effects/queue-001.md) · [图形兼容性与支持有限交付，完整组待证](support-j.md#j-typedefs-graphics)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：类型宽度→别名。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-types · F083 · [原J-types](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-types · F083 · [原J-types](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j.md#j-types)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→标志。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-sal · F080 · [原J-sal](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-sal · F080 · [原J-sal](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j.md#j-sal)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：注解宏→使用方。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-warp · F085 · [原J-warp](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-warp · F085 · [原J-warp](../../plans/m06-effects/queue-001.md) · [有限支持及类证据，验收待证](support-j.md#j-warp)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：平台宏→消费者。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-support · F059 · [原J-support](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-support · F059 · [原J-support](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j-public.md#j-support)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：接口→内联/错误。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-operations · F061 · [原J-operations](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-operations · F061 · [原J-operations](../../plans/m06-effects/queue-001.md) · [分类支持有限交付，验收待证](support-j-public.md#j-operations)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：操作定义→消费者。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-variable · F084 · [原J-variable](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-variable · F084 · [原J-variable](../../plans/m06-effects/queue-001.md) · [有限类与支持交付，验收待证](support-j-public.md#j-variable)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：变量表示→寿命。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-simd · F081 · [原J-simd](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-simd · F081 · [原J-simd](../../plans/m06-effects/queue-001.md) · [有限支持交付，验收待证](support-j-public.md#j-simd)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：架构宏→包含集合。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-access · F026/F058 · [原J-access](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-access · F026/F058 · [原J-access](../../plans/m06-effects/queue-001.md) · [普通状态片已交付，完整组待证](support-j-public.md#j-access)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：接口→创建/访问→释放。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-Branch · F008/F039 · [原J-Branch](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-Branch · F008/F039 · [原J-Branch](../../plans/m06-effects/queue-001.md) · [声明与初态有限交付](support-j-public.md#j-branch)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→条件/跳转→闭合。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-MmValue · F028/F060 · [原J-MmValue](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-MmValue · F028/F060 · [原J-MmValue](../../plans/m06-effects/queue-001.md) · [值表示有限交付](support-j-public.md#j-mmvalue)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→构析→操作。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-XmmValue · F038/F086 · [原J-XmmValue](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-XmmValue · F038/F086 · [原J-XmmValue](../../plans/m06-effects/queue-001.md) · [值表示有限交付](support-j-public.md#j-xmmvalue)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→构析→操作。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-C_LazyVar · F012/F042 · [原J-C_LazyVar](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-C_LazyVar · F012/F042 · [原J-C_LazyVar](../../plans/m06-effects/queue-001.md) · [显式本体静态交付，验收待证](support-j-public.md#j-lazyvar)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→延迟绑定→消费。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-C_s32 · F044 · [原J-C_s32](../../plans/m06-effects/queue-001.md) · PendingExpansion
+- [ ] M06-S2-J-C_s32 · F044 · [原J-C_s32](../../plans/m06-effects/queue-001.md) · [显式本体静态交付，验收待证](support-j-public.md#j-s32)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：声明/内联→转换→运算。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-C_f32x1 · F010/F040 · [原J-C_f32x1](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：声明/布局及内联→构析/转换→运算/访存→失败/消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-C_f32x4 · F011/F041 · [原J-C_f32x4](../../plans/m06-effects/queue-001.md) · PendingExpansion
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：声明/布局及内联→构析/转换→运算/访存→失败/消费者。
-  - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
-  - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
+  <a id="j-f32x1-task"></a>
+- [ ] M06-S2-J-C_f32x1 · F010/F040 · [原J-C_f32x1](../../plans/m06-effects/queue-001.md) · [43 定义有限交付、1 声明待证](support-j-public.md#j-f32x1)
+  - [ ] 建完整方法签名/条件去重清单并拆有限批：本地签名已登记，`UnaryOperation` 定义绑定待证。
+  - [ ] 逐方法有限只读审查：本地定义及支持文本已记录；配置、ABI、数值及 C2 映射待证。
+  - [ ] 同步文档证据、问题/待证、方法与父状态：有限账已落盘，正式门不动。
+  <a id="j-f32x4-task"></a>
+- [ ] M06-S2-J-C_f32x4 · F011/F041 · [原J-C_f32x4](../../plans/m06-effects/queue-001.md#L33) · [有限静态交付](methods-j-f32x4.md)；[现行账](index.md#j-f32x4-local)
+  - [ ] 本地签名窗已按物理定义登记；[同组余片](methods-j-f32x4.md#j-f32x4-remainder)中两条外置引用比较只回挂 F066，不重复计数。
+  - [ ] 本地逐签名静态证据已记录；J-F32X4-NE01/02 与 C2 映射验收待证。
+  - [ ] 有限交付已同步现行账与[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)；正式组门与子门不动。

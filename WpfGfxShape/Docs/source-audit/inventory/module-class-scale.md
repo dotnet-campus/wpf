@@ -13,7 +13,7 @@
 | M05 软件光栅 | `core/sw/**`、`common/scanop/**` | **约 93**；已核 ≥4；排程 85–100 | 两支主窗无截断提示；特殊宣告写法未系统补筛 | 未知 | 未知 | [74 文件双分支主窗](#m05-raster)；候选未逐体复核 |
 | M06 效果 | `core/fxjit/**`、`common/effects/**` | **约 130**；已核 ≥2；排程 115–150 | SDK 兼容布局和指令参数族按支持处理，不混入主类估数 | 未知 | 未知 | [136 文件范围分窗](#final-module-estimates)；支持窗有截断，未报总量 |
 | M07 字形 | `core/glyph/**` | **粗总数 10**（10 个显式具名 class，含条件定义） | 全树词法命中已判；外部声明不入账 | 未知；本地性能宏只建对象 | 物理清单未发现已提交生成文件；构建产物未知 | [13/13 物理文件的全树宽筛](#m07-glyph)；未展开包含树/预处理 |
-| M08 硬件设备 | `core/hw/**`、`common/DirectXLayer/**` | **约 210**；已核 ≥4；排程 190–230 | HLSL 和无标签 struct 单列；有独立定义的模板特化按职责计 | 未知 | 未知；存在 `Shaders.h/.rc` | [197 文件双分支主窗](#m08-device)；候选未逐体复核 |
+| M08 硬件设备 | `core/hw/**`、`common/DirectXLayer/**` | **约 210**；已核 ≥6；排程 190–230 | HLSL 和无标签 struct 单列；有独立定义的模板特化按职责计 | 未知 | 未知；存在 `Shaders.h/.rc` | [197 文件双分支主窗](#m08-device)；候选未逐体复核 |
 | M09 渲染目标 | `core/targets/**`、`core/meta/**` | **粗估 22** 个显式具名（已核 ≥11） | `MetaData` 内 2 个匿名 struct 单列；另 11 个高置信定义候选未逐体核实 | 未知；已见调试基类/字段宏不另计类 | 未知，未核生成来源/产物 | [两支初筛；7 个文件的定义体已核](#m09-targets)；其余文件未逐体核读 |
 | M10 ABI | `core/api/**`、`core/dll/**`、`core/control/**`、`include` 其余（剔除 `Generated/`、`processed/`） | **约 80**；已核 ≥4；排程 70–90 | `.w` 输入及接口宏不计；`Generated`、`processed` 归 M12 | 未知 | 未知 | [70 文件范围分窗](#final-module-estimates)；未逐体验证来源 |
 | M11 基础设施 | `core/common/**`、`core/regkeys/**`、`common/DynamicCall/**`、`common/shared/**`、`shared/**` | **约 155**；已核 ≥5；排程 140–175 | 模板参数、重复条件分支及宏形参另排除 | 未知 | 未知 | [229 文件五支宽筛](#final-module-estimates)；非常规声明未穷尽 |
@@ -87,7 +87,9 @@
 <a id="m08-device"></a>
 ## M08：`core/hw` 与 `common/DirectXLayer` 197 文件粗估
 
-按独占两支各自全树搜索行首 `class`/`struct` 非分号候选，容纳跨行体和限定名；两支搜索无截断提示。`core/hw` 去掉 `.fx` 中约 8 条 HLSL 结构体声明和无标签 struct 后，具名 C++ 候选约 160；`common/DirectXLayer` 约 45 个（D3DX9、接口层、XMath），不同后端有独立定义的特化按各自限定名计，不将模板实例化算作定义。合计按 **约 210** 调度，预留 **190–230**；已确认下界仍为 [`D3DDeviceManager.h` 的 4 项](#remaining-module-samples)。`Shaders.h/.rc` 有生成标记，不以两个文件推算类型数；着色器布局及其他生成形式未核，宏与非常规写法可能影响估数。预留区间不是统计误差或严格边界。
+按独占两支各自全树搜索行首 `class`/`struct` 非分号候选，容纳跨行体和限定名；两支搜索无截断提示。`core/hw` 去掉 `.fx` 中约 8 条 HLSL 结构体声明和无标签 struct 后，具名 C++ 候选约 160；`common/DirectXLayer` 约 45 个（D3DX9、接口层、XMath），不同后端有独立定义的特化按各自限定名计，不将模板实例化算作定义。合计按 **约 210** 调度，预留 **190–230**；已确认下界包括 [`D3DDeviceManager.h` 的 4 项](#remaining-module-samples)和 [H01b 的 `CDeviceBitmap`、`CDeviceBitmap::DeviceBitmapInfo`](../checklists/m08-device/methods-h01.md#h01-source-lifetime)；前置声明不计。B01–B02 不增类型数，[两类本地已审与余项](../checklists/m08-device/methods-h01.md#h01-class-remainder)不用于改变模块估数。`Shaders.h/.rc` 有生成标记，不以两个文件推算类型数；着色器布局及其他生成形式未核，宏与非常规写法可能影响估数。预留区间不是统计误差或严格边界。
+
+H17 已定位 `d3dtexture.h:14` 的单一具名类型 `CD3DTexture`；[两文件证据](../checklists/m08-device/methods-h17-texture.md#h17-texture-review)归原组，已含在 M08 粗估口径内，不另增模块估数。
 
 <a id="m13-support"></a>
 ## M13：`exts` 抽查
@@ -119,7 +121,7 @@
 <a id="final-module-estimates"></a>
 ## M06/M10/M11/M12/M13 排程估算口径
 
-- **M06**：`core/fxjit` 与 `common/effects` 分树查行首 `class`/`struct`，能纳入跨行定义。Compiler 约 44、Public 约 70（不计 `typedefs.h` 的平台兼容声明族）、PixelShader 主窗补扫得到 10 个 class 候选与约 7 个主要数据结构，另加 effects 2 项，取约 130。`d3d9types.h`、`pstrans.hpp` 广窗截断；SDK 兼容布局、`_PSTRINST_*` 同族指令参数列为支持，不为这些家族报数量，不当漏扫为零。
+- **M06**：`core/fxjit` 与 `common/effects` 分树查行首 `class`/`struct`，能纳入跨行定义。Compiler 约 44、Public 约 70（不计 `typedefs.h` 的平台兼容声明族）、PixelShader 主窗补扫得到 10 个 class 候选与约 7 个主要数据结构，另加 effects 2 项，取约 130。`d3d9types.h`、`pstrans.hpp` 广窗截断；SDK 兼容布局、`_PSTRINST_*` 同族指令参数列为支持，不为这些家族报数量，不当漏扫为零。J-C_f32x4 局部盘点确认 F041:26 `f32x4`（结构体无显式方法）、F041:42 `C_f32x4`（有显式方法）；二者回挂原 Public 粗估，不另加估数。F011 是配对实现，不另计类型。[J-C_u16x8 局部盘点](../checklists/m06-effects/methods-j-u16x8.md#j-u16x8-first)：F048:26 `u16x8` 为零显式方法布局支持，F048:42 `C_u16x8` 为本地有显式方法的类，均回挂 Public 原粗估。F017 配对实现及 F048:127–128 的 `C_u32x4` 成员定义不新增类型。[J-C_u8x16 局部盘点](../checklists/m06-effects/methods-j-u8x16.md#j-u8x16-layout)：F055:26 `u8x16` 为零显式方法布局支持，F055:43 `C_u8x16` 为有显式方法的类，均回挂 Public 原粗估；F024 配对实现及 F055:102–105 的 `C_u16x8` 成员定义不新增类型。估数不动。
 - **M10**：`core/api` 约 30，`core/control` 4 项，`core/dll` 主窗未命中。`include` 宽窗因 `exports.cs` 截断，按 A–M 和 N–Z/小写/下划线补窗；只取本模块直属 `include` 匹配，另排除 `.w` 生成输入。不含 M12 生成/处理目录的截断命中。直属手写约 45（含 `exports.cs` 的嵌套类型、其他托管和原生声明），总计取约 80；ABI 接口宏不估。
 - **M11**：五支覆盖 `core/common` 约 70、`core/regkeys` 主窗未命中、`common/DynamicCall` 约 10、`common/shared` 约 50 多、`shared` 约 22，合取约 155。`WatermarkStack` 的 `class TValue` 是模板参数，`milcom.h` 的条件变体和 `DelegatingIUnknown.h` 的宏占位不重复计；宏与生成未知。各拥有目录本轮主窗未见截断。
 - **M12**：`codegen` 以 C# 修饰符和声明头宽筛，主体约 85；`tools` 主体约 9，合取约 95。剔除 `[[…]]` 及生成字符串中的声明、`readme.txt` 和 `asmmeta` 文本、`tools/csp/test` 样例；同一 `ManagedResources` partial 合并，`ResourceModel/Generated` 独立列为生成部分，不重复加到手写项。`include/Generated` 和 `include/processed` 位于生成列，总量未知。

@@ -11,11 +11,970 @@ M01 仍为 **51/51 有限组（1026 个既有键），组外 0 片/0 键**，Rev
 
 ## 阶段二唯一续接
 
+**已交付（有限静态）：** [M09／T01 基础状态、创建与引用](../../checklists/m09-targets/index.md#t01-local)。M08 未审与正式待证不关闭；不改变 M09 或全局正式门。
+
+<a id="m09-t01-region-next"></a>
+
+**已交付（有限静态）：** [M09／T01 失效累积、清空、导出、裁剪与两个 alpha 阈值](../../checklists/m09-targets/checklist-001.md#t01-region-clip-alpha)。
+
+<a id="m09-t01-should-present-next"></a>
+
+**已交付（有限静态）：** [M09／T01 呈现决策与类内尾项](../../checklists/m09-targets/t01-present-tail.md)，`ShouldPresent` 及同类 `DBG` 诊断一次结转；旧键只回链，计数见[权威账](../../checklists/m09-targets/index.md#t01-local)。配置、绑定及验收保持 `NeedsEvidence`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-t02-surface-state-next"></a>
+
+**唯一续接（仅登记、未启动）：** [M09／T02 基础表面状态与生灭接缝](../../checklists/m09-targets/checklist-001.md#t02-task)，`CBaseSurfaceRenderTarget<TRenderTargetLayerData>`，T02a/T02b。先定位定义及条件、去重声明和显式实例化，再按同职责核构析和直接状态边；不展开层绘制、条件诊断或整个模块，不回头重审 T01。T01 验收待证留原 owner，不另开并行入口。
+
+<a id="m08-s03-s04-effect-resource-next"></a>
+**已交付（有限静态）：** [M08 S03／S04 效果着色器资源模板与 ID 声明](../../checklists/m08-device/index.md#s03-s04-effect-resource-local)已全文回读并一次结转：1 个支持包、2 个原文件键、8 组声明配对，known／原生静态 Reviewed 净增均为 0。两组由待核移入部分区，仍 `PendingExpansion`；正式分母和验收门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="h02-complete-remainder-next"></a>
+**已登记：** [H02b 头文件余窗](../../checklists/m08-device/h02-remainder-inventory.md#h02b-remainder-package)、[H02a:181–820](../../checklists/m08-device/h02-remainder-inventory.md#h02-remainder-next-window)、[821–2739](../../checklists/m08-device/h02-remainder-inventory.md#h02a-next-821)、[2740–4500](../../checklists/m08-device/h02-remainder-inventory.md#h02a-next-2740)及[4501–6519](../../checklists/m08-device/h02-remainder-inventory.md#h02a-window-4501)。后两窗原差集为 7 个定义。[B45 绘制计量到呈现发布](../../checklists/m08-device/checklist-001.md#h02-b45)两项已同步，随后 [B46 三个条件诊断](../../checklists/m08-device/checklist-001.md#h02-b46) 的证据和三条签名已回读，计数以 [H02 权威账](../../checklists/m08-device/index.md#h02-local)为准。两个 Shader 入口随后由 [B47](../../checklists/m08-device/methods-device-shader-profile-resource.md#h02-b47) 结转；头文件余项、宏及有效配置和完整方法分母仍待证；H02、M08 及全局正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+<a id="m08-h25-support-next"></a>
+**已交付：** [H25 共享配置支持](../../checklists/m08-device/index.md#h25-support-local) 已在 M08 权威账一次结转并回读；H78/H79 保留原组，实际绑定仍待证。H02 的原待证保留，不重复 H03。原队列 [H04](../../plans/m08-device/queue-001.md#L15) 不挪位，G→L→A [前置](../../plans/m08-device/dependencies.md#每组通用风险前置键)仍未证。
+
+<a id="m08-x10-factory-support-next"></a>
+**已交付：** [X10/X11/X12 后端选择与工厂接线](../../checklists/m08-device/index.md#x10-factory-support-local)，一个有限静态支持包；保留三个原组，实际绑定待证，不改变正式门。
+
+<a id="m08-x14-x36-common-support-next"></a>
+**已交付：** [M08 X14/X36 DirectXLayer 公共表示](../../checklists/m08-device/index.md#x14-x36-common-support-local)已作为一个共同支持包结转并回读，原组保留。类型与布局线索、条件及直接依赖均已记录；有效绑定、SDK/ABI 和 X14 方法体留原处，不变更正式门。
+
+<a id="m08-vector2-index-array-next"></a>
+**已交付：** [M08 X19/X07/X33 二维向量索引与数组转换](../../checklists/m08-device/index.md#vector2-index-array-local)。X33 的 const 整数表达式不能与 X07 按值成员判等，余证留原组；正式门不动。
+
+<a id="m08-vector34-index-array-next"></a>
+**已交付：** [M08 三维／四维向量分量访问与定长快照](../../checklists/m08-device/index.md#vector34-index-array-local)。四个特化均有本地 const 整数索引成员，返回 `float` 值；数组是按分量顺序返回的独立值。生产绑定、ABI 和候选映射待证，不重开二维或正式门。
+
+<a id="m08-vector3-bounding-box-next"></a>
+**已交付：** [M08 三维网格轴对齐包围盒三个重载](../../checklists/m08-device/index.md#vector3-bounding-box-local)已结转并回读。X08、X34 各三定义，X20 仅配声明；零计数的 SDK 行为仍待证，正式门不动。
+
+<a id="m08-vector3-normalize-next"></a>
+**已交付：** [M08 三维向量归一化](../../checklists/m08-device/index.md#vector3-normalize-local)已落盘、回读并结转；X08、X34 各一定义，X20 只配声明。两层均按值返回且无零向量分流；D3DX 零输入行为、生产绑定与候选映射待证，正式门不动。
+
+<a id="m08-vector3-length-sq-next"></a>
+**已交付：** [M08 三维向量长度与积](../../checklists/m08-device/index.md#vector3-length-products-local)从 `length_sq()` 续接，合并平方长度、点积与叉积，X08、X34 各三个定义，X20 只配声明。距离仅有本包核到的调用侧组合证据，不造包装定义；正式门不动。
+
+<a id="m08-vector3-value-transfer-next"></a>
+**已交付：** [M08 三维向量值的构造、复制与表示交接](../../checklists/m08-device/index.md#vector3-value-transfer-local)已落盘、全文回读并一次结转。X20/X08/X34 分别新增 2／3／12 个定义；X02、X26 仅直接边，D3DX 默认值和有效 SDK 行为仍待证，正式门不动。
+
+<a id="m08-vector3-arithmetic-next"></a>
+**已交付：** [M08 三维向量逐分量算术与复合回写](../../checklists/m08-device/index.md#vector3-arithmetic-local)已落盘、回读并一次结转。派生／基类返回类型、两种回写路径、重载遮蔽及零除边界已记录；其他职责不重计，正式门不动。
+
+<a id="m08-vector3-comparison-next"></a>
+**已交付：** [M08 X26 三维向量基类值操作与比较](../../checklists/m08-device/index.md#vector3-base-local)的 9 条定义已落盘、全文回读并一次结转；含此前登记的 `==`、`!=`。X26 局部已知／已审定义各由 11 增至 20，正式门不动。
+
+<a id="m08-x25-next"></a>
+**已交付：** [M08 X25 二维向量基类整类正常静态](../../checklists/m08-device/index.md#vector2-base-local)，20 个显式定义逐签名一次结转；已记指针构造重复取首值及实际调用绑定、ABI、候选缺证。X25 正式组门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-x27-next"></a>
+**已交付：** [M08 X27 四维向量基类整类正常静态](../../checklists/m08-device/index.md#vector4-base-local)，21 个显式定义逐键一次结转，含 X25–X27 共同判据及实际差异。派生转发只作边证；生产绑定、SDK／ABI、浮点和候选映射待证，正式门不动。
+
+<a id="m08-x22-next"></a>
+**已交付：** [M08 X22 颜色基类整类普通图形合同](../../checklists/m08-device/index.md#color-base-local)已落盘、全文回读并一次结转。按值乘除的源码差异、生产绑定、SDK／ABI 与候选映射留 X22 待证；X28 仅作直接边，正式门不动。
+
+<a id="m08-x23-next"></a>
+**已交付：** [M08 X23 矩阵基类普通图形合同](../../checklists/m08-device/index.md#matrix-base-local)已落盘、全文回读并一次结转。覆盖 4×4 表示、构造／转换、访问、逐项算术与比较；矩阵复合不归 X23。生产绑定、SDK／ABI、浮点和候选映射仍待证，正式门不动。
+
+<a id="m08-matrix-backends-next"></a>
+**已交付：** [M08 X04/X30 相邻后端矩阵复合与值操作](../../checklists/m08-device/index.md#matrix-backends-local)已一次结转：X04 22、X30 27，known／静态 Reviewed 各净增 49。原物理组与正式门不动；本次仅同步续接和排程分区，不重复计数。
+
+<a id="m08-matrix-camera-projection-next"></a>
+**已交付：** [M08 X04/X30 相机／投影](../../checklists/m08-device/index.md#matrix-camera-projection-local)已落盘、回读并一次结转：两后端各 4 个定义，known／静态 Reviewed 各净增 8，两个局部静态分子为 26／31。原物理组、正式门和运行状态不动。
+
+<a id="m08-matrix-inverse-next"></a>
+**已交付：** [M08 X04/X30 求逆／行列式／分解](../../checklists/m08-device/index.md#matrix-inverse-local)已落盘并一次结转；两后端的奇异判据、失败传播与输出状态分别留证，计数以 M08 权威账为准。正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不动。
+
+<a id="m08-quaternion-value-next"></a>
+**已交付：** [M08 X05/X17/X31 四元数普通值合同](../../checklists/m08-device/index.md#quaternion-value-local)已在紧凑账一次结转；可写索引与 const 自递归分开留证，两个声明、基类与 SDK 不计定义。正式门不动。
+
+<a id="m08-x24-next"></a>
+**已交付：** [M08 X24 XM 四元数基类普通值合同](../../checklists/m08-device/index.md#quaternion-base-local)已逐键落盘、全文回读并一次结转。标量乘除与四元数积区分记账；未重开 X05/X17/X31，正式门不动。
+
+<a id="m08-x28-next"></a>
+**已交付：** [M08 X28／X01／X13 颜色特化与公共模板](../../checklists/m08-device/index.md#color-specializations-local)已落盘、全文回读并一次结转。三个物理组及 owner 保留，本地显式方法各为 0；X22 与 SDK 不重计，正式门不动。
+
+<a id="m08-x29-next"></a>
+**已交付：** [M08 X29／X03／X15 扩展数学普通图形合同](../../checklists/m08-device/index.md#math-extensions-local)已全文回读并一次结转；两个特化各 6 个本地方法体，主模板 6 条声明不计定义。原物理组和正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-x16-next"></a>
+**已交付：** [M08 X16／X19／X21 公共数学模板](../../checklists/m08-device/index.md#public-math-templates-local)已落盘、全文回读并一次结转。仅计三个本地转发构造，X04／X30／X23 与 X20 只回链；正式门不动。
+
+<a id="m08-shader-compiler-ownership-next"></a>
+**已交付：** [M08 X18／X06／X32 编译器归属与普通缓冲接口](../../checklists/m08-device/index.md#shader-compiler-ownership-local)一次结转；X02 仅附归属核对。实际编译与设备路径未展开，正式门不动。
+
+<a id="m08-vector2-value-transfer-next"></a>
+**已交付：** [M08 X07／X33 二维向量构造与赋值至类末](../../checklists/m08-device/index.md#vector2-value-transfer-local)已逐键落盘、回读并一次结转。索引／数组快照不重计，两份显式类体无剩余本地定义；X33 const 整数表达式、SDK 和生产绑定留原组待证，正式门不动。
+
+<a id="m08-vector4-value-class-end-next"></a>
+**已交付：** [M08 X09／X35 四维向量本地普通值合同至类末](../../checklists/m08-device/index.md#vector4-value-class-end-local)已逐键落盘、回读并一次结转。共性简表区分真实后端差异，索引及数组快照不重计，两份显式类体无剩余本地定义；SDK／ABI、实际生产绑定与候选映射留原组，正式门不动。
+
+<a id="m08-x14-comparer-next"></a>
+**已交付：** [X14 `comparer` 普通浮点边界](../../checklists/m08-device/methods-x14-comparer.md#x14-comparer-review)已落盘并回读，[权威账](../../checklists/m08-device/index.md#x14-comparer-local)一次结转两个定义。[36 组轻量分区](../../checklists/m08-device/methods-x14-comparer.md#x-partition-remainder)仅核账，不重审；正式门不动。
+
+<a id="m08-shader-compile-next"></a>
+**已交付：** [M08 X06／X32 普通着色器编译与诊断](../../checklists/m08-device/index.md#shader-compile-local)已逐键落盘、回读并一次结转。仅核 API 输入输出、诊断寿命及失败清理；X18 和缓冲不重计，正式门不动。
+
+<a id="m08-shader-profile-next"></a>
+**已交付：** [M08 X06／X32／H02 设备着色器 profile 与对象交接](../../checklists/m08-device/index.md#device-shader-profile-resource-local)已逐键落盘、回读并一次结转。两后端各两条 profile 定义及两个直接消费入口合为一包；创建助手、编译诊断和缓冲只回链，H69a 归还只作边证，正式门不动。
+
+<a id="m08-pipeline-shader-ownership-next"></a>
+**已交付：** [M08 H69a／H63a 管线着色器包装引用交接](../../checklists/m08-device/index.md#pipeline-shader-ownership-local)已逐键落盘、全文回读并一次结转。H69a 一条、H63a 三条，分别保留 R／S 归属；既有 profile／资源边只回链，正式门不动。
+
+<a id="m08-pipeline-shader-consumer-next"></a>
+**已交付：** [M08 H60a 管线着色器消费者](../../checklists/m08-device/index.md#pipeline-shader-consumer-local)已落盘、全文回读并一次结转。只计 H60a 一个定义；取得、绑定、归还和失败状态已核，H69a／H63a 引用交接及直接边不重计，正式门不动。
+
+<a id="m08-shader-binding-state-next"></a>
+**已交付：** [M08 H57a／H57b VS／PS 设备绑定状态](../../checklists/m08-device/index.md#shader-binding-state-local)已逐签名落盘、全文回读并一次结转。已核普通绑定、空绑定、同值跳过、提交失败后失效及本地引用边界；H67、设备转发及既有消费／持有证据不重计，正式门不动。
+
+<a id="m08-shader-constant-state-next"></a>
+**已交付：** [M08 H57 着色器常量寄存器状态](../../checklists/m08-device/index.md#shader-constant-state-local)。核对 VS／PS float4、PS int4／BOOL 缓存覆盖及失败失效，以及 VS 2D 标记交界；仅结转 H57a 新定义，[H02 B16](../../checklists/m08-device/checklist-001.md#h02-b16) 与 H67 只回链，正式门不动。
+
+<a id="m08-transform-state-next"></a>
+**已交付：** [M08 H57 普通变换状态与 2D／3D 提交](../../checklists/m08-device/index.md#transform-state-local)已逐键落盘、全文回读并一次结转（H57a 8、H57b 2）。已核变换缓存、固定功能／VS 的 2D／3D 切换及失败顺序；H02、H67、已审绑定／常量和管线边不重计，正式门不动。
+
+<a id="m08-texcoord-index-state-next"></a>
+**已交付：** [M08 H57 默认纹理坐标索引恢复](../../checklists/m08-device/index.md#texcoord-index-state-local)已逐键落盘、全文回读并一次结转（H57a 2、H57b 2）。只计逐阶段恢复链的四个定义；H02 B13、H67、外层管线和既有变换键不重计，正式门不动。
+
+<a id="m08-vertex-input-state-next"></a>
+**已交付：** [M08 H57 FVF／顶点流／索引流](../../checklists/m08-device/index.md#vertex-input-state-local)已逐键落盘、全文回读并一次结转（H57a 3、H57b 4）。FVF 与流 0 按提交结果更新槽，索引流强写不写回其槽；默认清流、设备包装和绘制只作边证，正式门不动。
+
+<a id="m08-scissor-clip-state-next"></a>
+**已交付：** [M08 H57 裁剪矩形及已设标记](../../checklists/m08-device/index.md#scissor-clip-state-local)已逐键落盘、全文回读并一次结转（H57a 3、H57b 5，含同一逻辑缓存的 `GetClip`／`SetClip`）。硬件 scissor 的判重、提交及失败失效与逻辑裁剪标记分开；H02 裁剪入口未重审，正式门不动。
+
+<a id="m08-viewport-state-next"></a>
+**已交付：** [M08 H57 普通视口提交与请求缓存读回](../../checklists/m08-device/index.md#viewport-state-local)已逐键落盘、全文回读并一次结转（H57a 1、H57b 1；局部 known／静态 Reviewed 各为 44）。提交失败仍写请求缓存，按值读回不代表设备状态。H02 B08／B10、设备包装、顶点缓冲读端和既有裁剪／变换仅回链，正式门不动。
+
+<a id="m08-h57-texture-sampler-cluster-next"></a>
+**已交付：** [M08 H57 纹理绑定、采样器与阶段禁用](../../checklists/m08-device/index.md#texture-sampler-cluster-local)按同一职责簇逐键落盘、全文回读并一次结转（H57a 3、H57b 2；局部 known／静态 Reviewed 各为 49）。阶段禁用不解绑纹理；缓存判重及提交失败后的失效已核。H02 B13、H67、默认状态、默认坐标索引和通用阶段写入链只回链，正式门不动。
+
+<a id="m08-h57-render-state-slot-cluster-next"></a>
+**已交付：** [M08 H57 通用 render-state 槽的写入、读回与 DBG 分支](../../checklists/m08-device/index.md#render-state-slot-cluster-local)已逐键落盘并一次结转。已核同值跳过、未知槽读回、设备提交失败后的缓存失效与 DBG 线框跳过；裁剪开关链与 H67 只回链，正式门不动。
+
+<a id="m08-h57-depth-stencil-cluster-next"></a>
+**已交付：** [M08 H57 深度模板绑定、尺寸与释放通知](../../checklists/m08-device/index.md#depth-stencil-cluster-local)已逐键落盘、全文回读并一次结转（H57a 2、H57b 2；局部 known／静态 Reviewed 各为 57）。已核同指针判重、提交失败后的未知槽与留存尺寸，以及匹配通知才解绑；H02 B09／B12 和 H67 只回链，正式门不动。
+
+<a id="m08-h57-lifecycle-default-state-next"></a>
+**已交付：** [M08 H57 管理器生命周期与默认状态](../../checklists/m08-device/index.md#lifecycle-default-state-local)五条已落盘、全文回读并一次结转；局部 known／静态 Reviewed 各 **57 → 62**（H57a 39、H57b 23），正式门不动。
+
+<a id="m08-h57-dbg-support-next"></a>
+**已交付：** [M08 H57 DBG 正常诊断支持表与已知宏实例归属](../../checklists/m08-device/index.md#h57-dbg-support-local)已落盘并回读，仅 `SetSupportedTable()` 单独结转，局部 known／静态 Reviewed 各 **62 → 63**（H57a 40、H57b 23）。宏实例仅记物理归属，H67 不移组；有效配置、目标展开与映射仍待证，正式门不动。
+
+<a id="m08-h57-ex-handoff-next"></a>
+**已交付：** [M08 H57 D3D9Ex 专用状态交接](../../checklists/m08-device/index.md#h57-ex-handoff-local)已落盘、全文回读并一次结转。正常参数与设备 `HRESULT` 原样传递，H57 缓存不变；Ex 可用性与生产调用守卫区分记录。局部 known／静态 Reviewed 各 **63 → 64**（H57a 40、H57b 24）。[职责粗核](../../checklists/m08-device/h57-remainder-clusters.md#h57-residual-scope)未发现另一个 H57 主要职责包，未审项保留，组与正式门不动。
+
+<a id="m08-h67-state-table-contract-next"></a>
+**已交付：** [M08 H67 通用状态表的判重、读回与失效](../../checklists/m08-device/methods-h67-state-table-contract.md#h67-state-table-contract-review)已落盘回读并按[权威账](../../checklists/m08-device/index.md#h67-state-table-contract-local)一次结转。普通设备缓存的同值跳过、未知不交付旧值、指针读回引用及失败失效已核；H57 只回链。[局部候选差异与验收](../../checklists/m08-device/methods-h67-state-table-contract.md#h67-state-table-contract-pending)仍待证，正式门不动。
+
+<a id="m08-h67-state-table-lifecycle-support-next"></a>
+**已交付：** [M08 H67 表槽存储生命周期与 DBG 支持位初始化／标记](../../checklists/m08-device/methods-h67-state-table-lifecycle-support.md#h67-lifecycle-support-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h67-state-table-lifecycle-support-local)。H67 局部 known／静态 Reviewed 各 **5 → 11**（H67b **+6**，含两个 DBG 条目助手）。首包定义、H57 和共享支持不重计；生产绑定、候选逐键映射及正式验收待证，正式门不动，四格 `NotRun`。
+
+<a id="m08-h83-line-waffler-next"></a>
+**已交付：** [M08 H83 线段分格与片段交付](../../checklists/m08-device/methods-h83-waffler.md#h83-line-waffler-review)已落盘回读；仅 `LineWaffler<T>::AddLine(const T &, const T &)` 按 [H83 权威账](../../checklists/m08-device/index.md#h83-line-waffler-local)一次结转。同格直送、跨格顺序及下游首错停止留证，候选等价和生产绑定待证，正式门不动。
+
+<a id="m08-h83-triangle-waffler-next"></a>
+**已交付：** [M08 H83 三角形分格与分片交付](../../checklists/m08-device/methods-h83-waffler.md#h83-triangle-waffler-package)已逐签名落盘回读，按[权威账](../../checklists/m08-device/index.md#h83-triangle-waffler-local)去重后一次结转。八种分格、绕序、退化、首错与成功码差异留证；生产绑定和候选验收待证，正式门不动。
+
+<a id="m08-h84-waffling-notes-next"></a>
+**已交付：** [M08 H84 分格与打包说明](../../checklists/m08-device/support-h84-waffling-notes.md#h84-waffling-notes-review)已全文核读并按[权威账](../../checklists/m08-device/index.md#h84-waffling-notes-local)一次结转。仅文档支持、零定义；不重计 H83，不展开缓冲提交，正式门不动。
+
+<a id="m08-s05-drop-shadow-ps-next"></a>
+**已交付：** [M08 S05 DropShadow 像素着色器](../../checklists/m08-device/methods-s05-drop-shadow-ps.md#s05-drop-shadow-ps-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#s05-drop-shadow-ps-local)，局部 known／静态 Reviewed 各 **0 → 1**。仅计普通采样／合成的 PS；同文件 VS、生产绑定、候选映射和验收仍待证，正式门不动。
+
+<a id="m08-s06-horizontal-blur-ps-next"></a>
+**已交付：** [M08 S06／S11 单输入 Blur PS](../../checklists/m08-device/methods-s06-s11-single-input-blur-ps.md#single-input-blur-ps-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#s06-s11-single-input-blur-ps-local)。同一普通加权采样合同按原轴和原组分别计键，各组局部 known／静态 Reviewed 各 **0 → 1**；VS、Multi、生产绑定与验收不在本批，正式门不动。
+
+<a id="m08-s07-s12-multi-blur-ps-next"></a>
+**已交付：** [M08 S07／S12 双输入 Blur PS](../../checklists/m08-device/methods-s07-s12-multi-blur-ps.md#multi-blur-ps-review)先核 S07，确认 S12 同合同后轻量合包；已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#s07-s12-multi-blur-ps-local)。两轴分别计键，各组局部 known／静态 Reviewed 各 **0 → 1**。先取 `s1` 累积颜色，再加 `s0` 加权样本；B/C 的上一批写入到下一批采样只作静态顺序证据。VS、生产绑定与验收待证，正式门不动。
+
+<a id="m08-s08-pass-through-ps-next"></a>
+**已交付：** [M08 S08 PassThrough PS／S10 直接 VS](../../checklists/m08-device/methods-s08-s10-pass-through.md#pass-through-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#s08-s10-pass-through-local)。S08 只采样 `s0`；S10 直接交接 `TEXCOORD0`，VS 2.0／3.0 的静态条目和宿主选择分别留证。原组各计一个定义，实际产物、运行绑定与验收待证，正式门不动。
+
+<a id="m08-s09-shader-source-note-next"></a>
+**已交付：** [M08 S09／S02 shader 源目录与生成说明](../../checklists/m08-device/support-s09-s02-shader-source-notes.md#shader-source-notes-review)已全文核读并按[权威账](../../checklists/m08-device/index.md#s09-s02-shader-source-notes-local)一次结转。原物理键分列，均为零定义；H79 只回链，未验证实际产物，正式门不动。
+
+<a id="m08-h75-vertex-buffer-flush-next"></a>
+**已交付：** [M08 H75 顶点缓冲提交与重用](../../checklists/m08-device/methods-h75-vertex-buffer-flush.md#h75-vertex-buffer-flush-review)已逐定义勾选、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-vertex-buffer-flush-local)：局部 known／静态 Reviewed 各 **0 → 3**（H75a 1、H75b 2）。状态先于几何，首错停止；重置与输出写回均经共同出口，输出不证明成功。H02／H57、绘制分流与管线仅回链，正式门不动。
+
+<a id="m08-h75-ordinary-draw-next"></a>
+**已交付：** [M08 H75 普通缓冲的图元分流与有序提交](../../checklists/m08-device/methods-h75-vertex-buffer-flush.md#h75-ordinary-draw-review)已落盘回读并[一次结转](../../checklists/m08-device/index.md#h75-ordinary-draw-local)。四路有序提交、条带首尾裁剪、首错停止与只返回的清理出口已留证；候选生产等价待证，首包不重计，正式门不动。
+
+<a id="m08-h75-buffer-reservation-next"></a>
+**已交付：** [M08 H75 普通缓冲的顶点空间预留与容量跨界](../../checklists/m08-device/methods-h75-vertex-buffer-flush.md#h75-buffer-reservation-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-buffer-reservation-local)。仅索引三角列表在普通阈值跨界时提交重置；容量、借用地址、失败交接及 C5 待证均已记录，正式门不动。
+
+<a id="m08-h75-ordinary-vertex-write-next"></a>
+**已交付：** [M08 H75 普通顶点写入与批内索引交接](../../checklists/m08-device/methods-h75-vertex-buffer-flush.md#h75-ordinary-vertex-write-review)六键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-ordinary-vertex-write-local)。预留、提交及分格实现只回链；预计算索引不纳入，正式门不动。
+
+<a id="m08-h75-format-expansion-next"></a>
+**已交付：** [M08 H75 顶点格式转换器选择与扩展分流](../../checklists/m08-device/methods-h75-format-expansion.md#h75-format-expansion-review)六键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-format-expansion-local)。C5 映射待证，正式门不动。
+
+<a id="m08-h75-vertex-attribute-transfer-next"></a>
+**已交付：** [M08 H75 共享顶点属性传输与逐字段扩展](../../checklists/m08-device/methods-h75-vertex-attribute-transfer.md#h75-vertex-attribute-transfer-review)已全文回读并[一次结转](../../checklists/m08-device/index.md#h75-vertex-attribute-transfer-local)。位置先于 UV、逐字段写入和 Diffuse 量化已留证；候选仍待证，正式门不动。
+
+<a id="m08-h75-precomputed-indexed-submit-next"></a>
+**已交付：** [M08 H75 预计算索引三角形的传输与提交](../../checklists/m08-device/methods-h75-precomputed-indexed-submit.md#h75-precomputed-indexed-submit-review)三键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-precomputed-indexed-submit-local)；同合同的借用登记已纳入，既有转换与分流不重计。C5 待证，正式门不动；[有限对账及明显余项](../../checklists/m08-device/index.md#h75-local-reconciliation-boundary)不作完整盘点。
+
+<a id="m08-h75-mapping-finalization-next"></a>
+**已交付：** [M08 H75 普通顶点映射设置与终结](../../checklists/m08-device/methods-h75-mapping-finalization.md#h75-mapping-finalization-review)的小表已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-mapping-finalization-local)。三个普通设置入口及其落值方法与终结同包；分格、扫描和已审转换不计，C5 待证，正式门不动。
+
+<a id="m08-h75-build-start-reset-next"></a>
+**已交付：** [M08 H75 构建开端与缓冲重置](../../checklists/m08-device/index.md#h75-build-start-reset-local)五键已结转：开端、缓冲逻辑重置、视口快照读取及两层判空。局部 known／静态 Reviewed 各 **32 → 37**（**27 + 10**）；正式门不动。
+
+<a id="m08-h75-waffle-mapping-packing-next"></a>
+**已交付：** [M08 H75 分格映射与打包](../../checklists/m08-device/methods-h75-waffle-mapping-packing.md#h75-waffle-mapping-packing-review)九键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-waffle-mapping-packing-local)。分格设置、接线及打包的顺序与失败合同已留证；H83 只回链，C5 待证，正式门不动。
+
+<a id="m08-h75-outside-scan-closeout-next"></a>
+**已交付：** [M08 H75 外部扫描区收尾](../../checklists/m08-device/methods-h75-outside-scan-closeout.md#h75-outside-scan-closeout-review)十键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-outside-scan-closeout-local)：局部 known／静态 Reviewed 各 **46 → 56**（**36 + 20**）。封口、补缺、失败后部分几何及清理已留证；C5 待证，组和正式门不动。
+
+<a id="m08-h75-complex-scan-next"></a>
+**已交付：** [M08 H75 复合扫描线生成](../../checklists/m08-device/methods-h75-complex-scan.md#h75-complex-scan-review)三键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-complex-scan-local)。覆盖选择、扫描分流、退化几何与首错后的状态已留证；候选生产绑定及验收待证，正式门不动。
+
+<a id="m08-h75-trapezoid-next"></a>
+**已交付：** [M08 H75 梯形生成](../../checklists/m08-device/methods-h75-trapezoid.md#h75-trapezoid-review)三键已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-trapezoid-local)；普通条带和分格三角同包，C5 待证，正式门不动。
+
+<a id="m08-h75-local-reconciliation-next"></a>
+**已交付：** [M08 H75 局部余项对账](../../checklists/m08-device/h75-local-reconciliation.md#h75-local-reconciliation-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-local-reconciliation-local)：局部 known／静态 Reviewed 各 **62 → 70**（**41 + 29**）。只结转 H75b 四组计数与借用共八键；剩余 **10 + 6** 个显式定义仅归簇登记。声明、模板实例、条件支持及候选／生产待证单列，正式门不动。
+
+<a id="m08-h75-factory-format-lifecycle-next"></a>
+**已交付：** [M08 H75 构建器选择、格式及生命周期](../../checklists/m08-device/h75-local-reconciliation.md#h75-factory-format-lifecycle-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h75-factory-format-lifecycle-local)。工厂、显式格式特化、构析及 FVF 交接同包；已勾定义及 H57 只回链，分配支持不计键，正式门不动。
+
+<a id="m08-h75-vertex-fields-next"></a>
+**已交付：** [M08 H75 字段表示与平行四边形收尾包](../../checklists/m08-device/h75-local-reconciliation.md#h75-final-four-review)已落盘、回读并[一次结转](../../checklists/m08-device/index.md#h75-final-four-local)。仅计本地已判的四个定义；未证支持、生产绑定及验收留 H75，正式门不动。
+
+<a id="m08-h56-raster-geometry-next"></a>
+**已交付（有限静态）：** M08 H56 [扫描覆盖与梯形交接](../../checklists/m08-device/checklist-003.md#h56-raster-geometry-review)已落盘、回读并[一次结转两键](../../checklists/m08-device/index.md#h56-raster-geometry-local)。H75 仅回链、不重计；其余仍在 [H56a/H56b](../../inventory/m08-device/files-002.md#L36-L37) 原位未审，正式门不动。
+
+**已交付（有限静态）：** H56a [`CHwRasterizer::RasterizeEdges`](../../checklists/m08-device/methods-h56-rasterize-edges.md#h56-rasterize-edges-review) 已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h56-rasterize-edges-local)：局部 known／原生静态 Reviewed 各 **2 → 3**。扫描分流、输出传递与首错已记证；两条已审交接仅回链、不重计，正式门不动。
+
+<a id="m08-h56-trapezoid-end-scan-next"></a>
+**已交付（有限静态）：** H56a [`ComputeTrapezoidsEndScan` 与五个本地计算辅助](../../checklists/m08-device/methods-h56-trapezoid-end-scan.md#h56-trapezoid-end-scan-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h56-trapezoid-end-scan-local)。活动边约束、保守缩短和返回当前 Y 的出口已记证；既审驱动与输出只回链，正式门不动。
+
+<a id="m08-h56-path-edge-setup-next"></a>
+**已交付（有限静态）：** H56a [路径工作集准备与清理](../../checklists/m08-device/methods-h56-path-edge-setup.md#h56-path-edge-setup-review)已落盘、逐键回读并[一次结转](../../checklists/m08-device/index.md#h56-path-edge-setup-local)，局部 known／原生静态 Reviewed 各 **9 → 13**。裁剪与定点枚举交接、栈／堆工作集、Y 边界、借用和清理已记证；声明、共享支持及既审扫描链不重计，正式门不动。
+
+<a id="m08-h56-remainder-next"></a>
+**已交付（有限静态）：** H56 余项集合中的[普通图形尾包](../../checklists/m08-device/methods-h56-geometry-tail.md#h56-geometry-tail-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h56-geometry-tail-local)：局部 known／原生静态 Reviewed 各 **13 → 18**（H56a **+3**、H56b **+2**），手写显式定义局部差集归零。声明及既审回链不重计；宏支持与有效配置、C5 生产绑定、候选映射及验收留 H56 待证，正式门不动。
+
+<a id="m08-h59-shader-builder-next"></a>
+**已交付（有限静态）：** M08 H59 [普通组装与生命周期](../../checklists/m08-device/methods-h59-shader-builder.md#h59-shader-builder-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h59-shader-builder-local)：局部 known／原生静态 Reviewed 各 **0 → 5**。资源借用与归还、2D／3D 分流、合成状态与失败边已留证；未审职责与排除项留 H59 原位，正式门不动。
+
+<a id="m08-h60-cache-key-next"></a>
+**已交付（有限静态）：** M08 H60 [普通缓存键遍历与树寿命](../../checklists/m08-device/methods-h60-cache-key.md#h60-cache-key-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h60-cache-key-local)：局部 known／原生静态 Reviewed 各 **1 → 10**。键构成及比较、命中／失配、推进失败与本地树寿命已留证；既审 `GetHwShader` 消费与交付只回链，不重计。外部失效、设备寿命及 C6 验收仍待证，正式门不动。
+
+<a id="m08-h59-texture-source-next"></a>
+**已交付（有限静态）：** M08 H59 [普通纹理色源与混合条目提交](../../checklists/m08-device/methods-h59-texture-source.md#h59-texture-source-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h59-texture-source-local)。主纹理、Alpha 遮罩与漫反射混合共用条目提交和句柄合同；分别记录追加失败与缓存推进失败留下的状态和引用。既审五键与 H60 仅回链；正式门不动。
+
+<a id="m08-h59-constant-color-next"></a>
+**已交付（有限静态）：** M08 H59 [常量主色与常量 Alpha 合成](../../checklists/m08-device/methods-h59-texture-source.md#h59-constant-color-review)已落盘、回读并[一次结转](../../checklists/m08-device/index.md#h59-constant-color-local)，局部 known／原生静态 Reviewed 各 **11 → 13**。仅计 `Set_Constant` 与 `Mul_ConstAlpha`；复用旁证、已审提交与参数辅助不重计，正式门不动。
+
+<a id="m08-h59-radial-color-next"></a>
+**已交付（有限静态）：** M08 H59 [普通径向色源](../../checklists/m08-device/methods-h59-radial-color.md#h59-radial-color-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h59-radial-color-local)，局部 known／原生静态 Reviewed 各 **13 → 15**。同心／偏心图形状态、引用借还及两段提交失败已留证；直接边不重计，正式门不动。
+
+<a id="m08-h59-lighting-next"></a>
+**已交付（有限静态）：** M08 H59 [普通硬件照明组装](../../checklists/m08-device/methods-h59-lighting.md#h59-lighting-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h59-lighting-local)，局部 known／原生静态 Reviewed 各 **15 → 17**。照明分派、透明与镜面选择、色源引用和首错已留证；普通非条件显式定义局部差集归零，声明、条件支持与有效配置留账，正式门不动。
+
+<a id="m08-h48-lighting-source-next"></a>
+**已交付（有限静态）：** M08 H48 [普通照明色源交接](../../checklists/m08-device/methods-h48-lighting-source.md#h48-lighting-source-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h48-lighting-source-local)。构造与借用、资源接口、句柄复用和发送首错已留证；H59 复用不重计，正式门不动。
+
+<a id="m08-h49-linear-brush-next"></a>
+**已交付（有限静态）：** M08 H49 [普通线性渐变画刷与色源交接](../../checklists/m08-device/methods-h49-linear-brush.md#h49-linear-brush-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h49-linear-brush-local)，局部 known／原生静态 Reviewed 各 **0 → 7**。普通图形接口、上下文与数值边界、引用交付、缓存与失败清理已留证；候选仍不明，正式门不动。
+
+<a id="m08-h50-linear-color-source-next"></a>
+**已交付（有限静态）：** M08 H50 [普通线性渐变色源](../../checklists/m08-device/methods-h50-linear-color-source.md#h50-linear-color-source-review)已落盘并[一次结转](../../checklists/m08-device/index.md#h50-linear-color-source-local)。采样映射、颜色失效与实现化、纹理绑定、常量交接、引用和首错均留证；H49 与径向复用不重计，正式门不动。
+
+<a id="m08-h55-radial-color-source-next"></a>
+**已交付（有限静态）：** M08 H55 [普通径向渐变色源](../../checklists/m08-device/methods-h55-radial-color-source.md#h55-radial-color-source-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h55-radial-color-source-local)，局部 known／原生静态 Reviewed 各 **0 → 7**。同心／偏心数值、句柄写回、引用与首错已留证；继承及已审直接边不重计，正式门不动。
+
+<a id="m08-serial-after-h55"></a>
+**已交付（有限静态）：** M08 H54 [普通径向渐变画刷与色源交接](../../checklists/m08-device/methods-h54-radial-brush.md#h54-radial-brush-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h54-radial-brush-local)，局部 known／原生静态 Reviewed 各 **0 → 4**。创建与上下文、引用移交及归还、提交与首错已留证；H55 等既审边只回链，正式门不动。
+
+<a id="m08-serial-after-h54"></a>
+**已交付（有限静态）：** M08 H64 [普通纯色画刷与色源交接](../../checklists/m08-device/methods-h64-solid-brush.md#h64-solid-brush-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h64-solid-brush-local)。色值、条目提交、引用与失败边已留证；既审直接边不重计，正式门不动。
+
+<a id="m08-serial-after-h64"></a>
+**已交付（有限静态）：** M08 H65 [普通纯色纹理色源：上传、绑定与释放](../../checklists/m08-device/methods-h65-solid-color-texture-source.md#h65-solid-color-texture-source-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h65-solid-color-texture-source-local)。颜色失效、单 texel 填充、采样绑定、首错与引用归还已留证；共享直接边不重计，正式门不动。
+
+<a id="m08-serial-after-h65"></a>
+**已交付（有限静态）：** M08 H66 [普通纯色纹理色源池：复用、失效与归还](../../checklists/m08-device/methods-h66-solid-color-texture-source-pool.md#h66-solid-color-texture-source-pool-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h66-solid-color-texture-source-pool-local)。按槽复用、重置与颜色失效的区别、引用归还及扩池首错已留证；H65 已审定义只回链，正式门不动。
+
+<a id="m08-serial-after-h66"></a>
+**已交付（有限静态）：** M08 H71 [普通纹理色源：坐标与采样](../../checklists/m08-device/methods-h71-textured-color-source.md#h71-textured-color-source-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h71-textured-color-source-local)。坐标变换、采样与常量提交、首错及可选遮罩引用交接已留证；既审衔接只回链，正式门不动。
+
+<a id="m08-serial-after-h71"></a>
+**已交付（有限静态）：** M08 H72 [普通纹理色源画刷：提交与引用归还](../../checklists/m08-device/methods-h72-textured-source-brush.md#h72-textured-source-brush-review) 已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h72-textured-source-brush-local)。实际覆盖一个类的五个自有显式定义；H71 既审遮罩移交只回链，未重计，正式门不动。
+
+<a id="m08-serial-after-h72"></a>
+**已交付（有限静态）：** M08 H73 [普通纹理渲染目标：创建、表面交接与释放](../../checklists/m08-device/methods-h73-texture-target-lifetime.md#h73-texture-target-lifetime-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h73-texture-target-lifetime-local)。单个表面生命周期职责；H02 既审分配与绑定只回链，正式门不动。
+
+<a id="m08-serial-after-h73-lifetime"></a>
+**已交付（有限静态）：** M08 H73 [普通纹理渲染目标：绘制、内容失效与位图缓存刷新](../../checklists/m08-device/methods-h73-texture-target-content.md#h73-texture-target-content-review)已落盘、全文回读并[一次结转](../../checklists/m08-device/index.md#h73-texture-target-content-local)。同类普通直接入口收尾，既审七键未重计；正式门不动。
+
+<a id="m08-serial-after-h73-content"></a>
+**已交付（有限静态）：** M08 H74／C5 [普通矩形传输与纹理交接](../../checklists/m08-device/methods-h74-texture-transfer.md#h74-texture-transfer-review)已落盘、全文回读并在 [M08 权威账](../../checklists/m08-device/index.md#h74-texture-transfer-local)一次结转、回读。实属已有纹理的位图缓存与按矩形读回，不是独立数值算法；局部 known／原生静态 Reviewed 各 **0 → 2**，正式门不动。
+
+<a id="m08-serial-after-h74-transfer"></a>
+
+**已交付（有限静态）：** M08 H74／C5 [普通 D3D 错误分类与文件末差集](../../checklists/m08-device/methods-h74-texture-transfer.md#h74-d3d-failure-review)已并入原证据页并回读，[累计权威结转](../../checklists/m08-device/index.md#h74-d3d-failure-local)局部 known／原生静态 Reviewed 各 **2 → 3**。H77 `Present` 只回链，未审未计；正式门不动。
+
+<a id="m08-serial-after-h74-closeout"></a>
+
+**已交付（有限静态）：** M08 H76／D／C1 [普通显存纹理管理：生命周期与接口](../../checklists/m08-device/methods-h76-vidmem-texture-manager.md#h76-vidmem-texture-manager-review)已落盘并回读，[M08 权威账](../../checklists/m08-device/index.md#h76-vidmem-texture-manager-local)一次结转。范围为 `CHwVidMemTextureManager` 一个类，原组不变；[H75 既有结转](../../checklists/m08-device/index.md#h75-final-four-local)不重开。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h76"></a>
+
+**已交付（有限静态）：** M08 [H77／D／C4](../../plans/m08-device/queue-001.md#L77) [普通互操作位图：创建、分离与释放](../../checklists/m08-device/methods-h77-interop-bitmap-lifetime.md#h77-interop-bitmap-lifetime-review)已落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h77-interop-bitmap-lifetime-local)一次结转 H77 局部 known／原生静态 Reviewed 各 **0 → 8**；H74 消费边不重计，正式门不动。
+
+<a id="m08-serial-after-h77-lifetime"></a>
+
+**已交付（有限静态）：** H77 [普通 `Present` 的资源交接与 HRESULT 职责](../../checklists/m08-device/methods-h77-present.md#h77-present-review)先落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h77-present-local)一次结转局部 known／原生静态 Reviewed 各 **8 → 9**。只核普通接口状态，不分析漏洞利用；正式门不动。
+
+<a id="m08-serial-after-h77-present"></a>
+
+**已交付（有限静态）：** H77 [同次前缓冲创建／更新与失败寿命](../../checklists/m08-device/methods-h77-front-buffer.md#h77-front-buffer-review)已落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h77-front-buffer-local)一次结转。只包含 `CreateFrontBuffer`、同合同的显示查找 helper 与 `UpdateFrontBuffer`；`Present` 不重计，正式门不动。
+
+<a id="m08-serial-after-h77-front-buffer"></a>
+
+**已交付（有限静态）：** H77 [普通跨设备依赖色源交接](../../checklists/m08-device/methods-h77-dependent-color-source.md#h77-dependent-color-source-review)已落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h77-dependent-color-source-local)一次结转。前缓冲三键、`Present`、状态通知及缓存／消费者边只回链，不重计；正式门不动。
+
+<a id="m08-serial-after-h77-dependent-color-source"></a>
+
+**已交付（有限静态）：** H77 [普通软件快照与状态读取](../../checklists/m08-device/methods-h77-software-snapshot.md#h77-software-snapshot-review)已落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h77-software-snapshot-local)去重后一次结转。导出、快照与两条内联查询同包；既审方法及消费者边只回链，正式门不动。
+
+<a id="m08-serial-after-h77-software-snapshot"></a>
+
+**已交付（有限静态）：** H77 [普通用户脏区入口与更新模式选择](../../checklists/m08-device/methods-h77-software-snapshot.md#h77-snapshot-bounded-remainder)仅勾选 H77a `{113, 205, 576}`，证据回读后在 [M08 权威账](../../checklists/m08-device/index.md#h77-dirty-update-local)一次结转，局部 known／原生静态 Reviewed 各 **19 → 22**；正式门不动。
+
+<a id="m08-serial-after-h77-dirty-update"></a>
+
+**已交付（有限静态）：** M08 [H82／R／C7 普通图元软件回退](../../checklists/m08-device/methods-h82-software-fallback.md#h82-software-fallback-review)按整类核对选路、瓦片状态、软件消费及接口寿命；证据落盘并全文回读后在 [M08 权威账](../../checklists/m08-device/index.md#h82-software-fallback-local)一次结转。H77 仅回链、不重计；正式门不动。H78 PCH 仍沿用[共享配置文本证据](../../checklists/m08-device/index.md#h25-support-local)，有效配置与消费者绑定留原组。
+
+<a id="m08-serial-after-h82-software-fallback"></a>
+
+**已交付（有限静态）：** M08 [H83／P／C5 线段分格配置与 sink 交接](../../checklists/m08-device/methods-h83-line-configuration.md#h83-line-configuration-review)已落盘并全文回读。非纯重复：原九键未重审，本包只审 H83b 线段显式构造、`Set`、`SetSink`；[权威账](../../checklists/m08-device/index.md#h83-line-configuration-local)一次结转局部 known／Reviewed 各 **9 → 12**。H75 只回链；H84 已交付，不重走。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h83-line-configuration"></a>
+
+**已交付（有限静态）：** M08 [H40／D／C1 普通目的纹理池：获取、复用与清理](../../checklists/m08-device/methods-h40-destination-texture-pool.md#h40-destination-texture-pool-review)整类证据已落盘并全文回读，[M08 权威账](../../checklists/m08-device/index.md#h40-destination-texture-pool-local)一次结转。区分空池分配失败与上层填充失败、零引用归池与实际删除；H76／H66 及直接边只回链，不重计。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h40-destination-texture-pool"></a>
+
+**已交付（有限静态）：** M08 [H39／D／C1 普通目的纹理内容：填充、复用判定与失效](../../checklists/m08-device/methods-h39-destination-texture.md#h39-destination-texture-review)已落盘，本轮只核对标题及页尾计键。[M08 权威账](../../checklists/m08-device/index.md#h39-destination-texture-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 15**（H39a 13、H39b 2）；H40 等跨组调用边不重计。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h39-destination-texture"></a>
+
+**已交付（有限静态）：** M08 [H41／B／C4 普通设备位图色源：同步与释放](../../checklists/m08-device/methods-h41-device-bitmap-sync.md#h41-device-bitmap-sync-review)先落盘并回读，[权威账](../../checklists/m08-device/index.md#h41-device-bitmap-sync-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 5**。H01／H39 只回链，组及正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h41-device-bitmap-sync"></a>
+
+**已交付（有限静态）：** M08 [H27／B／C4 普通 BitBlt 设备位图色源：复制与资源释放](../../checklists/m08-device/methods-h27-bitblt-device-bitmap.md#h27-bitblt-device-bitmap-review)整类证据已落盘并全文回读；[M08 权威账](../../checklists/m08-device/index.md#h27-bitblt-device-bitmap-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 6**。H01／H39／H41 只回链，不重计；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h27-bitblt-device-bitmap"></a>
+
+**已交付（有限静态）：** M08 [H28／B／C4 普通位图画刷：色源实现化与引用交接](../../checklists/m08-device/methods-h28-bitmap-brush.md#h28-bitmap-brush-review)六键及交接旁证已全文回读，[权威账](../../checklists/m08-device/index.md#h28-bitmap-brush-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 6**。池、H30 与 H59 只作旁证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h28-bitmap-brush"></a>
+
+**已交付（有限静态）：** M08 [H29／B／C4 普通位图缓存：键、插入与淘汰](../../checklists/m08-device/methods-h29-bitmap-cache.md#h29-bitmap-cache-review)的证据已回读，[权威账](../../checklists/m08-device/index.md#h29-bitmap-cache-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 12**。H29 整组未关闭，仍 `PendingExpansion`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h29-bitmap-cache"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第一片：纹理实现尺寸与最小采样区域](../../checklists/m08-device/checklist-002.md#h30-texture-size-bounds-review)已落盘并回读，[主账](../../checklists/m08-device/index.md#h30-texture-size-bounds-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 4**。H30 整组仍 `PendingExpansion`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-texture-size-bounds"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第二片：纹理实现参数组装与 U/V 布局判定](../../checklists/m08-device/checklist-002.md#h30-realization-parameters-layout-review)三键已落盘并回读；[主账](../../checklists/m08-device/index.md#h30-realization-parameters-layout-local)一次结转，局部 known／原生静态 Reviewed 各 **4 → 7**。H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-realization-parameters-layout"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第三片：普通色源创建与所需表面描述](../../checklists/m08-device/checklist-002.md#h30-color-source-creation-review)的 `Create`、`GetD3DSDRequired` 证据已落盘并回读；[M08 权威账](../../checklists/m08-device/index.md#h30-color-source-creation-local)一次结转。构造、诊断和实际纹理申请仅说明交接；H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-color-source-creation"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第四片：普通位图上下文绑定与采样变换](../../checklists/m08-device/checklist-002.md#h30-bitmap-context-transform-review)三个已登记入口同批逐键存证并回读，[M08 权威账](../../checklists/m08-device/index.md#h30-bitmap-context-transform-local)一次结转。候选滤波提交时序与数值边界仍待证；H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-bitmap-context-transform"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第五片：普通可复用实现源的筛选、列表交接与释放](../../checklists/m08-device/checklist-002.md#h30-reusable-realization-sources-review)四键实证已落盘并回读，[M08 权威账](../../checklists/m08-device/index.md#h30-reusable-realization-sources-local)一次结转。候选快照、脏区判据与旧链断链时序留待证；H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-reusable-realization-sources"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第六片：普通色源构析与显存纹理分配](../../checklists/m08-device/checklist-002.md#h30-color-source-lifetime-texture-allocation-review)三个新键已落盘并全文回读；[M08 权威账](../../checklists/m08-device/index.md#h30-color-source-lifetime-texture-allocation-local)一次结转并回读，H30 局部 known／原生静态 Reviewed 各 **16 → 19**，旧 16 键不重计。`Realize` 只核申请调用边；H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-color-source-lifetime-texture-allocation"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第七片：普通纹理填充与变换源](../../checklists/m08-device/checklist-002.md#h30-texture-fill-transformed-source-review)两个定义已落盘并回读；[M08 权威账](../../checklists/m08-device/index.md#h30-texture-fill-transformed-source-local)一次结转，局部 known／原生静态 Reviewed 各 **19 → 21**。仅计源适配与填充调度的两个入口；H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-texture-fill-transformed-source"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第八片：脏区、预滤与上传准备](../../checklists/m08-device/checklist-002.md#h30-dirty-prefilter-preparation-review)六键均有逐键证据并已勾选、回读；[M08 权威账](../../checklists/m08-device/index.md#h30-dirty-prefilter-preparation-local)一次结转，局部 known／原生静态 Reviewed 各 **21 → 27**。H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-dirty-prefilter-preparation"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第九片：复用复制、剩余区域上传与实现调度](../../checklists/m08-device/checklist-002.md#h30-reuse-upload-realize-review)仅计 H30a `{3450, 3664, 4049}`；组页先写回并回读，[M08 权威账](../../checklists/m08-device/index.md#h30-reuse-upload-realize-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **27 → 30**。H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-reuse-upload-realize"></a>
+
+**已交付（有限静态）：** M08 [H30／B／C4 第十片：系统内存更新表面与边缘职责](../../checklists/m08-device/checklist-002.md#h30-system-memory-surface-borders-review)仅计 H30a `{3944, 4514}`。组页先落盘回读，[M08 权威账](../../checklists/m08-device/index.md#h30-system-memory-surface-borders-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **30 → 32**。H30 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-cache-context-derive"></a>
+
+**已交付（有限静态）：** H30 [缓存上下文与色源派生五键](../../checklists/m08-device/checklist-002.md#h30-cache-context-derive-review)已写回并回读；[M08 权威账](../../checklists/m08-device/index.md#h30-cache-context-derive-local)局部 known／原生静态 Reviewed 各 **32 → 37**，仅计 H30a `{65, 81, 153, 177, 426}`。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** H30 [所需区域与状态查询](../../checklists/m08-device/checklist-002.md#h30-realization-bounds-status-review)四键已从 [37 结转至 41](../../checklists/m08-device/index.md#h30-realization-bounds-status-local)。复用候选链生产 [cpp4250](../../checklists/m08-device/checklist-002.md#h30-reusable-list-producer-review)单独写回并回读，[M08 主账](../../checklists/m08-device/index.md#h30-reusable-list-producer-local)局部 known／原生静态 Reviewed 各 **41 → 42**。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-reusable-list-producer"></a>
+
+**已交付（有限静态）：** H30 [普通尾包六键](../../checklists/m08-device/checklist-002.md#h30-ordinary-tail-review)写入并逐条回读，[M08 主账](../../checklists/m08-device/index.md#h30-ordinary-tail-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **42 → 48**。已定位普通尾键无余项；诊断变体、有效配置、生产绑定及托管等价仍 `NeedsEvidence`，正式分母不变，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h30-ordinary-tail"></a>
+
+**已交付（有限静态）：** M08 [H31／B／C4 普通盒形色源](../../checklists/m08-device/checklist-002.md#h31-ordinary-box-review)整类普通显式定义 11 键（H31a 8、H31b 3），现有组页先落证回读，[M08 主账](../../checklists/m08-device/index.md#h31-ordinary-box-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 11**。H30／H31 待证留原组，不另派入口；正式分母及正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h31-ordinary-box"></a>
+
+**已交付（有限静态）：** [H32／B／C4 普通画刷基类](../../checklists/m08-device/checklist-002.md#h32-ordinary-brush-base-review)整类仅 H32:38，组页先写证并回读，[M08 主账](../../checklists/m08-device/index.md#h32-ordinary-brush-base-local)一次结转，局部 known／原生静态 Reviewed 各 **0 → 1**。设备借用与派生边界不并入 H31；寿命、生产绑定、托管等价与验收留 H32 待证，正式分母及正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h32-ordinary-brush-base"></a>
+
+**已交付（有限静态）：** [H36／B／C4 普通预计算顶点分量色源](../../checklists/m08-device/checklist-002.md#h36-ordinary-component-review)整类 11 个普通显式定义（H36a 2、H36b 9），组页先写证并逐条回读，[M08 主账](../../checklists/m08-device/index.md#h36-ordinary-component-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 11**，普通显式余键 `∅`。H36 待证留原组，正式分母与正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h36-ordinary-component"></a>
+
+**已交付（有限静态）：** [H37／B／C4 普通基础色源](../../checklists/m08-device/checklist-002.md#h37-color-source-contract-review)整类仅 `{100,115}`；证据先落盘并回读，[M08 主账](../../checklists/m08-device/index.md#h37-color-source-contract-local)一次结转，局部 known／原生静态 Reviewed 各 **0 → 2**，普通显式余键 `∅`。不复审已审子类；生产绑定、等价及验收待证，正式分母与门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h37-color-source-contract"></a>
+
+**已交付（有限静态）：** [H38／B／C4 常量色源基类](../../checklists/m08-device/methods-h38-constant-color-source.md#h38-constant-color-source-review)仅审 `CHwConstantColorSource` 的颜色、顶点映射、纹理实现及设备／shader 提交。逐签名证据先落盘并回读，[M08 主账](../../checklists/m08-device/index.md#h38-constant-color-source-local)一次结转；派生类未审，生产绑定、行为等价及验收待证，正式分母与门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h38-constant-color-source"></a>
+
+**已交付（有限静态）：** H38 [MilColorF 常量色源四键](../../checklists/m08-device/methods-h38-constant-color-source.md#h38-milcolorf-color-source-review)先确认原证据已落盘并逐条回读，[M08 主账](../../checklists/m08-device/index.md#h38-milcolorf-color-source-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **11 → 15**。正式分母与门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h38-milcolorf-color-source"></a>
+
+**已交付（有限静态）：** H38 [ConstantAlpha 七键](../../checklists/m08-device/methods-h38-constant-color-source.md#h38-constant-alpha-color-source-review)先落盘并逐条回读，[M08 主账](../../checklists/m08-device/index.md#h38-constant-alpha-color-source-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **15 → 22**。本类普通显式余键为空，不表示 H38 或 M08 通过；正式分母、正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-serial-after-h38-constant-alpha-color-source"></a>
+
+**已交付（有限静态）：** H38 [Scalable 七键及四类差集](../../checklists/m08-device/methods-h38-constant-color-source.md#h38-constant-alpha-scalable-color-source-review)已回读，[M08 主账](../../checklists/m08-device/index.md#h38-constant-alpha-scalable-color-source-local)及[父清单](../../checklists/m08-device/checklist-002.md#h38-task)已结转并回读，局部 known／原生静态 Reviewed 各 **22 → 29**，普通显式余键 `∅`。正式分母未知，配置、ABI、生产绑定与候选／验收待证，正式门不勾；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（仅文档）：** [M08 轻量余量对账](../../checklists/m08-device/index.md#m08-light-reconciliation)核到物理归属依据；前次 92／26／8 分类未确认，不结转局部证据或正式验收。
+
+<a id="m08-h05-glyph-bank-next"></a>
+
+**已交付（有限静态）：** [H05 `CD3DGlyphBank` 字形库分配生命周期](../../checklists/m08-device/checklist-001.md#h05-glyph-bank-allocation-review)逐签名证据已先落盘回读；计数及原归属待证见 [M08 权威账](../../checklists/m08-device/index.md#h05-glyph-bank-allocation-local)。H05 仍 `PendingExpansion`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h05-glyph-bank-upload-next"></a>
+
+**已交付（有限静态）：** H05 [暂存表面复用与字形数据上传](../../checklists/m08-device/checklist-001.md#h05-glyph-bank-upload-review)的 `EnsureTempSurface` 与 `RectFillAlpha` 逐签名先落盘并回读；一次结转及原归属待证见 [M08 权威账](../../checklists/m08-device/index.md#h05-glyph-bank-upload-local)。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h05-glyph-bank-frame-cleanup-next"></a>
+
+**已交付（有限静态）：** H05 [帧末缓存回收与失效](../../checklists/m08-device/checklist-001.md#h05-glyph-bank-frame-cleanup-review)两键 `CollectGarbage`／`ReleaseLazyTanks` 已先落证并回读，[M08 权威账](../../checklists/m08-device/index.md#h05-glyph-bank-frame-cleanup-local)一次结转，局部 known／原生静态 Reviewed 各 **12 → 14**。既审定义只回链，设备入口和包装仅作直接边；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h05-glyph-bank-painter-memory-next"></a>
+
+**已交付（有限静态）：** H05 [绘制暂存内存借用](../../checklists/m08-device/checklist-001.md#h05-glyph-bank-painter-memory-review)已落证并回读，[M08 权威账](../../checklists/m08-device/index.md#h05-glyph-bank-painter-memory-local)结转 H05b `{255}`，局部 known／原生静态 Reviewed 各 **14 → 15**，`CD3DGlyphBank` 普通显式余键 `∅`。同文件其他类和条件余项留原账；H05 不作正式完成，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-lifetime-next"></a>
+
+**已交付（有限静态）：** H06 [构造／析构首片](../../checklists/m08-device/checklist-001.md#h06-painter-lifetime-review)已落证并回读，[M08 权威账](../../checklists/m08-device/index.md#h06-painter-lifetime-local)独立结转 H06a `{24,29}`，局部 known／原生静态 Reviewed 各 **0 → 2**；不计 H05 借用或 `Paint`。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-entry-next"></a>
+
+**已交付（有限静态）：** H06 [Paint 入口与六个完整定义](../../checklists/m08-device/checklist-001.md#h06-painter-entry-review)已回读；[M08 权威账](../../checklists/m08-device/index.md#h06-painter-entry-local)独立结转 H06a `{238,275,396}`、H06b `{92,93,94}`，局部 known／原生静态 Reviewed 各 **2 → 8**。`Paint` a:44 不计。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-brush-next"></a>
+
+**已交付（有限静态）：** H06 [`Paint` a:99–145 混合／画刷／绘制状态及 `InspectBrush`](../../checklists/m08-device/checklist-001.md#h06-painter-brush-review)证据已先落盘并回读；[M08 权威账](../../checklists/m08-device/index.md#h06-painter-brush-local)只结转 H06a `{313}`，局部 known／原生静态 Reviewed 各 **8 → 9**。`Paint` a:44 仍不计。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-subglyph-next"></a>
+
+**已交付（有限静态）：** H06 [`Paint` a:151–199 资源循环及 a:201–221 同链收尾](../../checklists/m08-device/h06-painter-loop.md)已落证回读；[签名框](../../checklists/m08-device/checklist-001.md#h06-painter-entry-review)与 [M08 权威账](../../checklists/m08-device/index.md#h06-painter-loop-local)在核全本体后只结转 H06a `{44}`，局部 known／原生静态 Reviewed 各 **9 → 10**。外部边及模板不计；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-draw-next"></a>
+
+**已交付（有限静态）：** H06 [矩形派发与单／三遍扇形策略](../../checklists/m08-device/h06-painter-draw.md)已先落证并回读；[签名框](../../checklists/m08-device/checklist-001.md#h06-painter-draw-review)与 [M08 权威账](../../checklists/m08-device/index.md#h06-painter-draw-local)只结转 H06a `{423,453,511}`，局部 known／原生静态 Reviewed 各 **10 → 13**。五项条件绑定及既审 `Paint` 不重计；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-vertex-next"></a>
+
+**已交付（有限静态）：** H06 [四种 `CVert*` 的顶点填充与纹理准备](../../checklists/m08-device/h06-painter-vertex.md)已先落证并全文回读；[签名框](../../checklists/m08-device/checklist-001.md#h06-painter-vertex-review)和 [M08 权威账](../../checklists/m08-device/index.md#h06-painter-vertex-local)一次结转七个 H06a 显式定义，局部 known／原生静态 Reviewed 各 **13 → 20**。继承及五项条件绑定不重计，H06 仍 `PendingExpansion`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h06-painter-support-next"></a>
+
+**已交付（仅文档对账）：** [H06 条件绑定及编译／诊断支持](../../checklists/m08-device/h05-h06-local-reconciliation.md#h06-tail-support)回链五个声明—初始化—选择点，按原归属保留有效配置待证；[H05/H06 显式差集及待证](../../checklists/m08-device/h05-h06-local-reconciliation.md#h05-h06-difference)结转至 [M08 权威账](../../checklists/m08-device/index.md#h05-h06-reconciliation-local)。净增 0，局部 H05 15／H06 20／T 两组 35；两组仍 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplete`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h15-swapchain-create-next"></a>
+
+**已交付（有限静态）：** [H15 普通链创建／初始化与部分失败回滚](../../checklists/m08-device/methods-h15-swapchain-create.md)先落证并全文回读；[组内签名框](../../checklists/m08-device/checklist-001.md#h15-swapchain-create-review)与 [M08 权威账](../../checklists/m08-device/index.md#h15-swapchain-create-local)一次结转 H15a `{42,132,172,204,223}`，局部 known／原生静态 Reviewed 各 **3 → 8**。普通 DC 三键只回链；H16/H42 不开组。H15 仍 `PendingExpansion`，C7 生产绑定待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h15-swapchain-release-next"></a>
+
+**已交付（有限静态）：** [H15 资源管理器释放与配对释放器](../../checklists/m08-device/methods-h15-swapchain-release.md)先落证并全文回读；[签名框](../../checklists/m08-device/checklist-001.md#h15-swapchain-release-review)与 [M08 权威账](../../checklists/m08-device/index.md#h15-swapchain-release-local)一次结转 H15a `{304}`、H15b `{45,48}`，局部 known／原生静态 Reviewed 各 **8 → 11**。已定位普通显式差集为空，不再拆包；H15 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h16-swdc-lifecycle-next"></a>
+
+**已交付（整类有限静态）：** [H16 软件 DC 链](../../checklists/m08-device/methods-h16-swdc-lifecycle.md)先落证并全文回读；[组内签名框](../../checklists/m08-device/checklist-001.md#h16-swdc-lifecycle-review)与 [M08 权威账](../../checklists/m08-device/index.md#h16-swdc-lifecycle-local)一次结转 H16a `{32,58,82}`，局部 known／原生静态 Reviewed 各 **2 → 5**。既审 DC 两键只回链，H16b 不增账，普通显式差集为空；H16 仍 `PendingExpansion`，C7 生产绑定待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h42-display-target-next"></a>
+
+**已交付（有限静态）：** [H42 窗口目标创建、初始化与失败清理](../../checklists/m08-device/methods-h42-display-target-create.md)先落证并全文回读；[组内签名框](../../checklists/m08-device/checklist-002.md#h42-display-target-create-review)与 [M08 权威账](../../checklists/m08-device/index.md#h42-display-target-create-local)一次结转 H42a `{41,153,184,228}`，局部 known／原生静态 Reviewed 各 **2 → 6**，两处 Present 只回链，H42b 与外组不增账。H42 仍 `PendingExpansion`，C7 生产绑定待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h42-invalidation-next"></a>
+
+**已交付（有限静态）：** [H42 窗口目标失效登记、清空与可用性判定](../../checklists/m08-device/methods-h42-invalidation.md)先落证并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h42-invalidation-review)与 [M08 权威账](../../checklists/m08-device/index.md#h42-invalidation-local)一次结转 H42a `{513,589}`、H42b `{156}`，局部 known／原生静态 Reviewed 各 **6 → 9**。六键只回链，外组不增账；H42 仍 `PendingExpansion`，C7 生产绑定待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h42-draw-next"></a>
+
+**已交付（有限静态）：** [H42 六个普通绘制入口派发](../../checklists/m08-device/methods-h42-draw-dispatch.md)以同一证据包记录同次目标状态及直接调用边，先落证并全文回读；[逐键签名框](../../checklists/m08-device/checklist-002.md#h42-draw-dispatch-review)与 [M08 权威账](../../checklists/m08-device/index.md#h42-draw-dispatch-local)一次结转 H42a `{1079,1112,1149,1188,1222,1250}`，H42b 不增账，局部 known／原生静态 Reviewed 各 **9 → 15**。既审九键只回链；H42 仍 `PendingExpansion`，C7 映射 `NeedsEvidence`，正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h42-clear-3d-next"></a>
+
+**已交付（有限静态）：** [H42 清屏及 3D 会话交接](../../checklists/m08-device/methods-h42-clear-3d.md)先落证并回读；[签名框](../../checklists/m08-device/checklist-002.md#h42-clear-3d-review)与 [M08 权威账](../../checklists/m08-device/index.md#h42-clear-3d-local)一次结转 H42a `{277,306,334}`，局部 known／原生静态 Reviewed 各 **15 → 18**（H42a 17、H42b 1）。三入口不拆，既审十五键及已有设备边只回链。H42 仍 `PendingExpansion`，C7 映射 `NeedsEvidence`，正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h42-frame-timing-next"></a>
+
+**已交付（有限静态）：** [H42 窗口目标帧时序与推进](../../checklists/m08-device/methods-h42-frame-timing.md)已落证并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h42-frame-timing-review)与 [M08 权威账](../../checklists/m08-device/index.md#h42-frame-timing-local)一次结转 H42a `{1284,1314}`，局部 known／原生静态 Reviewed 各 **18 → 20**（H42a 19、H42b 1）。H02 与直接调度边不重计；`HrFindInterface`（H42a:258）与条件步进支持保留原组，不并排登记。H42 仍 `PendingExpansion`，C7 映射 `NeedsEvidence`，正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h46-resize-next"></a>
+
+**已交付（有限静态）：** [H46 窗口调整尺寸与交换链换代](../../checklists/m08-device/methods-h46-resize.md#h46-resize-review)先落盘并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h46-resize-review)与 [M08 权威账](../../checklists/m08-device/index.md#h46-resize-local)一次结转 H46a `{211,247}`，H46b 0，局部 known／原生静态 Reviewed 各 **0 → 2**。H42／H15／H02 只回链；H46 仍 `PendingExpansion`、映射 `NeedsEvidence`、正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h46-init-next"></a>
+
+**已交付（整类有限静态）：** [H46 派生构造、Init 交接与普通入口](../../checklists/m08-device/methods-h46-hwnd-handoff.md)已落证并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h46-hwnd-handoff-review)与 [M08 权威账](../../checklists/m08-device/index.md#h46-hwnd-handoff-local)一次结转 H46a `{45,69,142,159,179,192}`，局部 known／原生静态 Reviewed 各 **2 → 8**（H46a 8、H46b 0）。Resize／换代、H42 工厂／析构只回链，普通显式差集为空；H46 仍 `PendingExpansion`、映射 `NeedsEvidence`、正式分母 `Unknown / MethodInventoryIncomplete`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h47-startup-next"></a>
+
+**已交付（有限静态）：** [H47 硬件启动与设备管理器创建交接](../../checklists/m08-device/methods-h47-startup.md)先落盘并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h47-startup-review)与 [M08 权威账](../../checklists/m08-device/index.md#h47-startup-local)一次结转 H47a `{35}`，局部 known／原生静态 Reviewed 各 **1 → 2**（H47a 2、H47b 0）。H03 `Create`／`Init` 与既审 `HwShutdown` 只回链，不重计；H47 普通显式差集为空。仍 `PendingExpansion`、映射 `NeedsEvidence`、正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h51-pipeline-execute-next"></a>
+
+**已交付（有限静态）：** [H51 普通硬件管线执行、几何提交与清理](../../checklists/m08-device/methods-h51-pipeline-execute.md#h51-pipeline-execute-review)先落盘并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h51-pipeline-execute-review)与 [M08 权威账](../../checklists/m08-device/index.md#h51-pipeline-execute-local)一次结转 H51a `{58,85,151,291,837}`，局部 known／原生静态 Reviewed 各 **0 → 5**（H51a 5、H51b 0）。H75、调用侧及既有 shader 所有权／状态边只回链。H51 仍 `PendingExpansion`，C5 映射 `NeedsEvidence`，正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h51-pipeline-device-state-next"></a>
+
+**已交付（有限静态）：** [H51 普通色源实现与设备状态提交](../../checklists/m08-device/methods-h51-pipeline-device-state.md#h51-pipeline-device-state-review)先落盘并全文回读；[签名框](../../checklists/m08-device/checklist-002.md#h51-pipeline-device-state-review)与 [M08 权威账](../../checklists/m08-device/index.md#h51-pipeline-device-state-local)一次结转 H51a `{243,414,452,476,695}`，局部 known／原生静态 Reviewed 各 **5 → 10**（H51a 10、H51b 0）。执行与清理、H75 顶点格式及包装绑定只回链；H51 仍 `PendingExpansion`、C5 映射 `NeedsEvidence`、正式分母 `Unknown / MethodInventoryIncomplete`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h51-ff-initialize-next"></a>
+
+**已交付（整类有限静态）：** [H51 固定功能整类与构建器交接](../../checklists/m08-device/checklist-002.md#h51-ff-handoff-review)已写入既有组账；[权威账](../../checklists/m08-device/index.md#h51-ff-handoff-local)一次结转 **10 → 15**。固定功能类及基类自有普通显式差集清零；已审状态、执行／清理和跨组边只回链。正式门不动。
+
+<a id="m08-h51-shader-class-next"></a>
+
+**已交付（整类有限静态）：** [H51 着色器管线整类](../../checklists/m08-device/checklist-002.md#h51-shader-class-review)已写入既有紧凑账；[权威账](../../checklists/m08-device/index.md#h51-shader-class-local)一次结转 H51a `{595,611,748,809}`、H51b `{441}`，局部 known／原生静态 Reviewed 各 **15 → 20**。自有普通显式差集清零，执行、状态提交和包装交接只回链；有效配置、生产绑定、映射及验收待证留原组，正式门不动。
+
+<a id="m08-h52-ordinary-builder-next"></a>
+
+**已交付：** [H52 固定功能构建入口、初始化与派发](../../checklists/m08-device/checklist-002.md#h52-builder-entry-review)五键已写入既有紧凑账，[局部 known／原生静态 Reviewed 各 0 → 5](../../checklists/m08-device/index.md#h52-builder-entry-local)；正式门不动。
+
+**已交付：** [H52 共有裁剪与效果的私有处理入口](../../checklists/m08-device/checklist-002.md#h52-builder-effects-review)四键已写入既有紧凑账并回读，[局部 known／原生静态 Reviewed 各 5 → 9](../../checklists/m08-device/index.md#h52-builder-effects-local)已结转并回读；正式门不动。
+
+**已交付：** [H52 顶点格式选择、构建器和映射交接](../../checklists/m08-device/checklist-002.md#h52-vertex-builder-mapping-review)七键已落盘回读，[局部 known／原生静态 Reviewed 各 9 → 16](../../checklists/m08-device/index.md#h52-vertex-builder-mapping-local)已一次结转并回读；既有九键不重计，正式门不动。
+
+**已交付：** [H52 AA 覆盖率与混合位置协调](../../checklists/m08-device/checklist-002.md#h52-aa-blend-review)八键已落盘回读，[局部 known／原生静态 Reviewed 各 16 → 24](../../checklists/m08-device/index.md#h52-aa-blend-local)已一次结转；正式门不动。
+
+**已交付：** [H52 固定功能阶段与资源](../../checklists/m08-device/checklist-002.md#h52-ff-stage-resource-review)十三键已现核、落盘回读，[局部 known／原生静态 Reviewed 各 24 → 37](../../checklists/m08-device/index.md#h52-ff-stage-resource-local)已一次结转并回读。仅记录普通图形状态与所有权；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付：** [H52 混合与收尾](../../checklists/m08-device/checklist-002.md#h52-builder-remainder)六键已核实、落盘并回读，[局部 known／原生静态 Reviewed 各 37 → 43](../../checklists/m08-device/index.md#h52-blend-finalize-local)已一次结转并回读。43 不是正式分母；H52 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h04-primitive-vertex-buffer-next"></a>
+
+**已交付：** [H04／P／C5 普通图元顶点缓冲](../../checklists/m08-device/methods-h04-primitive-vertex-buffer.md#h04-primitive-vertex-buffer-review)整组普通显式定义已逐签名落盘回读，[权威账](../../checklists/m08-device/index.md#h04-primitive-vertex-buffer-local)一次结转 known／原生静态 Reviewed 各 **0 → 15**（H04a 4、H04b 11）。[H04 组框](../../checklists/m08-device/checklist-001.md#h04-primitive-vertex-buffer)仍未勾，正式分母、生产绑定与验收待证留原组；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h19-vertex-layout-fvf-next"></a>
+
+**已交付：** [H19／P／C5 三种顶点布局与直接 FVF 接缝](../../checklists/m08-device/methods-h19-vertex-layout-fvf.md#h19-vertex-layout-fvf-review)已先落盘并全文回读；[组框](../../checklists/m08-device/checklist-001.md#h19-vertex-layout-fvf)与[权威账](../../checklists/m08-device/index.md#h19-vertex-layout-fvf-local)一次结转并回读，局部 known／原生静态 Reviewed 各 **0 → 32**（DUV2 7、DUV6 13、XYZNDSUV4 12）。DUV8 未展开，下游提交不重开；生产配置、实际布局／FVF、候选绑定与验收待证。H19 仍 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplete`；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h26-geometry-stream-next"></a>
+
+**已交付：** [H26／P／C5 三维几何流缓冲容量与区段选择](../../checklists/m08-device/methods-h26-geometry-stream-buffer.md#h26-geometry-stream-review)已逐键落盘回读，[权威账](../../checklists/m08-device/index.md#h26-geometry-stream-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 9**（H26a 3、H26b 6）。仅覆盖定位器；整组 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplete`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-h26-buffer-resource-next"></a>
+
+**已交付：** H26／P／C5 [顶点／索引缓冲资源生命周期](../../checklists/m08-device/checklist-001.md#h26-buffer-resource-lifecycle)十二键先落组账，[权威账](../../checklists/m08-device/index.md#h26-buffer-resource-local)一次结转并回读；局部 known／原生静态 Reviewed 各 **9 → 21**（本包 H26a +10、H26b +2）。条件计量与宏仅待证，既有 H02/B36 与定位器不重计。正式状态不变。
+
+<a id="m08-h26-lock-unlock-next"></a>
+
+**已交付：** H26／P／C5 [顶点／索引缓冲锁／解锁](../../checklists/m08-device/checklist-001.md#h26-buffer-lock-unlock)六键先落组账并回读，[权威账](../../checklists/m08-device/index.md#h26-buffer-lock-unlock-local)一次结转局部 known／原生静态 Reviewed 各 **21 → 27**（H26a +4、H26b +2）。只记普通图形状态、配对接口和失败归还边界；正式状态不变。
+
+<a id="m08-h26-index-copy-next"></a>
+
+**已交付：** H26／P／C5 [索引输入复制、写入及归还](../../checklists/m08-device/checklist-001.md#h26-index-copy-review)新增 H26a:657 一键，先落组账并回读；[权威账](../../checklists/m08-device/index.md#h26-index-copy-local)一次结转局部 known／原生静态 Reviewed 各 **27 → 28**。同职责未见另一普通显式定义；声明、调用边与已审配对职责不重计。正式状态不变。
+
+<a id="m08-h26-renderer-next"></a>
+
+**已交付：** H26／P／C5 [`CHw3DGeometryRenderer<TDiffuseOrNormal>`](../../checklists/m08-device/methods-h26-geometry-renderer.md#h26-renderer-review)先落非索引输入→锁／写入／归还→提交链，补齐索引与生成器余量。[权威账](../../checklists/m08-device/index.md#h26-renderer-local)一次结转局部 known／原生静态 Reviewed 各 **28 → 42**，既有 28 键不重计。正式门不变。
+
+<a id="m08-h58-mesh-shader-next"></a>
+
+**已交付：** H58／S／C6 [`CHwShader` 三维网格着色与回退](../../checklists/m08-device/methods-h58-mesh-shader.md#h58-mesh-shader-review)整类六个普通显式定义已落盘并回读；[权威账](../../checklists/m08-device/index.md#h58-mesh-shader-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 6**。生产绑定、候选映射及验收待证，正式门不动。
+
+<a id="m08-h43-mesh-pass-next"></a>
+
+**已交付：** H43／S／C6 [三维网格材质逐遍准备与收尾](../../checklists/m08-device/methods-h43-mesh-pass.md#h43-mesh-pass-review)十键已落盘并回读；[权威账](../../checklists/m08-device/index.md#h43-mesh-pass-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 10**。H58／H26 不重计，不打开 builder 内部；正式门不动。
+
+<a id="m08-h43-ff-lifetime-next"></a>
+
+**已交付：** H43／S／C6 [`CHwFFShader` 共用材质资源生命周期](../../checklists/m08-device/methods-h43-mesh-pass.md#h43-ff-lifetime-review)三键已落盘并回读；[权威账](../../checklists/m08-device/index.md#h43-ff-lifetime-local)一次结转局部 known／原生静态 Reviewed 各 **10 → 13**。前十键不重计，派生 `Create` 只作调用边；正式门不动。
+
+<a id="m08-h43-derived-factories-next"></a>
+
+**已交付：** H43／S／C6 [三种派生材质的普通构造与工厂](../../checklists/m08-device/methods-h43-mesh-pass.md#h43-derived-factories-review)同合同合批六键，另记[唯一普通显式余键](../../checklists/m08-device/methods-h43-mesh-pass.md#h43-ordinary-remainder-review) a:123。证据已落盘并回读；[权威账](../../checklists/m08-device/index.md#h43-derived-factories-local)一次结转局部 known／原生静态 Reviewed 各 **13 → 20**；普通显式差集归零，未审支持及待证事项留原组，正式门不动。
+
+<a id="m08-h45-fragments-next"></a>
+
+**已交付（有限静态）：** M08 H45／S／C6 [着色器片段图形语义、普通数据及所有权](../../checklists/m08-device/methods-h45-fragments.md#h45-fragments-review)按职责合批，已落盘并回读；[权威账](../../checklists/m08-device/index.md#h45-fragments-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 8**。组合表与阶段描述不计方法；正式分母、生产绑定、C6 映射及验收待证，发射、字节码／机器码及漏洞利用未审，正式门不动。
+
+<a id="m08-h21-bounds-next"></a>
+
+**已交付（有限静态）：** H21／P／C5 [延迟状态、四角外包及空输入](../../checklists/m08-device/methods-h21-delay-computed-bounds.md#h21-delay-computed-bounds-review)整类三键已落盘并回读；[权威账](../../checklists/m08-device/index.md#h21-delay-computed-bounds-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 3**。普通显式差集归零；正式条件、生产绑定和双架构验收待证。H19 DUV8 留原组，builder 不续审，正式门不动。
+
+<a id="m08-h18-texture-surface-next"></a>
+
+**已交付（有限静态）：** H18／D／C1 [`CD3DTextureSurface` 纹理与表面桥](../../checklists/m08-device/methods-h18-texture-surface.md#h18-texture-surface-review)整类五键已落盘并回读；[权威账](../../checklists/m08-device/index.md#h18-texture-surface-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 5**。普通显式差集为零，正式门不动。
+
+<a id="m08-h17-texture-next"></a>
+
+**已交付（有限静态）：** H17／D／C1 [`CD3DTexture` 整类逐签名简表](../../checklists/m08-device/methods-h17-texture.md#h17-texture-review)，复用 H18 交接但不重计，已一次结转至[模块权威账](../../checklists/m08-device/index.md#h17-texture-local)。普通显式差集归零；[真实余项](../../checklists/m08-device/methods-h17-texture.md#交接与真实余项)留在 H17/C1，正式门不动，不为运行差异另派。
+
+<a id="m08-h20-vidmem-texture-next"></a>
+
+**已交付（有限静态）：** M08 H20／D／C1 [显存纹理包装整类](../../checklists/m08-device/methods-h20-vidmem-texture.md#h20-vidmem-texture-review)已落盘并全文回读；[权威账](../../checklists/m08-device/index.md#h20-vidmem-texture-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 6**。H17／H18／H76 等链路仅作旁证，已定位显式差集为零；C1 正式支持及验收待证，正式门不动。
+
+<a id="m08-h53-primary-color-source-next"></a>
+
+**已交付（有限静态）：** M08 H53／B／C4 [主色源普通接口](../../checklists/m08-device/methods-h53-primary-color-source.md#h53-primary-color-source-review)已落盘并全文回读；[权威账](../../checklists/m08-device/index.md#h53-primary-color-source-local)一次结转 1 条声明级支持，局部 known／原生静态 Reviewed 各 **0 → 0**。既审实现不重计，正式门不动，待证留原组。
+
+<a id="m08-h44-graphics-card-table-next"></a>
+
+**已交付（有限静态）：** M08 H44／A／C9 [显卡标识声明与直接匹配](../../checklists/m08-device/support-h44-graphics-card-table.md#h44-graphics-card-table-review)已落盘并全文回读；[权威账](../../checklists/m08-device/index.md#h44-graphics-card-table-local)一次结转 1 包数据支持，局部 known／原生静态 Reviewed 各 **0 → 0**。跨组定义不重计，正式门不动。
+
+<a id="m08-h22-gpu-marker-next"></a>
+
+**已交付（有限静态）：** M08 H22／A／C9 [普通 GPU marker 包装六键](../../checklists/m08-device/methods-h22-gpu-marker.md#h22-gpu-marker-review)已落盘并全文回读，[权威账](../../checklists/m08-device/index.md#h22-gpu-marker-local)一次结转局部 known／原生静态 Reviewed 各 **0 → 6**，已回读确认。H02 B31/B32 不重计；H23/H24 属 CA，只核边界，不合批；正式门不动。
+
+<a id="m08-h23-hardware-header-next"></a>
+
+**已交付（有限静态）：** M08 H23／H24 · A／CA [聚合头与 RC 接线](../../checklists/m08-device/support-h23-h24-hardware-header-resource.md#h23-h24-hardware-support-review)已落盘并全文回读，[权威账](../../checklists/m08-device/index.md#h23-h24-hardware-support-local)一次结转一包；两组物理归属不变，局部 known／原生静态 Reviewed 各 **0 → 0**。真实文本包含、声明与有体消费分记；不推产物，正式门不动。
+
+<a id="m08-h80-h81-text-shader-resource-next"></a>
+
+**已交付（有限静态）：** M08 H80／H81 · A／CA [文字着色器 ID 与 RC 声明](../../checklists/m08-device/support-h80-h81-text-shader-resource.md#h80-h81-text-shader-resource-review)已落盘并全文回读，[权威账](../../checklists/m08-device/index.md#h80-h81-text-shader-resource-local)一次结转。核对 16 个 ID、同名声明与直接消费者；两组归属不变。未读载荷及发射，实际构建与绑定待证留原组，正式门不动。
+
+<a id="m08-effects-vs-support-next"></a>
+
+**已交付（有限静态）：** [S05／S06／S07／S11／S12 效果源内 VS](../../checklists/m08-device/methods-s05-s06-s07-s11-s12-effects-vs.md#effects-vs-support-review)已按[权威账](../../checklists/m08-device/index.md#effects-vs-support-local)一次结转，五组局部 known／静态 Reviewed 各 **1 → 2**。S06、S11 的 PS 与 VS 回链已同步，PS 不重计；有效入口选择、生产绑定、C6 映射和验收待证，正式门不动。
+
+<a id="m08-s13-text-shader-source-next"></a>
+
+**已交付（有限静态）：** M08 S13／Q／C3 [文字着色器源](../../checklists/m08-device/support-s13-text-shader-source.md#s13-text-shader-source-review)及[原组](../../checklists/m08-device/checklist-005.md#s13-task)已按[权威账](../../checklists/m08-device/index.md#s13-text-shader-source-local)一次结转。四原文件、16 条 technique 声明不计方法；发射、二进制未审，生产绑定、候选映射及验收待证，正式门不动。
+
+**已交付（有限静态）：** H05 [`CD3DGlyphTank` 普通生命周期](../../checklists/m08-device/h05-h06-local-reconciliation.md#h05-glyph-tank-review)已先落证并回读；[同一差集表](../../checklists/m08-device/h05-h06-local-reconciliation.md#h05-h06-difference)一次结转 **22** 键，[权威账](../../checklists/m08-device/index.md#h05-glyph-tank-local)同步。原 bank **15** 键不重计，正式门不动。
+
+<a id="m08-h05-temporary-surface-next"></a>
+
+**已交付（有限静态）：** H05 [`CD3DGlyphBankTemporarySurface` 普通表面生命周期](../../checklists/m08-device/methods-h05-temporary-surface.md#h05-temporary-surface-review)已落盘并全文回读，[同组差集](../../checklists/m08-device/h05-h06-local-reconciliation.md#h05-h06-difference)及[权威账](../../checklists/m08-device/index.md#h05-temporary-surface-local)一次结转七键。H05 已定位普通显式余键为空；两条 `PERFMETER` 条件定义与支持待证留原账，已审 bank／tank、H06 及正式门不动。
+
+<a id="m08-h70-3d-software-fallback-next"></a>
+
+**已交付（有限静态）：** H70／R／C7 [普通 3D 软件回退整类](../../checklists/m08-device/methods-h70-3d-software-fallback.md#h70-3d-software-fallback-review)已落盘并全文回读，按[局部权威账](../../checklists/m08-device/index.md#h70-3d-software-fallback-local)一次结转；普通显式余键为空，支持与验收待证留 H70，正式门不动。
+
+<a id="m08-serial-after-h70-3d-software-fallback"></a>
+
+**已交付（有限静态）：** H68／R／C7 [`CHwSurfaceRenderTarget` 普通 3D 主生命周期](../../checklists/m08-device/checklist-003.md#h68-3d-lifecycle-review)已在现有组账落盘并定点回读，[局部权威账](../../checklists/m08-device/index.md#h68-3d-lifecycle-local)一次结转十键。H68 其余职责及正式验收仍待证，正式门不动。
+
+<a id="m08-serial-after-h68-3d-lifecycle"></a>
+
+**已交付（有限静态）：** H68／R／C7 [`CHwSurfaceRenderTarget` 普通 2D 目标绑定后裁剪、状态准备及 `Clear`／`DrawBitmap` 派发](../../checklists/m08-device/checklist-003.md#h68-2d-state-review)已在共享组账落盘并定点回读，[累计权威账](../../checklists/m08-device/index.md#h68-2d-state-local)一次结转五键，局部 known／原生静态 Reviewed 各 **10 → 15**。旧键和部分定义不计，正式门不动。
+
+<a id="m08-serial-after-h68-2d-state"></a>
+
+**已交付（有限静态）：** H68／R／C7 [`CHwSurfaceRenderTarget` 普通 2D 路径填充与描边派发](../../checklists/m08-device/checklist-003.md#h68-2d-path-review)已有[累计权威账](../../checklists/m08-device/index.md#h68-2d-path-local)，局部 known／原生静态 Reviewed 各 **15 → 23**。
+
+<a id="m08-serial-after-h68-2d-path"></a>
+
+**已交付（有限静态）：** H68／R／C7 [普通 2D 字形与视频位图派发](../../checklists/m08-device/checklist-003.md#h68-2d-glyph-review)已在组账落盘并全文回读，[累计权威账](../../checklists/m08-device/index.md#h68-2d-glyph-local)一次结转四键，局部 known／原生静态 Reviewed 各 **23 → 27**。视频只核同上下文的 `DrawBitmap` 包装，不展开媒体链；正式门不动。
+
+<a id="m08-serial-after-h68-2d-glyph"></a>
+
+**已交付（有限静态）：** H68／R／C7 [普通 2D 效果合成与图形提交](../../checklists/m08-device/checklist-003.md#h68-2d-effect-review)仅核 `ComposeEffect` 与 `HwShaderFillPath` 两个完整定义。组账写后全文回读，[累计权威账](../../checklists/m08-device/index.md#h68-2d-effect-local)一次结转两键，局部 known／原生静态 Reviewed 各 **27 → 29**；正式门不动。
+
+<a id="m08-serial-after-h68-2d-effect"></a>
+
+**已交付（有限静态）：** H68／R／C7 [普通 2D 层保存与合成](../../checklists/m08-device/checklist-003.md#h68-2d-layer-review)覆盖 `BeginLayerInternal`／`EndLayerInternal` 及同层备份引用的构造、析构。四个定义键落盘并回读，[累计权威账](../../checklists/m08-device/index.md#h68-2d-layer-local)一次结转，局部 known／原生静态 Reviewed 各 **29 → 33**；正式门不动。
+
+<a id="m08-serial-after-h68-2d-layer"></a>
+
+**已交付（有限静态）：** H68／R／C7 [普通中间位图创建与目标纹理出口](../../checklists/m08-device/checklist-003.md#h68-bitmap-output-review)覆盖 `CreateRenderTargetBitmap`、`GetHwDestinationTexture`、`PopulateDestinationTexture` 的分支、交接与失败出口。三键落盘回读，[累计权威账](../../checklists/m08-device/index.md#h68-bitmap-output-local)一次结转，局部 known／原生静态 Reviewed 各 **33 → 36**；正式门不动。
+
+<a id="m08-serial-after-h68-bitmap-output"></a>
+
+**已交付（有限静态）：** H68／R／C7 [基类生命周期与查询的普通差集九键](../../checklists/m08-device/checklist-003.md#h68-ordinary-remainder-review)已写后回读，[权威账](../../checklists/m08-device/index.md#h68-ordinary-remainder-local)一次结转，局部 known／原生静态 Reviewed 各 **36 → 45**（H68a **39**、H68b **6**）。已核普通差集为空；条件诊断、仅声明及正式门留原位。
+
+<a id="m08-serial-after-h68-ordinary-remainder"></a>
+
+**已交付（有限静态）：** H61／S／C6 [整类普通设备效果包装](../../checklists/m08-device/methods-h61-shader-effect.md#h61-shader-effect-review)已落盘、回读，按共享表去重并[一次结转](../../checklists/m08-device/index.md#h61-shader-effect-local)。只覆盖创建、绑定、有效性和资源寿命，不把采样或绘制归给本类。H68 与 H61 留账事项各留原组，正式门不动。
+
+<a id="m08-serial-after-h61-shader-effect"></a>
+
+[H62 普通入口合同已局部结转](../../checklists/m08-device/index.md#h62-converter-contract-local)。
+
+<a id="h63-float-constants-next"></a>
+**已交付（有限静态）：** H63／S／C6 的[四个普通浮点入口与同合同的两条矩阵入口](../../checklists/m08-device/methods-h63-float-constants.md#h63-float-constants-review)已落盘并全文回读，[权威账](../../checklists/m08-device/index.md#h63-float-constants-local)一次结转。共享接口和写回只作判据，不重开包装引用交接、发射或漏洞利用；正式门不动。
+
+<a id="h69-shared-resources-next"></a>
+**已交付（有限静态）：** [H69／R／C7 普通设备共享资源生命周期簇](../../checklists/m08-device/methods-h69-shared-resources.md#h69-shared-resources-review)已落盘并全文回读，[权威账](../../checklists/m08-device/index.md#h69-shared-resources-local)一次结转八键。覆盖构造／初始化与色彩分量源建立、缓存索引和色彩分量取得、逐图元复位及析构归还；既有包装引用交接不重计，正式门不动。H63 余项留原组。
+
+<a id="h69-destination-texture-next"></a>
+**已交付（有限静态）：** [H69／R／C7 普通共享资源取用与显式差集](../../checklists/m08-device/methods-h69-ordinary-remainder.md#h69-ordinary-remainder-review)已落盘并回读。从 H69a `GetHwDestinationTexture` 接手，同包覆盖缓存、暂存对象、纯色转发及普通资源派生余项；[累计权威账](../../checklists/m08-device/index.md#h69-ordinary-remainder-local)一次结转十五键，局部 known／原生静态 Reviewed 各 **9 → 24**，普通显式差集为空。H40 只回链，不重计；正式门不动。
+
 **已交付：** M04 队列已到 Q37；[有限分区账](../../checklists/m04-geometry/reconciliation.md#m04-partition-reconciliation)与[资料／配置绑定／行为映射阻碍分簇](../../checklists/m04-geometry/reconciliation.md#m04-acceptance-blockers)已落盘并回读。M04 局部待证留原归属，不作为独立 M05 有限静态批的全局前置；实际跨模块合同仍待证，正式门不动。
 
-**M05 当前：** [Q29 中间缓冲与管线执行](../../checklists/m05-raster/methods-q29.md#q29-closeout)已落盘，验收待证。[Q28 操作接口、参数及派发](../../checklists/m05-raster/methods-q28.md#q28-closeout)已落盘，验收待证。[Q27 参数、选择及输出 B01](../../checklists/m05-raster/methods-q27.md#q27-closeout)已落盘，验收待证。[Q26 布局与支持 B01](../../checklists/m05-raster/support-q26.md#q26-closeout)已落盘，验收待证。[Q25 反向包装及组末 B04](../../checklists/m05-raster/methods-q25.md#q25-closeout)已落盘，验收待证。[Q24 非对齐及组末 B06](../../checklists/m05-raster/methods-q24.md#q24-closeout)已落盘，验收待证。[Q23 项目支持 B01](../../checklists/m05-raster/support-q23.md#q23-closeout)已落盘，验收待证。[Q22 聚合头支持 B01](../../checklists/m05-raster/support-q22.md#q22-closeout)已落盘，验收待证。[Q21 关联、提交及组末 B02](../../checklists/m05-raster/methods-q21.md#q21-closeout)已落盘，验收待证。[Q20 PCH 支持 B01](../../checklists/m05-raster/support-q20.md#q20-closeout)已落盘，验收待证。[Q19 位图目标及组末 B08](../../checklists/m05-raster/methods-q19.md#q19-closeout)已落盘，验收待证。[Q18 路径及组末 B08](../../checklists/m05-raster/methods-q18.md#q18-closeout)已落盘，验收待证。[Q17 宏与组末 B06](../../checklists/m05-raster/methods-q17.md#q17-closeout)已落盘，验收待证。[Q16 中间目标及局部组末 B01](../../checklists/m05-raster/methods-q16.md#q16-closeout)已落盘，验收待证。[Q15 初始化及局部组末 B01](../../checklists/m05-raster/methods-q15.md#q15-closeout)已落盘，验收待证。[Q14 窗口宏及组末 B04](../../checklists/m05-raster/methods-q14.md#q14-closeout)已落盘，验收待证。[Q13 alpha 生命周期及组末 B01](../../checklists/m05-raster/methods-q13.md#q13-closeout)已落盘，验收待证。[Q12 扫描与局部组末 B03](../../checklists/m05-raster/methods-q12.md#q12-closeout)已落盘，验收待证。[Q11 裁剪与局部组末 B01](../../checklists/m05-raster/methods-q11.md#q11-closeout)已落盘，验收待证。[Q10 宏与组末 B04](../../checklists/m05-raster/methods-q10.md#q10-closeout)已落盘，验收待证。[Q09 外层缓存及组末 B02](../../checklists/m05-raster/methods-q09.md#q09-closeout)已落盘，验收待证。[Q08 文字及组末 B03](../../checklists/m05-raster/methods-q08.md#q08-closeout)已落盘，验收待证。[Q07 拼接与组末 B02](../../checklists/m05-raster/methods-q07.md#q07-closeout)已落盘，验收待证。[Q06 局部组末 B03](../../checklists/m05-raster/methods-q06.md#q06-closeout)已落盘，验收待证。[Q05 支持与组末 B09](../../checklists/m05-raster/methods-q05.md#q05-closeout)已落盘，验收待证。[Q04 宏与局部组末 B05](../../checklists/m05-raster/methods-q04.md#q04-closeout)已落盘，验收仍待证。[Q03 支持与局部组末 B18](../../checklists/m05-raster/methods-q03-002.md#q03-closeout)已落盘，验收仍待证。[Q02 条件支持与局部组末 B13](../../checklists/m05-raster/methods-q02.md#q02-closeout)已落盘，正式验收待证。[Q01 补集 B08](../../checklists/m05-raster/methods-q01.md#q01-complement)验收待证，保留原归属。计数仅见[M05 类进度](../../checklists/m05-raster/class-progress.md)。
+**M05 当前：** [模块级有限对账](../../checklists/m05-raster/reconciliation.md#m05-partition-reconciliation)及[阻碍分簇](../../checklists/m05-raster/reconciliation.md#m05-acceptance-blockers)已落盘，验收待证。[Q44 编译及导入配置](../../checklists/m05-raster/support-q44.md#q44-closeout)已落盘，验收待证。[Q43 聚合头](../../checklists/m05-raster/support-q43.md#q43-closeout)已落盘，验收待证。[Q42 PCH 支持](../../checklists/m05-raster/support-q42.md#q42-closeout)已落盘，验收待证。[Q41 写保护位图](../../checklists/m05-raster/methods-q41.md#q41-closeout)已落盘，验收待证。[Q40 系统位图与占位源](../../checklists/m05-raster/methods-q40.md#q40-closeout)已落盘，验收待证。[Q39 固定点颜色常量](../../checklists/m05-raster/support-q39.md#q39-closeout)已落盘，验收待证。[Q38 格式量化](../../checklists/m05-raster/methods-q38.md#q38-closeout)已落盘，验收待证。[Q37 高精度 Gamma](../../checklists/m05-raster/methods-q37.md#q37-closeout)已落盘，验收待证。[Q36 抖动及包含实例](../../checklists/m05-raster/methods-q36.md#q36-closeout)已落盘，验收待证。[Q35 同格式扫描复制](../../checklists/m05-raster/methods-q35.md#q35-closeout)已落盘，验收待证。[Q34 索引色及格式转换](../../checklists/m05-raster/methods-q34.md#q34-closeout)已落盘，验收待证。[Q33 SSE2 与标量回连](../../checklists/m05-raster/methods-q33.md#q33-closeout)已落盘，验收待证。[Q32 标量与 MMX 混合](../../checklists/m05-raster/methods-q32.md#q32-closeout)已落盘，验收待证。[Q31 预乘与去预乘](../../checklists/m05-raster/methods-q31.md#q31-closeout)已落盘，验收待证。[Q30 管线构建与收尾](../../checklists/m05-raster/methods-q30.md#q30-closeout)已落盘，验收待证。[Q29 中间缓冲与管线执行](../../checklists/m05-raster/methods-q29.md#q29-closeout)已落盘，验收待证。[Q28 操作接口、参数及派发](../../checklists/m05-raster/methods-q28.md#q28-closeout)已落盘，验收待证。[Q27 参数、选择及输出 B01](../../checklists/m05-raster/methods-q27.md#q27-closeout)已落盘，验收待证。[Q26 布局与支持 B01](../../checklists/m05-raster/support-q26.md#q26-closeout)已落盘，验收待证。[Q25 反向包装及组末 B04](../../checklists/m05-raster/methods-q25.md#q25-closeout)已落盘，验收待证。[Q24 非对齐及组末 B06](../../checklists/m05-raster/methods-q24.md#q24-closeout)已落盘，验收待证。[Q23 项目支持 B01](../../checklists/m05-raster/support-q23.md#q23-closeout)已落盘，验收待证。[Q22 聚合头支持 B01](../../checklists/m05-raster/support-q22.md#q22-closeout)已落盘，验收待证。[Q21 关联、提交及组末 B02](../../checklists/m05-raster/methods-q21.md#q21-closeout)已落盘，验收待证。[Q20 PCH 支持 B01](../../checklists/m05-raster/support-q20.md#q20-closeout)已落盘，验收待证。[Q19 位图目标及组末 B08](../../checklists/m05-raster/methods-q19.md#q19-closeout)已落盘，验收待证。[Q18 路径及组末 B08](../../checklists/m05-raster/methods-q18.md#q18-closeout)已落盘，验收待证。[Q17 宏与组末 B06](../../checklists/m05-raster/methods-q17.md#q17-closeout)已落盘，验收待证。[Q16 中间目标及局部组末 B01](../../checklists/m05-raster/methods-q16.md#q16-closeout)已落盘，验收待证。[Q15 初始化及局部组末 B01](../../checklists/m05-raster/methods-q15.md#q15-closeout)已落盘，验收待证。[Q14 窗口宏及组末 B04](../../checklists/m05-raster/methods-q14.md#q14-closeout)已落盘，验收待证。[Q13 alpha 生命周期及组末 B01](../../checklists/m05-raster/methods-q13.md#q13-closeout)已落盘，验收待证。[Q12 扫描与局部组末 B03](../../checklists/m05-raster/methods-q12.md#q12-closeout)已落盘，验收待证。[Q11 裁剪与局部组末 B01](../../checklists/m05-raster/methods-q11.md#q11-closeout)已落盘，验收待证。[Q10 宏与组末 B04](../../checklists/m05-raster/methods-q10.md#q10-closeout)已落盘，验收待证。[Q09 外层缓存及组末 B02](../../checklists/m05-raster/methods-q09.md#q09-closeout)已落盘，验收待证。[Q08 文字及组末 B03](../../checklists/m05-raster/methods-q08.md#q08-closeout)已落盘，验收待证。[Q07 拼接与组末 B02](../../checklists/m05-raster/methods-q07.md#q07-closeout)已落盘，验收待证。[Q06 局部组末 B03](../../checklists/m05-raster/methods-q06.md#q06-closeout)已落盘，验收待证。[Q05 支持与组末 B09](../../checklists/m05-raster/methods-q05.md#q05-closeout)已落盘，验收待证。[Q04 宏与局部组末 B05](../../checklists/m05-raster/methods-q04.md#q04-closeout)已落盘，验收仍待证。[Q03 支持与局部组末 B18](../../checklists/m05-raster/methods-q03-002.md#q03-closeout)已落盘，验收仍待证。[Q02 条件支持与局部组末 B13](../../checklists/m05-raster/methods-q02.md#q02-closeout)已落盘，正式验收待证。[Q01 补集 B08](../../checklists/m05-raster/methods-q01.md#q01-complement)验收待证，保留原归属。计数仅见[M05 类进度](../../checklists/m05-raster/class-progress.md)。
 
-**唯一续接：** [M05-S2-Q30/F055–F056](../../checklists/m05-raster/checklist-002.md#L37) · 核构建状态、节点连接及完成/失败。正式门不动，四格 NotRun，Stage3GlobalLocked。
+**M06 已交付：** [J-C_f32x4 同组余片](../../checklists/m06-effects/methods-j-f32x4.md#j-f32x4-remainder)本地转换与复合运算已有限静态交付；外置引用比较仅登记 F066 物理归属。计数及待证见[M06 现行账](../../checklists/m06-effects/index.md#j-f32x4-local)。
+
+**M06 已交付：** [J-C_s16x8 的两条移位定义](../../checklists/m06-effects/methods-j-s16x8.md#j-s16x8-shift)及[同组对账](../../checklists/m06-effects/methods-j-s16x8.md#j-s16x8-closeout)已有限静态交付，计数与待证见[M06 现行账](../../checklists/m06-effects/index.md#j-s16x8-local)。
+
+**M06 前轮：** [J-C_s32x4 引用比较与归属核对](../../checklists/m06-effects/methods-j-s32x4.md#j-s32x4-reference)已有限静态交付；`BinaryReference` 声明归属已核，定义绑定与比较验收仍待证，见[M06 现行账](../../checklists/m06-effects/index.md#j-s32x4-local)。
+
+**M06 前轮：** [J-C_u128x1 / F015、F046](../../checklists/m06-effects/methods-j-u128x1.md#j-u128x1-closeout)已静态交付本地显式本体；[现行账](../../checklists/m06-effects/index.md#j-u128x1-local)保留验收待证。
+
+**M06 前轮：** J-C_u16x4 / F016、F047 的[引用右项](../../checklists/m06-effects/methods-j-u16x4.md#j-u16x4-reference)净增 6 条有限 Reviewed，[局部对账](../../checklists/m06-effects/methods-j-u16x4.md#j-u16x4-closeout)累计 51/53。另一限定类型、外置打包及待绑定项不领取；验收待证见[M06 现行账](../../checklists/m06-effects/index.md#j-u16x4-local)。
+
+**M06 前轮：** J-C_u16x8 的 [`ShuffleLow` / `ShuffleHigh` 普通分量语义](../../checklists/m06-effects/methods-j-u16x8.md#j-u16x8-shuffle)已有限静态交付，收尾计数与余项见[M06 现行账](../../checklists/m06-effects/index.md#j-u16x8-local)。
+
+**M06 本轮：** J-C_u32（F018/F049）的[类末四键](../../checklists/m06-effects/methods-j-u32.md#j-u32-tail)按 Signed 两重载、StoreNonTemporal、Replicate 顺序落账；[本地定义账](../../checklists/m06-effects/methods-j-u32.md#j-u32-closeout) 59/59，余 0。数值判据未运行，待证见[M06 现行账](../../checklists/m06-effects/index.md#j-u32-local)；正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 前轮有限交付：** J-C_u32x2 的[跨文件打包与类末差集](../../checklists/m06-effects/methods-j-u32x2.md#j-u32x2-pack)净增 14 条，含 F047:119–120 两条物理定义；[类账](../../checklists/m06-effects/methods-j-u32x2.md#j-u32x2-closeout) **58/58**，余 0。数值判据未运行，验收待证见[M06 现行账](../../checklists/m06-effects/index.md#j-u32x2-local)；正式门不动。
+
+**M06 前序有限交付：** J-C_u32x4 的 [B09 普通取反、转换、分量及混合](../../checklists/m06-effects/methods-j-u32x4.md#j-u32x4-remaining)与[类末对账](../../checklists/m06-effects/methods-j-u32x4.md#j-u32x4-closeout)已落盘并回读。净增 **9 条 SourceLocated / Reviewed**（F020 8、F051 1），限定类型 **72/72**，本组物理定义 **70/70**，未审定义与未绑定声明均为 0；F048 两条回连[原物理账](../../checklists/m06-effects/methods-j-u16x8.md#j-u32x4-pack-physical)，不重计。验收与 C2 待证见 [M06 现行账](../../checklists/m06-effects/index.md#j-u32x4-local)；正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 最新有限交付：** J-C_u64 的 [B03 复合赋值入口](../../checklists/m06-effects/methods-j-u64.md#j-u64-compound)、[B04 按值逻辑移位](../../checklists/m06-effects/methods-j-u64.md#j-u64-shift)净增 **8 条 SourceLocated / Reviewed**（F052 6、F021 2）。[M06 现行账](../../checklists/m06-effects/index.md#j-u64-local)已局部结转 **21/21**，未审本地定义为 0，另有 5 条未绑定声明。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮归属定位：** [J-C_u64 的五条声明](../../checklists/m06-effects/methods-j-u64.md#j-u64-binding)命中 0/5，均留 NE01 待新证据；不重复同一证据窗，Reviewed 净增 0。
+
+**M06 本轮有限交付：** J-C_u64x1（F022/F053）的 [B04 引用右项及直接助手](../../checklists/m06-effects/methods-j-u64x1.md#j-u64x1-reference)已逐签名交付，仅核普通值运算、右值来源与独立结果。[类末对账](../../checklists/m06-effects/methods-j-u64x1.md#j-u64x1-local-inventory)已完成；增量、累计和验收待证见 [M06 现行账](../../checklists/m06-effects/index.md#j-u64x1-local)。数值判据未运行，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 当前有限交付：** J-C_u64x2（F023/F054）的[整类静态证据与本地对账](../../checklists/m06-effects/methods-j-u64x2.md#j-u64x2-closeout)已交付；逐签名共享合同，增量、累计及待证见[M06 现行账](../../checklists/m06-effects/index.md#j-u64x2-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 当前有限交付：** J-C_u8x16（F024/F055）的[整类静态证据与本地对账](../../checklists/m06-effects/methods-j-u8x16.md#j-u8x16-closeout)已交付；字节数值、交错/零扩展及 F055 的跨类型饱和打包均保留逐签名证据。计数与验收待证见 [M06 现行账](../../checklists/m06-effects/index.md#j-u8x16-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 前批有限交付：** J-C_u8x8（F025/F056）的[整类静态证据与本地对账](../../checklists/m06-effects/methods-j-u8x8.md#j-u8x8-closeout)已交付。
+
+**M06 本轮有限交付：** J-PVOID（F031/F064）仅交付 [`C_pVoid` 类型视图职责](../../checklists/m06-effects/methods-j-pvoid.md#j-pvoid-view)。[底层部分单列待证](../../checklists/m06-effects/methods-j-pvoid.md#j-pvoid-ne03)，计数及验收状态见 [M06 现行账](../../checklists/m06-effects/index.md#j-pvoid-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_f32x1（F032/F065）的[普通指针包装职责](../../checklists/m06-effects/methods-j-p-f32x1.md#j-p-f32x1-wrapper)已交付；未审签名、编译归属与 C2 映射待证见 [M06 现行账](../../checklists/m06-effects/index.md#j-p-f32x1-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_f32x4（F033/F066）的[普通图形接口、声明布局和返回／写回合同](../../checklists/m06-effects/methods-j-p-f32x4.md#j-p-f32x4-contract)已逐键交付。跨组定义只归物理所在组；[底层独立待证组](../../checklists/m06-effects/methods-j-p-f32x4.md#j-p-f32x4-ne03)未领取，未审未勾。计数与待证见 [M06 现行账](../../checklists/m06-effects/index.md#j-p-f32x4-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_s32x4（F067）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-s32x4.md#j-p-s32x4-contract)已逐键交付，F067 本地 **11/11**；[模块现行账](../../checklists/m06-effects/index.md#j-p-s32x4-local)保留待证，[底层独立范围](../../checklists/m06-effects/methods-j-p-s32x4.md#j-p-s32x4-ne03)未领取、未勾。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_u128x1（F068）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u128x1.md#j-p-u128x1-contract)已逐键交付，F068 本地 **11/11**；[模块现行账](../../checklists/m06-effects/index.md#j-p-u128x1-local)已落盘并回读。共享证据不重计；实际绑定与 C2 待证，底层访存、机器码、漏洞与利用未审。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_u16（F034/F069）的[普通图形数值、类型接口与状态职责](../../checklists/m06-effects/methods-j-p-u16.md#j-p-u16-contract)已逐键交付：F069 四键有限 Reviewed，[F034 七键](../../checklists/m06-effects/methods-j-p-u16.md#j-p-u16-unreviewed)只登记、未审。共享证据不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u16-local)保留绑定、布局及 C2 待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_u16x4（F070）的[普通图形类型、声明布局及状态职责](../../checklists/m06-effects/methods-j-p-u16x4.md#j-p-u16x4-contract)已逐键交付：16 个本地定义有限 Reviewed，[3 条待绑定声明](../../checklists/m06-effects/methods-j-p-u16x4.md#j-p-u16x4-unreviewed)只登记、未审。共享键保留原状态，不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u16x4-local)保留绑定、布局与 C2 待证。底层未审，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_u16x8（F035/F071）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u16x8.md#j-p-u16x8-contract)已逐键交付：F071 **16 个有限 Reviewed**，[F035 七定义及 F071 三外置声明](../../checklists/m06-effects/methods-j-p-u16x8.md#j-p-u16x8-unreviewed)留账未审。共享键不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u16x8-local)保留绑定、布局与 C2 待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** J-P_u32（F036/F072）在 [R_u32 普通图形接口](../../checklists/m06-effects/methods-j-p-u32.md#j-p-u32-contract)基础上，已对账 [P_u32 两条普通构造（F072:72–73）](../../checklists/m06-effects/methods-j-p-u32.md#j-p-u32-ptr-constructors)。F072 共 21 个有限 Reviewed；F036 十个定义、继承索引及实际读写仍未审。计数及待证项见[模块现行账](../../checklists/m06-effects/index.md#j-p-u32-local)；正式门不动。
+
+**M06 本轮有限交付：** J-P_u32x2（F073）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u32x2.md#j-p-u32x2-contract)已写后全文回读；12 个本地定义有限 Reviewed，[3 条待绑定声明](../../checklists/m06-effects/methods-j-p-u32x2.md#j-p-u32x2-unreviewed)留账未审。共享键保留原状态、不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u32x2-local)与组清单已回读。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮文档同步：** J-P_u32x4（F037/F074）的[有限组账](../../checklists/m06-effects/methods-j-p-u32x4.md#j-p-u32x4-contract)及余段已回读，并同步[组状态](../../checklists/m06-effects/checklist-003.md#j-p-u32x4-task)与[模块汇总](../../checklists/m06-effects/index.md#j-p-u32x4-local)。既有记录为 F074 21 个定义有限 Reviewed、[F037 7 个定义仅登记、未审](../../checklists/m06-effects/methods-j-p-u32x4.md#j-p-u32x4-unreviewed)；本轮不新增审查，C2 仍待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 J-P_u64x1（F075）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u64x1.md#j-p-u64x1-contract)已逐键落盘并回读：12 个本地定义有限 Reviewed，[3 条待绑定声明](../../checklists/m06-effects/methods-j-p-u64x1.md#j-p-u64x1-unreviewed)未审。共享键不重计，绑定、C2 与底层边界见[模块现行账](../../checklists/m06-effects/index.md#j-p-u64x1-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 J-P_u64x2（F076）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u64x2.md#j-p-u64x2-contract)逐键交付：12 个本地显式定义有限 Reviewed，[3 条待绑定声明](../../checklists/m06-effects/methods-j-p-u64x2.md#j-p-u64x2-unreviewed)未审、不计定义。共享键不重计；绑定、C2 与底层边界见[模块现行账](../../checklists/m06-effects/index.md#j-p-u64x2-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 J-P_u8（F077）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u8.md#j-p-u8-contract)逐键交付；计数及待证见[模块现行账](../../checklists/m06-effects/index.md#j-p-u8-local)。共享键不重计，底层未审，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 J-P_u8x16（F078）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u8x16.md#j-p-u8x16-contract)逐键交付：12 个本地显式定义有限 Reviewed，[3 条待绑定声明](../../checklists/m06-effects/methods-j-p-u8x16.md#j-p-u8x16-unreviewed)未审、不计定义。共享键不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u8x16-local)保留绑定、布局与 C2 待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 J-P_u8x8（F079）的[普通图形接口、声明布局及正常状态](../../checklists/m06-effects/methods-j-p-u8x8.md#j-p-u8x8-contract)：12 个本地显式定义有限 Reviewed、3 条声明仅登记。共享键不重计；[模块现行账](../../checklists/m06-effects/index.md#j-p-u8x8-local)保留配置、绑定、布局及 C2 待证。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 P-params（F057）的[正常参数、声明布局及调用合同](../../checklists/m06-effects/methods-p-params.md#p-params-contract)，与 E-list 的 `EffectParams` 分列；计数及待证见[模块现行账](../../checklists/m06-effects/index.md#p-params-local)。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 P-public（F063）的[普通图形聚合、声明布局及正常状态](../../checklists/m06-effects/checklist-003.md#p-public-contract)。1 个支持头、0 个本地方法；[待证及计数](../../checklists/m06-effects/index.md#p-public-local)不改变正式门，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [C-build 与紧邻 C-pch](../../checklists/m06-effects/index.md#c-build-local)合记一个项目／PCH 支持合同：4 个支持文件，0 个本地方法；实际生效情况待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 [C-BitArray（F089）普通集合状态／布局](../../checklists/m06-effects/methods-c-bitarray.md#c-bitarray-contract)逐键交付；共享证据不重计，[模块现行账](../../checklists/m06-effects/index.md#c-bitarray-local)保留计数、有效布局与 C4 映射待证。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 [C-Register（F112）符号枚举、数据表示和正常静态状态](../../checklists/m06-effects/checklist-003.md#c-register-contract)；[模块现行账](../../checklists/m06-effects/index.md#c-register-local)登记 17 个定义有限 Reviewed、3 个留账未审。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 [C-Operator（F104/F105）符号、静态 IR 声明表示与正常元数据／状态](../../checklists/m06-effects/checklist-003.md#c-operator-contract)；[模块现行账](../../checklists/m06-effects/index.md#c-operator-local)登记 34 个定义有限 Reviewed、8 个留账未审，不扩相邻类。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 [C-OperatorFlags（F106）普通符号、声明分组与静态非执行状态](../../checklists/m06-effects/checklist-003.md#c-operator-flags-contract)；[模块现行账](../../checklists/m06-effects/index.md#c-operator-flags-local)登记 1 张静态属性表、0 个本地方法定义。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** 仅 [C-OperatorOpcodes（F107）文档归属、静态表存在／类别与配置支持](../../checklists/m06-effects/checklist-003.md#c-operator-opcodes-contract)。细节留原组账未审，不推断缺实现；[模块现行账](../../checklists/m06-effects/index.md#c-operator-opcodes-local)仍为正式门未勾、四格 NotRun、Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [C-Program（F110/F111）](../../checklists/m06-effects/checklist-003.md#c-program-contract)仅普通上下文声明、静态数据表示、配置和非执行生命周期接口；[未审范围](../../checklists/m06-effects/checklist-003.md#c-program-unreviewed)及[计数／待证](../../checklists/m06-effects/index.md#c-program-local)已留账。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [C-DependencyGraph（F094）](../../checklists/m06-effects/checklist-003.md#c-dependency-graph-contract)仅图记录、字段和普通集合状态的静态表示；[已证计数与待证](../../checklists/m06-effects/index.md#c-dependency-graph-local)已落盘回读，0 个方法体获审，[其余范围](../../checklists/m06-effects/checklist-003.md#c-dependency-graph-unreviewed)未审。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [C-Bubbler（F090/F091）](../../checklists/m06-effects/checklist-003.md#c-bubbler-contract)仅普通类型、状态字段和构造时的状态绑定（1 个定义键）；[未审范围](../../checklists/m06-effects/checklist-003.md#c-bubbler-unreviewed)及[计数／待证](../../checklists/m06-effects/index.md#c-bubbler-local)留在原账。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [C-FlowControl（F096）](../../checklists/m06-effects/checklist-003.md#c-flow-control-contract)仅类型声明、字段与非执行合同；[全部方法体明确未审](../../checklists/m06-effects/checklist-003.md#c-flow-control-unreviewed)，0 个方法体获审。[模块现行账](../../checklists/m06-effects/index.md#c-flow-control-local)保留待证项；正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 文档对账：** C-Locator 至 C-Dump 的八组均已有有限记录。[M06 模块账](../../checklists/m06-effects/index.md#c-locator-local)已补齐 C-Locator、C-Mapper、C-FlushMemory 回链；C-Shuffle／C-ShuffleRegs 仅有界支持，C-Coder86／C-Assemble 及 C-Dump 仅归属与配置文档核对。余项按原组留账未审／待证，不重审、不重计，不关闭正式门；四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [P-build 与紧邻 P-pch](../../checklists/m06-effects/index.md#p-build-local)合记一个配置文本批，保留原组归属。仅确认项目声明、源码归属及 PCH 配置文本；不推实际产物，不审实现。两组正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [P-caps（F116）](../../checklists/m06-effects/checklist-004.md#p-caps-task)仅普通图形能力声明、数据模型与配置支持；[模块账](../../checklists/m06-effects/index.md#p-caps-local)保留来源、实际配置、布局及消费待证。0 个方法获审，正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [P-d3dtypes（F117）](../../checklists/m06-effects/checklist-004.md#p-d3dtypes-task)仅普通图形数据、位宽／声明和项目边界；[未审范围](../../checklists/m06-effects/checklist-004.md#p-d3dtypes-unreviewed)与[模块现行账](../../checklists/m06-effects/index.md#p-d3dtypes-local)已登记。正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [P-d3dhal（F118）](../../checklists/m06-effects/checklist-004.md#p-d3dhal-task)与紧邻 [P-shim（F131）](../../checklists/m06-effects/checklist-004.md#p-shim-task)合记一个声明／包含／配置支持批，保留原组归属。[模块现行账](../../checklists/m06-effects/index.md#p-d3dhal-local)区分已核接口、未审实现与待证绑定。0 个方法定义获审，正式门未勾，四格 NotRun，Stage3GlobalLocked。
+
+**M06 本轮有限交付：** [P-macros（F119）](../../checklists/m06-effects/checklist-004.md#p-macros-task)仅普通数据、平台条件与声明性合同；[未审范围](../../checklists/m06-effects/checklist-004.md#p-macros-unreviewed)单列，计数与正式状态见[模块账](../../checklists/m06-effects/index.md#p-macros-local)。
+
+**M06 本轮有限交付：** [P-reg（F129/F130）](../../checklists/m06-effects/checklist-004.md#p-reg-task)仅核普通图形数据、声明、静态状态及所有权；[模块账](../../checklists/m06-effects/index.md#p-reg-local)保留计数、未审与待证，正式门未勾。
+
+**M06 本轮有限交付：** [P-rdtrans（F127/F128）](../../checklists/m06-effects/checklist-004.md#p-rdtrans-task)仅核声明性类型、普通图形元数据和项目归属；实际未审范围与正式状态见[模块账](../../checklists/m06-effects/index.md#p-rdtrans-local)。
+
+**M06 本轮有限交付：** [L-build（F132/F134）与紧邻 L-pch（F135/F136）](../../checklists/m06-effects/index.md#l-build-local)合记一个配置／聚合文本批，2 原组／4 文件，0 个方法体获审。仅核本地项目、传统入口、PCH 与包含文本；正式门未勾，四格 NotRun，Stage3GlobalLocked。[P-trans／P-shader](../../plans/m06-effects/queue-002.md#serial-l-build-disposition)本批跳过，原队列及未审状态保留。
+
+**M06 队内串行已到原队列末项：** [L-platform（F133）](../../checklists/m06-effects/index.md#l-platform-local)仍未审；[E-build／E-pch](../../checklists/m06-effects/index.md#e-build-pch-local)仅合记既有项目／PCH 声明和支持文本，已落盘并回读，不证明实际构建。M06 局部未审与正式验收待证留原归属，不表示队列全面审查或验收完成。
+
+**M07 有限交付：** [S-storage／`CGlyphRunStorage`（F008/F009）](../../checklists/m07-text/methods-s-storage.md#cglyphrunstorage)的本地签名静态证据已落盘；[M07 权威账](../../checklists/m07-text/index.md#first-glyph-class)保留计数、未证合同及父门状态。
+
+**M07 本轮有限交付：** [S-base／`CBaseGlyphRun`（F003）](../../checklists/m07-text/methods-s-base.md#cbaseglyphrun)仅普通字形接口、数据寿命与兼容性静态审查；[M07 权威账](../../checklists/m07-text/index.md#next-base-glyph-class)记录计数及待证合同，不改正式门。
+
+**M07 本轮有限交付：** [T-painter／`CBaseGlyphRunPainter`（F001/F002）](../../checklists/m07-text/methods-t-painter.md#cbaseglyphrunpainter)已登记并勾选本地签名静态证据；[M07 权威账](../../checklists/m07-text/index.md#next-base-glyph-painter-class)保留计数、待证及正式门状态。
+
+**M07 本轮有限交付：** [D-bitmap／`CBitmapReader`（F004/F005）](../../checklists/m07-text/methods-d-bitmap.md#cbitmapreader)已登记逐签名静态证据；[M07 权威账](../../checklists/m07-text/index.md#next-d-bitmap)保留计数、其余未审类及 D1–D3 待证。
+
+**M07 本轮有限交付：** [D-perf／诊断计量（F010/F011）](../../checklists/m07-text/methods-d-perf.md#d-perf-local)仅正常统计、编译条件和资源寿命；[M07 权威账](../../checklists/m07-text/index.md#next-d-perf)保留已审与仅登记定义体、P1–P3 待证及正式门状态。四格 NotRun，Stage3GlobalLocked。
+
+**M07 本轮有限交付：** [A-build（F007）与紧邻 A-pch（F012/F013）](../../checklists/m07-text/index.md#a-build-pch-local)合记声明支持批，两组独立归属；仅证项目/PCH 本体和直接支持边，不推实际绑定。正式验收待证，四格 NotRun，Stage3GlobalLocked。
+
+**M07 本轮有限交付：** [A-export（F006）](../../checklists/m07-text/index.md#a-export-local)的聚合声明、普通字形源码消费者及虚声明/布局边界已落盘；不推定实际 ABI，不增方法键。M07 先前局部未审、支持/映射待证及正式门留在原组，有限交付不表示模块验收完成。四格 NotRun，Stage3GlobalLocked。
+
+**M08 本轮有限交付：** [M08-S2-H01 / B01](../../checklists/m08-device/methods-h01.md#h01-source-lifetime) 先补写后回读；[B02 有效区域与更新跟踪](../../checklists/m08-device/methods-h01.md#h01-valid-area)新增 10 项原签名静态证据。累计计数、类余项、待证及正式门见[M08 权威账](../../checklists/m08-device/index.md#h01-local)。M07 局部待证不变。
+
+**M08 B03 有限交付：** [H01 / Lock、系统内存准备与同步及同类虚入口](../../checklists/m08-device/methods-h01.md#h01-lock)新增 5 项原签名静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h01-local)记累计、类余项及 L1–L4 待证。正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B01 有限交付：** [创建首片](../../checklists/m08-device/checklist-001.md#h02-b01)的 `Create`、构造、`Init` 共 3 项静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h02-local)保留 E1/E2 待证及未勾正式门，四格 NotRun，Stage3GlobalLocked。H01 待证留原组。
+
+**M08 H02 / B02 有限交付：** [纹理格式能力](../../checklists/m08-device/checklist-001.md#h02-b02)已登记 `GatherSupportedTextureFormats`、直接缓存读取及选型的逐签名静态证据；计数、待证与未勾正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B03 有限交付：** [多重采样能力与回退](../../checklists/m08-device/checklist-001.md#h02-b03)合批新增 5 项静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h02-local)累计 13 项。配置与映射待证，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B04 有限交付：** [渲染目标格式检查](../../checklists/m08-device/checklist-001.md#h02-b04)合批新增 5 项静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h02-local)累计 18 项。映射与实际配置待证，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B05 有限交付：** [基本能力与渲染状态自检](../../checklists/m08-device/checklist-001.md#h02-b05)新增 2 项静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h02-local)累计 20 项。映射与实际配置待证，正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B06 有限交付：** [创建期驱动兼容政策](../../checklists/m08-device/checklist-001.md#h02-b06)只有 `CheckBadDeviceDrivers` 1 项新增静态 Reviewed；[M08 权威账](../../checklists/m08-device/index.md#h02-local)累计 21 项。配置、诊断与映射仍待证；正式门不动，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B07 有限交付：** [场景生命周期](../../checklists/m08-device/checklist-001.md#h02-b07)已登记 `BeginScene`／`EndScene` 静态证据；必要直接边不重计。计数、待证和正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B08 有限交付：** [渲染目标绑定](../../checklists/m08-device/checklist-001.md#h02-b08)合批登记 `SetRenderTarget`／`SetRenderTargetForEffectPipeline` 的静态状态、引用及错误合同；直接边不重计。计数、待证及未勾正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B09 有限交付：** [深度模板绑定与解绑](../../checklists/m08-device/checklist-001.md#h02-b09)已登记 `SetDepthStencilSurface`／`ReleaseUseOfDepthStencilSurface` 静态状态及寿命合同；相邻裁剪未并入。计数、待证及未勾正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B10 有限交付：** [当前视口／矩形裁剪](../../checklists/m08-device/checklist-001.md#h02-b10)已逐键登记 `SetClipRect`、`GetClipRect` 和 `SetSurfaceToClippingMatrix` 的静态合同；直接边不重计。计数、E1/E2 待证及未勾正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B11 有限交付：** [3D 变换提交](../../checklists/m08-device/checklist-001.md#h02-b11)已登记 `Set3DTransforms` 与同一状态提交的必需直接边；B10 只回链。计数、待证和正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B12 有限交付：** [清屏状态提交与显式表面清零](../../checklists/m08-device/checklist-001.md#h02-b12)已登记 `Clear`、`ColorFill` 及同合同必要直接边；B08–B10 只回链。计数、E1/E2 待证和正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B13 有限交付：** [纹理绑定、采样器与阶段状态提交](../../checklists/m08-device/checklist-001.md#h02-b13)一次结转三个原定义及完整状态提交直接边；计数、E1/E2 与正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B14 有限交付：** [效果管线着色器对象取得、绑定与回收](../../checklists/m08-device/checklist-001.md#h02-b14)逐键登记 7 个 H02a 原定义，覆盖默认 PS、两档 VS、直接创建助手与析构回收；共享绑定边不重计。计数、待证与正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B15 有限交付：** [浮点格式能力与 Blur 选型](../../checklists/m08-device/checklist-001.md#h02-b15)已勾 `Is128BitFPTextureSupported` 的唯一 H02a 定义；探测、已入账的缓存读写及 Blur 普通失败边只回链。H02 累计 44 个（H02a 39、H02b 5）；待证与未勾正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B16 有限交付：** [着色器常量与相邻采样提交](../../checklists/m08-device/checklist-001.md#h02-b16) 已勾四个继承包装、缓存命中与失败后失效、同绘制采样及状态提交直接边。不是 H02a/H02b 新定义，不重复计数；E1/E2 与正式门见[M08 权威账](../../checklists/m08-device/index.md#h02-local)。四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B17 有限交付：** [已绑定流的三角图元提交](../../checklists/m08-device/checklist-001.md#h02-b17) 已勾三个绘制入口与两个共用定义，新增 5 个（H02a 3、H02b 2）。[权威账](../../checklists/m08-device/index.md#h02-local)累计 49 个（H02a 42、H02b 7）；候选列表／条带仅为文本对应，E1/E2 待证，正式门不勾，四格 NotRun，Stage3GlobalLocked。
+
+**M08 H02 / B18 有限交付：** [普通用户内存（UP）三角图元提交](../../checklists/m08-device/checklist-001.md#h02-b18) 已勾两个 H02a 定义（新增 2，H02b 不增）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 51 个（H02a 44、H02b 7）。E1/E2 未核，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B19 有限交付：** [大图元切分与分批提交](../../checklists/m08-device/checklist-001.md#h02-b19)已勾 `DrawLargePrimitiveUP`，新增 1 个 H02a 定义，未重审或重计 B18。[权威账](../../checklists/m08-device/index.md#h02-local)累计 52 个（H02a 45、H02b 7）；候选仅作直接静态对应，E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B20 有限交付：** [整面纹理复制](../../checklists/m08-device/checklist-001.md#h02-b20)已勾 `CopyD3DTexture`，记录第 0 级复制、设备失效映射及表面引用归还；新增 1 个 H02a 定义，[权威账](../../checklists/m08-device/index.md#h02-local)累计 53 个（H02a 46、H02b 7）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B21 有限交付：** [表面矩形复制与缩放](../../checklists/m08-device/checklist-001.md#h02-b21)已勾 `StretchRect` 原定义及同合同内联转发，新增 2 个（H02a 1、H02b 1），不重计 B20。[权威账](../../checklists/m08-device/index.md#h02-local)累计 55 个（H02a 47、H02b 8）；E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B22 有限交付：** [系统内存表面与纹理上传](../../checklists/m08-device/checklist-001.md#h02-b22)已勾两个提交入口及两个直接暂存创建定义，覆盖路径选择、失败传播及解锁／引用归还；新增 4 个（H02a 4、H02b 0），[权威账](../../checklists/m08-device/index.md#h02-local)累计 59 个（H02a 51、H02b 8）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B23 有限交付：** [通用纹理创建与兼容路径](../../checklists/m08-device/checklist-001.md#h02-b23)已勾 `CD3DDeviceLevel1::CreateTexture` 的原定义，直接兼容边不重计。计数和 E1/E2 待证见[权威账](../../checklists/m08-device/index.md#h02-local)；正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B24 有限交付：** [系统内存像素引用创建](../../checklists/m08-device/checklist-001.md#h02-b24)合记引用纹理、相邻的引用表面分支及候选包装；仅新增 1 个 H02a 定义，[权威账](../../checklists/m08-device/index.md#h02-local)累计 61 个（H02a 53、H02b 8）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B25 有限交付：** [渲染目标表面创建与资源登记](../../checklists/m08-device/checklist-001.md#h02-b25)同批勾证 `CreateRenderTarget`／`CreateRenderTargetUntracked`，覆盖创建、追踪或移交及清理；新增 2 个（H02a 2、H02b 0），[权威账](../../checklists/m08-device/index.md#h02-local)累计 63 个（H02a 55、H02b 8）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B26 有限交付：** [渲染目标读回提交](../../checklists/m08-device/checklist-001.md#h02-b26)已勾 `GetRenderTargetData` 的 H02a 定义，直接读回助手仅作跨组边证。计数与 E1/E2 见[权威账](../../checklists/m08-device/index.md#h02-local)；正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B27 有限交付：** [附加交换链创建](../../checklists/m08-device/checklist-001.md#h02-b27)已勾 `CreateAdditionalSwapChain` 原定义，新增 1 个（H02a 1、H02b 0）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 65 个（H02a 57、H02b 8）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B28 有限交付：** [取得已有交换链](../../checklists/m08-device/checklist-001.md#h02-b28)已勾 `GetSwapChain` 原定义，新增 1 个（H02a 1、H02b 0）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 66 个（H02a 58、H02b 8）。E1/E2 待证，正式门不勾，四格 NotRun，Stage3=GlobalLocked。
+
+**本次唯一领取已有限交付：** [M08-S2-H02 / B29 逐签名记录](../../checklists/m08-device/checklist-001.md#h02-b29) · [试点一与执行记录](../../checklists/m08-device/index.md#h02-present-pilot) · [主账结转](../../checklists/m08-device/index.md#h02-local)。E1/E2 待证，正式门未勾，四格 NotRun，Stage3=GlobalLocked。
+
+**试点二／包二已有限交付：** [M08 同一主账](../../checklists/m08-device/index.md#m08-shared-context-pilot)一次结转 H15 3＋H16 2；[共用呈现／DC 合同与待证](../../checklists/m08-device/checklist-001.md#h15-h16-dc-contract)已落盘。H42 两个既有定义、H02 B29 均不重计。正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B30 已有限交付：** [呈现节拍与栅线](../../checklists/m08-device/checklist-001.md#h02-b30) 三个既有落盘签名经回读确认；[权威账](../../checklists/m08-device/index.md#h02-local)结转至 73（H02a 63、H02b 10）。未重审 B29，E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**M08 H02 / B31 已有限交付：** [原组 GPU marker 插入与同次失败清理](../../checklists/m08-device/checklist-001.md#h02-b31)的 M001–M007 均已回读，新增静态 Reviewed 7 项（H02a 2、H02b 5）；[权威账](../../checklists/m08-device/index.md#h02-local)已写并回读，累计 80 项（H02a 65、H02b 15）。E1/E2 仍待证；H02 保持 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**前次唯一领取已有限交付：** [M08 H02 / B32 呈现排队计量：GPU marker 消费与正常回收](../../checklists/m08-device/checklist-001.md#h02-b32)。止于返回、计数出参、消费状态和 active/free 归属；B31 仅复用，H22 仅作边证。新增静态 Reviewed 7 项（H02a 4、H02b 3），[权威账](../../checklists/m08-device/index.md#h02-local)累计 87 项（H02a 69、H02b 18）。E1/E2 待证，方法分母仍 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**前次唯一领取已有限交付：** [M08 H02 / B33 普通帧推进与同次资源生命周期](../../checklists/m08-device/checklist-001.md#h02-b33)。仅 `AdvanceFrame` 新增静态 Reviewed 1 项（H02a 1、H02b 0），直接边不计，B31／B32 只回链；[权威账](../../checklists/m08-device/index.md#h02-local)累计 88 项（H02a 70、H02b 18）。E1/E2 待证；H02 仍 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**前次唯一领取已有限交付：** [M08 H02 / B34 设备不可用状态转换与同次资源寿命](../../checklists/m08-device/checklist-001.md#h02-b34)。可证表已回读，仅 `MarkUnusable`、`CheckDeviceState` 新增静态 Reviewed 2 项（H02a 2、H02b 0）；状态与错误直接边、通知／资源管理边及托管候选不计。[权威账](../../checklists/m08-device/index.md#h02-local)累计 90 项（H02a 72、H02b 18）。E1/E2 待证，H02 保持 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**前次唯一领取已有限交付：** [M08 H02 / B35 普通图形入口保护、线程归属与配对退出](../../checklists/m08-device/checklist-001.md#h02-b35)。实证表先落盘并回读，四个登记入口与同职责锁有效性助手一次结转，新增静态 Reviewed 5 项（H02a 4、H02b 1）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 95 项（H02a 76、H02b 19），既有 90 项不重审。只核兼容性，直接边、配对声明与候选不计。E1/E2 待证；H02 保持 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**前次唯一领取已有限交付：** [M08 H02 / B36 顶点／索引缓冲创建、所有权交接与失败清理](../../checklists/m08-device/checklist-001.md#h02-b36)。实证表落盘回读后一次结转，新增静态 Reviewed 2 项（H02a 2、H02b 0）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 97 项（H02a 78、H02b 19）。只核普通图形兼容性，声明、共享边、既有定义、H26 边和托管候选不计。E1/E2 待证；H02 保持 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不动，四格 NotRun，Stage3=GlobalLocked。仅审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试或发布。
+
+**前次唯一领取已有限交付：** [M08 H02 / B37 状态块创建、同次交接与资源管理器借用](../../checklists/m08-device/checklist-001.md#h02-b37)。粗筛后合入同一管理器的未记薄入口 `GetResourceManager`；实证表落盘回读后一次结转，新增静态 Reviewed 2 项（H02a 1、H02b 1），[权威账](../../checklists/m08-device/index.md#h02-local)累计 99 项（H02a 79、H02b 20）。配对声明、共享边、外组登记与托管候选不计；E1/E2 待证，H02 仍 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete。正式门不动，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试或发布。
+
+**前次唯一领取已有限交付：** [M08 H02 / B38 深度缓冲创建与同次表面交接](../../checklists/m08-device/checklist-001.md#h02-b38)。实证表落盘回读后仅新增 `CreateDepthBuffer` 1 项（H02a 1、H02b 0）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 100 项（H02a 80、H02b 20）。相邻创建已归账或非同合同；仅静态正常图形兼容。E1/E2 待证，H02 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；正式门不变，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试或发布。
+
+**前次唯一领取已有限交付：** [M08 H02 / B39 纹理矩形与同次扇形提交](../../checklists/m08-device/checklist-001.md#h02-b39)。实证表落盘回读后一次结转静态 Reviewed 4 项（H02a 2、H02b 2）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 104 项（H02a 82、H02b 22）。仅核正常图形、同次状态／借用及返回；既有定义不重审，直接边、声明和候选不重计。E1/E2 待证，H02 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；正式门不变，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试或发布。
+
+**前次唯一领取已有限交付：** [M08 H02 / B40 资源使用、借用与释放](../../checklists/m08-device/checklist-001.md#h02-b40)。实证表落盘回读后一次结转静态 Reviewed 11 项（H02a 2、H02b 9）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 115 项（H02a 84、H02b 31）。使用期、共享借用、目标解除和队列交接分别取证，既有 104 项不重计。E1/E2 待证，H02 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；正式门不变，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试、发布或漏洞利用。
+
+**本次唯一领取已有限交付：** [M08 H02 / B41 媒体设备与帧交接](../../checklists/m08-device/checklist-001.md#h02-b41)。实证表落盘回读后一次结转静态 Reviewed 2 项（H02a 2、H02b 0）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 117 项（H02a 86、H02b 31）。只核帧出参与配对责任、底层设备指针与引用交接；既有状态／资源证据、声明、跨组直接边及候选不重计。E1/E2 待证，H02 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；正式门不变，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试、发布或漏洞利用。
+
+**后续已有限交付：** [M08 H02 / B42 9Ex 字形矩形提交](../../checklists/m08-device/checklist-001.md#h02-b42)，新增静态 Reviewed 2 项（H02a 1、H02b 1），结转至 119 项（H02a 87、H02b 32）；[B43 线性调色板建立与选中](../../checklists/m08-device/checklist-001.md#h02-b43)，新增 1 项（H02a 1、H02b 0）。[权威账](../../checklists/m08-device/index.md#h02-local)基线为 B43 **120 项**（H02a 88、H02b 32），E1/E2 待证；H02 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete，正式门不变，四格 NotRun，Stage3=GlobalLocked。
+
+**本轮唯一领取已有限交付：** [M08 H02 / B44 设备标识、分级与类型快照读口](../../checklists/m08-device/checklist-001.md#h02-b44)。共享初始化证据及四条只读签名落盘并回读后一次结转，净增静态 Reviewed 4 项（H02a 0、H02b 4）；[权威账](../../checklists/m08-device/index.md#h02-local)累计 **124 项**（H02a 88、H02b 36）。E1/E2 仍待证，H02 仍 PendingExpansion，方法分母 Unknown / MethodInventoryIncomplete；正式门不变，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、终端、脚本、运行／沙盒、构建、测试、发布或漏洞利用。
+
+**本轮唯一领取已有限交付：** [M08 硬件关停交接主账](../../checklists/m08-device/index.md#m08-shutdown-handoff-next)。[H47a `HwShutdown`](../../checklists/m08-device/checklist-002.md#h47-shutdown-handoff) → [H03a `CD3DDeviceManager::Delete`](../../checklists/m08-device/checklist-001.md#h03-shutdown-handoff)，保留两物理归属、共享一套释放判据；原组先落盘回读，随后统一结转，H02 不重计。E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**本轮唯一领取已有限交付：** [M08 H03 管理器调用者租期与末次归还](../../checklists/m08-device/checklist-001.md#h03-manager-caller-lifetime)。原组证据先落盘并回读，实勾 `Get`／`Release` 和 `IncCallers`／`DecCallers`，随后一次结转至[模块权威账](../../checklists/m08-device/index.md#h03-manager-caller-lifetime-next)。`Delete` 只回链。E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**本轮唯一领取已有限交付：** [M08 H03 管理器创建与管理锁生命周期](../../checklists/m08-device/checklist-001.md#h03-manager-initialization)。`Create`／`Init` 和同合同构析四个定义先在原组落盘回读，再一次结转至[模块权威账](../../checklists/m08-device/index.md#h03-manager-initialization-next)。H03 净增 4、累计 9；既审签名与调用边不重计。E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+**既有交付（不重计）：** [M08 H03 管理器 D3D 引用加载](../../checklists/m08-device/index.md#h03-d3d-reference-loading-next)，`InitializeD3DReferences` 已结转，H03 基线 10。
+
+**本轮唯一领取已有限交付：** [M08 H03 显示变化通知与当前／待切换显示集引用交接](../../checklists/m08-device/checklist-001.md#h03-display-change-handoff)。`NotifyDisplayChange`、`HandleDisplayChange` 两条原组勾证先落盘并回读，再在[模块权威账](../../checklists/m08-device/index.md#h03-display-change-handoff-next)一次结转并回读，静态 Reviewed 净增 2，H03 累计 12（H03a 12、H03b 0）。既审签名、声明及直接边不重计。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+<a id="h03-device-pool-adapter-listeners-next"></a>
+**本轮唯一领取已有限交付：** [M08 H03 设备池失效／适配器监听](../../checklists/m08-device/checklist-001.md#h03-device-pool-adapter-listeners)。五条原组勾证落盘并回读后，在[模块权威账](../../checklists/m08-device/index.md#h03-device-pool-adapter-listeners-next)一次结转并回读：静态 Reviewed 净增 5，H03 累计 17（H03a 17、H03b 0）。恢复通知、接收侧、配对声明和既审直接边不重计。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+<a id="h03-available-device-match-next"></a>
+**本轮唯一领取已有限交付：** [M08 H03 可用设备匹配、复用与引用归还](../../checklists/m08-device/checklist-001.md#h03-available-device-match)。回读既有 `FindDeviceMatch`、`GetAvailableDevice` 勾证后，在[模块权威账](../../checklists/m08-device/index.md#h03-available-device-match-next)一次结转并回读：静态 Reviewed 净增 2，H03 累计 19（H03a 19、H03b 0）。声明、直接边和既审定义不重计；不重审。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+<a id="h03-device-acquisition-next"></a>
+**本轮唯一领取已有限交付：** [M08 H03 设备取得与呈现参数交接](../../checklists/m08-device/checklist-001.md#h03-device-acquisition)。原组可证表落盘回读后在[模块权威账](../../checklists/m08-device/index.md#h03-device-acquisition-next)一次结转；覆盖输入、复用／转创建、失败覆盖和引用交接。既有 19 项不重计，创建本体、声明、直接边和候选不计。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，未运行或分析漏洞利用。
+
+<a id="h03-new-device-creation-next"></a>
+**既有勾证已同步：** [M08 H03 新建设备、兼容重试、池登记与创建引用交付](../../checklists/m08-device/checklist-001.md#h03-new-device-creation)。先回读既有 `CreateNewDevice` 勾证，在[模块权威账](../../checklists/m08-device/index.md#h03-new-device-creation-next)一次结转并回读：静态 Reviewed 净增 1，H03 从 23 到 24（H03a 24、H03b 0）；未重审。
+
+<a id="h03-software-device-handoff-next"></a>
+**既有批已对账：** [M08 H03 普通软件设备取得与单例引用交接](../../checklists/m08-device/checklist-001.md#h03-software-device-handoff)。回读 `GetSWDevice` 原组和[模块权威账](../../checklists/m08-device/index.md#h03-software-device-handoff-next)，确认已一次结转：静态 Reviewed 净增 1，H03 从 24 到 25（H03a 25、H03b 0）；本次对账不重审、不再计。配对声明和既审直接边不重计。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。仅改审计文档，无再委派、运行或漏洞利用。
+
+<a id="h03-windowed-hw-device-existence-next"></a>
+**既有批已交付：** [M08 H03 窗口化硬件设备可用性判断](../../checklists/m08-device/checklist-001.md#h03-windowed-hw-device-existence)。原组及[模块权威账](../../checklists/m08-device/index.md#h03-windowed-hw-device-existence-next)均已回读：只计 `DoesWindowedHwDeviceExist`，静态 Reviewed 净增 1，H03 从 25 到 26（H03a 26、H03b 0）。空出参匹配与实际调用方判断／归还只作边证，不重计取得或创建。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。
+
+<a id="h03-format-helpers-next"></a>
+**本轮唯一交付：** [M08 H03 两个格式自由函数](../../checklists/m08-device/checklist-001.md#h03-format-helpers)。原组勾证已落盘回读，[模块权威账](../../checklists/m08-device/index.md#h03-format-helpers-next)一次结转并回读：静态 Reviewed 净增 2，H03 从 26 到 28（H03a 28、H03b 0）。只计 `ChooseTargetFormat`、`CheckDisplayFormat`；既审定义、声明和直接边不重计。H03 仍 PendingExpansion，分母 Unknown / MethodInventoryIncomplete；E1/E2 待证，正式门不动，四格 NotRun，Stage3=GlobalLocked。只改审计文档，未扩大审查；[H02 完整剩余盘点](#h02-complete-remainder-next)仅登记。
 
 历史批次回链： [Q36/B01–B03](../../checklists/m04-geometry/methods-q36.md#q36-vertex-ref)已交付（21 条／2 类）； [Q35 组末](../../checklists/m04-geometry/methods-q35.md#q35-closeout)已静态交付（201 条／17 类）； [Q35/B66–B74](../../checklists/m04-geometry/methods-q35.md#q35-dasher-output)已交付（16 条／1 类）； [Q35/B62–B65](../../checklists/m04-geometry/methods-q35.md#q35-dash-sequence)已交付（12 条／1 类）； [Q35/B56–B61](../../checklists/m04-geometry/methods-q35.md#q35-dash-buffer)已交付（17 条／2 类）； [Q35/B48–B55](../../checklists/m04-geometry/methods-q35.md#q35-simple-joins)已交付（8 条，CSimplePen 本地完成）； [Q35/B41–B47](../../checklists/m04-geometry/methods-q35.md#q35-simple-stroke)已交付（14 条，普通笔部分）； [Q35/B32–B40](../../checklists/m04-geometry/methods-q35.md#q35-pen-state)已交付（16 条／2 类）； [Q35/B26–B31](../../checklists/m04-geometry/methods-q35.md#q35-hit-sink)已交付（18 条／1 类）； [Q35/B22–B25](../../checklists/m04-geometry/methods-q35.md#q35-bounds-sink)已交付（17 条／1 类）； [Q35/B11–B21](../../checklists/m04-geometry/methods-q35.md#q35-rail-output)已交付（新增 27 条／2 类）； [Q35/B10](../../checklists/m04-geometry/methods-q35.md#q35-widener-aux)已交付（新增 3 条，CWidener 文本完成）； [Q35/B06–B09](../../checklists/m04-geometry/methods-q35.md#q35-widener-traversal)已交付（新增 4 条）； [Q35/B01–B05](../../checklists/m04-geometry/methods-q35.md#q35-sink-interface)已交付（11 条，sink 本地完成、widener 部分）； [Q34 组末](../../checklists/m04-geometry/methods-q34.md#q34-closeout)已交付（15 条／1 类）； [Q33 支持组末](../../checklists/m04-geometry/support-q33.md#q33-closeout)已交付（22 源项、零本地定义，实际配置待证）； [Q32 组末](../../checklists/m04-geometry/methods-q32.md#q32-closeout)已交付（11 条／1 类）； [Q31 组末](../../checklists/m04-geometry/methods-q31.md#q31-closeout)已交付（2 条／1 抽象类）； [Q30 支持组末](../../checklists/m04-geometry/support-q30.md#q30-closeout)已交付（六声明、零本地体）； [Q29 组末](../../checklists/m04-geometry/methods-q29.md#q29-closeout)已交付（33 条／1 类）； [Q29/B14–B19](../../checklists/m04-geometry/methods-q29.md#q29-operations)已交付（新增 6 条）； [Q29/B10–B13](../../checklists/m04-geometry/methods-q29.md#q29-hit)已交付（新增 4 条）； [Q29/B08–B09](../../checklists/m04-geometry/methods-q29.md#q29-widen-dispatch)已交付（新增 2 条）； [Q29/B06–B07](../../checklists/m04-geometry/methods-q29.md#q29-tolerance)已交付（新增 6 条）； [Q29/B01–B05](../../checklists/m04-geometry/methods-q29.md#q29-entry)已交付（11 条，类部分）； [Q28 组末](../../checklists/m04-geometry/methods-q28.md#q28-closeout)已静态交付（71 条／2 类）； [Q28/B02](../../checklists/m04-geometry/methods-q28.md#q28-construction)已交付（新增 19 条，CShape 本地文本完成）； [Q28/B01](../../checklists/m04-geometry/methods-q28.md#q28-shape-lifetime)已交付（30 条，类部分）； [Q27 支持范围](../../checklists/m04-geometry/support-q27.md#q27-closeout)已交付（正文/图示待证，不增计数）； [Q26 组末](../../checklists/m04-geometry/methods-q26.md#q26-closeout)已交付（F042/F044 共 258 条／18 类）； [Q26/B17](../../checklists/m04-geometry/methods-q26.md#q26-intersection-records)已回读并交付（17 条／2 类）； [Q26/B16](../../checklists/m04-geometry/methods-q26.md#q26-pools-heaps)已交付（新增 35 条／9 类）； [Q26/B15](../../checklists/m04-geometry/methods-q26.md#q26-vertex-predicates)已交付（新增 9 条，CVertex 文本完成）； [Q26/B14](../../checklists/m04-geometry/methods-q26.md#q26-vertex-model)已交付（新增 30 条，CVertex 部分）； [Q26/B13](../../checklists/m04-geometry/methods-q26.md#q26-chain-access)已交付（新增 43 条，CChain 本地静态完成）； [Q26/B12](../../checklists/m04-geometry/methods-q26.md#q26-chain-classify)已交付（新增 23 条）； [Q26/B11](../../checklists/m04-geometry/methods-q26.md#q26-neighbor-split)已交付（新增 11 条）； [Q26/B10](../../checklists/m04-geometry/methods-q26.md#q26-chain-split)已交付（新增 5 条）； [Q26/B09](../../checklists/m04-geometry/methods-q26.md#q26-chain-cursor)已交付（新增 11 条，CChain 部分）； [Q26/B08](../../checklists/m04-geometry/methods-q26.md#q26-junction-access)已交付（新增 13 条，CJunction 本地文本完成）； [Q26/B07](../../checklists/m04-geometry/methods-q26.md#q26-junction)已交付（新增 6 条，CJunction 部分）； [Q26/B06](../../checklists/m04-geometry/methods-q26.md#q26-active-list)已交付（新增 10 条，CActiveList 文本静态完成）； [Q26/B05](../../checklists/m04-geometry/methods-q26.md#q26-chain-state)已交付（新增 11 条，CChainList 文本静态完成）； [Q26/B04](../../checklists/m04-geometry/methods-q26.md#q26-chain-build)已交付（新增 6 条）； [Q26/B03](../../checklists/m04-geometry/methods-q26.md#q26-events)已交付（新增 8 条）； [Q26/B02](../../checklists/m04-geometry/methods-q26.md#q26-input-finish)已交付（新增 5 条）； [Q26/B01](../../checklists/m04-geometry/methods-q26.md#q26-workspace)已交付（7 条，类部分）； [Q25 支持组末](../../checklists/m04-geometry/support-q25.md#q25-closeout)已交付（零本地定义，实际产物待证）； [Q24 组末](../../checklists/m04-geometry/methods-q24.md#q24-closeout)已静态交付（10 条/1 类）； [Q23 组末](../../checklists/m04-geometry/methods-q23.md#q23-closeout)已静态交付（2 条/1 抽象类）； [Q22 组末](../../checklists/m04-geometry/methods-q22.md#q22-closeout)已静态交付（38 条/4 条件类）； [Q21 组末](../../checklists/m04-geometry/methods-q21.md#q21-closeout)已静态交付（77 条/1 类）； [Q21/B05](../../checklists/m04-geometry/methods-q21.md#q21-common-side)已静态交付（10 条）； [Q21/B04](../../checklists/m04-geometry/methods-q21.md#q21-yx)已静态交付（8 条）； [Q21/B03](../../checklists/m04-geometry/methods-q21.md#q21-coordinates)已静态交付（新增 8 条）； [Q21/B02](../../checklists/m04-geometry/methods-q21.md#q21-determinants)已静态交付（新增 5 条）； [Q21/B01](../../checklists/m04-geometry/methods-q21.md#q21-input)已静态交付（15 条，类部分）； [Q20 组末](../../checklists/m04-geometry/methods-q20.md#q20-closeout)已静态交付（16 条/1 类）； [Q19 接口组末](../../checklists/m04-geometry/support-q19.md#q19-closeout)已交付（12 条声明，零本地体）； [Q18 支持组末](../../checklists/m04-geometry/support-q18.md#q18-closeout)已交付（声明配置，非产物）； [Q17 支持组末](../../checklists/m04-geometry/support-q17.md#q17-closeout)已交付（零本地定义）； [Q16 组末](../../checklists/m04-geometry/methods-q16.md#q16-closeout)已静态交付（28 条/5 类）； [Q15 组末](../../checklists/m04-geometry/methods-q15.md#q15-closeout)已静态交付（34 条/5 类）； [Q14 组末](../../checklists/m04-geometry/methods-q14.md#q14-closeout)已静态交付（12 条/1 类）； [Q13 组末](../../checklists/m04-geometry/methods-q13.md#q13-closeout)已静态交付（101 条/2 类）； [Q13/B05](../../checklists/m04-geometry/methods-q13.md#q13-import)已交付（新增 11 条，`CFigureData` 静态完成）； [Q13/B04](../../checklists/m04-geometry/methods-q13.md#q13-geometry-access) 已交付（新增 14 条，类部分）； [Q13/B03](../../checklists/m04-geometry/methods-q13.md#q13-closure-traversal) 已交付（新增 20 条，类部分）； [Q13/B02](../../checklists/m04-geometry/methods-q13.md#q13-segment-storage) 已交付（新增 15 条，类部分）； [Q13/B01](../../checklists/m04-geometry/methods-q13.md#q13-figure-lifetime)已交付（15 条，类部分）； [Q12 组末](../../checklists/m04-geometry/methods-q12.md#q12-closeout)已静态交付（38 条/4 类）； [Q12/B02](../../checklists/m04-geometry/methods-q12.md#q12-signed-arithmetic)已交付（16 条/3 类）； [Q12/B01](../../checklists/m04-geometry/methods-q12.md#q12-zbase)已交付（11 条/1 类）； [Q11 组末](../../checklists/m04-geometry/methods-q11.md#q11-closeout)已静态交付（83 条/2 类），正式验收待证； [Q11/B02](../../checklists/m04-geometry/methods-q11.md#q11-plain-state)已交付（15 条，类部分）； [Q11/B01 `CPenGeometry`](../../checklists/m04-geometry/methods-q11.md#q11-pen-geometry)已静态交付（23 条/1 类）； [Q10 组末](../../checklists/m04-geometry/methods-q10.md#q10-closeout)已静态交付（138 条/8 类），正式验收待证； [Q09 组末](../../checklists/m04-geometry/methods-q09.md#q09-closeout)已静态交付（53 条/6 类），正式验收待证； [B01](../../checklists/m04-geometry/methods-q09.md#q09-modes)–[B03](../../checklists/m04-geometry/methods-q09.md#q09-junction) 已交付（累计 24 体/4 完成类及 1 部分类）； [Q08 支持范围记录](../../checklists/m04-geometry/support-q08.md#q08-closeout)已交付；正文及零方法未证，Q08-NE01 保留，正式门不动；类状态、方法计数及待证见 [M04 权威汇总](../../checklists/m04-geometry/class-progress.md)。M03 [R21 定向差项与正式阻碍](../../checklists/coverage-003-m03.md#m03-stage2-r21-next)已登记，局部账不重复领取；Q68 GetResource 归属待证，跨组生成成员仍归 Q51。跨模块串行不表示 M03 正式验收。
 
@@ -3069,6 +4028,8 @@ M009–011既有报告已完整回读，真实框及inventory三行Reviewed已�
 历史索引记录：M01累计Reviewed199 / known199；D01已知8/8、D02已知18/18、D03已知36/36、D04已知21/21、D05已知64/64；A01已审19/known19；A02已审27/known27；A03已审6/known6，已知方法余0。六方法独立报告及真实方法框已交付；inventory六行均为Reviewed，M006最后写入行本轮已实际回读。仅同步既有交付196→199，不新增或重复计审。[I008](../../issues/m01-av/M01-AV-I008.md)已建立并完整回读，问题8、Confirmed0、NotImplemented0。完整分母Unknown / MethodInventoryIncomplete，不把known199当模块完整分母。
 
 ## 当前唯一续接（覆盖以下全部历史调度）
+
+> 此标题为 M01 历史调度留档，不再生效。当前调度仅见[阶段二唯一续接](#stage2-evidence-blocker)。
 
 [A02支持分类review](a02-support-disposition.md)已实际写后完整回读，S01–S06分类子框随后同步并回读；仅声明、函数指针/前向声明、本地inline/生成include、宏配置、外部导入/全局寿命及候选入口均有限列账。四个完整支持/验收父门仍未勾；SystemMediaModule.cs仅2行注释，文件局部显式可调用方法/CandidateOnly为0，不代表全候选域闭合，不推NotImplemented。A02仍27/known27 Reviewed，不重复计审。
 

@@ -41,6 +41,13 @@
 | L-pch | F135/F136 | L | C0 | 包含→宏/定义 | 系统声明/平台分支 |
 | L-platform | F133 | L | C5 | 接口→分配/保护→释放 | 可执行页、缓存一致性、线程/错误；先warp/support |
 
+<a id="serial-l-build-disposition"></a>
+
+## 本批串行处置
+
+- P-trans（F125/F126）与 P-shader（F062/F124）本批跳过，留原行、原归属及 PendingExpansion / NotReviewed，不移除、不展开。
+- 唯一领取 L-build；紧邻 L-pch 仅以轻量聚合文本同批核对，仍分属原组，见[模块账](../../checklists/m06-effects/index.md#l-build-local)。L-platform（F133）不合批；项目项引用不计为核读 F133，唯一后继仅登记、未领取。
+
 ## 全队列有限性与对账
 
 - 本页33组/51文件=C域19组29文件+P域11组17文件+L域3组5文件。

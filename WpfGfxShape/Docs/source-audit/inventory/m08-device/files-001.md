@@ -3,7 +3,7 @@
 [计划](../../plans/m08-device/index.md) · [002](files-002.md) · [003](files-003.md)
 R=`src/Microsoft.DotNet.Wpf/src/WpfGfx/`；P=`core/hw/`，下列每个路径为R+P+表内路径，保留实际大小写。
 递归枚举core/hw及common/DirectXLayer，各maxResults=500，无截断提示；不排除任何文件。
-本页55文件、31唯一组（H01–H42中实际存在组）；所有owner=M08、Enumerated、方法页未建。
+本页55文件、31唯一组（H01–H42中实际存在组）；所有owner=M08、Enumerated。以下为创建基线；H01a/H01b 的局部方法与支持状态回连[组证据账 B01](../../checklists/m08-device/methods-h01.md#h01-source-lifetime)、[B02](../../checklists/m08-device/methods-h01.md#h01-valid-area)与[B03](../../checklists/m08-device/methods-h01.md#h01-lock)，不改物理分母及组级未完成状态。
 分类NE=NeedsEvidence（来源/执行定义待核），B=Build，D=Data；其他来源须有证据才确认。
 全部mapping=NeedsEvidence、review=NotReviewed、finding=NoneRecorded（非无缺陷）、GateClosed；x86=NotRun、x64=NotRun。
 类型/方法Unknown / MethodInventoryIncomplete。每行fileId唯一；头/实现逻辑配对不重复计方法。

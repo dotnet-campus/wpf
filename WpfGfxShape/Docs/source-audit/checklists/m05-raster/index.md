@@ -3,6 +3,8 @@
 [总入口](../index.md) · [规则/父完成定义](../rules.md) · [原计划](../../plans/m05-raster/index.md)
 范围core/sw/**及common/scanop/**；44唯一组/74物理文件，owner=M05。仅清单创建完成，不代表展开、审查或验收完成。方法分母Unknown / MethodInventoryIncomplete；全部PendingExpansion / NotReviewed，mapping=NeedsEvidence；新增方法审查0。x86/x64/托管NotRun，Stage3=GlobalLocked；不预造空方法页/review。
 
+**阶段二有限文档账（非正式验收）：** Q01–Q44 已有局部交付入口；见[分区对账](reconciliation.md#m05-partition-reconciliation)、[阻碍分簇](reconciliation.md#m05-acceptance-blockers)和[局部动态计数](class-progress.md)。上段及页末清单创建状态是历史快照；正式分母仍未知，下列验收门不变。
+
 ## 八个互斥子域
 
 - [ ] A 栅格/覆盖/裁剪：Q01、Q02、Q11、Q18；4组/8文件，见[001](checklist-001.md)。
