@@ -1,0 +1,1 @@
+﻿完成 WpfGfxShape 的开发，使其可以直接替换原版 `wpfgfx.dll`。完成标准：WpfGfxShape 与原版 `wpfgfx.dll` 一致。
