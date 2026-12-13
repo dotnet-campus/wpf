@@ -2,7 +2,7 @@
 
 [索引](../../plans/m10-abi/index.md) · [队列](../../plans/m10-abi/queue-001.md) · [清单002](files-002.md)
 R=`src/Microsoft.DotNet.Wpf/src/WpfGfx/`；A=`core/api/`，D=`core/dll/`。路径=R+前缀+表内路径，保留实际大小写。
-每行owner=M10、Enumerated、方法页未建；纳入理由=保留物理分母及组合同。
+每行owner=M10、Enumerated；纳入理由=保留物理分母及组合同。以下为创建基线，A01 的有限进度以链接的权威账为准。
 NE=NeedsEvidence（来源/执行角色待核），B=Build，D=Data（资源），E=导出声明支持。
 E只是支持角色，来源分类仍NeedsEvidence；不据扩展名认定纯声明/零方法。
 类型/方法Unknown / MethodInventoryIncomplete / InventoryIncomplete；mapping=NeedsEvidence。
@@ -10,8 +10,8 @@ E只是支持角色，来源分类仍NeedsEvidence；不据扩展名认定纯声
 
 | fileId | 前缀 | 物理路径 | 分类 | 唯一组 |
 |---|---|---|---|---|
-| A01a | A | api_base.cpp | NE | A01 |
-| A01b | A | api_base.h | NE | A01 |
+| A01a | A | api_base.cpp | NE | [A01](../../checklists/m10-abi/index.md#a01-local) |
+| A01b | A | api_base.h | NE | [A01](../../checklists/m10-abi/index.md#a01-local) |
 | A02a | A | api_basebrushes.cpp | NE | A02 |
 | A02b | A | api_basebrushes.h | NE | A02 |
 | A03a | A | api_brush.cpp | NE | A03 |

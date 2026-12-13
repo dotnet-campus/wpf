@@ -24,4 +24,8 @@ C13仅创建：45单文件组/45文件，G001–G045与同号F逐个对应；稳
 - [ ] 映射缺口逐项排查，问题/待证及验收决定完整；未闭环不勾模块父。
 - [ ] inventory ↔ queue ↔ checklist ↔ method/support ↔ review/issues双向覆盖且父状态实际回读。
 
+<a id="stage2-revised-local-handoff"></a>
+
+**修订收口：** [G021、G023/G030/G031/G039、G013 原列待证](revised-stage3-handoff.md)已落盘并全文回读，结转为阶段三待授权取证。未找到 M13 审查余批指针；下句为历史清单创建状态，不作修订调度。
+
 本次无方法审查、无空review。清单创建不代表Reviewed/Equivalent/Passed或全局门完成；当前续接仅按总入口C14。

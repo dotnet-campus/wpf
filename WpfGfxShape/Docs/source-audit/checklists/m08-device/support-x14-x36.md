@@ -21,3 +21,19 @@
 | X14 | 内联构析／赋值、异常及断言未按签名审查；队列中的分配辅助未建立独立签名归属。数值比较的两个定义已在 [`comparer` 续片](methods-x14-comparer.md#x14-comparer-review)另审，绑定及特殊浮点仍待证。 | 按原组分别盘点并审查；不从 `<memory>` 或类型声明推断分配行为，也不登记零方法。 |
 
 本包不做消费者搜索、间接展开、有效绑定或运行验证；不开组、子域、模块或全局正式门。X36 的外层类型特化不是方法定义键；两个原组仍待完整展开。
+
+<a id="backend-common-static-closure"></a>
+
+## X02／X14／X36 整组覆盖补证
+
+- **X02** [`dx9layercommon.hpp` 1–27](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/D3DX9/dx9layercommon.hpp)：原样 `#pragma once;`，包含公共头及 SDK math 头，六个基类名是 SDK typedef，无本地方法或条件体。**X36** 到 62，直接引公共头、D3D 类型和 XM SDK；六个嵌套前置声明不是定义，零方法。两者不是相同的基类实现。
+- **X14** `dxlcommon.hpp` 1–230。保留[比较两键原证](methods-x14-comparer.md#x14-comparer-review)，另核下列 20 个手写体；不把条件调用拆复制键，也不把 SDK/标准库内部行为计入。
+
+| 定义窗 | 完整方法集合与合同 |
+| --- | --- |
+| 67–98 | `vector3pair_t(const V&, const V&)` 转两参数给 `std::pair`；`vector3pair_t(Args&&...)` 转发参数包；`vector3pair_t(vector3pair_t&&)` 把具名 `source` 作左值传基类，并非显式 `std::move`；`operator=(const vector3pair_t&)` 顺序赋 first/second 并返自身。 |
+| 101–145 | `~winerror()`、`~dxerror()` 空虚析构；`hresult(HRESULT)` 保存 hr、`hresult()` 委托 E_FAIL、`get_hr() const` 读值、`~hresult()` 空；`errcode(DWORD)` 保存错误码、`errcode()` 委托 DWORD(-1)、非 const `get_err()` 读值、`~errcode()` 空。两带值构造在 `TESTUSE_NOSTACKCAPTURE` 未定义时分别用 HRESULT 原值/Win32 转换值捕获栈；不改变存入值。 |
+| 147–170 | `dxlayer_exception(const winerror&)` 按值初始化基类类型字段，可能切掉派生数据；无参及 `const char*` 重载以 `dxerror()` 初始化同字段，后者将消息传给 `std::exception`；`get_error() const` 借出成员，不还原派生类型。 |
+| 175–202 | `dxlayer_assert::check<Args...>(bool)` 真时无操作，假时 `std::terminate`；`invalid_index_assert::terminate()` 以 `check(false)` 走同一终止链，无替代索引。 |
+
+源内无独立分配助手；`<memory>` 仅为包含，不能凭队列标签补造定义。X14 静态 Reviewed 2→22，X02/X36 各零本地方法；三原组出差，实际栈捕获配置、布局、库与运行留证。

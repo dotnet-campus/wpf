@@ -4,27 +4,29 @@
 
 21组/32文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。S13四变体分别保留；S17六文件逐个盘点，不作为一批全读；模板/特化/包含者交叉去重。
 
+[S12 静态关组](index.md#m08-static-group-difference)；原任务及正式子门不变。
+
 - [ ] <a id="s12-task"></a>M08-S2-S12 — S12；[queue S12](../../plans/m08-device/queue-002.md#L22)；PendingExpansion。[VerticalBlurMulti PS](methods-s07-s12-multi-blur-ps.md#multi-blur-ps-review)已静态交付并[一次结转](index.md#s07-s12-multi-blur-ps-local)；[同文件 VS](methods-s05-s06-s07-s11-s12-effects-vs.md#effects-vs-support-review)已静态交付并[结转](index.md#effects-vs-support-local)，有效绑定、C6 映射与正式验收仍待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="s13-task"></a>M08-S2-S13 — S13a/S13b/S13c/S13d；[queue S13](../../plans/m08-device/queue-002.md#L23)；PendingExpansion。[四变体声明与静态支撑](support-s13-text-shader-source.md#s13-text-shader-source-review)已交付，[权威账](index.md#s13-text-shader-source-local)按一包结转：4 文件、16 条 technique 声明，不计方法。发射、二进制、生产绑定、候选映射及验收留原组待证，正式子门不勾。
+- [ ] <a id="s13-task"></a>M08-S2-S13 — S13a/S13b/S13c/S13d；[queue S13](../../plans/m08-device/queue-002.md#L23)；PendingExpansion。[四变体声明与静态支撑](support-s13-text-shader-source.md#s13-text-shader-source-review)已交付，[权威账](index.md#s13-text-shader-source-local)按一包结转：4 文件、16 条 technique 声明，不计方法。[源块静态关组](index.md#s13-static-local)。发射、二进制、生产绑定、候选映射及验收留原组待证，正式子门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] M08-S2-S14 — S14a/S14b；[queue S14](../../plans/m08-device/queue-002.md)；PendingExpansion。
+- [ ] <a id="s14-task"></a>M08-S2-S14 — S14a/S14b；[queue S14](../../plans/m08-device/queue-002.md#L24)；PendingExpansion。[整组十键](methods-s14-code-generator.md#s14-code-generator-review)已[结转](index.md#s14-code-generator-local)；正式门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] M08-S2-S15 — S15a/S15b；[queue S15](../../plans/m08-device/queue-002.md)；PendingExpansion。
+- [ ] <a id="s15-task"></a>M08-S2-S15 — S15a/S15b；[queue S15](../../plans/m08-device/queue-002.md#L25)；PendingExpansion。[整组静态合同](methods-s15-fake-device.md#s15-fake-device-review)已[结转](index.md#s15-fake-device-local)；正式门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] M08-S2-S16 — S16a/S16b；[queue S16](../../plans/m08-device/queue-002.md)；PendingExpansion。
+- [ ] <a id="s16-task"></a>M08-S2-S16 — S16a/S16b；[queue S16](../../plans/m08-device/queue-002.md#L26)；PendingExpansion。[整组十键](methods-s16-resource-generator.md#s16-resource-generator-review)已[结转](index.md#s16-resource-generator-local)；正式门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] M08-S2-S17 — S17a/S17b/S17c/S17d/S17e/S17f；[queue S17](../../plans/m08-device/queue-002.md)；PendingExpansion。
+- [ ] <a id="s17-task"></a>M08-S2-S17 — S17a/S17b/S17c/S17d/S17e/S17f；[queue S17](../../plans/m08-device/queue-002.md#L27)；PendingExpansion。[整组一键及五份支持](methods-s17-shadergen-entry-support.md#s17-shadergen-entry-support-review)已[结转](index.md#s17-shadergen-entry-support-local)；正式门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。

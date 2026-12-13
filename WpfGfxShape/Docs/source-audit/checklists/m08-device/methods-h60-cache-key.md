@@ -13,6 +13,20 @@
 
 **调用边（不计键）：** [H59a `Setup`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderBuilder.cpp#L90-L98)先取得缓存再重置游标。[H59a 条目提交点](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderBuilder.cpp#L1261-L1299)先填条目再提交缓存；缓存推进失败只说明游标保留，本层不撤销此前的条目准备，不推定上游整体回滚。到达当前节点不等于包装命中：包装取得与已记失败的处理复用既有 H60 消费证据。
 
+<a id="h60-static-closure"></a>
+
+## H60 两文件本地覆盖与新增定义
+
+H60a 1–349 无其他正文：四个键/遍历 + 五个树寿命 + [已审包装消费一键](methods-pipeline-shader-consumer.md#pipeline-shader-consumer-review) = 10。H60b 到 143，缓存类只有配对声明与成员；节点类以下三个内联定义此前仅作接口旁证，本批按实际签名补计：
+
+| H60b 新增普通键 | 静态合同 |
+| --- | --- |
+| [`void CHwShaderCacheNode::SetFailedCompile(HRESULT)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderCache.h#L52-L56) | 断言传入失败，按值覆盖节点失败状态；不释放包装、不移游标。 |
+| [`void CHwShaderCacheNode::GetHwShader(CHwPipelineShader **, HRESULT *)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderCache.h#L58-L70) | 写出当前包装与失败状态；非空包装额外 `AddRef`，空时仍写输出，不重编、不改节点。 |
+| [`void CHwShaderCacheNode::SetHwShader(CHwPipelineShader *)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderCache.h#L72-L80) | 断言旧槽为空、保存新包装并取引用；不替换并释放旧包装、不清失败状态。调用者提供非空包装。 |
+
+两种计量/分配实例及包含留支持，未见独立条件签名；断言不作运行时错误处理。去重后 H60 a10/b3，普通静态 Reviewed **10→13**；本地差集为空，不推测资源生成过程、有效配置或运行绑定，正式门不变。
+
 ## 树和缓存本地寿命（五键）
 
 - [x] [H60a `CHwShaderCache::CHwShaderCache(CD3DDeviceLevel1 *)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderCache.cpp#L288-L296)：根和游标都为空；设备指针借用，不增持。

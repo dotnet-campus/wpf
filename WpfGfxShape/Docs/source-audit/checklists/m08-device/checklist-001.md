@@ -4,6 +4,8 @@
 
 21组/37文件；创建基线全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed；当前局部交付见各组。三个子门按规则执行：完整签名/定义行/条件/原methodId及共享去重；逐签名有限审查及支持/映射处置；证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
 
+规范方法键对账的已转范围见[模块方法键账](index.md#m08-method-keys-local)；下列原签名、支持与正式子门沿用原状态。
+
 <a id="h01-task"></a>
 
 - [ ] M08-S2-H01 — H01a/H01b；[queue H01](../../plans/m08-device/queue-001.md#L12)；仍 PendingExpansion / MethodInventoryIncomplete。[B01](methods-h01.md#h01-source-lifetime)／[B02](methods-h01.md#h01-valid-area)／[B03](methods-h01.md#h01-lock) 累计静态 Reviewed 24 项；[待证与类余项](methods-h01.md#h01-class-remainder)；[模块权威账](index.md#h01-local)。
@@ -307,7 +309,11 @@
   - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
   - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
   - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+[H23／H24 静态关组](index.md#h23-h24-static-local)（两原组分别记账，正式子门不改）。
+
 <a id="h25-shared-config"></a>
+
+[H25 静态关组](index.md#h25-h78-h79-static-local)，正式子门不改。
 - [ ] M08-S2-H25 — H25；[queue H25](../../plans/m08-device/queue-001.md#L28)；PendingExpansion。
   - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
   - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。

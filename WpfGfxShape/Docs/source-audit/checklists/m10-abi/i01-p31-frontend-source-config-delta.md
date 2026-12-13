@@ -1,0 +1,9 @@
+# M10 I01-P31：托管前端纳入与配置余差
+
+仅 [P31 原簇](module-issue-reconciliation-i01-i05.md#i01-issues)，不改 92 个有限显式键及 19 个导入账。复用 [P31 路径负证](i01-p31-source-reconciliation.md)、[M02 直接命令包装](../../reviews/m02-composition/M02-F004-M009.md) 与 [I03/M12 生成边界](i03-graphics-include-static-closure.md)。
+
+- **直接纳入与属性来源。** `src/Microsoft.DotNet.Wpf/src/PresentationCore/PresentationCore.csproj:18–20,34–41` 禁默认项并显式列 `$(WpfCommonDir)\Graphics\exports.cs`、`wgx_exports.cs`、命令及 AV/Core 类型等相邻项。该项目的 `Directory.Build.Props:3` 上接父级，仓内 WPF SDK 的 `Sdk.targets:8` 接 `FolderPaths.targets:11–13`：本地 Common 路径在未预设、存在且非内仓条件下赋值；transported 是独立属性，不能用其名称推定该 Compile 的实际回退。显式项正向落 `Common/Graphics`，不是 I01 的 `WpfGfx/include/exports.cs`，也不是 control 的同名文件；P31 的 include 路径反查仍未见直接纳入。
+- **生成边界。** `PresentationCore.csproj:1465–1469` 实际 XML 导入 .NET SDK targets 和 AvTrace 消息 targets；T4 行是注释。`GraphicsInclude.nativeproj:12–36` 的两个 schema 和 `gencode.pl` 只声明按 schema basename 产出/复制 h/cs，不生产 `exports.cs`；`WpfGfx/Graphics.props:108–120` 只拷贝四个 processed 类型文件到中间目录，也不生成或拷贝该前端。`Generated`/`processed` 物理产物留 M12，不能据类型同名推断现代 Common 文件由该次历史目标产出或自动桥接 I01。可见项目在共享目录下的手写、旁支生成与有效 Compile 分开记。
+- **线程宏与 DEBUG 不共证。** `WpfGfx/include/exports.cs:367–375,779,823` 的 `ENFORCE_CHANNEL_THREAD_ACCESS` 分支控制基类和两处验证；仓内精确查宏，非文档命中限该文件分支和注释，未定位项目/源码定义。`Common/Graphics/exports.cs` 有独立的 `#if DEBUG` 片（如 :889、:1068），并无该线程宏命中；`PresentationCore.csproj:4` 追加三个自有常量并继承 `DefineConstants`，不据配置名推定两个文件的有效常量或选支，不把原生 `DBG=1` 代 C# `DEBUG`。
+
+**差集与递延。** 1 个既有簇的限定仓内支持余边已处置；I01 本体仍未定位直接纳入，记未知而非排除编译。有效 SDK/共享导入、Compile 清单、条件常量、生成/装配及实际导入绑定需要独立产物；线程检查效果及调用行为另行授权。无新增方法/候选键，不勾正式门，四格 `NotRun`；调度只见[唯一动态](../../reviews/m01-av/index.md#m10-module-static-verification-next)。

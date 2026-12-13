@@ -4,6 +4,10 @@
 
 21组/42文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
 
+[原基线方法键反查结转](index.md#m08-method-keys-local)不改本页旧签名合同或正式勾项。
+
+[静态整组对账：H54/H55、H64–H66、H72](static-group-brush-source-lifetimes.md#brush-source-static-closure)。六个原组分别记账，下列正式子门不变。
+
 - [ ] <a id="h54-task"></a>M08-S2-H54 — H54a/H54b；[queue H54](../../plans/m08-device/queue-001.md#L54)；PendingExpansion。[普通径向渐变画刷与色源交接](methods-h54-radial-brush.md#h54-radial-brush-review) · [局部权威结转](index.md#h54-radial-brush-local)。正式分母、组与三个子门不变。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -20,7 +24,7 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-  - 局部交付：[管理器五条定义](methods-lifecycle-default-state.md#lifecycle-default-state-review)／[一次结转](index.md#lifecycle-default-state-local)；[DBG 表与宏归属](methods-lifecycle-default-state.md#h57-dbg-support-review)／[独立结转](index.md#h57-dbg-support-local)；[D3D9Ex 交接证据](methods-d3d9ex-handoff.md#h57-ex-handoff-review)／[一次结转](index.md#h57-ex-handoff-local)；[剩余职责粗核与未审项](h57-remainder-clusters.md#h57-residual-scope)。不勾组子门。
+  - 局部交付：[管理器五条定义](methods-lifecycle-default-state.md#lifecycle-default-state-review)／[一次结转](index.md#lifecycle-default-state-local)；[DBG 表与宏归属](methods-lifecycle-default-state.md#h57-dbg-support-review)／[独立结转](index.md#h57-dbg-support-local)；[D3D9Ex 交接证据](methods-d3d9ex-handoff.md#h57-ex-handoff-review)／[一次结转](index.md#h57-ex-handoff-local)；[剩余职责粗核与未审项](h57-remainder-clusters.md#h57-residual-scope)；[阶段与采样索引两键](methods-h57-stage-sampler-indices.md#h57-stage-sampler-indices-review)／[一次结转](index.md#h57-stage-sampler-indices-local)。不勾组子门。
 - [ ] <a id="h58-task"></a>M08-S2-H58 — H58a/H58b；[queue H58](../../plans/m08-device/queue-001.md#L58)；PendingExpansion。[CHwShader 六个普通显式定义](methods-h58-mesh-shader.md#h58-mesh-shader-review) · [一次权威结转](index.md#h58-mesh-shader-local)。正式分母、组与三个子门不变。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -262,7 +266,7 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="h70-task"></a>M08-S2-H70 — H70a/H70b；[queue H70](../../plans/m08-device/queue-001.md#L70)；PendingExpansion。[普通 3D 软件回退逐签](methods-h70-3d-software-fallback.md#h70-3d-software-fallback-review) · [局部权威结转及待证](index.md#h70-3d-software-fallback-local)。已定位普通显式余键为空；正式分母、组与三个子门不变。
+- [ ] <a id="h70-task"></a>M08-S2-H70 — H70a/H70b；[queue H70](../../plans/m08-device/queue-001.md#L70)；PendingExpansion。[普通 3D 软件回退逐签](methods-h70-3d-software-fallback.md#h70-3d-software-fallback-review) · [局部权威结转及待证](index.md#h70-3d-software-fallback-local) · [静态整组对账](static-group-h70-h82-software-fallback.md#h70-h82-static-closure)。正式分母、组与三个子门不变。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。

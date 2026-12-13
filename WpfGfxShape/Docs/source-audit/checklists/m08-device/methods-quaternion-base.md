@@ -51,6 +51,10 @@
 
 本批不纳入隐式成员、数据成员、声明、SDK、模板实例化或任何跨组调用；不新增 `Confirmed` 或 `NotImplemented`。整类静态证据不替代正式分母和验收门。
 
+<a id="quaternion-backend-static-closure"></a>
+
+**X05/X24/X31 整组复核。** 按[后端值合同](index.md#quaternion-value-local)反查 X05 到 70 行为 5 个体、X31 到 99 行为 13 个体；上文 X24 到 159 行为 18 个成员及 1 个非成员友元。后端文件末均为类关闭，无条件尾方法；包含、别名和继承不移组。两份后端的 const 索引原样再调用 const 虚重载，与可写索引选择分量/非法轴终止不同；源码自递归风险不记作已观测。X24 的逐分量算术及相对比较不等同旋转乘积或旋转等价。三原组本地余差为空，37 个既审源码键不重计；有效绑定、ABI、候选和验收留证。
+
 [x24]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/XMath/base/quaternion_base_t.hpp#L1-L159
 [cmp]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/interfaces/dxlcommon.hpp#L213-L227
 [x36]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/XMath/xmcommon.hpp#L8-L51

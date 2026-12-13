@@ -2,73 +2,632 @@
 
 [模块索引](index.md) · [规则](../rules.md) · [原queue](../../plans/m10-abi/queue-001.md) · [物理路径001](../../inventory/m10-abi/files-001.md) · [下一页](checklist-002.md)
 
-17组/29文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
+17组/29文件；正式展开仍全部 PendingExpansion，完整方法分母 Unknown / MethodInventoryIncomplete。A01、A02 有有限静态交付；A03 的 P01–P06 已作有限静态交付，两文件既定盘点窗已读至末行，[定位对账](a03-remainder-tenth-window.md#a03-located-reconciliation)不等于审查或验收；其他组状态不变。三个子门依规则包括完整签名/定义行/条件/原methodId及共享去重、逐签名有限审查和支持/映射处置、证据状态同步回读。零方法须证据，无法解析保持NeedsEvidence；Unmapped不跳审，不凭同名缺失判缺实现。不预造空review。
 
-- [ ] M10-S2-A01 — A01a/A01b；[queue A01](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A02 — A02a/A02b；[queue A02](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A03 — A03a/A03b；[queue A03](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A04 — A04a/A04b；[queue A04](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A05 — A05a/A05b；[queue A05](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A06 — A06a/A06b；[queue A06](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A07 — A07a/A07b；[queue A07](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A08 — A08a/A08b；[queue A08](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A09 — A09a/A09b；[queue A09](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A10 — A10a/A10b；[queue A10](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A11 — A11a/A11b；[queue A11](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A12 — A12a/A12b；[queue A12](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A13 — A13；[queue A13](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A14 — A14；[queue A14](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A15 — A15；[queue A15](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-A16 — A16；[queue A16](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
-- [ ] M10-S2-D01 — D01；[queue D01](../../plans/m10-abi/queue-001.md)；PendingExpansion。
-  - [ ] 完整方法/支持盘点并拆有限批；保留原methodId、分支及去重。
-  - [ ] 逐签名每批1–5方法只读审查；完成支持/生成合同及映射缺口处置。
-  - [ ] 方法、review、问题/待证和父项同步，更新唯一续接并回读。
+- [ ] M10-S2-A01 — A01a/A01b；[queue A01](../../plans/m10-abi/queue-001.md#L12)；静态闭合，正式 `NeedsEvidence`。
+  - [x] [静态父项](a01-base-static-closure.md#a01-disposition)：复用 12 键，核模板与消费边界。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a01-closeout-next)。
+  - <a id="a01-identity-reviewed"></a> **接口身份第一包（有限静态）** · [证据](a01-interface-identity.md#a01-identity-evidence) · [权威账](index.md#a01-local)
+    - [x] `A01b:28` `HRESULT STDMETHODCALLTYPE CMILObject::QueryInterface(REFIID riid, void **ppvObject)`（宏调用点；[证据](a01-interface-identity.md#a01-query-interface)).
+    - [x] `A01a:39` `HRESULT CMILObject::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（[证据](a01-interface-identity.md#a01-find-interface)）。
+  - <a id="a01-com-lifetime-reviewed"></a> **常规 COM 引用与对象生灭（有限静态）** · [证据](a01-com-lifetime.md#a01-com-lifetime-evidence) · [权威账](index.md#a01-local)
+    - [x] `A01b:28` `ULONG STDMETHODCALLTYPE CMILObject::AddRef(void)`（类内宏调用点）。
+    - [x] `A01b:28` `ULONG STDMETHODCALLTYPE CMILObject::Release(void)`（同调用点，不同签名）。
+    - [x] `A01a:22` `CMILObject::CMILObject(__in_ecount_opt(1) CMILFactory *pFactory)`。
+    - [x] `A01a:30` `CMILObject::~CMILObject()`。
+    - [ ] [A01-NE01](a01-interface-identity.md#a01-ne01)：候选对象绑定与有效配置／跨架构 ABI 验收待证；[本包关联证据](a01-com-lifetime.md#k0-转发证据与待证)补记初次持有和末次释放，未关闭。
+  - <a id="a01-local-template-reviewed"></a> **`LocalMILObject<MILObject>` 局部寿命与 COM 接口（有限静态）** · [证据](a01-com-lifetime.md#a01-local-template-evidence) · [权威账](index.md#a01-local)
+    - [x] `A01b:82` `LocalMILObject<MILObject>::LocalMILObject()`（两分支）。
+    - [x] `A01b:89` `LocalMILObject<MILObject>::~LocalMILObject()`（仅 `DBG` 显式体）。
+    - [x] `A01b:113` `ULONG STDMETHODCALLTYPE LocalMILObject<MILObject>::AddRef(void) override`（两分支）。
+    - [x] `A01b:123` `ULONG STDMETHODCALLTYPE LocalMILObject<MILObject>::Release(void) override`（两分支）。
+    - [x] `A01b:143` `HRESULT STDMETHODCALLTYPE LocalMILObject<MILObject>::QueryInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（仅 `DBG`）。
+    - [x] `A01b:155` `HRESULT STDMETHODCALLTYPE LocalMILObject<MILObject>::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（仅 `DBG`）。
+    - 声明／宏尾项已作有限静态支持处置，不计方法；实例、调用及分配闭包不视为已核，待证留 A01 原归属。
+- <a id="a02-task"></a>
+- [ ] M10-S2-A02 — A02a/A02b；[queue A02](../../plans/m10-abi/queue-001.md#L13)；静态闭合，正式 `NeedsEvidence`。
+  - [显式定义、声明去重及待证](a02-basebrushes-inventory.md#a02-inventory) · [M10 权威账](index.md#a02-local) · [唯一续接](../../reviews/m01-av/index.md#m10-a02-basebrushes-next)。P01–P12 的 23 个显式定义均已作有限静态审查；[文档去重对账](index.md#a02-finite-reconciliation)不证明正式闭包。
+  - [x] [静态父项](a02-basebrush-static-closure.md#a02-disposition)：复用 23 键，补消费与静态边界。
+  - [ ] 正式验收：P01–P12 原待证保持未关闭。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a02-closeout-next)。[模块层核验回链](module-verification-a02.md)：只结转既有证据，不改签名计数或正式待证。[P01–P05 直接静态余差](a02-p01-p05-direct-gradient-data-delta.md)：复用原签名框，五个正式待证保持未勾。[P06–P08 直接静态余差](a02-p06-p08-direct-gradient-render-delta.md)：复用原签名框，三个正式待证保持未勾。[P09–P12 直接余差及独立定义总对账](a02-p09-p12-direct-lifetime-and-definition-reconciliation.md)：复用原框，剩余四个正式待证保持未勾。
+  - <a id="a02-p01-reviewed"></a> **A02-P01 基础表示（有限静态）** · [分段回读证据](a02-basebrushes-inventory.md#a02-p01-evidence)
+    - [x] `A02b:33` `virtual bool CMILBrush::MayNeedNonPow2Tiling() const`（[逐签名证据](a02-basebrushes-inventory.md#a02-p01-npot)）。
+    - [x] `A02b:38` `virtual BOOL CMILBrush::ObviouslyHasZeroAlpha() const`（[逐签名证据](a02-basebrushes-inventory.md#a02-p01-alpha)）。
+    - [ ] [A02-P01 候选绑定及 ABI 待证](a02-basebrushes-inventory.md#a02-p01-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p02-reviewed"></a> **A02-P02 渐变数据表示、读视图与清空（有限静态）** · [全文回读证据](a02-basebrushes-inventory.md#a02-p02-evidence)
+    - [x] `A02b:86` `UINT CGradientColorData::GetCount() const`（[逐签名证据](a02-basebrushes-inventory.md#a02-p02-count)）。
+    - [x] `A02b:91` `__out_ecount(1) MilColorF *CGradientColorData::GetColorsPtr() const`（[逐签名证据](a02-basebrushes-inventory.md#a02-p02-colors)）。
+    - [x] `A02b:96` `__out_ecount(1) FLOAT *CGradientColorData::GetPositionsPtr() const`（[逐签名证据](a02-basebrushes-inventory.md#a02-p02-positions)）。
+    - [x] `A02b:101` `VOID CGradientColorData::Clear()`（[逐签名证据](a02-basebrushes-inventory.md#a02-p02-clear)）。
+    - [ ] [A02-P02 读视图、清空的生产绑定及 ABI 待证](a02-basebrushes-inventory.md#a02-p02-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p03-reviewed"></a> **A02-P03 等距停靠点数据设置与失败清空（有限静态）** · [全文回读证据](a02-p03-set-colors.md#a02-p03-evidence)
+    - [x] `A02a:33` `HRESULT CGradientColorData::SetColors(__in_ecount(nCount) MilColorF const *pColors, UINT nCount)`（[逐签名证据](a02-p03-set-colors.md#a02-p03-set-colors)）。
+    - [ ] [A02-P03 候选映射、生产绑定及 ABI 待证](a02-p03-set-colors.md#a02-p03-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p04-reviewed"></a> **A02-P04 单停靠点数据追加与失败清空（有限静态）** · [全文回读证据](a02-p04-add-color-with-position.md#a02-p04-evidence)
+    - [x] `A02a:111` `HRESULT CGradientColorData::AddColorWithPosition(__in_ecount(1) MilColorF const *pColor, FLOAT rPosition)`（[逐签名证据](a02-p04-add-color-with-position.md#a02-p04-add-color-with-position)）。
+    - [ ] [A02-P04 候选映射、生产绑定及 ABI 待证](a02-p04-add-color-with-position.md#a02-p04-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p05-reviewed"></a> **A02-P05 渐变数据复制与失败清空（有限静态）** · [全文回读证据](a02-p05-copy-from.md#a02-p05-evidence)
+    - [x] `A02a:152` `HRESULT CGradientColorData::CopyFrom(__in_ecount(1) CGradientColorData const *pColorData)`（[逐签名证据](a02-p05-copy-from.md#a02-p05-copy-from)）。
+    - [ ] [A02-P05 候选映射、生产绑定及 ABI 待证](a02-p05-copy-from.md#a02-p05-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p06-reviewed"></a> **A02-P06 渐变数据透明度（有限静态）** · [全文回读证据](a02-p06-apply-opacity.md#a02-p06-evidence)
+    - [x] `A02a:190` `HRESULT CGradientColorData::ApplyOpacity(FLOAT rOpacity)`（[逐签名证据](a02-p06-apply-opacity.md#a02-p06-apply-opacity)）。
+    - [ ] [A02-P06 候选映射、生产绑定及 ABI 待证](a02-p06-apply-opacity.md#a02-p06-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p07-reviewed"></a> **A02-P07 渐变画刷插值、环绕及唯一性属性族（有限静态）** · [全文回读证据](a02-p07-gradient-properties.md#a02-p07-evidence)
+    - [x] `A02a:257` `HRESULT CMILBrushGradient::SetColorInterpolationMode(MilColorInterpolationMode::Enum colorInterpolationMode)`。
+    - [x] `A02a:278` `HRESULT CMILBrushGradient::SetWrapMode(MilGradientWrapMode::Enum wrapMode)`。
+    - [x] `A02a:439` `STDMETHODIMP_(void) CMILBrushGradient::GetUniquenessToken(__out_ecount(1) UINT *puToken) const`。
+    - [x] `A02b:165` `MilColorInterpolationMode::Enum CMILBrushGradient::GetColorInterpolationMode() const`。
+    - [x] `A02b:200` `MilGradientWrapMode::Enum CMILBrushGradient::GetWrapMode() const`。
+    - [ ] [A02-P07 候选映射、生产绑定及 ABI 待证](a02-p07-gradient-properties.md#a02-p07-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p08-reviewed"></a> **A02-P08 渐变几何端点与平铺查询（有限静态）** · [全文回读证据](a02-p08-gradient-endpoints-tiling.md#a02-p08-evidence)
+    - [x] `A02a:340` `void CMILBrushGradient::SetEndPoints(__in_ecount(1) MilPoint2F const *pptStartPointOrCenter, __in_ecount(1) MilPoint2F const *pptEndPoint, __in_ecount(1) MilPoint2F const *pptDirPointOrEndPoint2)`。
+    - [x] `A02a:360` `void CMILBrushGradient::GetEndPoints(__out_ecount(1) MilPoint2F *pptStartPointOrCenter, __out_ecount(1) MilPoint2F *pptEndPoint, __out_ecount(1) MilPoint2F *pptDirPointOrEndPoint2) const`。
+    - [x] `A02b:147` `override bool CMILBrushGradient::MayNeedNonPow2Tiling() const`（仅 `DBG`；[P01 基类](a02-basebrushes-inventory.md#a02-p01-npot)只回链）。
+    - [ ] [A02-P08 候选映射、生产绑定及 ABI 待证](a02-p08-gradient-endpoints-tiling.md#a02-p08-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p09-reviewed"></a> **A02-P09 画刷颜色数据访问（有限静态）** · [全文回读证据](a02-p09-color-data-view.md#a02-p09-evidence)
+    - [x] `A02b:203` `__out_ecount(1) CGradientColorData *CMILBrushGradient::GetColorData()`。
+    - [ ] [A02-P09 候选映射、生产绑定及 ABI 待证](a02-p09-color-data-view.md#a02-p09-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p10-reviewed"></a> **A02-P10 画刷设置颜色入口（有限静态）** · [全文回读证据](a02-p10-brush-set-colors.md#a02-p10-evidence)
+    - [x] `A02a:379` `HRESULT CMILBrushGradient::SetColors(__in_ecount(nCount) MilColorF const *pColors, UINT nCount)`；[P03](a02-p03-set-colors.md#a02-p03-evidence)只回链，不重审。
+    - [ ] [A02-P10 候选映射、生产绑定及 ABI 待证](a02-p10-brush-set-colors.md#a02-p10-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p11-reviewed"></a> **A02-P11 画刷追加颜色入口（有限静态）** · [全文回读证据](a02-p11-brush-add-color-with-position.md#a02-p11-evidence)
+    - [x] `A02a:411` `HRESULT CMILBrushGradient::AddColorWithPosition(__in_ecount(1) MilColorF const *pColor, FLOAT rPosition)`；[P04](a02-p04-add-color-with-position.md#a02-p04-evidence)只回链，不重审。
+    - [ ] [A02-P11 候选映射、生产绑定及 ABI 待证](a02-p11-brush-add-color-with-position.md#a02-p11-ne01)：保留原组归属，未关闭。
+  - <a id="a02-p12-reviewed"></a> **A02-P12 基础梯度画刷构造与析构（有限静态）** · [全文回读证据](a02-p12-gradient-lifetime.md#a02-p12-evidence)
+    - [x] `A02a:225` `CMILBrushGradient::CMILBrushGradient(__in_ecount_opt(1) CMILFactory *pFactory)`。
+    - [x] `A02a:245` `CMILBrushGradient::~CMILBrushGradient()`；头声明为 `virtual`。
+    - [ ] [A02-P12 候选映射、生产寿命绑定及 ABI 待证](a02-p12-gradient-lifetime.md#a02-p12-ne01)：保留原组归属，未关闭。
+- <a id="a03-task"></a>
+- [ ] M10-S2-A03 — A03a/A03b；[queue A03](../../plans/m10-abi/queue-001.md#L14)；静态闭合，正式 `NeedsEvidence`。
+  - [x] [静态父项](a03-brush-static-closure.md#a03-disposition)：既有 115 键不重审，补计量及消费边界。
+  - [A03 模块核验职责已结转](module-verification-a03-a11.md#a03-verification)；[共用对账](module-verification-a03-a11.md#group-reconciliation)中 A04–A11 仅核汇总，不替代各原组职责。
+  - [A03-NE01 直接静态证据及独立反查](a03-ne01-definition-reconciliation.md)三页全文回读后结转；不重计签名或关闭原簇。
+  - [ ] 正式验收：[A03-NE01](a03-solid-inventory.md#a03-solid-support) 保持待证。
+  - [x] 整包结转；[权威账](index.md#a03-closeout) · [动态](../../reviews/m01-av/index.md#m10-a03-closeout-next)。
+  - [首片盘点证据（启动快照）](a03-solid-inventory.md#a03-solid-inventory) · [权威账](index.md#a03-local) · [唯一续接](../../reviews/m01-av/index.md#m10-a03-solid-next)。[Solid 首片对账](a03-p05-placement.md#a03-solid-finite-reconciliation)：P01 四键、P02 五键、P03 四键、P04 四键、P05 两键，合计 19／19 有限静态 Reviewed（仅首片）。余片见 [P06 与第一窗](#a03-p06-bitmap-lifetime)。无局部显式条件。宏行号仅为调用点，稳定键还包含所属物理路径、限定签名与条件。
+  - <a id="a03-p01-create-lifetime"></a> **A03-P01 创建与生灭（有限静态）：四个显式定义** · [全文回读证据](a03-p01-create-lifetime.md#a03-p01-evidence) · [独占范围与排除](a03-solid-inventory.md#a03-solid-create-lifetime)
+    - [x] `A03a:35` `CMILBrushSolid::CMILBrushSolid(__in_ecount_opt(1) CMILFactory *pFactory)`（[逐签名证据](a03-p01-create-lifetime.md#a03-p01-ctor)）。
+    - [x] `A03a:40` `CMILBrushSolid::~CMILBrushSolid()`（[逐签名证据](a03-p01-create-lifetime.md#a03-p01-dtor)）。
+    - [x] `A03a:44` `HRESULT CMILBrushSolid::Create(__in_ecount_opt(1) CMILFactory *pFactory, __in_ecount_opt(1) const MilColorF *pColor, __deref_out_ecount(1) CMILBrushSolid **ppSolidBrush)`（[逐签名证据](a03-p01-create-lifetime.md#a03-p01-create)）。
+    - [x] `A03b:40` `static HRESULT CMILBrushSolid::Create(__deref_out_ecount(1) CMILBrushSolid **ppSolidBrush)`（[逐签名证据](a03-p01-create-lifetime.md#a03-p01-create-default)）。
+  - <a id="a03-p02-color-alpha-type"></a> **A03-P02 颜色、alpha 与类型（有限静态）：五个显式定义** · [全文回读证据](a03-p02-color-alpha-type.md#a03-p02-evidence)
+    - [x] `A03a:95` `void CMILBrushSolid::GetColor(__out_ecount(1) MilColorF *pColor) const`（[逐签名证据](a03-p02-color-alpha-type.md#a03-p02-get-color)）。
+    - [x] `A03a:103` `void CMILBrushSolid::SetColor(__in_ecount(1) const MilColorF *pColor)`（[逐签名证据](a03-p02-color-alpha-type.md#a03-p02-set-color)）。
+    - [x] `A03a:111` `BOOL CMILBrushSolid::HasZeroAlpha() const`（[逐签名证据](a03-p02-color-alpha-type.md#a03-p02-has-zero-alpha)）。
+    - [x] `A03b:67` `__override BrushTypes CMILBrushSolid::GetType() const`（[逐签名证据](a03-p02-color-alpha-type.md#a03-p02-get-type)）。
+    - [x] `A03b:72` `BOOL CMILBrushSolid::ObviouslyHasZeroAlpha() const override`（[逐签名证据](a03-p02-color-alpha-type.md#a03-p02-obviously-zero-alpha)）。
+  - <a id="a03-p03-com-identity-ref"></a> **A03-P03 COM 身份与引用（有限静态）：一显式体和三宏体** · [全文回读证据](a03-p03-com-identity-ref.md#a03-p03-evidence) · [P03 待证边界](a03-p03-com-identity-ref.md#a03-p03-ne01)归 A03-NE01。
+    - [x] `A03a:131` `HRESULT CMILBrushSolid::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（[逐签名证据](a03-p03-com-identity-ref.md#a03-p03-find-interface)）；`A03b:63` 的配对声明不重计。
+    - [x] `A03b:63` `ULONG STDMETHODCALLTYPE CMILBrushSolid::AddRef(void)`（[逐签名证据](a03-p03-com-identity-ref.md#a03-p03-addref)）。
+    - [x] `A03b:63` `ULONG STDMETHODCALLTYPE CMILBrushSolid::Release(void)`（[逐签名证据](a03-p03-com-identity-ref.md#a03-p03-release)）。
+    - [x] `A03b:63` `HRESULT STDMETHODCALLTYPE CMILBrushSolid::QueryInterface(REFIID riid, void **ppvObject)`（[逐签名证据](a03-p03-com-identity-ref.md#a03-p03-query-interface)）。
+  - <a id="a03-p04-ordinary-allocation"></a> **A03-P04 常规分配与释放（有限静态）：四个宏体** · [全文回读证据](a03-p04-ordinary-allocation.md#a03-p04-evidence) · [P04 待证边界](a03-p04-ordinary-allocation.md#a03-p04-ne01)归 A03-NE01。
+    - [x] `A03b:59` `void * __cdecl CMILBrushSolid::operator new(size_t cb)`（[逐签名证据](a03-p04-ordinary-allocation.md#a03-p04-new)）。
+    - [x] `A03b:59` `void * __cdecl CMILBrushSolid::operator new[](size_t cb)`（[逐签名证据](a03-p04-ordinary-allocation.md#a03-p04-new-array)）。
+    - [x] `A03b:59` `void __cdecl CMILBrushSolid::operator delete(void *pv)`（[逐签名证据](a03-p04-ordinary-allocation.md#a03-p04-delete)）。
+    - [x] `A03b:59` `void __cdecl CMILBrushSolid::operator delete[](void *pv)`（[逐签名证据](a03-p04-ordinary-allocation.md#a03-p04-delete-array)）。
+  - <a id="a03-p05-placement"></a> **A03-P05 placement 分配与释放（有限静态）：两个既有宏体** · [全文回读证据](a03-p05-placement.md#a03-p05-evidence) · [P05 待证边界](a03-p05-placement.md#a03-p05-ne01)归 A03-NE01。
+    - [x] `A03b:59` `void * __cdecl CMILBrushSolid::operator new(size_t cb, void *pv)`（[逐签名证据](a03-p05-placement.md#a03-p05-new)）。
+    - [x] `A03b:59` `void __cdecl CMILBrushSolid::operator delete(void *pv, void *)`（[逐签名证据](a03-p05-placement.md#a03-p05-delete)）。
+  - <a id="a03-p06-bitmap-lifetime"></a> **A03-P06 位图画刷创建与生灭（有限静态）：三个新显式体** · [全文回读证据](a03-p06-bitmap-lifetime.md#a03-p06-evidence) · [P06 待证边界](a03-p06-bitmap-lifetime.md#a03-p06-ne01)归 A03-NE01。
+    - [x] `A03a:155` `CMILBrushBitmap::CMILBrushBitmap(CMILFactory *pFactory)`（[逐签名证据](a03-p06-bitmap-lifetime.md#a03-p06-ctor)）。
+    - [x] `A03a:171` `CMILBrushBitmap::~CMILBrushBitmap()`（[逐签名证据](a03-p06-bitmap-lifetime.md#a03-p06-dtor)）。
+    - [x] `A03a:176` `HRESULT CMILBrushBitmap::Create(CMILFactory *pFactory, IWGXBitmapSource *piBitmap, CMILBrushBitmap **ppBrushBitmap)`（[逐签名证据](a03-p06-bitmap-lifetime.md#a03-p06-create)）。
+  - [第一窗定位与余项](a03-p06-bitmap-lifetime.md#a03-remainder-first-window)：仅 `A03a:151–250`、`A03b:89–160`，**+16 已定位／+3 有限静态 Reviewed**；线性类 12 键、径向类 1 键仅定位，位图切断体不计；A03 **35／22**，已定位未审 **13**。
+  - <a id="a03-remainder-second-window-located"></a> [第二窗逐签名定位与边界](a03-p06-bitmap-lifetime.md#a03-remainder-second-window)：新读 `A03a:251–350`、`A03b:161–230`，仅回接 `A03a:234–250`、`A03b:149–160`。新增 `A03a:234,260,274,313` 四键，`A03b:181,193,198,202` 四键，`A03b:173` 六键、`:177` 三键；均仅定位，不勾 Reviewed。旧径向 `Create`、仅声明项及跨界结构体不重计；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-third-window-located"></a> [第三窗逐签名定位与边界](a03-remainder-third-window.md#a03-remainder-third-window)：新读 `A03a:351–450`、`A03b:231–300`，仅回接 `A03b:226–230`。新增 `A03a:361,400,421` 三键，`A03b:231`（仅 `DBG`）、`:254,288,295` 四键，`:275` 六键、`:279` 三键；**+16 已定位／+0 有限静态 Reviewed**。已定位未审项不重计、不勾 Reviewed；仅声明项和 CPP 窗末未闭合的 DBG 方法不计，位图类余部待接；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-fourth-window-located"></a> [第四窗逐签名定位与边界](a03-remainder-fourth-window.md#a03-remainder-fourth-window)：新读 `A03a:451–550`、`A03b:301–370`，仅回接 `A03a:447–450`。新增 `A03a:458`（仅 `DBG`）、`:489,527` 三键及 `A03b:345,352,358` 三键；**+6 已定位／+0 有限静态 Reviewed**。声明不另计、窗末注释线索不计、位图类余部待接；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-fifth-window-located"></a> [第五窗逐签名定位与边界](a03-remainder-fifth-window.md#a03-remainder-fifth-window)：新读 `A03a:551–650`、`A03b:371–440`，仅回接 `A03a:549–550` 注释边界。新增 `A03a:557,604` 两键、`A03b:372,378,385,391,396,401` 六键；**+8 已定位／+0 有限静态 Reviewed**。未闭合的 `Initialize` 不计，位图类余部待接；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-sixth-window-located"></a> [第六窗逐签名定位与边界](a03-remainder-sixth-window.md#a03-remainder-sixth-window)：新读 `A03a:651–750`、`A03b:441–510`，仅回接 `A03a:617–650`。新增 `A03a:617,659,669,694,706,717` 六键、`A03b:463` 一键；**+7 已定位／+0 有限静态 Reviewed**。`Initialize` 本窗闭合才计，位图类与包装类均已闭合；截断的着色器 `Create` 声明不计。累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-seventh-window-located"></a> [第七窗逐签名定位与边界](a03-remainder-seventh-window.md#a03-remainder-seventh-window)：新读 `A03a:751–850`、`A03b:511–559`，仅回接 `A03b:510`。新增 `A03a:761,786,819,832` 四键、`A03b:542,547` 两键、`:521` 六键、`:525` 三键；**+15 已定位／+0 有限静态 Reviewed**。未闭合的径向 factory `Create`、着色器 `Create` 等仅声明项不计；头文件已读至末行。累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-eighth-window-located"></a> [第八窗逐签名定位与边界](a03-remainder-eighth-window.md#a03-remainder-eighth-window)：新读仅 `A03a:851–950`，仅回接 `A03a:843–850`；`A03b` 无新读。新增 `A03a:843,887,905,930` 四个闭合定义键；径向 factory `Create` 本窗闭合才计，头文件配对声明、旧重载和旧宏体均不另计。**+4 已定位／+0 有限静态 Reviewed**；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-ninth-window-located"></a> [第九窗逐签名定位与边界](a03-remainder-ninth-window.md#a03-remainder-ninth-window)：新读仅 `A03a:951–1050`，无回接，`A03b` 无新读。新增 `A03a:958,972,982,1011,1029` 五个 CPP 闭合定义键；仅声明、旧头内定义与宏体及窗末未闭合 `HrFindInterface` 不计。**+5 已定位／+0 有限静态 Reviewed**；累计见[M10 权威账](index.md#a03-remainder-local)。
+  - <a id="a03-remainder-tenth-window-located"></a> [第十窗逐签名定位与边界](a03-remainder-tenth-window.md#a03-remainder-tenth-window)：新读 `A03a:1051–1081`，仅回接 `A03a:1043–1050`；`A03b` 无新读。**+2 已定位／+0 有限静态 Reviewed**；两条仅定位、不勾 Reviewed：
+    - `A03a:1043–1061` `HRESULT CMILBrushShaderEffect::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（前窗切断，本窗闭合才计）。
+    - `A03a:1069–1077` `HRESULT CMILBrushShaderEffect::PreparePass(__in const CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::DeviceHPC> *pRealizationSamplingToDevice, __inout CPixelShaderState *pPixelShaderState, __deref_out CPixelShaderCompiler **ppPixelShaderCompiler)`。
+    - [定位去重对账](a03-remainder-tenth-window.md#a03-located-reconciliation)：A03 **115／22**（未审 **93**，重复及双向差集均为 **0**），M10 **150／57**；完整分母仍 `Unknown / MethodInventoryIncomplete`。当时仅登记 [A03-P07 位图平铺与环绕](../../reviews/m01-av/index.md#m10-a03-p07-next)，本窗不标审。
+  - <a id="a03-p07-bitmap-tiling-wrap"></a> **A03-P07 位图画刷平铺与环绕（有限静态）：四个既有键** · [全文回读证据](a03-p07-bitmap-tiling-wrap.md#a03-p07-evidence) · [P07 待证](a03-p07-bitmap-tiling-wrap.md#a03-p07-ne01)归 A03-NE01。
+    - [x] `A03a:234–254` `bool CMILBrushBitmap::MayNeedNonPow2Tiling() const`（[逐签名证据](a03-p07-bitmap-tiling-wrap.md#a03-p07-may-need-tiling)）。
+    - [x] `A03a:489–525` `HRESULT CMILBrushBitmap::SetWrapMode(MilBitmapWrapMode::Enum wrapMode, const MilColorF *pBorderColor)`（[逐签名证据](a03-p07-bitmap-tiling-wrap.md#a03-p07-set-wrap)）。
+    - [x] `A03a:527–547` `HRESULT CMILBrushBitmap::GetWrapMode(MilBitmapWrapMode::Enum *pWrapMode, MilColorF *pBorderColor) const`（[逐签名证据](a03-p07-bitmap-tiling-wrap.md#a03-p07-get-wrap-out)）。
+    - [x] `A03b:385–388` `MilBitmapWrapMode::Enum CMILBrushBitmap::GetWrapMode() const`（[逐签名证据](a03-p07-bitmap-tiling-wrap.md#a03-p07-get-wrap-value)）。
+    - **+0 已定位／+4 有限静态 Reviewed**；A03 **115／26**（未审 **89**），M10 **150／61**；声明和支持只回链。当时仅登记[后继 P08](../../reviews/m01-av/index.md#m10-a03-p08-next)。
+  - <a id="a03-p08-bitmap-source"></a> **A03-P08 位图源引用读写（有限静态）：两个既有键** · [全文回读证据](a03-p08-bitmap-source.md#a03-p08-evidence) · [P08 待证边界](a03-p08-bitmap-source.md#a03-p08-ne01)归 A03-NE01。
+    - [x] `A03a:260–272` `HRESULT CMILBrushBitmap::SetBitmap(IWGXBitmapSource *pBitmapSource)`（[逐签名证据](a03-p08-bitmap-source.md#a03-p08-set-bitmap)）。
+    - [x] `A03a:274–302` `HRESULT CMILBrushBitmap::GetBitmap(IWGXBitmapSource **ppBitmapSource) const`（[逐签名证据](a03-p08-bitmap-source.md#a03-p08-get-bitmap)）。
+    - **+0 已定位／+2 有限静态 Reviewed**；A03 **115／28**（未审 **87**），M10 **150／63**；声明和支持不重计。当时仅登记[后继 P09](../../reviews/m01-av/index.md#m10-a03-p09-next)。
+  - <a id="a03-p09-bitmap-transform"></a> **A03-P09 位图空间变换（有限静态）：三个既有键** · [全文回读证据](a03-p09-bitmap-transform.md#a03-p09-evidence) · [P09 待证](a03-p09-bitmap-transform.md#a03-p09-ne01)归 A03-NE01。
+    - [x] `A03a:313–350` `void CMILBrushBitmap::SetBitmapToXSpaceTransform(__in_ecount(1) const CBaseMatrix *pmatBitmapToXSpace, XSpaceDefinition xSpaceDefinition DBG_COMMA_PARAM(__in_ecount_opt(1) const CMILMatrix *pmatDBGWorldToSampleSpace))`（[逐签名证据](a03-p09-bitmap-transform.md#a03-p09-set-transform)）。
+    - [x] `A03a:361–384` `void CMILBrushBitmap::GetBitmapToSampleSpaceTransform(__in_ecount(1) const CMatrix<CoordinateSpace::BaseSampling,CoordinateSpace::Device> &matWorldToSampleSpace, __out_ecount(1) CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::Device> &matBitmapToSampleSpace)`（[逐签名证据](a03-p09-bitmap-transform.md#a03-p09-get-sample-transform)）。
+    - [x] `A03a:400–409` `void CMILBrushBitmap::GetBitmapToWorldSpaceTransform(__out_ecount(1) CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::BaseSampling> &matBitmapToWorldSpace) const`（[逐签名证据](a03-p09-bitmap-transform.md#a03-p09-get-world-transform)）。
+    - **+0 已定位／+3 有限静态 Reviewed**；A03 **115／31**（未审 **84**），M10 **150／66**；声明、分支、支持和候选不另计。当时仅登记[后继 P10](../../reviews/m01-av/index.md#m10-a03-p10-next)。
+  - <a id="a03-p10-bitmap-source-clip"></a> **A03-P10 位图源裁剪（有限静态）：五个既有键** · [全文回读证据](a03-p10-bitmap-source-clip.md#a03-p10-evidence) · [P10 待证](a03-p10-bitmap-source-clip.md#a03-p10-ne01)归 A03-NE01。
+    - [x] `A03a:421–445` `void CMILBrushBitmap::GetSourceClipSampleSpace(__in_ecount_opt(1) const CMatrix<CoordinateSpace::BaseSampling,CoordinateSpace::Device> *pmatWorldToSampleSpace, __out_ecount(1) CParallelogram *pSourceClipSampleSpace) const`（[逐签名证据](a03-p10-bitmap-source-clip.md#a03-p10-get-sample-clip)）。
+    - [x] `A03b:345–350` `BOOL CMILBrushBitmap::HasSourceClip() const`（[逐签名证据](a03-p10-bitmap-source-clip.md#a03-p10-has-clip)）。
+    - [x] `A03b:352–356` `BOOL CMILBrushBitmap::SourceClipIsEntireSource() const`（[逐签名证据](a03-p10-bitmap-source-clip.md#a03-p10-entire-source)）。
+    - [x] `A03b:358–364` `const CParallelogram *CMILBrushBitmap::GetSourceClipWorldSpace() const`（[逐签名证据](a03-p10-bitmap-source-clip.md#a03-p10-get-world-clip)）。
+    - [x] `A03a:557–602` `HRESULT CMILBrushBitmap::SetSourceClipXSpace(BOOL fUseSourceClip, BOOL fSourceClipIsEntireSource, __in_ecount(1) const CParallelogram *pSourceClipXSpace DBG_COMMA_PARAM(XSpaceDefinition xSpaceDefinition) DBG_COMMA_PARAM(__in_ecount_opt(1) const CMILMatrix *pmatDBGWorldToSampleSpace))`（[逐签名证据](a03-p10-bitmap-source-clip.md#a03-p10-set-clip)）。
+    - **+0 已定位／+5 有限静态 Reviewed**（2 CPP＋3 头）；A03 **115／36**（未审 **79**），M10 **150／71**；配对声明、条件分支、支持与候选不计。当时仅登记[后继 P11](../../reviews/m01-av/index.md#m10-a03-p11-next)。
+  - <a id="a03-p11-bitmap-texture-access"></a> **A03-P11 位图纹理直接访问与唯一性令牌（有限静态）：三个既有键** · [全文回读证据](a03-p11-bitmap-texture-access.md#a03-p11-evidence) · [P11 待证](a03-p11-bitmap-texture-access.md#a03-p11-ne01)归 A03-NE01。
+    - [x] `A03a:604–610` `STDMETHODIMP_(void) CMILBrushBitmap::GetUniquenessToken(__out_ecount(1) UINT *puToken) const`（[逐签名证据](a03-p11-bitmap-texture-access.md#a03-p11-get-token)）。
+    - [x] `A03b:372–375` `IWGXBitmapSource* CMILBrushBitmap::GetTextureNoAddRef() const`（[逐签名证据](a03-p11-bitmap-texture-access.md#a03-p11-get-texture)）。
+    - [x] `A03b:378–382` `void CMILBrushBitmap::SetTextureNoAddRef(__in_ecount(1) IWGXBitmapSource *pTexture)`（[逐签名证据](a03-p11-bitmap-texture-access.md#a03-p11-set-texture)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（1 CPP＋2 头）；A03 **115／39**（未审 **76**），M10 **150／74**；配对声明、支持与候选不计。当时仅登记[后继 P12](../../reviews/m01-av/index.md#m10-a03-p12-next)。
+  - <a id="a03-p12-bitmap-border-opacity"></a> **A03-P12 位图边色与透明度（有限静态）：三个既有键** · [全文回读证据](a03-p12-bitmap-border-opacity.md#a03-p12-evidence) · [P12 待证](a03-p12-bitmap-border-opacity.md#a03-p12-ne01)归 A03-NE01。
+    - [x] `A03b:391–394` `__outro_ecount(1) const MilColorF &CMILBrushBitmap::GetBorderColorRef() const`（[逐签名证据](a03-p12-bitmap-border-opacity.md#a03-p12-get-border)）。
+    - [x] `A03b:396–399` `void CMILBrushBitmap::SetOpacity(FLOAT opacity)`（[逐签名证据](a03-p12-bitmap-border-opacity.md#a03-p12-set-opacity)）。
+    - [x] `A03b:401–404` `FLOAT CMILBrushBitmap::GetOpacity() const`（[逐签名证据](a03-p12-bitmap-border-opacity.md#a03-p12-get-opacity)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（3 头）；A03 **115／42**（未审 **73**），M10 **150／77**；成员、已审支持与候选不计。当时仅登记[后继 P13](../../reviews/m01-av/index.md#m10-a03-p13-next)。
+  - <a id="a03-p13-bitmap-local-setter"></a> **A03-P13 位图局部 setter 包装（有限静态）：三个既有键** · [全文回读证据](a03-p13-bitmap-local-setter.md#a03-p13-evidence) · [P13 待证](a03-p13-bitmap-local-setter.md#a03-p13-ne01)归 A03-NE01。
+    - [x] `A03b:463–478` `CMILBrushBitmapLocalSetterWrapper::CMILBrushBitmapLocalSetterWrapper(__in_ecount(1) CMILBrushBitmap *pBrushBitmap, __in_ecount(1) IWGXBitmapSource *pTexture, MilBitmapWrapMode::Enum wrapMode, __in_ecount(1) const CBaseMatrix *pmatBitmapToXSpace, XSpaceDefinition xSpaceDefinition DBG_COMMA_PARAM(__in_ecount_opt(1) const CMultiOutSpaceMatrix<CoordinateSpace::BaseSampling> *pmatDBGWorldToSampleSpace))`（[逐签名证据](a03-p13-bitmap-local-setter.md#a03-p13-ctor)）。
+    - [x] `A03a:617–657` `void CMILBrushBitmapLocalSetterWrapper::Initialize(__in_ecount(1) CMILBrushBitmap *pBrushBitmap, __in_ecount(1) IWGXBitmapSource *pTexture, MilBitmapWrapMode::Enum wrapMode, __in_ecount(1) const CBaseMatrix *pmatBitmapToXSpace, XSpaceDefinition xSpaceDefinition DBG_COMMA_PARAM(__in_ecount_opt(1) const CMultiOutSpaceMatrix<CoordinateSpace::BaseSampling> *pmatDBGWorldToSampleSpace))`（[逐签名证据](a03-p13-bitmap-local-setter.md#a03-p13-initialize)）。
+    - [x] `A03a:659–663` `CMILBrushBitmapLocalSetterWrapper::~CMILBrushBitmapLocalSetterWrapper()`（[逐签名证据](a03-p13-bitmap-local-setter.md#a03-p13-dtor)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（2 CPP＋1 头）；A03 **115／45**（未审 **70**），M10 **150／80**；`A03b:480,484–491` 仅配对，`DBG` 不拆键，支持与候选不计。当时仅登记[后继 P14](../../reviews/m01-av/index.md#m10-a03-p14-next)。
+  - <a id="a03-p14-bitmap-interface"></a> **A03-P14 位图接口查找（有限静态）：一个既有键** · [全文回读证据](a03-p14-bitmap-interface.md#a03-p14-evidence) · [P14 待证](a03-p14-bitmap-interface.md#a03-p14-ne01)归 A03-NE01。
+    - [x] `A03a:669–681` `HRESULT CMILBrushBitmap::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（[逐签名证据](a03-p14-bitmap-interface.md#a03-p14-find-interface)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 CPP）；A03 **115／46**（未审 **69**），M10 **150／81**；`A03b:279` 仅配对，三个转发体不计。当时仅登记[后继 P15](../../reviews/m01-av/index.md#m10-a03-p15-next)。
+  - <a id="a03-p15-linear-lifetime"></a> **A03-P15 线性渐变画刷生命周期（有限静态）：三个既有键** · [全文回读证据](a03-p15-linear-lifetime.md#a03-p15-evidence) · [P15 待证](a03-p15-linear-lifetime.md#a03-p15-ne01)归 A03-NE01。
+    - [x] `A03a:694–697` `CMILBrushLinearGradient::CMILBrushLinearGradient(__in_ecount_opt(1) CMILFactory *pFactory)`（[逐签名证据](a03-p15-linear-lifetime.md#a03-p15-ctor)）。
+    - [x] `A03a:706–708` `CMILBrushLinearGradient::~CMILBrushLinearGradient()`（[逐签名证据](a03-p15-linear-lifetime.md#a03-p15-dtor)）。
+    - [x] `A03a:717–749` `HRESULT CMILBrushLinearGradient::Create(CMILFactory *pFactory, CMILBrushLinearGradient **ppLinearGradientBrush)`（[逐签名证据](a03-p15-linear-lifetime.md#a03-p15-create)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（3 CPP）；A03 **115／49**（未审 **66**），M10 **150／84**；声明只配对，无 factory 转发重载不计。当时仅登记[后继 P16](../../reviews/m01-av/index.md#m10-a03-p16-next)。
+  - <a id="a03-p16-linear-line-points"></a> **A03-P16 线性渐变端点写入（有限静态）：一个既有键** · [全文回读证据](a03-p16-linear-line-points.md#a03-p16-evidence) · [P16 待证](a03-p16-linear-line-points.md#a03-p16-ne01)归 A03-NE01。
+    - [x] `A03a:761–776` `void CMILBrushLinearGradient::SetLinePoints(__in_ecount(1) const MilPoint2F *pptBeginPoint, __in_ecount(1) const MilPoint2F *pptEndPoint)`（[逐签名证据](a03-p16-linear-line-points.md#a03-p16-set-line-points)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 CPP）；A03 **115／50**（未审 **65**），M10 **150／85**；`A03b:132–135` 只配对，A02 setter 只回链。当时仅登记[后继 P17](../../reviews/m01-av/index.md#m10-a03-p17-next)。
+  - <a id="a03-p17-linear-interface"></a> **A03-P17 线性渐变接口查找（有限静态）：一个既有键** · [全文回读证据](a03-p17-linear-interface.md#a03-p17-evidence) · [P17 待证](a03-p17-linear-interface.md#a03-p17-ne01)归 A03-NE01。
+    - [x] `A03a:786–806` `HRESULT CMILBrushLinearGradient::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（[逐签名证据](a03-p17-linear-interface.md#a03-p17-find-interface)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 CPP）；A03 **115／51**（未审 **64**），M10 **150／86**；`A03b:122` 仅配对声明，转发体、基类和共享查询不计。当时仅登记[后继 P18](../../reviews/m01-av/index.md#m10-a03-p18-next)。
+  - <a id="a03-p18-linear-type"></a> **A03-P18 线性渐变分类查询（有限静态）：两个既有键** · [全文回读证据](a03-p18-linear-type.md#a03-p18-evidence) · [P18 待证](a03-p18-linear-type.md#a03-p18-ne01)归 A03-NE01。
+    - [x] `A03b:126–129` `BrushTypes CMILBrushLinearGradient::GetType() const`（[逐签名证据](a03-p18-linear-type.md#a03-p18-get-type)）。
+    - [x] `A03b:139` `BOOL CMILBrushLinearGradient::IsRadial()`（[逐签名证据](a03-p18-linear-type.md#a03-p18-is-radial)）。
+    - **+0 已定位／+2 有限静态 Reviewed**（2 头）；A03 **115／53**（未审 **62**），M10 **150／88**；基类声明、创建包装和宏体不计。当时仅登记[后继 P19](../../reviews/m01-av/index.md#m10-a03-p19-next)。
+  - <a id="a03-p19-linear-create-wrapper"></a> **A03-P19 线性渐变无 factory 创建包装（有限静态）：一个既有键** · [全文回读证据](a03-p19-linear-create-wrapper.md#a03-p19-evidence) · [P19 待证](a03-p19-linear-create-wrapper.md#a03-p19-ne01)归 A03-NE01。
+    - [x] `A03b:102–106` `HRESULT CMILBrushLinearGradient::Create(CMILBrushLinearGradient **ppLinearGradientBrush)`（[逐签名证据](a03-p19-linear-create-wrapper.md#a03-p19-create)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 头）；A03 **115／54**（未审 **61**），M10 **150／89**；双参重载只回链，宏不计。仅登记[后继 P20](../../reviews/m01-av/index.md#m10-a03-p20-next)。
+  - <a id="a03-p20-linear-com-forwarders"></a> **A03-P20 线性渐变 COM 转发（有限静态）：三个既有键** · [全文回读证据](a03-p20-linear-com-forwarders.md#a03-p20-evidence) · [P20 待证](a03-p20-linear-com-forwarders.md#a03-p20-ne01)归 A03-NE01。
+    - [x] `A03b:122` `CMILBrushLinearGradient::STDMETHOD_(ULONG, AddRef)(void)`（[证据](a03-p20-linear-com-forwarders.md#a03-p20-addref)）。
+    - [x] `A03b:122` `CMILBrushLinearGradient::STDMETHOD_(ULONG, Release)(void)`（[证据](a03-p20-linear-com-forwarders.md#a03-p20-release)）。
+    - [x] `A03b:122` `CMILBrushLinearGradient::STDMETHOD(QueryInterface)(REFIID riid, void **ppvObject)`（[证据](a03-p20-linear-com-forwarders.md#a03-p20-query)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（3 头）；A03 **115／57**（未审 **58**），M10 **150／92**；支持只回链。仅登记[后继 P21](../../reviews/m01-av/index.md#m10-a03-p21-next)。
+  - <a id="a03-p21-radial-lifetime"></a> **A03-P21 径向渐变生命周期（有限静态）：三个既有键** · [全文回读证据](a03-p21-radial-lifetime.md#a03-p21-evidence) · [待证](a03-p21-radial-lifetime.md#a03-p21-ne01)归 A03-NE01。
+    - [x] `A03a:819–823` `CMILBrushRadialGradient::CMILBrushRadialGradient(__in_ecount_opt(1) CMILFactory *pFactory)`（[证据](a03-p21-radial-lifetime.md#a03-p21-ctor)）。
+    - [x] `A03a:832–834` `CMILBrushRadialGradient::~CMILBrushRadialGradient()`（[证据](a03-p21-radial-lifetime.md#a03-p21-dtor)）。
+    - [x] `A03a:843–875` `HRESULT CMILBrushRadialGradient::Create(CMILFactory *pFactory, CMILBrushRadialGradient **ppRadialGradientBrush)`（[证据](a03-p21-radial-lifetime.md#a03-p21-create)）。
+    - **+0 已定位／+3 有限静态 Reviewed**（3 CPP）；A03 **115／60**（未审 **55**），M10 **150／95**；声明及支持不计。仅登记[后继 P22](../../reviews/m01-av/index.md#m10-a03-p22-next)。
+  - <a id="a03-p22-radial-origin"></a> **A03-P22 径向渐变原点读写（有限静态）：两个既有键** · [全文回读证据](a03-p22-radial-origin.md#a03-p22-evidence) · [待证](a03-p22-radial-origin.md#a03-p22-ne01)归 A03-NE01。
+    - [x] `A03a:887–903` `void CMILBrushRadialGradient::SetGradientOrigin(BOOL fHasSeparateOriginFromCenter, __in_ecount(1) const MilPoint2F *pptGradientOrigin)`（[证据](a03-p22-radial-origin.md#a03-p22-set)）。
+    - [x] `A03a:905–920` `const MilPoint2F &CMILBrushRadialGradient::GetGradientOrigin() const`（[证据](a03-p22-radial-origin.md#a03-p22-get)）。
+    - **+0 已定位／+2 有限静态 Reviewed**（2 CPP）；A03 **115／62**（未审 **53**），M10 **150／97**。仅登记[后继 P23](../../reviews/m01-av/index.md#m10-a03-p23-next)。
+  - <a id="a03-p23-radial-interface"></a> **A03-P23 径向渐变接口查找（有限静态）：一个既有键** · [全文回读证据](a03-p23-radial-interface.md#a03-p23-evidence) · [待证](a03-p23-radial-interface.md#a03-p23-ne01)归 A03-NE01。
+    - [x] `A03a:930–950` `HRESULT CMILBrushRadialGradient::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`（[证据](a03-p23-radial-interface.md#a03-p23-find)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 CPP）；A03 **115／63**（未审 **52**），M10 **150／98**。仅登记[后继 P24](../../reviews/m01-av/index.md#m10-a03-p24-next)。
+  - <a id="a03-p24-radial-getters"></a> **A03-P24 径向渐变分类与中心访问（有限静态）：四个既有键** · [全文回读证据](a03-p24-radial-getters.md#a03-p24-evidence) · [待证](a03-p24-radial-getters.md#a03-p24-ne01)归 A03-NE01。
+    - [x] `A03b:181–184` `BrushTypes CMILBrushRadialGradient::GetType() const`（[证据](a03-p24-radial-getters.md#a03-p24-type)）。
+    - [x] `A03b:193` `BOOL CMILBrushRadialGradient::IsRadial()`（[证据](a03-p24-radial-getters.md#a03-p24-radial)）。
+    - [x] `A03b:198` `BOOL CMILBrushRadialGradient::HasSeparateOriginFromCenter() const`（[证据](a03-p24-radial-getters.md#a03-p24-separate)）。
+    - [x] `A03b:202` `const MilPoint2F &CMILBrushRadialGradient::GetGradientCenter() const`（[证据](a03-p24-radial-getters.md#a03-p24-center)）。
+    - **+0 已定位／+4 有限静态 Reviewed**（4 头）；A03 **115／67**（未审 **48**），M10 **150／102**。仅登记[后继 P25](../../reviews/m01-av/index.md#m10-a03-p25-next)。
+  - <a id="a03-p25-radial-create-wrapper"></a> **A03-P25 径向渐变无 factory 创建包装（有限静态）：一个既有键** · [全文回读证据](a03-p25-radial-create-wrapper.md#a03-p25-evidence) · [待证](a03-p25-radial-create-wrapper.md#a03-p25-ne01)归 A03-NE01。
+    - [x] `A03b:156–160` `HRESULT CMILBrushRadialGradient::Create(CMILBrushRadialGradient **ppRadialGradientBrush)`（[证据](a03-p25-radial-create-wrapper.md#a03-p25-create)）。
+    - **+0 已定位／+1 有限静态 Reviewed**（1 头）；A03 **115／68**（未审 **47**），M10 **150／103**。仅登记[后继 P26](../../reviews/m01-av/index.md#m10-a03-p26-next)。
+  - <a id="a03-p26-radial-com-forwarders"></a> **A03-P26 径向渐变 COM 转发（有限静态）** · [全文回读证据](a03-p26-radial-com-forwarders.md#a03-p26-evidence) · [待证](a03-p26-radial-com-forwarders.md#a03-p26-ne01)归 A03-NE01。
+    - [x] `A03b:177` `CMILBrushRadialGradient::STDMETHOD_(ULONG, AddRef)(void)`。
+    - [x] `A03b:177` `CMILBrushRadialGradient::STDMETHOD_(ULONG, Release)(void)`。
+    - [x] `A03b:177` `CMILBrushRadialGradient::STDMETHOD(QueryInterface)(REFIID riid, void **ppvObject)`。
+    - **+0 已定位／+3 有限静态 Reviewed**；A03 **115／71**（未审 **44**），M10 **150／106**。仅登记[后继 P27](../../reviews/m01-av/index.md#m10-a03-p27-next)。
+  - <a id="a03-p27-bitmap-create-classification"></a> **A03-P27 位图创建包装与分类（有限静态）** · [全文回读证据](a03-p27-bitmap-create-classification.md#a03-p27-evidence) · [待证](a03-p27-bitmap-create-classification.md#a03-p27-ne01)归 A03-NE01。
+    - [x] `A03b:254–258` `static HRESULT CMILBrushBitmap::Create(CMILBrushBitmap **ppBrushBitmap)`。
+    - [x] `A03b:288–291` `BrushTypes CMILBrushBitmap::GetType() const override`。
+    - [x] `A03b:295–298` `BOOL CMILBrushBitmap::ObviouslyHasZeroAlpha() const override`。
+    - **+0 已定位／+3 有限静态 Reviewed**；A03 **115／74**（未审 **41**），M10 **150／109**。仅登记[后继 P28](../../reviews/m01-av/index.md#m10-a03-p28-next)。
+  - <a id="a03-p28-bitmap-com-forwarders"></a> **A03-P28 位图 COM 转发（有限静态）** · [全文回读证据](a03-p28-bitmap-com-forwarders.md#a03-p28-evidence) · [待证](a03-p28-bitmap-com-forwarders.md#a03-p28-ne01)归 A03-NE01。
+    - [x] `A03b:279` `CMILBrushBitmap::STDMETHOD_(ULONG, AddRef)(void)`。
+    - [x] `A03b:279` `CMILBrushBitmap::STDMETHOD_(ULONG, Release)(void)`。
+    - [x] `A03b:279` `CMILBrushBitmap::STDMETHOD(QueryInterface)(REFIID riid, void **ppvObject)`。
+    - **+0 已定位／+3 有限静态 Reviewed**；A03 **115／77**（未审 **38**），M10 **150／112**。仅登记[后继 P29](../../reviews/m01-av/index.md#m10-a03-p29-next)。
+  - <a id="a03-p29-shader-classification"></a> **A03-P29 着色器画刷分类（有限静态）** · [全文回读证据](a03-p29-shader-classification.md#a03-p29-evidence) · [待证](a03-p29-shader-classification.md#a03-p29-ne01)归 A03-NE01。
+    - [x] `A03b:542–545` `BrushTypes CMILBrushShaderEffect::GetType() const override`。
+    - [x] `A03b:547–550` `BOOL CMILBrushShaderEffect::ObviouslyHasZeroAlpha() const override`。
+    - **+0 已定位／+2 有限静态 Reviewed**；A03 **115／79**（未审 **36**），M10 **150／114**。仅登记[后继 P30](../../reviews/m01-av/index.md#m10-a03-p30-next)。
+  - <a id="a03-p30-shader-lifetime"></a> **A03-P30 着色器画刷生命周期（有限静态）** · [全文回读证据](a03-p30-shader-lifetime.md#a03-p30-evidence) · [待证](a03-p30-shader-lifetime.md#a03-p30-ne01)归 A03-NE01。
+    - [x] `A03a:958–964` `CMILBrushShaderEffect::CMILBrushShaderEffect(__in CMilEffectDuce *pShaderEffect)`。
+    - [x] `A03a:972–974` `CMILBrushShaderEffect::~CMILBrushShaderEffect()`。
+    - [x] `A03a:982–1002` `HRESULT CMILBrushShaderEffect::Create(__in CMilEffectDuce *pShaderEffect, __deref_out CMILBrushShaderEffect **ppShaderEffectBrush)`。
+    - **+0 已定位／+3 有限静态 Reviewed**；A03 **115／82**（未审 **33**），M10 **150／117**。仅登记[后继 P31](../../reviews/m01-av/index.md#m10-a03-p31-next)。
+  - <a id="a03-p31-shader-transform"></a> **A03-P31 着色器 pass 与采样变换（有限静态）** · [全文回读证据](a03-p31-shader-transform.md#a03-p31-evidence) · [待证](a03-p31-shader-transform.md#a03-p31-ne01)归 A03-NE01。
+    - [x] `A03a:1011–1019` `HRESULT CMILBrushShaderEffect::ConfigurePass(__in const CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::BaseSampling> &matBitmapToBaseSamplingSpace)`。
+    - [x] `A03a:1029–1035` `void CMILBrushShaderEffect::GetBitmapToSampleSpaceTransform(__in const CMatrix<CoordinateSpace::BaseSampling,CoordinateSpace::Device> &matBaseSamplingToSampleSpace, __out CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::Device> *pMatBitmapToBaseSamplingSpace)`。
+    - **+0 已定位／+2 有限静态 Reviewed**；A03 **115／84**（未审 **31**），M10 **150／119**。仅登记[后继 P32](../../reviews/m01-av/index.md#m10-a03-p32-next)。
+  - <a id="a03-p32-shader-interface-pass"></a> **A03-P32 着色器接口查找与 PreparePass（有限静态）** · [证据及待证](a03-p32-shader-interface-pass.md#a03-p32-evidence)。
+    - [x] `A03a:1043–1061` `HRESULT CMILBrushShaderEffect::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`。
+    - [x] `A03a:1069–1077` `HRESULT CMILBrushShaderEffect::PreparePass(__in const CMatrix<CoordinateSpace::RealizationSampling,CoordinateSpace::DeviceHPC> *pRealizationSamplingToDevice, __inout CPixelShaderState *pPixelShaderState, __deref_out CPixelShaderCompiler **ppPixelShaderCompiler)`。
+    - 本包 +0 定位／+2 有限静态 Reviewed；[累计](index.md#a03-p32-local)。
+  - <a id="a03-p33-signatures"></a> **P33** · [逐签名证据与待证](a03-p33-shader-com-debug.md#a03-p33-evidence)。
+    - [x] `A03b:525` `CMILBrushShaderEffect::STDMETHOD_(ULONG, AddRef)(void)`。
+    - [x] `A03b:525` `CMILBrushShaderEffect::STDMETHOD_(ULONG, Release)(void)`。
+    - [x] `A03b:525` `CMILBrushShaderEffect::STDMETHOD(QueryInterface)(REFIID riid, void **ppvObject)`。
+    - [x] `A03b:231–239` `void BitmapToXSpaceTransform::DbgSetXSpace(CoordinateSpaceId::Enum eCoordSpace)`（仅 `DBG`）。
+    - [x] `A03a:458–486` `void CMILBrushBitmap::DBGAssertWorldToSampleSpaceHasNotChanged(__in_ecount_opt(1) const CMatrix<CoordinateSpace::BaseSampling,CoordinateSpace::Device> *pmatWorldToSampleSpace) const`（仅 `DBG`）。
+  - <a id="a03-p34-signatures"></a> **P34** · [逐签名证据与待证](a03-p34-linear-alloc.md#a03-p34-evidence)。均 `A03b:118`。
+    - [x] `void * __cdecl CMILBrushLinearGradient::operator new(size_t cb)`。
+    - [x] `void * __cdecl CMILBrushLinearGradient::operator new[](size_t cb)`。
+    - [x] `void __cdecl CMILBrushLinearGradient::operator delete(void *pv)`。
+    - [x] `void __cdecl CMILBrushLinearGradient::operator delete[](void *pv)`。
+  - <a id="a03-p35-signatures"></a> **P35** · [逐签名证据与待证](a03-p35-linear-placement.md#a03-p35-evidence)。均 `A03b:118`。
+    - [x] `void * __cdecl CMILBrushLinearGradient::operator new(size_t cb, void *pv)`。
+    - [x] `void __cdecl CMILBrushLinearGradient::operator delete(void *pv, void *)`。
+  - <a id="a03-p36-signatures"></a> **P36** · [逐签名证据与待证](a03-p36-radial-alloc.md#a03-p36-evidence)。均 `A03b:173`。
+    - [x] `void * __cdecl CMILBrushRadialGradient::operator new(size_t cb)`。
+    - [x] `void * __cdecl CMILBrushRadialGradient::operator new[](size_t cb)`。
+    - [x] `void __cdecl CMILBrushRadialGradient::operator delete(void *pv)`。
+    - [x] `void __cdecl CMILBrushRadialGradient::operator delete[](void *pv)`。
+  - <a id="a03-p37-signatures"></a> **P37** · [逐签名证据与待证](a03-p37-radial-bitmap-placement.md#a03-p37-evidence)。
+    - [x] `A03b:173` `void * __cdecl CMILBrushRadialGradient::operator new(size_t cb, void *pv)`。
+    - [x] `A03b:173` `void __cdecl CMILBrushRadialGradient::operator delete(void *pv, void *)`。
+    - [x] `A03b:275` `void * __cdecl CMILBrushBitmap::operator new(size_t cb, void *pv)`。
+    - [x] `A03b:275` `void __cdecl CMILBrushBitmap::operator delete(void *pv, void *)`。
+  - <a id="a03-p38-signatures"></a> **P38** · [逐签名证据与待证](a03-p38-bitmap-alloc.md#a03-p38-evidence)。均 `A03b:275`。
+    - [x] `void * __cdecl CMILBrushBitmap::operator new(size_t cb)`。
+    - [x] `void * __cdecl CMILBrushBitmap::operator new[](size_t cb)`。
+    - [x] `void __cdecl CMILBrushBitmap::operator delete(void *pv)`。
+    - [x] `void __cdecl CMILBrushBitmap::operator delete[](void *pv)`。
+  - <a id="a03-p39-signatures"></a> **P39** · [逐签名证据与待证](a03-p39-shader-alloc.md#a03-p39-evidence)。均 `A03b:521`。
+    - [x] `void * __cdecl CMILBrushShaderEffect::operator new(size_t cb)`。
+    - [x] `void * __cdecl CMILBrushShaderEffect::operator new[](size_t cb)`。
+    - [x] `void __cdecl CMILBrushShaderEffect::operator delete(void *pv)`。
+    - [x] `void __cdecl CMILBrushShaderEffect::operator delete[](void *pv)`。
+    - [x] `void * __cdecl CMILBrushShaderEffect::operator new(size_t cb, void *pv)`。
+  - <a id="a03-p40-signatures"></a> **P40** · [逐签名证据与待证](a03-p40-shader-placement-reconciliation.md#a03-p40-evidence) · [既有键双向对账](a03-p40-shader-placement-reconciliation.md#a03-finite-key-reconciliation) · [权威累计](index.md#a03-p40-local)。
+    - [x] `A03b:521` `void __cdecl CMILBrushShaderEffect::operator delete(void *pv, void *)`。
+  - [ ] [A03-NE01](a03-solid-inventory.md#a03-solid-support)：既有方法窗的有限静态对账不关闭支持、有效配置、候选映射、生产绑定及 ABI 待证，原归属不变；[P01 有限候选与待证](a03-p01-create-lifetime.md#a03-p01-ne01)及[P02 有限候选与待证](a03-p02-color-alpha-type.md#a03-p02-ne01)回挂此项。
+- <a id="a04-task"></a>
+- [ ] M10-S2-A04 — A04a/A04b；[queue A04](../../plans/m10-abi/queue-001.md#L15)；[权威账](index.md#a04-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [x] [静态父项](a04-codec-static-closure.md#a04-disposition)：3 个既有条件键，补项目与 FPU 支持，无新增宏方法。
+  - [A04-NE01 缓存、调用及输出直边](a04-ne01-codec-cache-direct-delta.md)全文回读后结转；既有正式待证不销项。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a04-closeout-next)。
+  - [A04 模块核验](module-verification-a03-a11.md#a04-verification)：3 个既有条件键与 1 个开放待证已对账；K2 仅结转已登记回边，不改正式门。
+  - [x] `A04a:45` `BOOL CodecDll::EnsureLoaded()`；`COMMENTED_OUT_FOR_DEC_REVERSE_INTEGRATION`；[有限审查](a04-codec-factory.md#a04-codecdll-reviewed)。
+  - [x] `A04a:70` `HRESULT WINAPI CodecDll::MILCreateImagingFactory(UINT SDKVersion, __deref_out IMILImagingFactory **ppIImagingFactory)`；`COMMENTED_OUT_FOR_DEC_REVERSE_INTEGRATION`；[有限审查](a04-codec-factory.md#a04-codecdll-reviewed)。
+  - [x] `A04a:83` `STDMETHODIMP CMILFactory::GetImagingFactory(OUT IMILImagingFactory **ppIImagingFactory)`；`COMMENTED_OUT_FOR_DEC_REVERSE_INTEGRATION`；[有限审查](a04-codec-factory.md#a04-cmil-reviewed)。
+  - [ ] [A04-NE01 验收待证](a04-codec-factory.md#a04-ne01)：有效配置、绑定、候选、ABI 和寿命；[缓存/出参/引用](a04-codec-factory.md#a04-cmil-reviewed)仍待证。[有限键对账](a04-codec-factory.md#a04-finite-reconciliation)不关闭该项或任何正式门。
+- <a id="a05-task"></a>
+- [ ] M10-S2-A05 — A05a/A05b；[queue A05](../../plans/m10-abi/queue-001.md#L16)；[权威账](index.md#a05-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [x] `A05a:29` `HRESULT WINAPI MILCreateFactory(__deref_out_ecount(1) IMILCoreFactory **ppIFactory, UINT SDKVersion)`；[P01 定位](a05-p01-first-location.md#evidence)／[P11 有限静态](a05-p11-create-factory.md#evidence)。
+  - [ ] [A05-NE01 验收待证](a05-p11-create-factory.md#a05-ne01)：有效 ABI、绑定、初始化失败和寿命合同。
+  - [x] `A05a:75` `HRESULT CMILFactory::Create(__deref_out_ecount(1) CMILFactory **ppFactory)`；[P12 有限静态](a05-p12-factory-lifetime.md#evidence)。
+  - [x] `A05a:106` `CMILFactory::CMILFactory()`；[P12 有限静态](a05-p12-factory-lifetime.md#evidence)。
+  - [x] `A05a:122` `CMILFactory::~CMILFactory()`；[P12 有限静态](a05-p12-factory-lifetime.md#evidence)。
+  - [x] `A05a:138` `HRESULT CMILFactory::Init(void)`；[P12 有限静态](a05-p12-factory-lifetime.md#evidence)。
+  - [x] `A05b:79` `inline bool CMILFactory::IsDisplaySetInitialized() const`；[P17 有限静态](a05-p17-display-set.md#evidence)。
+  - [x] `A05a:166` `HRESULT CMILFactory::HrFindInterface(__in_ecount(1) REFIID riid, __deref_out void **ppvObject)`；[P13 有限静态](a05-p13-interface.md#evidence)。
+  - [x] `A05a:202` `STDMETHODIMP_(void) CMILFactory::QueryCurrentGraphicsAccelerationCaps(bool fReturnCommonMinimum, __out_ecount(1) ULONG *pulDisplayUniqueness, __out_ecount(1) MilGraphicsAccelerationCaps *pCaps)`；[P19 有限静态](a05-p19-query-caps.md#evidence)。
+  - [x] `A05a:250` `STDMETHODIMP CMILFactory::CreateBitmapRenderTarget(UINT width, UINT height, MilPixelFormat::Enum format, FLOAT dpiX, FLOAT dpiY, MilRTInitialization::Flags dwFlags, __deref_out_ecount(1) IMILRenderTargetBitmap **ppIRenderTargetBitmap)`；[P14 有限静态](a05-p14-bitmap-target.md#evidence)。
+  - [x] `A05a:320` `STDMETHODIMP CMILFactory::CreateMediaPlayer(__inout_ecount(1) IUnknown *pEventProxy, bool canOpenAnyMedia, __deref_out_ecount(1) IMILMedia **ppMedia)`；[P16 有限静态](a05-p16-media.md#evidence)。
+  - [x] `A05a:349` `STDMETHODIMP CMILFactory::CreateSWRenderTargetForBitmap(__inout_ecount(1) IWICBitmap *pIBitmap, __deref_out_ecount(1) IMILRenderTargetBitmap **ppIRenderTargetBitmap)`；[P15 有限静态](a05-p15-wic-target.md#evidence)。
+  - <a id="a05-p06-boundary"></a>[P06 切断边界](a05-p06-sixth-location.md#evidence)：`UpdateDisplayState` 在 P06 未闭合，不登记方法键。
+  - [x] `A05a:400` `__success(true) HRESULT CMILFactory::UpdateDisplayState(__out_ecount(1) bool *pDisplayStateChanged, __out_ecount(1) int *pDisplayCount)`；[P18 有限静态](a05-p18-update-display.md#evidence)。
+  - [x] `A05a:517` `HRESULT CMILFactory::ComputeRenderTargetTypeAndPresentTechnique(__in_opt HWND hwnd, MilWindowProperties::Flags flWindowProperties, MilWindowLayerType::Enum eWindowLayerType, MilRTInitialization::Flags InFlags, __out_ecount(1) MilRTInitialization::Flags * const pOutFlags)`；[P20 有限静态](a05-p20-present-choice.md#evidence)。
+  - [x] `A05a:626` `HRESULT CMILFactory::CreateDesktopRenderTarget(__in_opt HWND hwnd, MilWindowLayerType::Enum eWindowLayerType, MilRTInitialization::Flags dwFlags, __deref_out_ecount(1) IMILRenderTargetHWND **ppIRenderTarget)`；[P21 有限静态](a05-p21-desktop-target.md#evidence)。
+  - [x] `A05a:708` `HRESULT CMILFactory::GetCurrentDisplaySet(const CDisplaySet **ppCurrentDisplaySet)`；[P10 对照](a05-p10-tail-location.md#evidence)／[P17 有限静态](a05-p17-display-set.md#evidence)。
+  - <a id="a05-p22-reconciled"></a>[P22 有限显式键双向对账](a05-p22-reconciliation.md#evidence)：15／15，重复及双向差集均为 0；不增加键，不关闭待证或正式门。
+  - [x] [静态父项](a05-factory-static-closure.md#a05-disposition)：补 6 个分配及 3 个 COM 独立宏签名，复用既有 15 键。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a05-closeout-next)。
+  - [A05 模块核验](module-verification-a03-a11.md#a05-verification)：24 个既有键与 1 个开放待证已对账；K1/K2 只结转已登记回边，不改正式门。
+- <a id="a06-task"></a>
+- [ ] M10-S2-A06 — A06a/A06b；[queue A06](../../plans/m10-abi/queue-001.md#L17)；[权威账](index.md#a06-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [x] `A06a:29` `void CMILLightData::Reset(bool fDeleteLights)`；[P17 有限静态](a06-p17-light-lifetime.md#evidence)。
+  - [x] `A06b:30` `CMILLightData::CMILLightData()`；[P17 有限静态](a06-p17-light-lifetime.md#evidence)。
+  - [x] `A06b:31` `CMILLightData::~CMILLightData()`；[P17 有限静态](a06-p17-light-lifetime.md#evidence)。
+  - [x] `A06b:42` `bool CMILLightData::IsDiffuseEnabled() const`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06b:47` `bool CMILLightData::IsSpecularEnabled() const`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06a:87` `void CMILLightData::EnableDiffuseAndSpecularCalculation(bool fCalcDiffuse, bool fCalcSpecular)`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06a:107` `void CMILLightData::SetCameraPosition(float flX, float flY, float flZ)`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06a:130` `void CMILLightData::SetReflectNormals(bool fReflectNormals)`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06a:145` `void CMILLightData::AddAmbientLight(const CMILLightAmbient *pAmbientLight)`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06b:111` `float CMILLightData::GetNormalScale() const`；[P18 有限静态](a06-p18-light-space.md#evidence)。
+  - [x] `A06b:116` `int CMILLightData::GetLightingPass() const`；[P13 有限静态](a06-p13-shader-pass.md#evidence)。
+  - [x] `A06b:121` `UINT CMILLightData::GetNumDirectionalLights() const`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06b:126` `UINT CMILLightData::GetNumPointLights() const`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06b:131` `UINT CMILLightData::GetNumSpotLights() const`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06a:164` `HRESULT CMILLightData::AddDirectionalLight(CMILLightDirectional *pDirectionalLight)`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06a:187` `HRESULT CMILLightData::AddPointLight(CMILLightPoint *pPointLight)`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06a:220` `HRESULT CMILLightData::AddSpotLight(CMILLightSpot *pSpotLight)`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06a:254` `void CMILLightData::SubtractAmbientLight(const CMILLightAmbient *pAmbientLight)`；[P16 有限静态](a06-p16-light-registration.md#evidence)。
+  - [x] `A06a:282` `bool CMILLightData::SetMaterialSpecularPower(float flSpecularPower)`；[P15 有限静态](a06-p15-material.md#evidence)。
+  - [x] `A06a:302` `bool RGBAreEqual(const MilColorF &color1, const MilColorF &color2)`；[P19 有限静态](a06-p19-rgb-helpers.md#evidence)。
+  - [x] `A06a:326` `bool CMILLightData::SetMaterialAmbientColor(const MilColorF &ambientColorScRGB)`；[P15 有限静态](a06-p15-material.md#evidence)。
+  - [x] `A06a:359` `bool CMILLightData::SetMaterialDiffuseColor(const MilColorF &diffuseColorScRGB)`；[P15 有限静态](a06-p15-material.md#evidence)。
+  - [x] `A06a:391` `bool CMILLightData::SetMaterialSpecularColor(const MilColorF &specularColorScRGB)`；[P15 有限静态](a06-p15-material.md#evidence)。
+  - [x] `A06a:422` `void CMILLightData::SetMaterialEmissiveColor(const MilColorF &emissiveColorScRGB)`；[P15 有限静态](a06-p15-material.md#evidence)。
+  - [x] `A06a:440` `MilColorF CMILLightData::GetMaterialEmissiveColor() const`；[P15 有限静态](a06-p15-material.md#evidence)，[A06-NE03 待证](a06-p15-material.md#a06-ne03)。
+  - [x] `A06a:479` `void CMILLightData::Transform(CMILLight::TransformType type, const CMILMatrix *pmatTransform, float flScale)`；[P18 有限静态](a06-p18-light-space.md#evidence)，[A06-NE06 待证](a06-p18-light-space.md#a06-ne06)。
+  - [x] `A06a:512` `void AddColorRGB(dxlayer::color *pcolOut, const MilColorF *pcolIn)`；[P19 有限静态](a06-p19-rgb-helpers.md#evidence)。
+  - [x] `A06a:538` `void MAddColorRGB(MilColorF *pcolOut, const MilColorF *pcolLight, float flScalar)`；[P19 有限静态](a06-p19-rgb-helpers.md#evidence)，[A06-NE07 待证](a06-p19-rgb-helpers.md#a06-ne07)。
+  - [P08 仅盘点](a06-p08-eighth-location.md#evidence)、[P09 仅盘点](a06-p09-ninth-location.md#evidence)：两窗内定义未闭合，各零新增。
+  - [x] `A06a:557` `void CMILLightData::GetLightContribution(const vector3 *pvec3VertexPosition, const vector3 *pvec3VertexNormal, D3DCOLOR *pdwDiffuse, D3DCOLOR *pdwSpecular)`；[P14 有限静态](a06-p14-cpu-light.md#evidence)，[A06-NE02 待证](a06-p14-cpu-light.md#a06-ne02)。
+  - [x] `A06a:761` `HRESULT CMILLightData::SendShaderData(MILSPHandle hParameter, __in_ecount(1) CHwPipelineShader *pShader) const`；[P13 有限静态](a06-p13-shader-pass.md#evidence)。
+  - [x] `A06a:889` `bool CMILLightData::RequiresDestinationBlending() const`；[P13 有限静态](a06-p13-shader-pass.md#evidence)。
+  - [x] `A06a:917` `MIL_FORCEINLINE void CMILLightData::ComputeHalfVector(__in_ecount(1) const dxlayer::vector3 *pvec3CameraPos, __in_ecount(1) const dxlayer::vector3 *pvec3VertexPos, __in_ecount(1) const dxlayer::vector3 *pvec3L, __out_ecount(1) dxlayer::vector3 *pvec3H)`；[P14 有限静态](a06-p14-cpu-light.md#evidence)。
+  - [x] `A06a:943` `HRESULT CMILLightData::AddPointOrSpotLightInternal(__in_ecount(1) CMILLightPoint *pPointLight, bool &fLightAdded)`；[P16 有限静态](a06-p16-light-registration.md#evidence)，[A06-NE04 待证](a06-p16-light-registration.md#a06-ne04)。
+  - [x] `A06a:995` `void CMILLightData::SetLightingPass(int lvLightingPass)`；[P13 有限静态](a06-p13-shader-pass.md#evidence)，[A06-NE01 待证](a06-p13-shader-pass.md#a06-ne01)。
+  - [x] `A06a:1010` `HRESULT CMILLightData::Copy(__in_ecount(1) CMILLightData const &rvalue)`；[P17 有限静态](a06-p17-light-lifetime.md#evidence)，[A06-NE05 待证](a06-p17-light-lifetime.md#a06-ne05)。
+  - [P20 共享支持](a06-p20-shared-support.md#evidence)独立处置，不增显式键；[A06-NE08 待证](a06-p20-shared-support.md#a06-ne08)。
+  - [P21 显式对账](a06-p21-reconciliation.md#evidence)：既有 35 键复用。
+  - [x] [静态父项](a06-lightdata-static-closure.md#a06-disposition)：新增 6 个独立分配宏签名，补成员消费边界。
+  - [ ] 正式验收：A06-NE01–08 保持待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a06-closeout-next)。
+  - [A06 模块核验](module-verification-a03-a11.md#a06-verification)：41 个既有键与 8 项开放待证已对账；仅结转已核 K4 回边。
+<a id="a07-task"></a>
+
+- [ ] M10-S2-A07 — A07a/A07b；[queue A07](../../plans/m10-abi/queue-001.md#L18)；[权威账](index.md#a07-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [x] `A07a:35` `void CMILLightAmbient::Set(__in_ecount(1) const MilColorF *pcolorAmbient)`；[P09 有限静态](a07-p09-setters.md#evidence)，[A07-NE02 待证](a07-p09-setters.md#a07-ne02)。
+  - [x] `A07b:60` `CMILLight::CMILLight()`；[P08 有限静态](a07-p08-constructors.md#evidence)，[A07-NE01 待证](a07-p08-constructors.md#a07-ne01)。
+  - [x] `A07a:56` `override HRESULT CMILLightAmbient::SendShaderData(__in_ecount(1) CHwPipelineShader *pShader, __in_ecount(1) const MilColorF &materialColor, __inout_ecount(1) MILSPHandle &hCurrentRegister) const`；[P11 有限静态](a07-p11-shader-upload.md#evidence)，[A07-NE04 待证](a07-p11-shader-upload.md#a07-ne04)。
+  - [x] `A07a:101` `void CMILLightDirectional::Set(__in_ecount(1) const MilColorF *pcolorDiffuse, __in_ecount(1) const vector3 *pvec3Direction)`；[P09 有限静态](a07-p09-setters.md#evidence)。
+  - [x] `A07a:123` `override HRESULT CMILLightDirectional::SendShaderData(__in_ecount(1) CHwPipelineShader *pShader, __in_ecount(1) const MilColorF &materialColor, __inout_ecount(1) MILSPHandle &hCurrentRegister) const`；[P11 有限静态](a07-p11-shader-upload.md#evidence)。
+  - [x] `A07b:83` `CMILLightAmbient::CMILLightAmbient()`；[P08 有限静态](a07-p08-constructors.md#evidence)。
+  - [x] `A07b:97` `void CMILLightAmbient::Transform(TransformType type, __in_ecount(1) const CMILMatrix *pTransform, float flScale) override`；[P10 有限静态](a07-p10-transforms.md#evidence)。
+  - [x] `A07b:124` `CMILLightDirectional::CMILLightDirectional()`；[P08 有限静态](a07-p08-constructors.md#evidence)。
+  - [x] `A07a:156` `override void CMILLightDirectional::Transform(TransformType type, __in_ecount(1) const CMILMatrix *pTransform, float flScale)`；[P10 有限静态](a07-p10-transforms.md#evidence)。
+  - [x] `A07a:203` `void CMILLightPoint::Set(__in_ecount(1) const MilColorF *pcolorDiffuse, __in_ecount(1) const vector3 *pvec3Position, float flRange, float flAttenuation0, float flAttenuation1, float flAttenuation2)`；[P09 有限静态](a07-p09-setters.md#evidence)。
+  - [x] `A07b:164` `CMILLightPoint::CMILLightPoint()`；[P08 有限静态](a07-p08-constructors.md#evidence)。
+  - [x] `A07b:221` `CMILLightSpot::CMILLightSpot()`；[P08 有限静态](a07-p08-constructors.md#evidence)。
+  - [x] `A07a:235` `override HRESULT CMILLightPoint::SendShaderData(__in_ecount(1) CHwPipelineShader *pShader, __in_ecount(1) const MilColorF &materialColor, __inout_ecount(1) MILSPHandle &hCurrentRegister) const`；[P11 有限静态](a07-p11-shader-upload.md#evidence)。
+  - [x] `A07a:285` `override void CMILLightPoint::Transform(TransformType type, __in_ecount(1) const CMILMatrix *pTransform, float flScale)`；[P10 有限静态](a07-p10-transforms.md#evidence)。
+  - [x] `A07a:355` `float CMILLightPoint::GetSpotlightFactor(__in_ecount(1) vector3 const *vec3ToLight) const`；[P12 有限静态](a07-p12-light-queries.md#evidence)。
+  - [x] `A07a:372` `bool CMILLightPoint::IsSpot() const`；[P12 有限静态](a07-p12-light-queries.md#evidence)。
+  - [x] `A07a:385` `void CMILLightSpot::Set(__in_ecount(1) const MilColorF *pcolorDiffuse, __in_ecount(1) const vector3 *pvec3Direction, __in_ecount(1) const vector3 *pvec3Position, float flRange, float flTheta, float flPhi, float flAttenuation0, float flAttenuation1, float flAttenuation2)`；[P09 有限静态](a07-p09-setters.md#evidence)。
+  - [x] `A07a:428` `override HRESULT CMILLightSpot::SendShaderData(__in_ecount(1) CHwPipelineShader *pShader, __in_ecount(1) const MilColorF &materialColor, __inout_ecount(1) MILSPHandle &hCurrentRegister) const`；[P11 有限静态](a07-p11-shader-upload.md#evidence)。
+  - [x] `A07a:479` `override void CMILLightSpot::Transform(TransformType type, __in_ecount(1) const CMILMatrix *pTransform, float flScale)`；[P10 有限静态](a07-p10-transforms.md#evidence)，[A07-NE03 待证](a07-p10-transforms.md#a07-ne03)。
+  - [x] `A07a:518` `float CMILLightSpot::GetSpotlightFactor(__in_ecount(1) vector3 const *vec3ToLight) const`；[P12 有限静态](a07-p12-light-queries.md#evidence)，[A07-NE05 待证](a07-p12-light-queries.md#a07-ne05)。
+  - [x] `A07a:548` `bool CMILLightSpot::IsSpot() const`；[P12 有限静态](a07-p12-light-queries.md#evidence)。
+  - [P13 共享支持](a07-p13-shared-support.md#evidence)单列，不增显式键；[A07-NE06 待证](a07-p13-shared-support.md#a07-ne06)。
+  - [P14 显式双向对账](a07-p14-reconciliation.md#evidence)：既有 21 键复用。
+  - [x] [静态父项](a07-lights-static-closure.md#a07-disposition)：补 24 个独立分配宏签名与消费边界。
+  - [ ] 正式验收：A07-NE01–06 保持待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a07-closeout-next)。
+  - [A07 模块核验](module-verification-a03-a11.md#a07-verification)：45 个既有键与 6 项开放待证已对账；仅结转已核 K4 回边。
+<a id="a08-task"></a>
+
+- [ ] M10-S2-A08 — A08a/A08b；[queue A08](../../plans/m10-abi/queue-001.md#L19)；[权威账](index.md#a08-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 首窗](a08-mesh3d.md#p01)：无闭合定义。下列键由 [P02](a08-mesh3d.md#p02) 定位，完整签名见证据表。
+  - [x] `A08a:37` `CMILMesh3D::CMILMesh3D`；[P05](a08-mesh3d.md#p05)。
+  - [x] `A08a:133` `CMILMesh3D::~CMILMesh3D`；[P05](a08-mesh3d.md#p05)。
+  - [x] `A08a:151` `CMILMesh3D::Create`；[P05](a08-mesh3d.md#p05)，[A08-NE01](a08-mesh3d.md#a08-ne01) 待证。
+  - [x] `A08a:189` `CalculateNormal`；[P12](a08-mesh3d.md#p12)，[A08-NE08](a08-mesh3d.md#a08-ne08) 待证。
+  - [x] `A08b:97` `CMILMesh3D::GetNumVertices`；[P06](a08-mesh3d.md#p06)。
+  - [x] `A08b:100` `CMILMesh3D::GetPositions`；[P06](a08-mesh3d.md#p06)。
+  - [x] `A08b:109` `CMILMesh3D::GetNormals`；[P06](a08-mesh3d.md#p06)。
+  - [x] `A08b:118` `CMILMesh3D::GetTextureCoordinates`；[P06](a08-mesh3d.md#p06)。
+  - [x] `A08b:127` `CMILMesh3D::GetIndices`；[P06](a08-mesh3d.md#p06)，[A08-NE02](a08-mesh3d.md#a08-ne02) 待证。
+  - [x] `A08b:136` `CMILMesh3D::GetDiffuseColors`；[P07](a08-mesh3d.md#p07)。
+  - [x] `A08b:145` `CMILMesh3D::GetSpecularColors`；[P07](a08-mesh3d.md#p07)。
+  - [x] `A08b:154` `CMILMesh3D::SetPosition`；[P08](a08-mesh3d.md#p08)。
+  - [x] `A08b:172` `CMILMesh3D::GetNumIndices`；[P07](a08-mesh3d.md#p07)。
+  - [x] `A08b:184` `CMILMesh3D::InvalidateColorCache`；[P07](a08-mesh3d.md#p07)，[A08-NE03](a08-mesh3d.md#a08-ne03) 待证。
+  - [P03 中段定位签名](a08-mesh3d.md#p03)：
+  - [x] `A08a:212` `CMILMesh3D::CalculateNormals`；[P11](a08-mesh3d.md#p11)。
+  - [x] `A08a:296` `CMILMesh3D::PrecomputeLighting`；[P11](a08-mesh3d.md#p11)。
+  - [x] `A08a:355` `PrecomputeLighting::canDecomposeMatWorldViewTransform`（嵌套）；[P11](a08-mesh3d.md#p11)，[A08-NE07](a08-mesh3d.md#a08-ne07) 待证。
+  - [x] `A08a:469` `CMILMesh3D::CopyPositionsFrom`；[P08](a08-mesh3d.md#p08)。
+  - [x] `A08a:518` `CMILMesh3D::CopyNormalsFrom`；[P08](a08-mesh3d.md#p08)。
+  - [P04 源尾定位签名](a08-mesh3d.md#p04)：
+  - [x] `A08a:560` `CMILMesh3D::CopyTextureCoordinatesFrom`；[P09](a08-mesh3d.md#p09)。
+  - [x] `A08a:614` `CMILMesh3D::CopyTextureCoordinatesFromDoubles`；[P09](a08-mesh3d.md#p09)。
+  - [x] `A08a:665` `CMILMesh3D::CopyIndicesFrom`；[P08](a08-mesh3d.md#p08)，[A08-NE04](a08-mesh3d.md#a08-ne04) 待证。
+  - [x] `A08a:705` `CMILMesh3D::CloneMesh`；[P09](a08-mesh3d.md#p09)，[A08-NE05](a08-mesh3d.md#a08-ne05) 待证。
+  - [x] `A08a:748` `CMILMesh3D::NotifyPositionChange`；[P10](a08-mesh3d.md#p10)。
+  - [x] `A08a:773` `CMILMesh3D::NotifyIndicesChange`；[P10](a08-mesh3d.md#p10)。
+  - [x] `A08a:796` `CMILMesh3D::GetBounds`；[P10](a08-mesh3d.md#p10)。
+  - [x] `A08a:824` `CMILMesh3D::GetTextureCoordinateBounds`；[P10](a08-mesh3d.md#p10)。
+  - [x] `A08a:850` `CMILMesh3D::CalculateBounds`；[P10](a08-mesh3d.md#p10)，[A08-NE06](a08-mesh3d.md#a08-ne06) 待证。
+  - [x] `A08a:938` `CMILMesh3D::HrFindInterface`；[P13](a08-mesh3d.md#p13)，[A08-NE09](a08-mesh3d.md#a08-ne09) 待证。
+  - [P14 共享支持](a08-mesh3d.md#p14)：宏展开线索单列，未增有限显式计数；[A08-NE10](a08-mesh3d.md#a08-ne10) 待证。
+  - [P15 显式双向对账](a08-mesh3d.md#p15)：既有 29 键复用。
+  - [x] [静态父项](a08-mesh3d-static-closure.md#a08-disposition)：补 9 个独立宏签名和候选消费边界。
+  - [ ] 正式验收：[A08-NE01–10](a08-mesh3d.md#a08-ne10) 继续待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a08-closeout-next)。
+  - [模块核验](module-verification-a03-a11.md#a08-verification)：38 键、10 项开放待证已对账。
+<a id="a09-task"></a>
+
+- [ ] M10-S2-A09 — A09a/A09b；[queue A09](../../plans/m10-abi/queue-001.md#L20)；[权威账](index.md#a09-closeout)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 首窗定位签名](a09-renderstate.md#p01)：
+  - [x] `A09a:23` `CMILRenderState::CMILRenderState`；[P04](a09-renderstate.md#p04)
+  - [x] `A09a:28` `CMILRenderState::~CMILRenderState`；[P04](a09-renderstate.md#p04)
+  - [x] `A09a:40` `CMILRenderState::Create`；[P04](a09-renderstate.md#p04)，[A09-NE02](a09-renderstate.md#a09-ne02) 待证。
+  - [x] `A09a:59` `CMILRenderState::SetSourceRectangle`；[P05](a09-renderstate.md#p05)
+  - [x] `A09b:59` `CRenderState::CRenderState`；[P03](a09-renderstate.md#p03)，[A09-NE01](a09-renderstate.md#a09-ne01) 待证。
+  - [P02 尾窗定位签名](a09-renderstate.md#p02)：
+  - [x] `A09a:84` `CMILRenderState::SetLocalTransform`；[P05](a09-renderstate.md#p05)
+  - [x] `A09a:108` `CMILRenderState::SetInterpolationMode`；[P05](a09-renderstate.md#p05)
+  - [x] `A09a:123` `CMILRenderState::SetAntiAliasMode`；[P05](a09-renderstate.md#p05)，[A09-NE03](a09-renderstate.md#a09-ne03) 待证。
+  - [x] `A09a:140` `CMILRenderState::GetRenderStateInternal`；[P06](a09-renderstate.md#p06)
+  - [x] `A09a:149` `CMILRenderState::HrFindInterface`；[P06](a09-renderstate.md#p06)，[A09-NE04](a09-renderstate.md#a09-ne04) 待证。
+  - [P07 共享支持](a09-renderstate.md#p07)与[P08 显式对账](a09-renderstate.md#p08)复用，原 10 键不重审。
+  - [x] [静态父项](a09-renderstate-static-closure.md#a09-disposition)：9 个独立宏签名均有静态证据，候选差异另列。
+  - [ ] 正式验收：[A09-NE01–05](a09-renderstate.md#a09-ne05) 继续待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a09-closeout-next)。
+  - [模块核验](module-verification-a03-a11.md#a09-verification)：19 键、5 项开放待证已对账。
+<a id="a10-task"></a>
+
+- [ ] M10-S2-A10 — A10a/A10b；[queue A10](../../plans/m10-abi/queue-001.md#L21)；[权威账](index.md#a10-local)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 首窗定位签名](a10-shader.md#p01)：
+  - [x] `A10a:31` `CMILShaderBrush::CMILShaderBrush` — [P07 有限静态 Reviewed](a10-shader.md#p07)，[A10-NE01](a10-shader.md#a10-ne01) 待证。
+  - [x] `A10a:48` `CMILShaderBrush::~CMILShaderBrush` — [P07 有限静态 Reviewed](a10-shader.md#p07)，[A10-NE01](a10-shader.md#a10-ne01) 待证。
+  - [x] `A10b:57` `CMILShader::CMILShader` — [P07 有限静态 Reviewed](a10-shader.md#p07)，[A10-NE01](a10-shader.md#a10-ne01) 待证。
+  - [x] `A10b:63` `CMILShader::~CMILShader` — [P07 有限静态 Reviewed](a10-shader.md#p07)，[A10-NE01](a10-shader.md#a10-ne01) 待证。
+  - [P02 续窗定位签名](a10-shader.md#p02)：
+  - [x] `A10a:61` `CMILShaderBrush::GetSurfaceSource` — [P08 有限静态 Reviewed](a10-shader.md#p08)，[A10-NE02](a10-shader.md#a10-ne02) 待证。
+  - [x] `A10a:96` `CMILShaderBrush::FreeBrushRealizations` — [P09 有限静态 Reviewed](a10-shader.md#p09)。
+  - [x] `A10a:109` `CMILShaderBrush::SetSurfaceSource` — [P08 有限静态 Reviewed](a10-shader.md#p08)，[A10-NE02](a10-shader.md#a10-ne02) 待证。
+  - [x] `A10a:137` `CMILShaderBrush::EnsureBrushRealizations` — [P09 有限静态 Reviewed](a10-shader.md#p09)。
+  - [x] `A10b:136` `CMILShaderDiffuse::GetType` — [P13 有限静态 Reviewed](a10-shader.md#p13)。
+  - [x] `A10b:143` `CMILShaderDiffuse::GetClass` — [P14 有限静态 Reviewed](a10-shader.md#p14)。
+  - [P03 第三窗／头尾窗定位签名](a10-shader.md#p03)：
+  - [x] `A10a:172` `CMILShaderBrush::RestoreMetaIntermediates` — [P09 有限静态 Reviewed](a10-shader.md#p09)。
+  - [x] `A10a:188` `CMILShaderDiffuse::CMILShaderDiffuse` — [P10 有限静态 Reviewed](a10-shader.md#p10)。
+  - [x] `A10a:203` `CMILShaderDiffuse::Create` — [P11 有限静态 Reviewed](a10-shader.md#p11)。
+  - [x] `A10b:179` `CMILShaderSpecular::GetType` — [P13 有限静态 Reviewed](a10-shader.md#p13)。
+  - [x] `A10b:186` `CMILShaderSpecular::GetClass` — [P14 有限静态 Reviewed](a10-shader.md#p14)。
+  - [x] `A10b:228` `CMILShaderEmissive::GetType` — [P13 有限静态 Reviewed](a10-shader.md#p13)。
+  - [x] `A10b:235` `CMILShaderEmissive::GetClass` — [P14 有限静态 Reviewed](a10-shader.md#p14)。
+  - [P04 第四窗定位签名](a10-shader.md#p04)：
+  - [x] `A10a:239` `CMILShaderDiffuse::HrFindInterface` — [P12 有限静态 Reviewed](a10-shader.md#p12)。
+  - [x] `A10a:281` `CMILShaderSpecular::CMILShaderSpecular` — [P10 有限静态 Reviewed](a10-shader.md#p10)。
+  - [P05 第五窗定位签名](a10-shader.md#p05)：
+  - [x] `A10a:296` `CMILShaderSpecular::Create` — [P11 有限静态 Reviewed](a10-shader.md#p11)。
+  - [x] `A10a:344` `CMILShaderSpecular::SetSpecularPower` — [P10 有限静态 Reviewed](a10-shader.md#p10)。
+  - [x] `A10a:363` `CMILShaderSpecular::HrFindInterface` — [P12 有限静态 Reviewed](a10-shader.md#p12)。
+  - [P06 尾窗定位签名](a10-shader.md#p06)：
+  - [x] `A10a:405` `CMILShaderEmissive::CMILShaderEmissive` — [P10 有限静态 Reviewed](a10-shader.md#p10)。
+  - [x] `A10a:420` `CMILShaderEmissive::Create` — [P11 有限静态 Reviewed](a10-shader.md#p11)。
+  - [x] `A10a:456` `CMILShaderEmissive::HrFindInterface` — [P12 有限静态 Reviewed](a10-shader.md#p12)。
+  - [P15 有限支持处置与双向对账](a10-shader.md#p15)：25 个显式签名，双向差集、重复与缺审查回链均为零；[A10-NE09](a10-shader.md#a10-ne09) 及原待证保留。
+  - [x] [静态父项](a10-shader-static-closure.md#a10-disposition)：既有 25 键不重审，新增 [24 个分配](a10-shader-static-closure.md#allocation)及 [9 个 COM](a10-shader-static-closure.md#com) 独立宏方法框。
+  - [ ] 正式验收：A10-NE01–09 继续待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a10-closeout-next)。
+  - [模块核验](module-verification-a03-a11.md#a10-verification)：58 键、9 项开放待证已对账。
+<a id="a11-task"></a>
+
+- [ ] M10-S2-A11 — A11a/A11b；[queue A11](../../plans/m10-abi/queue-001.md#L22)；[权威账](index.md#a11-local)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 首窗盘点](a11-utils.md#p01)：A11a:36 在首窗跨界，A11b:25 仅声明，不计。
+  - [x] `A11a:36` `HrValidateInitializeCall` — [P02 定义闭合](a11-utils.md#p02)，[P03 有限静态 Reviewed](a11-utils.md#p03)，[A11-NE01](a11-utils.md#a11-ne01) 待证。
+  - [P04 有限支持处置与双向对账](a11-utils.md#p04)：1 个显式签名，双向差集、重复和缺审查回链均为零。
+  - [x] [静态父项](a11-api-utils-static-closure.md#a11-disposition)：两原键，既有 1／1；补校验的上下游及候选入口对照。
+  - [ ] 正式验收：[A11-NE01](a11-utils.md#a11-ne01) 有效绑定及运行合同待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a11-closeout-next)。
+  - [模块核验](module-verification-a03-a11.md#a11-verification)：1 键、1 项开放待证已对账。
+<a id="a12-task"></a>
+
+- [ ] M10-S2-A12 — A12a/A12b；[queue A12](../../plans/m10-abi/queue-001.md#L23)；[权威账](index.md#a12-local)；静态闭合，正式 `NeedsEvidence`。
+  - [x] [静态父项](a12-pch-static-closure.md#a12-disposition)：两原文件至 EOF、零本地方法、生产／消费和候选差集；既有 [P01–P03](a12-pch.md#p03) 不重计。
+  - [ ] 正式验收：[A12-NE01](a12-pch.md#a12-ne01) 生效包含、宏集与 PCH 绑定待证。
+  - [x] 整包同步三账；[差集](static-open-difference.md#closeout-delta) · [唯一续接](../../reviews/m01-av/index.md#m10-a12-closeout-next)。
+  - [模块核验](module-verification-a03-a11.md#a12-verification)：两原键、零本地方法与 1 项开放待证已对账。
+<a id="a13-task"></a>
+
+- [ ] M10-S2-A13 — A13；[queue A13](../../plans/m10-abi/queue-001.md#L24)；[权威账](index.md#a13-local)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 项目文本盘点](a13-project.md#p01)：1 个 B 类物理键到 EOF，六个配置项、13 个编译项及四处导入仅作项目支持。
+  - [P02 项目支持与有限双向对账](a13-project.md#p02)：一键一处置，已定位 WPF 属性来源、D06／D07 消费引用；[A13-NE01](a13-project.md#a13-ne01) 待证。
+  - [x] [静态父项](a13-api-project-static-closure.md#a13-disposition)：单原键、零方法，配置、项目项和消费边已对账。
+  - [ ] 正式验收：[A13-NE01](a13-project.md#a13-ne01) 有效导入、PCH 与实际链接待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a13-closeout-next)。[组合模块核验](module-verification-a13-d07.md#覆盖证据和候选归属按队列)。
+<a id="a14-task"></a>
+
+- [ ] M10-S2-A14 — A14；[queue A14](../../plans/m10-abi/queue-001.md#L25)；[权威账](index.md#a14-local)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 直接包含与局部可见性盘点](a14-include.md#p01)：单一聚合头到 EOF，前置声明、警告作用域和直接包含不计方法。
+  - [P02 聚合头支持与有限双向对账](a14-include.md#p02)：一键一处置，WpfGfx 子树 11 处直接消费，仅证文本；[A14-NE01](a14-include.md#a14-ne01) 待证。
+  - [x] [静态父项](a14-api-include-static-closure.md#a14-disposition)：单原键、零本地方法，直接包含和消费边已对账。
+  - [ ] 正式验收：[A14-NE01](a14-include.md#a14-ne01) 有效预处理与声明可见性待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a14-closeout-next)。[组合模块核验](module-verification-a13-d07.md)。
+<a id="a15-task"></a>
+
+- [ ] M10-S2-A15 — A15；[queue A15](../../plans/m10-abi/queue-001.md#L26)；[权威账](index.md#a15-local)；静态闭合，正式 `NeedsEvidence`。
+  - [P01 头首窗](a15-rendercontext.md#p01)：结构体与成员状态盘点，无显式或跨窗方法起点。
+  - [x] `A15:110` `CContextState::CContextState(BOOL)` — [P05 有限静态 Reviewed](a15-rendercontext.md#p05)，[A15-NE01](a15-rendercontext.md#a15-ne01) 待证。
+  - [x] `A15:149` `CContextState::~CContextState()` — [P05 有限静态 Reviewed](a15-rendercontext.md#p05)，A15-NE01 待证。
+  - [x] `A15:171` `CContextState::GetSamplingSourceCoordSpace() const` — [P05 有限静态 Reviewed](a15-rendercontext.md#p05)，A15-NE01 待证。
+  - [x] `A15:189` `CContextState::GetCurrentOrDefaultDisplaySettings()` — [P06 有限静态 Reviewed](a15-rendercontext.md#p06)，[A15-NE02](a15-rendercontext.md#a15-ne02) 待证。
+  - [x] `A15:211` `CContextState::GetDisplaySettingsFromDisplaySet(CDisplaySet const*, UINT)` — [P06 有限静态 Reviewed](a15-rendercontext.md#p06)，A15-NE02 待证。
+  - [x] `A15:229` `CContextState::GetDpiProvider() const` — [P06 有限静态 Reviewed](a15-rendercontext.md#p06)，A15-NE02 待证。
+  - [x] `A15:236` `CContextState::SetDpiProvider(IDpiProvider*)` — [P06 有限静态 Reviewed](a15-rendercontext.md#p06)，A15-NE02 待证。
+  - [P07 头支持与有限双向对账](a15-rendercontext.md#p07)：一物理键、七个定义、七条审查回链，双向差集与重复均为零；两项待证保留。
+  - [x] [静态父项](a15-rendercontext-static-closure.md#a15-disposition)：单原键及七个既有定义、审查回链和支持已对账。
+  - [ ] 正式验收：A15-NE01／02 的状态、布局、引用和 DPI 寿命待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a15-closeout-next)。[组合模块核验](module-verification-a13-d07.md)。
+<a id="a16-task"></a>
+
+- [ ] M10-S2-A16 — A16；[queue A16](../../plans/m10-abi/queue-001.md#L27)；[权威账](index.md#a16-local)；静态闭合，正式 `NeedsEvidence`。
+  - [x] `A16:16` `MILAddRef(IUnknown*)` — [P14 有限静态](a16-p14-refcount.md)，映射／发现待证。
+  - [x] `A16:24` `MILRelease(IUnknown*)` — [P14 有限静态](a16-p14-refcount.md)，映射／发现待证。
+  - [x] `A16:32` `MILQueryInterface(IUnknown*, REFIID, void**)` — [P15 有限静态](a16-p15-query.md)，映射／发现待证。
+  - [P14/P15 对象差集](a16-p14-p15-com-object-delta.md)：复用上述三个签名；对象生产、身份和引用寿命静态补证回 [原待证](module-issue-reconciliation-a16-d07.md#a16-issues)，不销项、不加签名。
+  - [x] `A16:54` `MILFactoryCreateBitmapRenderTarget(IMILCoreFactory*, UINT, UINT, MilPixelFormat::Enum, FLOAT, FLOAT, MilRTInitialization::Flags, IMILRenderTargetBitmap** const)` — [P16 有限静态](a16-p16-factory-target.md)，映射／发现待证。
+  - [x] `A16:77` `MILFactoryCreateMediaPlayer(IMILCoreFactory*, IUnknown*, bool, IMILMedia** const)` — [P17 有限静态](a16-p17-factory-media.md)／[合同余差](a16-p17-factory-media-delta.md)，正式映射／验收待证。
+  - [x] `A16:94` `MILFactoryCreateSWRenderTargetForBitmap(IMILCoreFactory*, IWICBitmap*, IMILRenderTargetBitmap** const)` — [P16 有限静态](a16-p16-factory-target.md)，映射／发现待证。
+  - [P16 合同余差](a16-p16-bitmap-target-delta.md)：两签名共用补证；正式待证沿用[原簇](module-issue-reconciliation-a16-d07.md#a16-issues)，不增签名。
+  - [x] `A16:112` `MILLoadResource(LPCWSTR, LPBYTE*, long*)` — [P18 有限静态](a16-p18-load-resource.md)／[资源借用余差](a16-p18-load-resource-delta.md)，正式映射／验收待证。
+  - [x] `A16:140` `MILRenderTargetBitmapGetBitmap(IMILRenderTargetBitmap*, IWICBitmap** const)` — [P19 有限静态](a16-p19-get-bitmap.md)／[WIC 消费余差](a16-p19-p20-target-consumer-delta.md#p19)，正式映射／验收待证。
+
+  - [x] `A16:166` `MILRenderTargetBitmapClear(IMILRenderTargetBitmap*)` — [P20 有限静态](a16-p20-clear.md)／[清屏消费余差](a16-p19-p20-target-consumer-delta.md#p20)，正式映射／验收待证。
+  - [x] `A16:201` `MILMediaOpen(IMILMedia*, LPOLESTR)` — [P21 有限静态](a16-p21-media-lifecycle.md)，映射／发现待证。
+  - [x] `A16:212` `MILMediaStop(IMILMedia*)` — [P21 有限静态](a16-p21-media-lifecycle.md)，映射／发现待证。
+  - [x] `A16:221` `MILMediaClose(IMILMedia*)` — [P21 有限静态](a16-p21-media-lifecycle.md)，映射／发现待证。
+  - [P21 直接合同余差](a16-p21-media-lifecycle-delta.md)：上述三个原键各有证据；正式验收待证，不新增签名。
+  - [x] `A16:230` `MILMediaGetPosition(IMILMedia*, LONGLONG*)` — [P22 有限静态](a16-p22-media-position.md)，映射／发现待证。
+  - [x] `A16:241` `MILMediaSetPosition(IMILMedia*, LONGLONG)` — [P22 有限静态](a16-p22-media-position.md)，映射／发现待证。
+  - [x] `A16:252` `MILMediaSetRate(IMILMedia*, double)` — [P23 有限静态](a16-p23-media-double.md)，映射／发现待证。
+  - [x] `A16:263` `MILMediaSetVolume(IMILMedia*, double)` — [P23 有限静态](a16-p23-media-double.md)，映射／发现待证。
+  - [x] `A16:274` `MILMediaSetBalance(IMILMedia*, double)` — [P23 有限静态](a16-p23-media-double.md)，映射／发现待证。
+  - [P22–P23 数值合同余差](a16-p22-p23-media-numeric-delta.md)：上述五个原键逐项存证，正式验收待证，不重计。
+  - [x] `A16:284` `MILMediaSetIsScrubbingEnabled(IMILMedia*, bool)` — [P24 有限静态](a16-p24-media-bool.md)，映射／发现待证。
+  - [x] `A16:295` `MILMediaIsBuffering(IMILMedia*, bool*)` — [P24 有限静态](a16-p24-media-bool.md)，映射／发现待证。
+  - [x] `A16:306` `MILMediaCanPause(IMILMedia*, bool*)` — [P24 有限静态](a16-p24-media-bool.md)，映射／发现待证。
+  - [x] `A16:317` `MILMediaGetDownloadProgress(IMILMedia*, double*)` — [P25 有限静态](a16-p25-media-progress.md)，映射／发现待证。
+  - [x] `A16:328` `MILMediaGetBufferingProgress(IMILMedia*, double*)` — [P25 有限静态](a16-p25-media-progress.md)，映射／发现待证。
+  - [P24–P25 交互与加载状态余差](a16-p24-p25-media-loading-delta.md)：上述五个原键的直接静态边已处置，两个正式簇保留，不重计。
+  - [x] `A16:339` `MILMediaHasVideo(IMILMedia*, bool*)` — [P26 有限静态](a16-p26-media-tracks.md)，映射／发现待证。
+  - [x] `A16:350` `MILMediaHasAudio(IMILMedia*, bool*)` — [P26 有限静态](a16-p26-media-tracks.md)，映射／发现待证。
+  - [x] `A16:361` `MILMediaGetNaturalHeight(IMILMedia*, UINT*)` — [P27 有限静态](a16-p27-media-metadata.md)，映射／发现待证。
+  - [x] `A16:372` `MILMediaGetNaturalWidth(IMILMedia*, UINT*)` — [P27 有限静态](a16-p27-media-metadata.md)，映射／发现待证。
+  - [x] `A16:383` `MILMediaGetMediaLength(IMILMedia*, LONGLONG*)` — [P27 有限静态](a16-p27-media-metadata.md)，映射／发现待证。
+  - [P26–P27 媒体能力及元数据余差](a16-p26-p27-media-metadata-delta.md)：五原键的直接静态边已处置；正式簇分列保留，不重计。
+  - [x] `A16:393` `MILMediaNeedUIFrameUpdate(IMILMedia*)` — [P28 有限静态](a16-p28-media-notify.md)，映射／发现待证。
+  - [x] `A16:403` `MILMediaShutdown(IMILMedia*)` — [P28 有限静态](a16-p28-media-notify.md)，映射／发现待证。
+  - [x] `A16:412` `MILMediaProcessExitHandler(IMILMedia*)` — [P28 有限静态](a16-p28-media-notify.md)，映射／发现待证。
+  - [P28 直接通知余差](a16-p28-media-notification-delta.md)：三原键的消费、返回与释放边已静态处置，留原正式簇，不重计。
+  - [x] `A16:425` `MILSwDoubleBufferedBitmapCreate(UINT, UINT, double, double, REFWICPixelFormatGUID, IWICPalette*, CSwDoubleBufferedBitmap** const)` — [P29 有限静态](a16-p29-double-create.md)，映射／发现待证。
+  - [x] `A16:458` `MILSwDoubleBufferedBitmapGetBackBuffer(CSwDoubleBufferedBitmap const*, IWICBitmap**, UINT*)` — [P30 有限静态](a16-p30-double-back.md)，映射／发现待证。
+  - [x] `A16:477` `MILSwDoubleBufferedBitmapAddDirtyRect(CSwDoubleBufferedBitmap*, const MILRect*)` — [P31 有限静态](a16-p31-double-dirty.md)，映射／发现待证。
+  - [x] `A16:510` `MILSwDoubleBufferedBitmapProtectBackBuffer(CSwDoubleBufferedBitmap*)` — [P32 有限静态](a16-p32-double-protect.md)，映射／发现待证。
+  - [P29–P32 软件双缓冲直接合同](a16-p29-p32-double-buffer-delta.md)：四原键的直接静态余差已处置；四正式簇保留，不重计。
+
+  - [x] `A16:705` `CManagedStreamWrapper::CManagedStreamWrapper(const CStreamDescriptor&)` — [P33 有限静态](a16-p33-stream-lifetime.md)，映射／发现待证。
+  - [x] `A16:711` `CManagedStreamWrapper::~CManagedStreamWrapper()` — [P33 有限静态](a16-p33-stream-lifetime.md)，映射／发现待证。
+  - [x] `A16:717` `CManagedStreamWrapper::HrFindInterface(REFIID, void** const)` — [P34 有限静态](a16-p34-stream-query.md)，映射／发现待证。
+  - [x] `A16:746` `CManagedStreamWrapper::Read(VOID*, ULONG, ULONG*)` — [P35 有限静态](a16-p35-stream-io.md)，映射／发现待证。
+  - [x] `A16:756` `CManagedStreamWrapper::Seek(LARGE_INTEGER, DWORD, ULARGE_INTEGER*)` — [P35 有限静态](a16-p35-stream-io.md)，映射／发现待证。
+  - [x] `A16:768` `CManagedStreamWrapper::Stat(STATSTG*, DWORD)` — [P35 有限静态](a16-p35-stream-io.md)，映射／发现待证。
+  - [x] `A16:777` `CManagedStreamWrapper::Write(const VOID*, ULONG, ULONG*)` — [P35 有限静态](a16-p35-stream-io.md)，映射／发现待证。
+  - [x] `A16:789` `CManagedStreamWrapper::CopyTo(IStream*, ULARGE_INTEGER, ULARGE_INTEGER*, ULARGE_INTEGER*)` — [P36 有限静态](a16-p36-stream-mutate.md)，映射／发现待证。
+  - [x] `A16:804` `CManagedStreamWrapper::SetSize(ULARGE_INTEGER)` — [P36 有限静态](a16-p36-stream-mutate.md)，映射／发现待证。
+  - [x] `A16:812` `CManagedStreamWrapper::Commit(DWORD)` — [P36 有限静态](a16-p36-stream-mutate.md)，映射／发现待证。
+  - [x] `A16:820` `CManagedStreamWrapper::Revert()` — [P36 有限静态](a16-p36-stream-mutate.md)，映射／发现待证。
+  - [x] `A16:826` `CManagedStreamWrapper::LockRegion(ULARGE_INTEGER, ULARGE_INTEGER, DWORD)` — [P37 有限静态](a16-p37-stream-capabilities.md)，映射／发现待证。
+  - [x] `A16:836` `CManagedStreamWrapper::UnlockRegion(ULARGE_INTEGER, ULARGE_INTEGER, DWORD)` — [P37 有限静态](a16-p37-stream-capabilities.md)，映射／发现待证。
+  - [x] `A16:846` `CManagedStreamWrapper::Clone(IStream** const)` — [P37 有限静态](a16-p37-stream-capabilities.md)，映射／发现待证。
+  - [x] `A16:854` `CManagedStreamWrapper::CanWrite(BOOL*)` — [P37 有限静态](a16-p37-stream-capabilities.md)，映射／发现待证。
+  - [x] `A16:862` `CManagedStreamWrapper::CanSeek(BOOL*)` — [P37 有限静态](a16-p37-stream-capabilities.md)，映射／发现待证。
+  - [x] `A16:873` `MILCreateStreamFromStreamDescriptor(CStreamDescriptor*, IStream** const)` — [P38 有限静态](a16-p38-stream-exports.md)，映射／发现待证。
+  - [x] `A16:895` `MILCreateEventProxy(CEventProxyDescriptor*, CEventProxy** const)` — [P39 有限静态](a16-p39-event-create.md)，映射／发现待证；[直接静态余差已处置](a16-p39-event-proxy-delta.md)，正式簇保留。
+  - [x] `A16:917` `MILIStreamWrite(IStream*, const VOID*, ULONG, ULONG*)` — [P38 有限静态](a16-p38-stream-exports.md)，映射／发现待证。
+  - [P33–P38、P44 托管流桥直接合同](a16-p33-p38-p44-managed-stream-delta.md)：18 显式键与下列 P44 三内联键的直接静态余差已处置，正式簇分列保留，不重计。
+  - [x] `A16:932` `MILUpdateSystemParametersInfo()` — [P40 有限静态](a16-p40-system-update.md)，映射／发现待证；[显示集和策略消费者的静态余差已处置](a16-p40-display-policy-delta.md)，正式簇保留。
+  - [x] `A16:948` `IWICColorContext_GetProfileBytes_Proxy(IWICColorContext*, UINT, BYTE*, UINT*)` — [P41 有限静态](a16-p41-wic-context.md)，映射／发现待证。
+  - [x] `A16:976` `IWICColorContext_GetType_Proxy(IWICColorContext*, WICColorContextType*)` — [P41 有限静态](a16-p41-wic-context.md)，映射／发现待证。
+  - [x] `A16:1002` `IWICColorContext_GetExifColorSpace_Proxy(IWICColorContext*, UINT*)` — [P41 有限静态](a16-p41-wic-context.md)，映射／发现待证。
+  - [P41 WIC 三查询直接余差](a16-p41-wic-color-context-delta.md)：三原键静态处置，原正式簇保持。
+
+  [P08 盘点](a16-exports.md#p08) · [P42 显式键对账与支持](a16-p42-support.md)：57 条显式键均有限静态已审；配置与绑定待证，支持合同未验收。
+  - [x] `A16:628@54` `CManagedStreamWrapper::AddRef()` — [P44 有限静态](a16-p44-com-inline.md)，映射／发现待证。
+  - [x] `A16:628@55` `CManagedStreamWrapper::Release()` — [P44 有限静态](a16-p44-com-inline.md)，映射／发现待证。
+  - [x] `A16:628@56` `CManagedStreamWrapper::QueryInterface(REFIID, void**)` — [P44 有限静态](a16-p44-com-inline.md)，映射／发现待证。
+  - [x] `A16:629@222` `CManagedStreamWrapper::operator new(size_t)` — [P45 有限静态](a16-p45-heap-inline.md)，映射／发现待证。
+  - [x] `A16:629@223` `CManagedStreamWrapper::operator new[](size_t)` — [P45 有限静态](a16-p45-heap-inline.md)，映射／发现待证。
+  - [x] `A16:629@224` `CManagedStreamWrapper::operator delete(void*)` — [P45 有限静态](a16-p45-heap-inline.md)，映射／发现待证。
+  - [x] `A16:629@225` `CManagedStreamWrapper::operator delete[](void*)` — [P45 有限静态](a16-p45-heap-inline.md)，映射／发现待证。
+  - [x] `A16:629@226` `CManagedStreamWrapper::operator new(size_t, void*)` — [P46 有限静态](a16-p46-placement.md)，映射／发现待证。
+  - [x] `A16:629@227` `CManagedStreamWrapper::operator delete(void*, void*)` — [P46 有限静态](a16-p46-placement.md)，映射／发现待证。
+  - [x] [静态父项](a16-api-exports-static-closure.md#a16-disposition)：[P47](a16-p47-reconcile.md) 对齐 57 个显式和 9 个宏内联定义，支持不重计。
+  - [A16 直接静态余差终账](a16-p45-p47-remaining-static-delta.md)：P45–P46 六键与共享支持已补，已登记直接静态差集为 0；不推模块候选及问题分母。
+  - [ ] 正式验收：有效配置、实际导出／导入绑定、ABI 与运行合同待证。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-a16-closeout-next)。[组合模块核验](module-verification-a13-d07.md)保留组覆盖；[P14–P47 逐包待证双向对账](module-issue-reconciliation-a16-d07.md#a16-issues)已结转回链，32 个追踪簇仍开放。
+<a id="d01-task"></a>
+
+- [ ] M10-S2-D01 — D01；[queue D01](../../plans/m10-abi/queue-001.md#L28)；[权威账](index.md#d01-local)；静态闭合，正式 `NeedsEvidence`。
+  - [x] `D01:20` `extern "C" BOOL __stdcall DllMain(HINSTANCE, ULONG, CONTEXT*)` — [P02 有限静态](d01-p02-entry-forward.md)，映射／发现待证。
+  - [P03 支持与物理键对账](d01-p03-entry-support.md)：已核 PCH 与项目入口声明；实际链接、候选生成入口与生命周期继续待证。
+  - [x] [静态父项](d01-wpfgfx-entry-static-closure.md#d01-disposition)：单原键、一个既有方法及转发职责已处置。
+  - [入口桩和生命周期直接余差](d01-entry-lifecycle-delta.md)已静态处置，不重计。
+  - [ ] 正式验收：实际入口、初始化、部分失败回滚及退出现实证据待补。
+  - [x] 整包结转；[动态](../../reviews/m01-av/index.md#m10-d01-closeout-next)。[组合模块核验](module-verification-a13-d07.md)；[D01 P01–P03 待证回链](module-issue-reconciliation-a16-d07.md#L54)。

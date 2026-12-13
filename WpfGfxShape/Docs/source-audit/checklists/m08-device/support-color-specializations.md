@@ -24,6 +24,10 @@
 
 **结转范围。** 三个物理文件的本地显式方法均为零；支持处置见 [M08 权威账](index.md#color-specializations-local)。不将零推及展开后的基类、SDK 或模块方法分母。
 
+<a id="color-specializations-static-closure"></a>
+
+**整组复核：** 本轮重读 X01 1–21、X13 1–18、X28 1–21 至末尾。两个后端头各仅有 `#pragma once`、一条本地公共头包含及一个明确后端的空特化；主模板另显式包含 SDK `<d3dx9.h>`，其空体继承依赖 `apiset`，不能认作固定 D3DX9 实现。三文件皆无 `#if` 局部分支、字段或自有构造/转换体；X11/X12 发布的是别名而非这三文件里的额外定义。原组各自本地源码差集闭合，定义净增 0；基类实现、实际布局/绑定与验收留原账。
+
 [x28]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/XMath/color_xm.hpp#L1-L21
 [x01]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/D3DX9/color_dx9.hpp#L1-L21
 [x13]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/interfaces/color_t.hpp#L1-L18

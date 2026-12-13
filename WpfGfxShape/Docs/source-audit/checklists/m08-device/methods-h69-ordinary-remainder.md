@@ -28,6 +28,15 @@ H69a 的 16 个普通类外显式定义中，[生命周期旧账](methods-h69-sh
 
 局部权威账见 [H69 一次结转](index.md#h69-ordinary-remainder-local)。候选 C7 映射、有效配置、生产绑定、设备失效／重建与共享成员实际消费时序继续 `NeedsEvidence`；不判等价或缺实现。正式分母 `Unknown / MethodInventoryIncomplete`，运行四格 `NotRun`，`Stage3=GlobalLocked`。
 
+<a id="shared-transfer-static-closure"></a>
+
+## H69／H74 整组静态对账
+
+- **H69（a16/b8）**：沿上文的物理定义集合反查。a781–783、823–825 只在复用已有盒色源/位图画刷时断言不存在多重引用，不作运行时拒绝。a848–895 的 [ETW 直边](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwsurfrtdata.cpp#L848-L895)在实例可用后分类记录：显存不足独立记，`E_NOTIMPL`/`WGXERR_DEVICECANNOTRENDERTEXT` 不记，其他原因记意外回退；分类不改变选路、HRESULT 或输出借用合同。无额外条件体；头内临时对象访问、池/基类和声明按原证，不重计。
+- **H74（a3/b0）**：复用[至文件末的对账](methods-h74-texture-transfer.md#h74-d3d-failure-review)：三条配对声明，诊断尺寸/容量与签名参数属既有两个正文内的条件支持，错误分类体无条件。缓存建立不复制像素；读回的中间面和输出内存借用以及 HRESULT 分类只归 H74，H77 不随批闭合。
+
+两原组四文件本地差集为空；27 个已审键不重计，不外推生产、有效宏、候选和验收。
+
 [dest]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwsurfrtdata.cpp#L712-L760
 [box]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwsurfrtdata.cpp#L772-L802
 [bitmap]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwsurfrtdata.cpp#L815-L836

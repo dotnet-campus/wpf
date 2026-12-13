@@ -212,6 +212,6 @@ F051:26–29 的 `u32x4` 只声明 `UINT32 data[4]`，按数组下标排列四�
 | F048（仅本类） | 2 | 0 | 2 / 2 | 0 |
 | 合计 | 63 | 9 | 72 / 72 | 0 |
 
-B09 净增 **9 条 SourceLocated / Reviewed**。F051:42–142 类内有 39 条定义、33 条配对声明（29 条归 F020、2 条归 F048、2 条对应 F051 类外乘法内联定义）；配对声明均不重计。WpfGfx 范围内限定定义检索只落上述三个物理文件。F020/F051 本组物理定义 **70/70**；F048 两条仅见[原物理账](methods-j-u16x8.md#j-u32x4-pack-physical)，在类账归并，不重复计入模块。未绑定声明 **0 条**。排除隐式／继承成员、零显式方法的 `u32x4` 布局、其他限定类型及支持定义；不展开 `IntValueUnpacker`、`IntValuePacker`。
+B09 净增 **9 条 SourceLocated / Reviewed**。F051:42–142 类内有 39 条定义、33 条配对声明（29 条归 F020、2 条归 F048、2 条对应 F051 类外乘法内联定义）；配对声明均不重计。WpfGfx 范围内限定定义检索只落上述三个物理文件。F020/F051 本组物理定义 **70/70**；F048 两条仅见[原物理账](methods-j-u16x8.md#j-u32x4-pack-physical)，在类账归并，不重复计入模块。未绑定声明 **0 条**。排除隐式／继承成员、零显式方法的 `u32x4` 布局、其他限定类型及支持定义；不展开 `IntValueUnpacker`、`IntValuePacker`。[第三批原件](module-method-key-reconciliation-003.md#m06-u32x4-key-delta)曾将这两类的五条 F020 定义列为组内未审余差，现已由[五个独立签名框](module-static-signature-review.md#f020-value-records)审毕；上表仅记 `C_u32x4` 限定类型。F020 的 `DBG` 诊断与 F084 非 `DBG` 空体保留原物理归属，共一个签名，不计入上表。
 
 有限显式本体完整 **1 类**、局部 **0 类**，不等于组或模块正式完成；M06 完整分母仍为 Unknown / MethodInventoryIncomplete。Confirmed / NotImplemented 净增 0；正式门不动，四格 NotRun，Stage3GlobalLocked。后继仅见[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)。

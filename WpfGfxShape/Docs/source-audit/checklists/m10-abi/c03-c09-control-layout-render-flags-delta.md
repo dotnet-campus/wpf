@@ -1,0 +1,10 @@
+# M10 C03／C09：共享布局、渲染标志与着色消费
+
+[原问题账](module-issue-reconciliation-c01-c11.md)的 5 个既有簇：C03 的 P03/P04、P05/P06/P16、P14 三簇，C09-P06/P07 两簇。复用[四出口及借用](c02-c03-c09-control-access-lifetime-delta.md)、[声明槽 P14](c03-p14-shared-layout.md)、[异名 P16](c03-p16-recolor-flag.md)。不重开接入或构建；统计声明槽只核布局，不结转其生产。
+
+- **声明/基址。** `exports.cs:30–74` 是 30 个 `UInt32` 声明槽，无显式布局属性或版本字段；`control.h:62–105,119–123` 为 30 个 `BOOL`/`DWORD` 槽和单独外包装。29 同名同序、1 异名同序；`control.cpp:309–313` 的 getter 取 `_data` 成员地址，托管 `_pFile` 从该地址开始解引用，不自行加版本偏移。源码可确认的是成员与顺序，不是固定偏移、pack、大小或有效 ABI。
+- **四个直接绘制标志与 alpha 分开。** 托管属性把布尔写为 1/0；`core/uce/drawingcontext.cpp:5856–5865,5902,5913,5976,5996,6018` 在绘制入口读一组全局标志，未附着时不在此处写复位值；清背缓冲影响全量呈现，禁用脏区为取反，叠层走脏区绘制，透明标志另在 `:1459–1462` 选择强制缩放而非原 opacity。`core/targets/BaseSurfRT.cpp:95–113` 的 AlphaEffectsDisabled 只覆盖保不透明判据，几何/alpha mask 仍参与层判断；不是全局跳过 alpha 合成。
+- **回退、预过滤与 3D。** `core/hw/swfallback.cpp:259,377,471` 检查 PrimitiveSoftwareFallbackDisabled 后提前走清理，限这些 primitive 路径；不是进程级软件开关。FantScalerDisabled 在 `hwbitmapcolorsource.cpp:91–105`、`swrast.cpp:1121–1148` 只关闭已经请求的预过滤，不等于关闭后续重采样。`hwsurfrt.cpp:687–712`、`swsurfrt.cpp:705–731` 的 Draw3DDisabled 在对应绘制调用前跳清理，不由此推断 Begin/End3D 未发生。
+- **异名槽到三种着色输入。** 托管 PurpleSoftwareFallback 对原生 RecolorSoftwareRendering，非回退启动标志。`common/shared/basetypes.h:101–120` 将 `ARGB` 别名为 `MilColorB`，`GpCC` 同址声明 b/g/r/a；只认文本顺序。`swfallback.cpp:620–650` 对完成扫描后的主目标单行着色，传锁 pitch，不对辅助行着色；`swpresentgdi.cpp:702–724` 传源矩形左上像素、尺寸、整缓冲 stride；`swsurfrt.cpp:2112–2185` 在读写锁内只接受 BGRA/PBGRA 32bpp，取长度、尺寸和 stride，但未把长度传给着色函数；释放锁后返回位图的引用合同不变。`control.cpp:361–417` 有非空、stride 对齐及行宽判断，类型/行跨度判断不替代整个缓冲区边界或在用像素格式验证。
+
+**差集与递延：** 5 簇的限定仓内布局/标志/着色余差为 0；不重计原簇、方法或原生消费者。有效结构大小、对齐、偏移、映射/锁长度和实际配置仍需产物核验；跨进程字段同步、真实读取和渲染效果、实际着色路径另行授权。所有原簇继续开放，四格 `NotRun`、正式门未勾；只从[唯一动态](../../reviews/m01-av/index.md#m10-module-static-verification-next)领取。

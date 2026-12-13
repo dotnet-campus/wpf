@@ -22,7 +22,7 @@
 
 用 [H57b 公共入口与内联定义](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L133-L596)、[强写声明与缓存字段](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L598-L805)、[H57a 实现定位](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.cpp)与[局部组账](index.md#shader-binding-state-local)交叉归簇。可见的绑定／常量、变换、纹理／采样、通用槽、深度模板、顶点输入、裁剪／视口、生命周期／默认状态、DBG 支持及 Ex 均已有局部证据；**本次未发现值得另派的 H57 主要职责包**，不是逐签名补齐或无余项证明。
 
-[两个阶段／采样索引助手](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L98-L119)仍作原簇支持线索，不结转为已审定义。薄入口与配对声明留在原职责；宏实例的实际展开、完整边界／去重、生产绑定与候选映射留待证。不逐个 getter 排程，不推算余数，不关闭 H57：仍 `PendingExpansion`、`Unknown / MethodInventoryIncomplete`，组子门、D、M08 与全局正式门不动。
+[两个阶段／采样索引助手](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwRenderStateManager.h#L98-L119)在 Ex 快照中仍只作支持线索，现已[审读](methods-h57-stage-sampler-indices.md#h57-stage-sampler-indices-review)并[独立结转](index.md#h57-stage-sampler-indices-local)。薄入口与配对声明留在原职责；宏实例的实际展开、完整边界／去重、生产绑定与候选映射留待证。不逐个 getter 排程，不推算余数，不关闭 H57：仍 `PendingExpansion`、`Unknown / MethodInventoryIncomplete`，组子门、D、M08 与全局正式门不动。
 
 <a id="h67-state-table-contract-package"></a>
 

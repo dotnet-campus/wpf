@@ -5,13 +5,13 @@ fileId为M06原inventory键；路径见[files-001](../../inventory/m06-effects/f
 展开须保留原methodId、完整签名、定义行、条件分支，纳入自由函数、构析、运算符、模板、宏、内联、嵌套/匿名体；声明/定义/包含者与CandidateOnly去重。每批1–5方法，复杂独占，不整类打钩。原queue候选、风险、前置仅为线索，不是已证调用边或当前调度。
 
 - [ ] <a id="e-build-task"></a>M06-S2-E-build · F003 · [原E-build](../../plans/m06-effects/queue-001.md#L11) · PendingExpansion / NotReviewed
-  - **项目声明。** [原清册](../../inventory/m06-effects/files-001.md#L14)保留 F003 `common/effects/effects.vcxproj`，owner=M06，分类 B。[E-list 既有依赖截面](methods-e-list.md#L17)记 F003:4–35,42–58 声明静态库、Debug/Release × Win32/x64/arm64、导入与公共 PCH `Use`。仅记项目文本，不求值导入或判断实际编译项。
+  - **项目声明。** [原清册](../../inventory/m06-effects/files-001.md#L14)保留 F003 `common/effects/effects.vcxproj`，owner=M06，分类 B。[E-list 既有依赖截面](methods-e-list.md#L17)记 F003:4–35,42–58 声明静态库、Debug/Release × Win32/x64/arm64、导入与公共 PCH `Use`。[F003 原件](e-build-pch-physical-review.md#e-build-pch-physical)已全文核对，本地静态支持差集为零；不求值导入或判断实际编译项。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：配置→依赖。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
 - [ ] <a id="e-pch-task"></a>M06-S2-E-pch · F004/F005 · [原E-pch](../../plans/m06-effects/queue-001.md#L12) · PendingExpansion / NotReviewed
   - **PCH 支持。** [原清册](../../inventory/m06-effects/files-001.md#L15)保留 F004 `common/effects/precomp.cpp`、F005 `common/effects/precomp.hpp`，owner=M06，分类 NE。[既有截面](methods-e-list.md#L17)记 F004:6 引入共享头、项目记录 `precomp.cpp` 的 `Create`，F005:20–31 聚合 `std.h`、shared、内部 GUID 与本地声明，E-list 的 `effectlist.cpp:23` 是文本消费者。E-list 与传递包含仅回链，不纳入本批。
-  - **未审与待证。** 不重开项目或 PCH 文件，不据截面填零方法，不判条件展开、实际 PCH 生效或链接。两组共同的证据缺口、影响及下一取证动作见[模块账](index.md#e-build-pch-local)。
+  - **未审与待证。** [F004/F005 原件](e-build-pch-physical-review.md#e-build-pch-physical)已全文核对，0 个本地显式定义；不判有效条件、PCH 生效或链接。两组共同的证据缺口、影响及下一取证动作见[模块账](index.md#e-build-pch-local)。
   - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
@@ -31,7 +31,7 @@ fileId为M06原inventory键；路径见[files-001](../../inventory/m06-effects/f
   - [ ] 建完整方法签名/条件去重清单并拆有限批：包含→宏/定义。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-typedefs · F082 · [原J-typedefs](../../plans/m06-effects/queue-001.md) · [图形兼容性与支持有限交付，完整组待证](support-j.md#j-typedefs-graphics)
+- [ ] M06-S2-J-typedefs · F082 · [原J-typedefs](../../plans/m06-effects/queue-001.md) · [F082 整头本地覆盖，正式待证](j-typedefs-group-reconciliation.md#j-typedefs-physical)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：类型宽度→别名。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
@@ -63,19 +63,19 @@ fileId为M06原inventory键；路径见[files-001](../../inventory/m06-effects/f
   - [ ] 建完整方法签名/条件去重清单并拆有限批：架构宏→包含集合。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-access · F026/F058 · [原J-access](../../plans/m06-effects/queue-001.md) · [普通状态片已交付，完整组待证](support-j-public.md#j-access)
+- [ ] M06-S2-J-access · F026/F058 · [原J-access](../../plans/m06-effects/queue-001.md) · [两文件本地整责覆盖，正式待证](j-access-group-reconciliation.md#j-access-physical)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：接口→创建/访问→释放。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-Branch · F008/F039 · [原J-Branch](../../plans/m06-effects/queue-001.md) · [声明与初态有限交付](support-j-public.md#j-branch)
+- [ ] M06-S2-J-Branch · F008/F039 · [原J-Branch](../../plans/m06-effects/queue-001.md) · [四类本地整责覆盖，正式待证](j-branch-group-reconciliation.md#j-branch-physical)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：表示→条件/跳转→闭合。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-MmValue · F028/F060 · [原J-MmValue](../../plans/m06-effects/queue-001.md) · [值表示有限交付](support-j-public.md#j-mmvalue)
+- [ ] M06-S2-J-MmValue · F028/F060 · [原J-MmValue](../../plans/m06-effects/queue-001.md) · [值包装本地整责覆盖，正式待证](j-mmvalue-group-reconciliation.md#j-mmvalue-physical)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→构析→操作。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
-- [ ] M06-S2-J-XmmValue · F038/F086 · [原J-XmmValue](../../plans/m06-effects/queue-001.md) · [值表示有限交付](support-j-public.md#j-xmmvalue)
+- [ ] M06-S2-J-XmmValue · F038/F086 · [原J-XmmValue](../../plans/m06-effects/queue-001.md) · [值包装本地整责覆盖，正式待证](j-xmmvalue-group-reconciliation.md#j-xmmvalue-physical)
   - [ ] 建完整方法签名/条件去重清单并拆有限批：布局→构析→操作。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。

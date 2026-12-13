@@ -18,6 +18,25 @@
 - 本包 **H41a 5 键 `{297, 588, 625, 692, 764}`，H41b 0 键**。共享分支调用 `Flush`，调用点不另计；声明、宏、基类和直接设备／读回调用不重计。创建与初始化、实现化、区域与适配器查询、像素读回入口和传输表面查询不在本包，不代表完成 H41 全组盘点。
 - 可见文本不证明实际设备作用域／配置、硬件刷新完成、缓存与设备失效时序、生产绑定、托管等价或验收；仍 `NeedsEvidence`，不判缺实现。四格 `NotRun`，`Stage3=GlobalLocked`。不做漏洞分析或利用。
 
+<a id="h41-static-closure"></a>
+
+## H41 创建、边界与读回：本地签名收口
+
+复用上文 5 个同步/释放键；补核下列定义名行（签名按原文件配对），不把底层设备操作计入。
+
+| 新增定义 | 本地合同 |
+| --- | --- |
+| a39 `CreateForTexture`、a75 `CreateWithSharedHandle` | 分别传现有包装/空句柄槽与空包装/可写句柄槽，原样传播 `CreateInternal` 返回；现有纹理的同设备检查仅 DBG。 |
+| a107 `CreateCommon` | 写请求格式、读位图尺寸，固定一级自然布局及双 Clamp；复制请求区域，按区域尺寸判断是否子矩形。借现有纹理描述/级数，否则算描述并标渲染目标；超设备最大尺寸失败，不回滚之前输出。 |
+| a206 `CreateInternal` | 先构建描述，再分配以空位图源初始化的只读色源，取首引用，调用 `Init`；成功才发布，失败保留出参并归还局部对象。双输入互斥仅断言。 |
+| a275 `CHwDeviceBitmapColorSource`、a316 `Init` | 构造转发基类，句柄与系统纹理初空。Init 先读/检位图尺寸，已有纹理另增持，否则创建不可淘汰纹理，成功且给句柄槽才记值；最后设置缓存上下文。 |
+| a377 `Realize`、a844 `GetValidTransferSurfaceNoRef` | 分别恒成功与恒空；不执行同步，不把两者推至 H27 的派生实现。 |
+| a395 `GetPointerToValidSourceRects`、a439 `IsAdapter`、a459 `UpdateValidBounds` | 按位图来源态选择设备位图或基类的借用矩形出口；适配器比较实际保存的 LUID；更新以同一个矩形覆盖缓存与请求边界，包含性仅断言。 |
+| a492 `CopyPixels` | 进入设备，单剪裁先折入有效矩形，其余传下游；有效区域与请求相交才读回。拒绝非整字节像素，检查步幅偏移计算，取第零层包装，减预滤波源起点后向偏移后的目标地址读回。容量参数/断言是分析支持；共同出口归还面，失败不回滚写入。 |
+| b71 `DoesContain` | 只查询预滤波矩形包含，不查询缓存像素有效性、资源寿命或设备。 |
+
+至 a851/b190，普通定义合计 a17/b1（既审 5＋本批 13）；`GetRealizationDesc` 保持仅声明，不判缺实现，宏、计量及字段不另立键。静态本地差集为空；不改变正式配置、候选和运行门。
+
 [dtor]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwdevicebitmapcolorsource.cpp#L297-L301
 [update]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwdevicebitmapcolorsource.cpp#L587-L612
 [flush]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/hwdevicebitmapcolorsource.cpp#L624-L677

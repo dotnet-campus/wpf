@@ -581,6 +581,11 @@ H57 保持 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplet
 
 [剩余职责粗核](h57-remainder-clusters.md#h57-residual-scope)不增键、不勾门。实际生产调用和能力守卫、有效配置、候选逐键映射及运行验收仍待证。H57 保持 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplete`；组子门、D、M08 与全局正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。独立后继仅见[唯一串行入口](../../reviews/m01-av/index.md#m08-h67-state-table-contract-next)。
 
+<a id="h57-stage-sampler-indices-local"></a>
+### H57b 阶段与采样索引助手（局部结转）
+
+[两键与同槽直边](methods-h57-stage-sampler-indices.md#h57-stage-sampler-indices-review)已落盘并全文回读；局部 known／静态 Reviewed 各 **64 → 66**（H57a **40**、H57b **26**）。只计头内两个自由函数，不重计包装、DBG 或 H67；H57 未关组。正式分母、组子门、四格 `NotRun`、`Stage3=GlobalLocked` 不动。
+
 <a id="h67-state-table-contract-local"></a>
 ### H67 通用状态表的判重、读回与失效（局部结转）
 
@@ -1532,6 +1537,203 @@ S13 列部分区，保持 `PendingExpansion`，正式分母 `Unknown / MethodInv
 [共用证据](support-s03-s04-effect-resources.md#s03-s04-effect-resource-review)已落盘并全文回读，一次结转 **1 支持包、2 个原组／原文件键、8 组声明配对**：[S03／CA](checklist-004.md#s03-task) 的 RC 模板与 [S04／C6](checklist-004.md#s04-task) 的 ID 宏及 H79 输出名称逐项配对；两组局部 known／原生静态 Reviewed 各 **0 → 0**。H24 既有取样、H79 及直接消费者只回链；文字资源、着色器体、生成器和载荷均不重计。物理账、`Confirmed`／`NotImplemented` 净增 0。
 
 两组列部分区并保持 `PendingExpansion`，正式分母 `Unknown / MethodInventoryIncomplete`。有效导入及目标顺序、RC 包含／相对路径解析、嵌入载荷、生产绑定和候选映射仍 `NeedsEvidence`。组子门、Q、M08 及全局正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。后继只见[唯一串行入口](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
+
+<a id="s01-historical-shader-build-local"></a>
+### S01 历史着色器编译入口（静态整组结转）
+
+[15 行全文、八组输入输出和现行目标直边](support-s01-historical-shader-build.md#s01-historical-shader-build-review)已落盘并全文回读。S01 一组一文件静态关组，零定义，known／Reviewed 各净增 0；命令未执行，目标生效及真实产物留待证，正式门不动。
+
+<a id="s14-code-generator-local"></a>
+### S14 ShaderGen C++ 输出链（静态整组结转）
+
+[两文件、十键和入口直边](methods-s14-code-generator.md#s14-code-generator-review)已落盘并全文回读。S14a +10、S14b +0，静态 known／Reviewed 各 +10，S14 静态关组；项目生效、输出与 CA 候选留待证。正式门四格不动。
+
+<a id="s15-fake-device-local"></a>
+### S15 ShaderGen fake device（静态整组结转）
+
+[两文件逐行定义与接口合同](methods-s15-fake-device.md#s15-fake-device-review)已落盘并全文回读。S15a **137** 个静态键（显式正文 15、仓内 `STUB` 实例 122），S15b 0；静态 known／Reviewed 各 +137。S15 静态关组，ABI、实际 D3DX 消费及运行待证，正式门不动。
+
+<a id="s16-resource-generator-local"></a>
+### S16 ShaderGen 资源输出（静态整组结转）
+
+[两文件、十键、ID 与输出合同](methods-s16-resource-generator.md#s16-resource-generator-review)已落盘并全文回读。S16a +10、S16b +0；静态 known／Reviewed 各 +10，S16 静态关组。S14/S15/H80/H81 不重计；有效目标、真实产物和映射待证，正式门不动。
+
+<a id="s17-shadergen-entry-support-local"></a>
+### S17 ShaderGen 调度与构建支持（静态整组结转）
+
+[六文件原证](methods-s17-shadergen-entry-support.md#s17-shadergen-entry-support-review)已全文回读并一次结转：S17a `main` +1，S17b–f 均为支持、定义 +0；S17 静态关组。仅按已登记整组计算为 5/126（原账余 121）；有效项目、产物、映射和正式门不动。
+
+<a id="effect-support-static-local"></a>
+### S02／S03／S04／S09 效果资源合同（静态整组结转）
+
+[四组闭合证据](static-group-s02-s03-s04-s09.md#effect-support-static-closure)全文回读后一次结转，四个原组独立出差，known／Reviewed 净增 0；累计登记 **9/126，余 117**。正式门不动。
+
+<a id="s13-static-local"></a>
+### S13 文字着色器源（静态整组结转）
+
+[四变体 16 个源块证据](static-group-s13-text-shader-bodies.md#s13-static-closure)全文回读后一次结转；S13 一组四文件出差，既有声明和方法计数不变，Q 的 17 个组均已静态闭合。正式门不动。
+
+<a id="h23-h24-static-local"></a>
+### H23／H24 硬件资源入口（静态整组结转）
+
+[两组全文与边证](static-group-h23-h24-hardware-entries.md#h23-h24-static-closure)全文回读后一次结转，两个原组各零定义，静态差集减二；其他组只回链，正式门不动。
+
+<a id="h25-h78-h79-static-local"></a>
+### H25／H78／H79 本地构建合同（静态整组结转）
+
+[项目、PCH 与效果资源目标原证](static-group-h25-h78-h79-build-support.md#h25-h78-h79-static-closure)全文回读后一次结转。三个原组、四文件出差，方法净增 0；未求值、未运行，正式门不动。
+
+<a id="h80-static-local"></a>
+### H80 文字资源 ID（静态整组结转）
+
+[全文及 16 个 ID 的生产／消费边](static-group-h80-text-resource-ids.md#h80-static-closure)全文回读后一次结转，H80 出差、方法净增 0；H81 保留差集，正式门不动。
+
+<a id="m08-static-group-difference"></a>
+### M08 静态组级差集（现行）
+
+[七组效果源闭合证据](static-group-effect-shader-sources.md#effect-sources-static-closure)全文回读后一次结转。S05–S08、S10–S12 的 12 个既审键只对账、不增计。静态闭合须覆盖本组所有原文件的定义与本地支持合同；仅局部 Reviewed、旧排程标签、有效构建或运行待证均不代替整组证据。
+
+[H70／H82 软件回退整组对账](static-group-h70-h82-software-fallback.md#h70-h82-static-closure)全文回读后一次结转；两原组四文件出差，既有键不重计。
+
+[六组画刷与色源整组对账](static-group-brush-source-lifetimes.md#brush-source-static-closure)全文回读后一次结转；H54/H55、H64–H66、H72 十二文件出差，38 个既有手写键不重计。
+
+[H49/H50/H71 线性渐变及纹理整组对账](static-group-h49-h50-h71-linear-texture.md#h49-h50-h71-static-closure)全文回读后一次结转，三组六文件出差；两个 DBG 体只补支持，45 个既有普通键不重计。
+
+[H56/H83/H84 栅格几何与分格整组对账](static-group-h56-h83-h84-geometry.md#h56-h83-h84-static-closure)全文回读后一次结转，三组五文件出差，说明与两实现各保留原键。
+
+[H15/H16/H46 交换链与 HWND 整组对账](static-group-h15-h16-h46-swapchains.md#h15-h16-h46-static-closure)全文回读后一次结转，三组六文件出差，条件体不混入 24 个既有普通键。
+
+[H17/H18/H20 纹理与表面包装整组对账](static-group-h17-h18-h20-textures.md#h17-h18-h20-static-closure)全文回读后一次结转，三组六文件出差。
+
+[H39/H40/H76 目的纹理与显存复用整组对账](static-group-h39-h40-h76-texture-reuse.md#h39-h40-h76-static-closure)全文回读后一次结转；三组六文件出差，H39 两个条件体单列支持，旧键不重计。
+
+[H04/H19/H21 图元顶点与边界整组对账](static-group-h04-h19-h21-vertex-bounds.md#h04-h19-h21-static-closure)全文回读后一次结转，三组四文件出差；H19 DUV8 新增 16 个键，原静态 32 → 48。
+
+[H22/H44/H47 设备诊断、标识与启动整组对账](static-group-h22-h44-h47-device-support.md#h22-h44-h47-static-closure)全文回读后一次结转，三组五文件出差，旧键不重计。
+
+[H58/H61/H63 着色器设备职责对账](methods-h63-float-constants.md#shader-device-static-closure)全文回读后一次结转，三组六文件出差；H63 四个普通键补齐（9→13），H61/H63 条件支持单列，旧键不重计。
+
+[H43/H53 固定功能材质与主色源整组对账](methods-h53-primary-color-source.md#material-primary-static-closure)全文回读后一次结转，二组三文件；20 个旧键不重计。
+
+[H36/H37/H48 分量、基础与照明色源整组对账](methods-h48-lighting-source.md#component-base-lighting-static-closure)全文回读后一次结转，三组五文件；28 个旧键不重计。
+
+[H38/H51 常量色源与管线整组对账](methods-h38-constant-color-source.md#constant-pipeline-static-closure)全文回读后一次结转，二组四文件；49 个旧键不重计。
+
+[H69/H74 共享目标资源与纹理传输整组对账](methods-h69-ordinary-remainder.md#shared-transfer-static-closure)全文回读后一次结转，二组四文件；27 个旧键不重计。
+
+[H67 状态表覆盖矩阵](methods-h67-state-table-lifecycle-support.md#h67-static-closure)全文回读后一次结转，一组两文件；11 个独立静态 Reviewed 与 14 个支持正文不重新加计。
+
+[H73/H77 纹理目标与互操作寿命覆盖矩阵](methods-h77-software-snapshot.md#texture-target-interop-static-closure)全文回读后一次结转，二组四文件出差，旧键不重计。
+
+[H05/H06 硬件文字覆盖矩阵](h05-h06-local-reconciliation.md#h05-h06-static-closure)全文回读后一次结转，二组四文件出差；两个计量条件体单列支持，不重计 64 个既有普通键。
+
+[H26 几何流覆盖矩阵](methods-h26-geometry-renderer.md#h26-static-closure)全文回读后一次结转，一组两文件；两个 `PERFMETER` 入口和 traits/实例单列支持，不重计普通键。
+
+[H75 顶点构建、分格与提交整组覆盖](h75-static-coverage.md#h75-static-closure)全文回读后一次结转，一组两文件；86 个既有键不重复计，DBG 构造、条件表与实例保持各自归属。
+
+[X10–X12 工厂选择整组覆盖](support-x10-x12-static-coverage.md#x10-x12-static-closure)全文回读后一次结转，三组三文件出差，各零本地方法。
+
+[H60 缓存树整组覆盖](methods-h60-cache-key.md#h60-static-closure)全文回读后一次结转，一组两文件；H60b 三个内联定义补入，普通静态 Reviewed 10→13。
+
+[X01/X13/X28 颜色主模板与后端特化](support-color-specializations.md#color-specializations-static-closure)全文回读后一次结转，三组三文件出差；公有继承和隐式成员不加定义。
+
+[H32 画刷基类整组复核](checklist-002.md#h32-static-closure)全文回读后一次结转，一组一文件出差；原构造一键不重计。
+
+[H31 盒色源整组复核](checklist-002.md#h31-static-closure)全文回读后一次结转，一组两文件，DBG 标记未另计定义。
+
+[H28 位图画刷整组复核](methods-h28-bitmap-brush.md#h28-static-closure)全文回读后一次结转，一组两文件，既有六键不重计。
+
+[H29 本地缺口复核](methods-h29-bitmap-cache.md#h29-static-gap)全文回读后登记：源选择、设备色源工厂与缓存构析等仍有本地未审体；不减组、不加 Reviewed。
+
+[X16/X19/X21 主模板静态覆盖](methods-public-math-templates.md#public-math-static-closure)全文回读后一次结转，三组三文件；原三个构造键不重计。
+
+[X17/X20 主模板整组覆盖](methods-public-math-templates.md#quaternion-vector3-template-static-closure)全文回读后一次结转，二组两文件；三个原键不重计。
+
+[X02/X14/X36 公共后端类型与断言整组覆盖](support-x14-x36.md#backend-common-static-closure)全文回读后一次结转，三组三文件；X14 新增 20 个普通键（2→22），X02/X36 零方法。
+
+[X05/X24/X31 四元数整组复核](methods-quaternion-base.md#quaternion-backend-static-closure)全文回读后一次结转，三组三文件；37 个原键不重计，const 重载差异留证。
+
+[X25/X26/X27 向量值基类覆盖](static-vector-base-coverage.md#vector-base-static-closure)全文回读后一次结转，三组三文件，61 个旧键不重计。
+
+[X07/X33、X09/X35 后端覆盖](static-vector24-backends.md#vector24-backend-static-closure)全文回读后一次结转，四组四文件出差；X33 不补造 const 整数成员，原 34 键不重计。
+
+[X08/X34 三维后端整组覆盖](static-vector3-backends.md#vector3-backend-static-closure)全文回读后一次结转，二组两文件；原 45 键不重计，保留两后端包围盒和派生算术差异。
+
+[X22/X23 颜色与矩阵值基类覆盖](static-color-matrix-base.md#color-matrix-base-static-closure)全文回读后一次结转，二组两文件；52 个旧键不重计。
+
+[X04/X30 矩阵后端整组覆盖](static-matrix-backends.md#matrix-backends-static-closure)全文回读后一次结转，二组两文件；65 个旧键不重计。
+
+[X03/X15/X29 数学扩展整组覆盖](static-math-extensions.md#math-extensions-static-closure)全文回读后一次结转，三组三文件，12 个旧键不重计。
+
+[X06/X18/X32 着色器包装整组覆盖](static-shader-wrapper-coverage.md#shader-wrapper-static-closure)全文回读后一次结转，三组三文件；23 个旧键不重计。X 静态差集归零，不改正式子域门。
+
+[H29 位图缓存本地收口](methods-h29-bitmap-cache.md#h29-static-closure)全文回读后一次结转，一组两文件，普通静态 Reviewed 12→23，`PERFMETER` 一体单列支持。
+
+[H27 BitBlt 色源整组复核](methods-h27-bitblt-device-bitmap.md#h27-static-closure)全文回读后一次结转，一组两文件，原六键不重计。
+
+[H41 设备位图色源基类收口](methods-h41-device-bitmap-sync.md#h41-static-closure)全文回读后一次结转，一组两文件；普通静态 Reviewed 5→18。
+
+[H52 固定功能构建器本地覆盖](h52-static-coverage.md#h52-static-closure)全文回读后一次结转，一组两文件，43 个普通旧键不重计。
+
+[H45 片段及本地接口覆盖](methods-h45-fragments.md#h45-static-closure)全文回读后一次结转，一组两文件，八个 C++ 旧键及片段数据不重计。
+
+[H81 RC 源声明和数据范围核对](h81-rc-static-coverage.md#h81-static-closure)全文回读后一次结转，一组一文件，零定义；真实编译/嵌入未证。
+
+[H57 渲染状态管理器覆盖矩阵](h57-static-coverage.md#h57-static-closure)全文回读后一次结转，一组两文件，66 个既有键不重计。
+
+[H59 着色器构建器源码覆盖](h59-static-coverage.md#h59-static-closure)全文回读后一次结转，一组两文件；17 个普通键不重计，另核 `#if NEVER` 一体。
+
+[H62 本地真差](methods-h62-converter-contract.md#h62-static-gap)全文回读后登记，内部转换职责仍未逐签覆盖，不增 Reviewed、不减组。
+
+[H68 硬件渲染目标覆盖](h68-static-coverage.md#h68-static-closure)全文回读后一次结转，一组两文件；九个条件体分开核，45 个普通键不重计。
+
+[H42 显示目标与呈现整组覆盖](h42-static-coverage.md#h42-static-closure)全文回读后一次结转，一组两文件；普通静态 Reviewed 20→22，七个条件体单列支持。
+
+[H01 设备位图整组复核](methods-h01.md#h01-static-closure)全文回读后一次结转，一组两文件；24 个旧键不重计，不迁入 H01 以外资源管理器实现。
+
+[H03 设备管理器整组覆盖](h03-manager-static-coverage.md#h03-static-closure)全文回读后一次结转，一组两文件，28 个旧键不重计。
+
+[H30 位图色源整组覆盖](h30-static-coverage.md#h30-static-closure)全文回读后一次结转，一组两文件，七个条件体单列，48 个普通键不重计。
+
+[H62 计长、缓冲和寿命证据](methods-h62-converter-contract.md#h62-buffer-lifetime-review)全文回读后一次结转：局部 known 1→6、静态 Reviewed 0→5；入口仍只沿旧账，文本构造余体未审，不移出 H62。
+
+[H02 能力、滤波与上限读口](h02-capability-read-contract.md#h02-capability-read-review)全文回读后一次结转：H02 普通/既有静态 Reviewed 131→152（a95/b57），b 新增 21 个普通键，DBG 条件体单列支持。其他内联/自由函数及源内支持仍有缺口，不减 H02 整组。
+
+[H02 图元缓冲交接](h02-primitive-buffer-handoff.md#h02-primitive-buffer-review)全文回读后一次结转，两重载净增 2，静态 Reviewed 152→154（a95/b59）；结束和借用旧键不重计。
+
+[H02 纹理需求与管理池](h02-texture-pool-contract.md#h02-texture-pool-review)全文回读后一次结转，两个普通读口使静态 Reviewed 154→156（a95/b61）；外部助手与 Init 不重计。
+
+[H02 条件诊断与步进接线](h02-diagnostic-condition-contract.md#h02-diagnostic-condition-review)全文回读后一次结转，8 个条件物理体单列支持，不改变 156 普通/历史 Reviewed 分子。
+
+[H02 设备包装整组覆盖](h02-static-coverage.md#h02-static-closure)全文回读后一次结转，一组两文件。156 个历史 Reviewed 与九个单列支持体均不重计，正式门不动。
+
+[H62 通用辅助与剩余清单](methods-h62-converter-contract.md#h62-text-input-remaining)全文回读后一次结转：known 6→10、静态 Reviewed 5→9；19 个已定位生成职责仍未审，入口保持 known，未移出 H62。
+
+[H62 末 19 体、入口及 M08 独立静态核对](h62-static-coverage.md#h62-static-closure)全文回读后一次结转：known **10→29**、静态 Reviewed **9→29**，入口不重复加 known。H62a 29 个源定义、H62b 零正文；一组两文件移出差集。
+
+以 [C14 原组与文件双向表](../coverage-008-m08.md)为全集，[独立静态对账](h62-static-coverage.md#m08-独立静态对账)确认 **126/126 原组、197/197 原文件** 均有整组静态覆盖，未闭集合 **∅（0 组、0 文件）**。这是静态组覆盖结论，不是模块规范方法键分母、实际配置展开或正式验收；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m08-method-keys-local"></a>
+### M08 源级规范方法键（有限结转）
+
+[S／X 独立证据](module-method-key-reconciliation-sx.md)已全文回读；三个实物根与原清单逐路径匹配，独立结转 **53 组／64 文件／527 键**（S 170、X 357），批内双向差集为空。H 直属路径差集不影响本批。known／Reviewed／Confirmed／NotImplemented 净增均为 0，正式分母保持 `Unknown / MethodInventoryIncomplete`；四格 `NotRun`，`Stage3=GlobalLocked`。调度只见[唯一动态](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
+
+[当前物理差集](../../inventory/reconciliation/m08-h-physical-baseline-delta.md)已全文回读：直属原账 133、当前实物 154，差 21；均属 M08 当前缺列，加入／恢复时点未证，不改原 ID 或历史分母。
+
+[H 批一](module-method-key-reconciliation-h01.md)已全文回读并一次结转：H05/H06/H15/H16/H22/H27/H28/H45/H46/H47/H62/H67/H75，**13 组／26 文件／260 键**。原字面差集 H62a:488 各向一条，已按源码修正[原签名账](methods-h62-converter-contract.md#h62-text-input-remaining)，修正后批内双向无余差；旧合同和计数不变。本批后累计 **66 组／90 文件／787 键**（中间快照）。
+
+[H 批二](module-method-key-reconciliation-h02.md)已全文回读并一次结转：H01/H02/H03/H04/H30/H42/H68，**7 组／14 文件／363 键**，七对条件体各合一键，批内双向无余差。本批后累计 **73 组／104 文件／1,150 键**（中间快照）。
+
+[H 批三](module-method-key-reconciliation-h03.md)已全文回读并一次结转：H17/H18/H19/H20/H21/H26/H29，**7 组／12 文件／145 键**；两组计量同名体各保留限定类，renderer 实例不重计，批内双向无余差。累计 **80 组／116 文件／1,295 键**。原 H 余 **46 组／81 文件**：H23–H25、H31–H32、H36–H41、H43–H44、H48–H61、H63–H66、H69–H74、H76–H84；另有 21 路径待基线登记。正式门不变。
+
+[H 批四](module-method-key-reconciliation-h04.md)全文回读后一次结转：19 组／31 文件／217 键，双向无余差。累计 **99 组／147 文件／1,512 键**；原 H 余 **27 组／50 文件**（H54–H61、H63–H66、H69–H74、H76–H84）。21 路径仍单列，正式门不动。
+
+[H 批五](module-method-key-reconciliation-h05.md)已全文回读并一次结转：27 组／50 文件／337 键，所列双向投影无余差。H 五批合计 **73 组／133 文件／1,322 键**（260＋363＋145＋217＋337）；S/X 527 键，合计 **126/126 原组、197/197 原文件、1,849 源级规范键**。原基线组／文件补集为空；此前 H62a:488 的签名异文已修正，不据静态投影反推生产配置。旧局部 Reviewed 不重算，正式分母仍 `Unknown / MethodInventoryIncomplete`、四格 `NotRun`、`Stage3=GlobalLocked`。
+
+[21 条当前物理差集](../../inventory/reconciliation/m08-h-physical-baseline-delta.md)已按根规则单列登记。原 197 不变，不恢复旧 ID。
+
+<a id="m08-delta-local"></a>
+[独立文件账](../../inventory/m08-device/files-delta-001.md)与[审查路径](delta-001.md)全文回读后一次结转：M08-HDF001–021／HD01–HD11，21 条均唯一归 M08，对原账与增量并集物理无余差。[HD11 方法账](../../inventory/m08-device/methods-delta-001.md#hd11-methods)全文回读后结转四个源级方法、四个静态 Reviewed，仅计增量；[HD01 方法账](../../inventory/m08-device/methods-hd01.md#hd01-methods)全文回读后一次结转 21 键。[HD02 方法账](../../inventory/m08-device/methods-hd02.md#hd02-methods)全文回读后一次结转 17 键。[HD03 方法账](../../inventory/m08-device/methods-hd03.md#hd03-methods)全文回读后一次结转 7 DBG 键。[HD04 方法账](../../inventory/m08-device/methods-hd04.md#hd04-methods)全文回读后一次结转 8 键。[HD05 方法账](../../inventory/m08-device/methods-hd05.md#hd05-methods)全文回读后一次结转 79 体／76 键。[HD06 方法账](../../inventory/m08-device/methods-hd06.md#hd06-methods)全文回读后一次结转 45 键。[HD07 方法账](../../inventory/m08-device/methods-hd07.md#hd07-methods)全文回读后一次结转 7 DBG 键。[HD08 方法账](../../inventory/m08-device/methods-hd08.md#hd08-methods)全文回读后一次结转 15 键。[HD09 方法账](../../inventory/m08-device/methods-hd09.md#hd09-methods)全文回读后一次结转 11 键。[HD10 方法账](../../inventory/m08-device/methods-hd10.md#hd10-methods)全文回读后一次结转 24 键。累计 HD01–HD11 共 11 组／21 文件／235 个显式规范键静态 Reviewed，已登记源组与源文件无未枚举项。[独立总对账](../../inventory/m08-device/delta-001-reconciliation.md#delta-closeout)全文回读后一次同步：238 体／235 键，显式余差 0，候选尚无确立映射 235，反向未知。正式支持、绑定、候选映射及验收继续待证；下一项只见[唯一动态](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
 
 <a id="m08-scheduling-inventory"></a>
 ## M08 轻量分区盘点（仅排程）

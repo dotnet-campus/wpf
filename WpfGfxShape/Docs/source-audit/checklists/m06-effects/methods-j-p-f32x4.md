@@ -76,7 +76,9 @@
 
 <a id="j-p-f32x4-ne03"></a>
 
-## NE03 · 后续独立组：底层实现（仅登记，未领取）
+## NE03 · 历史定位及独立底层待证
+
+下方四个本地入口的历史状态已由[余项整组证据](j-p-f32x4-group-reconciliation.md#j-p-f32x4-physical)结转为 Reviewed；两条声明和独立底层待证不变。
 
 下列四个显式定义为 `SourceLocated / NotReviewed`，末两项为 `DeclarationOnly / NotReviewed`。在 `src/.../WpfGfx/core/fxjit` 按 `R_f32x4::` 及助手签名搜索，未取得末两项的匹配定义；`C_f32x4` 同名助手和基类同名成员不能代配，不判构建或链接错误。
 

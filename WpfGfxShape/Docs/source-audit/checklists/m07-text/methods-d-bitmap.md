@@ -17,7 +17,7 @@
 **F004 · 类外定义**
 
 - [x] F004:M008 `CBitmapReader::CBitmapReader()`（128–130）：空函数体；按成员规则构造 `m_file`，不初始化本类的头指针、像素地址、格式、行距或调色板。构造不等于可读（D3）。
-- [x] F004:M009 `bool CBitmapReader::Init(char const* path)`（132–180）：文件映射失败、空地址、文件头不足、标记/声明文件大小不符、像素起点早于固定信息头末端、格式不符时返回 `false`。接受单平面、未压缩的 24 bpp 或 1 bpp；按位数计算行距，按 `biSize` 得到调色板起点，默认黑白两色，再用可见表项覆盖至多两色。固定头顺序和格式检查不等同于验证完整像素区间或全部算术边界；只为普通尺寸记下合同（D2/D3）。
+- [x] F004:M009 `bool CBitmapReader::Init(char const* path)`（132–180）：文件映射失败、空地址、文件头不足、标记错误/声明大小大于文件、像素起点早于固定信息头末端、格式不符时返回 `false`。接受单平面、未压缩的 24 bpp 或 1 bpp；按位数计算行距，按 `biSize` 得到调色板起点，默认黑白两色，再用可见表项覆盖至多两色。固定头顺序和格式检查不等同于验证完整像素区间或全部算术边界；只为普通尺寸记下合同（D2/D3）。
 - [x] F004:M010 `COLORREF CBitmapReader::GetPixel(UINT x, UINT y)`（182–200）：先借用存储行；24 bpp 从三个 BGR 字节构造 `RGB`，1 bpp 以最高位为首像素取位，再查缓存两色表。分支末尾的 `0` 不构成初始化或坐标检查；无出参所有权转移（D2/D3）。
 
 **F005 · 类内定义**
@@ -39,4 +39,46 @@
 | D2 · BMP 布局与数值 / NeedsEvidence | 正常 1/24 bpp 的源码布局已核；SDK 结构打包、`'MB'` 目标解释、尺寸与行范围的上游约束、行顺序及候选格式未闭合。后续按有效目标资料和消费边对照头大小/偏移、行距、方向、BGR 与 1 bpp 位序；例值只作静态判据。 |
 | D3 · 映射借用与销毁 / NeedsEvidence | 只读映射、失效点和显式成员析构已记。后续静态核实调用者是否在成功后才访问、借用是否在重初始化/销毁前结束，以及显式成员析构与自动析构的完整所有权合同；不认定失败后保留图像、可写或单次清理已经验收。 |
 
-`CFileReader`、`CFileWriter`、`CBitmapWriter` 未领取整类审查，除了上述直接合同引用不交付其方法；F005:109–113 的 `BitmapFormat` 为非方法类型。组剩余支持、配置和映射均未处置，不将条件文件计为零方法。正式门不动，四格 NotRun，Stage3GlobalLocked。
+<a id="file-reader-methods"></a>
+
+## CFileReader 已交付签名
+
+- [x] F004:M001 `CFileReader::CFileReader()` · 29–34，[初态](d-bitmap-file-reader.md#cfilereader)。
+- [x] F004:M002 `bool CFileReader::Init(char const* path)` · 36–56，[打开及临时句柄](d-bitmap-file-reader.md#cfilereader)。
+- [x] F004:M003 `__forceinline bool CFileReader::InitByHandle(void* hFile)` · 58–69，[只读视图及失败](d-bitmap-file-reader.md#cfilereader)。
+- [x] F004:M004 `void CFileReader::Clean()` · 71–79，[清理](d-bitmap-file-reader.md#cfilereader)。
+- [x] F005:M001 `CFileReader::~CFileReader()` · 57，[析构](d-bitmap-file-reader.md#cfilereader)。
+- [x] F005:M002 `void* CFileReader::GetData()` · 59，[借用](d-bitmap-file-reader.md#cfilereader)。
+- [x] F005:M003 `unsigned CFileReader::GetSize()` · 60，[缓存大小](d-bitmap-file-reader.md#cfilereader)。
+
+<a id="file-writer-methods"></a>
+
+## CFileWriter 已交付签名
+
+- [x] F004:M005 `CFileWriter::CFileWriter()` · 81–87，[初态](d-bitmap-file-writer.md#cfilewriter)。
+- [x] F004:M006 `bool CFileWriter::Init(char const* path, unsigned size)` · 89–113，[覆盖与映射](d-bitmap-file-writer.md#cfilewriter)。
+- [x] F004:M007 `void CFileWriter::Clean()` · 115–126，[句柄及清理](d-bitmap-file-writer.md#cfilewriter)。
+- [x] F005:M004 `CFileWriter::~CFileWriter()` · 94，[析构](d-bitmap-file-writer.md#cfilewriter)。
+- [x] F005:M005 `char* CFileWriter::GetData()` · 96，[借用](d-bitmap-file-writer.md#cfilewriter)。
+- [x] F005:M006 `unsigned CFileWriter::GetSize()` · 97，[缓存大小](d-bitmap-file-writer.md#cfilewriter)。
+
+<a id="bitmap-writer-methods"></a>
+
+## CBitmapWriter 已交付签名
+
+以下定义均回连[逐签名证据](d-bitmap-bitmap-writer.md#cbitmapwriter)；仅适用 `BITMAP_IO` 已定义分支。
+
+- [x] F004:M011 `CBitmapWriter::CBitmapWriter()` · 202–204。
+- [x] F004:M012 `bool CBitmapWriter::Init(char const* path, BitmapFormat format, UINT width, UINT height)` · 206–269。
+- [x] F004:M013 `COLORREF CBitmapWriter::GetPixel(UINT x, UINT y)` · 271–289。
+- [x] F004:M014 `void CBitmapWriter::SetPixel(UINT x, UINT y, COLORREF c)` · 291–313。
+- [x] F005:M015 `CBitmapWriter::~CBitmapWriter()` · 187。
+- [x] F005:M016 `UINT CBitmapWriter::GetWidth() const` · 189。
+- [x] F005:M017 `UINT CBitmapWriter::GetHeight() const` · 190。
+- [x] F005:M018 `BitmapFormat CBitmapWriter::GetFormat() const` · 191。
+- [x] F005:M019 `BYTE* CBitmapWriter::GetData()` · 193。
+- [x] F005:M020 `UINT CBitmapWriter::GetPitch()` · 194。
+- [x] F005:M021 `BYTE* CBitmapWriter::GetRow(UINT y)` · 195。
+- [x] F005:M022 `void CBitmapWriter::Clean()` · 211。
+
+四类均已展开；F005:109–113 的 `BitmapFormat` 为非方法类型。[组范围静态对账](d-bitmap-group-reconciliation.md#d-bitmap-reconciliation)已交付；有效配置、映射和 D1–D3 验收仍待证，不将条件文件计为零方法。正式门不动，四格 NotRun，Stage3GlobalLocked。

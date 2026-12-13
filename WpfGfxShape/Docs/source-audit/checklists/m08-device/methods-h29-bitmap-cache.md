@@ -19,3 +19,37 @@
 ## 局部计数边界
 
 仅计上述证据直接覆盖的显式定义：H29a `{52, 124, 516, 666, 811, 963, 978, 997, 1062, 1079, 1186}`，H29b `{170}`（定义起始符号行）。配对声明、调试初始化、最近使用槽及设备位图调用边不另计。本包的键／插入／淘汰已核对；H29 整组方法盘点及正式验收未关闭。见[权威局部账](index.md#h29-bitmap-cache-local)。
+
+<a id="h29-static-gap"></a>
+
+## H29 本轮复核：仍有本地定义余项
+
+以[原物理键](../../inventory/m08-device/files-001.md#L49-L50)和上述 12 键为准重新定位。`HwBitmapCache.cpp` 中至少有三束未被原键覆盖的本地定义，不能用设备位图组或调用边代替：
+
+| 本地职责 | 实际待审定位点（H29a，定义名行） |
+| --- | --- |
+| 可复用源选择 | 192 `TryForDeviceBitmapOrLastUsedBitmapColorSource`、238 `TryForDeviceBitmapColorSource`、338 `TryForLastUsedBitmapColorSource`、486 `AddDeviceBitmapColorSourcesToReusableList` |
+| 包装来源与引用交接 | 832 `CreateSharedColorSource`、874 `CreateBitBltColorSource`、924 `CreateColorSourceForTexture`；三体均先拒绝已有设备色源，工厂成功才在外层设备色源槽增持该对象，不是旧键中的普通 realization 插入。 |
+| 存储/条件支持 | 622/651 缓存构析、1046 尺寸链构造；b155–160 的 `PERFMETER` 计量标签为独立条件体，不归入既审 `CleanCache`。 |
+
+a1369–1403 的 DBG 限额/增长诊断仍属已审插入体，不另计。此复核只登记明确缺口，不冒充全量未审清单，不新增 Reviewed，H29 在该次复核时保留在静态差集，实际收口见下节。
+
+<a id="h29-static-closure"></a>
+
+## 可复用源、设备色源交接与整组对账
+
+以下为补齐的 H29 原定义，`a/b` 分别为实现/头，按物理键＋限定签名去重；复用首包 12 键，不重计其内部语句。
+
+| 定义名行 | 本地合同 |
+| --- | --- |
+| a192 `TryForDeviceBitmapOrLastUsedBitmapColorSource` | 清选中输出；先查设备位图槽，未命中才试最近使用槽；不清复用链或覆盖已经命中的对象。 |
+| a238 `TryForDeviceBitmapColorSource` | 设备位图态先算最小实现范围、查有效区域，再查 wrap 与尺寸能力（双二次幂、条件 NPOT 双 Clamp、或无条件 NPOT）；命中才更新 wrap 并交引用。其他状态用 `CheckCached` 边界检查而非相同路径；只有选中对象才 `AddRef`，未命中不返回错误。 |
+| a338 `TryForLastUsedBitmapColorSource` | 逐项核槽非空、唯一性、预滤波、mip 使用与否、画刷身份、目标格式及 wrap；设备位图态用 `CheckPossibleAndUpdateRequired`，否则 `CheckRequired`。通过才交最近使用槽引用；有设备色源才另尝试可复用链。 |
+| a486 `AddDeviceBitmapColorSourcesToReusableList` | 仅非空且有效的设备色源交其入链接口；本层不遍历外部缓存、不自己拼接或额外取第二份引用。 |
+| a622 `CHwBitmapCache`；a651 `~CHwBitmapCache` | 构造借位图与设备，以零资源大小登记，设备色源和最近槽初空；`DBG` 初存借用的位图源供一致性断言，其他配置初空。析构归还两个非空槽引用，格式链按成员析构，不释放借用设备。 |
+| a832 `CreateSharedColorSource`；a874 `CreateBitBltColorSource`；a924 `CreateColorSourceForTexture` | 已占设备槽均 `E_UNEXPECTED`；否则分别转交共享句柄、依赖标志、现成纹理。工厂失败不提交成员，成功从工厂输出另持一份成员引用；BitBlt 的设备位图态要求是断言。各工厂自身实现不归 H29。 |
+| a1046 `CacheEntryList::CacheEntryList()` | 仅 DBG 把轮换计数置零；定义本身不受外层条件包围，数组初态由成员构造，不写旧项。 |
+| b95 `bool IsValid() const` | 直接返回 `CD3DResource::IsValid()`，满足缓存资源接口，不检查某个色源、位图或实现化是否有效。 |
+| b156 `PERFMETERTAG GetPerfMeterTag() const` | 仅 `PERFMETER` 返回本缓存标签，不写状态；单列条件支持，不记入普通分子。 |
+
+全文件边界 a1412/b340；a 共 **21** 个普通定义（既审 11，本批 10）；b 普通两体（95、170），条件一体（156）。计量和分配宏、b79 两个引用转发支持、配对声明与结构不另算。源内 DBG 的槽限额只在列表体内，构造或布局调试不产生重复键。普通静态 Reviewed **12→23**，两个原文件的定义/支持差集空；保留正式构建、设备失效绑定、映射和运行待证。

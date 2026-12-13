@@ -19,6 +19,10 @@
 - 只回链复用 [H01 色源关联与释放](methods-h01.md#h01-source-lifetime)及[有效区域与更新跟踪](methods-h01.md#h01-valid-area)、[H39 目的纹理内容与失效](methods-h39-destination-texture.md#h39-destination-texture-review)、[H41 基类同步与释放](methods-h41-device-bitmap-sync.md#h41-device-bitmap-sync-review)。`CreateCommon`、`Init`、设备／GDI 调用、缓存及消费者不展开、不重计。H39 不是本传输面的所有者；H41 五个既审键不算作此 override。
 - 文本不证明实际适配器／驱动支持、设备失效时序、生产绑定、托管等价或运行验收；这些仍 `NeedsEvidence`，不判缺实现。组及正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。不分析漏洞利用。
 
+<a id="h27-static-closure"></a>
+
+**整组复核。** a1–321 的定义名集合恰为上表六项，b1–57 只有配对声明、单个传输面成员与计量分配支持；构造/析构、实例工厂、脏区复制与传输面借用本地合同均已覆盖。没有独立条件定义或未审尾体。H29 工厂的成员引用与 H27 创建出口的一份引用分开记；DC 和目的面清理只归当次复制，不将基类有效区域或调度挪入。既有六键不重计，配置、生产绑定及实际设备行为继续待证，正式门不动。
+
 [ctor]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBitBltDeviceBitmapColorSource.cpp#L41-L51
 [dtor]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBitBltDeviceBitmapColorSource.cpp#L60-L63
 [realize]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBitBltDeviceBitmapColorSource.cpp#L79-L128

@@ -15,8 +15,8 @@ NE=NeedsEvidence（来源/执行定义待核）；B=Build。NE12/B1，其他已�
 | F001 | core/glyph/baseglyphpainter.cpp | M07 | NE | T-painter | [类外定义签名账](../../checklists/m07-text/methods-t-painter.md#cbaseglyphrunpainter)；与头文件配对声明去重 |
 | F002 | core/glyph/baseglyphpainter.h | M07 | NE | T-painter | [构造与内联签名账](../../checklists/m07-text/methods-t-painter.md#cbaseglyphrunpainter)；仅声明及配置合同待证 |
 | F003 | core/glyph/baseglyphrun.h | M07 | NE | S-base | [基础 run 逐签名账](../../checklists/m07-text/methods-s-base.md#cbaseglyphrun)；局部定义已审，支持与兼容合同待证 |
-| F004 | core/glyph/BitmapDbgIO.cpp | M07 | NE | D-bitmap | [`CBitmapReader` 类外签名账](../../checklists/m07-text/methods-d-bitmap.md#cbitmapreader)；实际适用配置及其余类待证/未审 |
-| F005 | core/glyph/BitmapDbgIO.h | M07 | NE | D-bitmap | [`CBitmapReader` 内联签名账](../../checklists/m07-text/methods-d-bitmap.md#cbitmapreader)；配对声明去重，其他类型未审 |
+| F004 | core/glyph/BitmapDbgIO.cpp | M07 | NE | D-bitmap | [组对账：14 个类外定义](../../checklists/m07-text/d-bitmap-group-reconciliation.md#d-bitmap-reconciliation)；有效配置与候选仍待证 |
+| F005 | core/glyph/BitmapDbgIO.h | M07 | NE | D-bitmap | [组对账：22 个类内定义](../../checklists/m07-text/d-bitmap-group-reconciliation.md#d-bitmap-reconciliation)；十四条配对声明去重 |
 | F006 | core/glyph/glyph.h | M07 | NE | A-export | [聚合声明、实际源码消费者及静态布局边界](../../checklists/m07-text/support-a-export.md#a-export-local)；本地零方法，实际配置及 ABI 待证 |
 | F007 | core/glyph/glyph.vcxproj | M07 | B | A-build | [静态库配置、导入及编译项声明](../../checklists/m07-text/support-a-build-pch.md#a-build-local)；实际绑定待证 |
 | F008 | core/glyph/glyphruncore.cpp | M07 | NE | S-storage | [构析/初始化签名账](../../checklists/m07-text/methods-s-storage.md#cglyphrunstorage)（析构、初始化归本文件）；与头文件配对声明去重 |

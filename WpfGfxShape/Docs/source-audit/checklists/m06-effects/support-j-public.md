@@ -48,6 +48,8 @@ F058 `Public/JitterAccess.h:1–60` 为静态成员声明、模式常量及 `DBG
 - [x] `void *CJitterAccess::GetClientData()` · F026:304–309 ↔ F058:43。同一上下文读取所存指针，`Compiler/Program.h:321` 是读取边，不延长目标寿命；换上下文不承诺同值。
 - [x] `bool C_Variable::IsInitialized() const` · F026:358–363 ↔ F084:61。对有效当前上下文和标识转发 `GetID()`；`Compiler/Program.h:291–295` 查询描述项的状态标记，因此不是简单判断标识非零，也不是实际像素值已产出的保证。只计 F026 定义，不重计 F084 声明。
 
+[诊断句柄转接](dump-handle-review.md#dump-handle-review)另结转 F026:321–327 的本地定义（+1）；`DBG_DUMP` 实际选支和句柄寿命仍待证。
+
 **J-ACCESS-NE01（M06，验收待证）**：委托文本不证明配置选入、外部消费者、指针宽度或对象 ABI。后续如需确认，仅对普通上下文内指针往返和有效标识的状态读取补证。其余范围不计审查，不勾正式门。
 
 <a id="j-branch"></a>

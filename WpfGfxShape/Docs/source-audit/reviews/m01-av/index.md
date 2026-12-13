@@ -11,6 +11,420 @@ M01 仍为 **51/51 有限组（1026 个既有键），组外 0 片/0 键**，Rev
 
 ## 阶段二唯一续接
 
+<a id="stage2-revised-handoff-current"></a>
+
+**修订收口 · M10 I03 已结转：** [生效生成、Copy 与消费](../../checklists/m10-abi/i03-revised-stage3-handoff.md)已落盘并全文回读，从[挂起原账](../../checklists/m10-abi/module-support-effective-input-gate.md)转为阶段三待授权取证；正式待证、四格 `NotRun`、`Stage3=GlobalLocked` 不变。以下旧调度记录不覆盖此修订续接。
+
+**修订收口 · M10 I14-NE04／NE05 已结转：** [有效 ABI、生产绑定及运行行为整责](../../checklists/m10-abi/i14-ne04-ne05-revised-stage3-handoff.md)已落盘并全文回读，沿 [I14 原归口](../../checklists/m10-abi/i14-p03-interface-consumption.md#i14-p03-disposition)转为阶段三待授权实施／验证；正式状态不变。
+
+**修订收口 · M11–M13 已结转原索引具名待证：** [M11 C1–C4](../../checklists/m11-foundation/index.md#当前续接)、[M12 C1–C7](../../checklists/m12-generation/index.md#当前续接)、[M13 生成／Compile 适用性／来源](../../checklists/m13-support/index.md#stage2-revised-local-handoff)均在交付全文回读后各于原模块索引一次结转并回读。
+
+**修订范围阶段二探索完成。** [统一阶段三移交表](../../stage3-revised-handoff.md)已落盘并全文回读：已确认交接与原索引具名余项共 19 条，未移交差集为 0。M11 NE0 通用占位不立批；`DelayCall`／`ModuleHandle` 和 `GammaLUTs.inc` 两项已补为具体验证并在 M11 原账回链。历史已交付批次不复领，不另设匿名批或全量清单前置。历史覆盖及正式验收门不动，四格 `NotRun`，`Stage3=GlobalLocked`；本结转不授权阶段三实施。
+
+**当前已交付：** [13 模块调度核查与 M07／D-perf `CPerfAcc::CDumper` 整类](../../checklists/m07-text/d-perf-dumper-review.md#dispatch-audit)证据先落盘并全文回读，再一次结转原 F011:M003–M006；计数与 P1–P3 见 [M07 权威账](../../checklists/m07-text/index.md#next-d-perf)。仅本地静态交付，不依赖 M10 缺件，不重领 M01／C07 N04 或 M02／Q15。下方旧「唯一续接未登记」为前轮记录，不作当前调度。
+
+**已交付（有限静态）：** [M07／D-perf 外层 `CPerfAcc`](../../checklists/m07-text/d-perf-acc-review.md#d-perf-acc)，F011:M001、M007 先写后全文回读、一次结转；`Update`/`CDumper` 仅回链。
+
+**已交付（有限静态）：** [M07／D-perf `ReadTicksCounter`](../../checklists/m07-text/d-perf-counter-review.md#d-perf-counter)及该组本地定义覆盖；正式验收未闭。
+
+**已交付（有限静态）：** [M07／D-bitmap `CFileReader` 整类](../../checklists/m07-text/d-bitmap-file-reader.md#cfilereader)；读侧已展开，D1–D3 保持待证。
+
+**已交付（有限静态）：** [M07／D-bitmap `CFileWriter` 整类](../../checklists/m07-text/d-bitmap-file-writer.md#cfilewriter)，写入映射底座已展开。
+
+**已交付（有限静态）：** [M07／D-bitmap `CBitmapWriter` 整类](../../checklists/m07-text/d-bitmap-bitmap-writer.md#cbitmapwriter)，四类本体均已展开。
+
+**已交付（有限静态）：** [M07／D-bitmap F004/F005 组对账](../../checklists/m07-text/d-bitmap-group-reconciliation.md#d-bitmap-reconciliation)，显式定义差集为零；支持与候选静态边界已记，D1–D3 尚未验收。
+
+**已交付（有限静态）：** [M07／S-storage F008 计量支持](../../checklists/m07-text/s-storage-meter-support.md#s-storage-meter)，已核标签及计数的生产/消费边，不增加方法键。
+
+**已交付（有限静态）：** [M07／S-storage F008/F009 组对账](../../checklists/m07-text/s-storage-group-reconciliation.md#s-storage-reconciliation)，本地显式定义及支持差集为零，`SecurityCheck` 留 L3，仅声明未计。
+
+**已交付（有限静态）：** [M07／S-base F003 组对账](../../checklists/m07-text/s-base-group-reconciliation.md#s-base-reconciliation)，本地显式定义/支持无未展开差集，B1–B3 待证。
+
+**已交付（有限静态）：** [M07／T-painter F001/F002 组对账](../../checklists/m07-text/t-painter-group-reconciliation.md#t-painter-reconciliation)，两条仅声明和候选差集已界定，T1/T2 待证。
+
+**已交付（有限静态）：** [M07／D-perf 整组支持与候选对账](../../checklists/m07-text/d-perf-group-reconciliation.md#d-perf-reconciliation)，显式定义和本地支持无未展开差集，P1–P3 待证。
+
+**已交付（有限静态）：** [M07／A-build F007 项目选择与消费对账](../../checklists/m07-text/a-build-reference-reconciliation.md#a-build-reconciliation)，声明性范围无未展开差集，实际求值/链接未证。
+
+**已交付（有限静态）：** [M07／A-pch 创建/消费对账](../../checklists/m07-text/a-pch-consumer-reconciliation.md#a-pch-reconciliation)，已核四个可见消费项，实际解析/绑定未证。
+
+**已交付（有限静态）：** [M07／A-export F006 转发与候选对账](../../checklists/m07-text/a-export-forwarding-reconciliation.md#a-export-reconciliation)，直接支持范围无未展开差集，E1/E2 待证。
+
+**已交付（有限静态）：** [M07 模块级原组覆盖与正式门差集](../../checklists/m07-text/module-local-reconciliation.md#m07-local-reconciliation)，本地源码范围无未展开差集，正式验收保持待证。
+
+**已交付（缺件登记）：** [M07／A-build 同源有效记录缺件](../../checklists/m07-text/a-build-effective-evidence-blocker.md#a-build-effective-blocker)，等原 owner 获同源求值及链接记录后恢复，不重复搜索。
+
+**已交付（有限静态）：** [M06／L-platform F133 平台适配整责](../../checklists/m06-effects/l-platform-review.md#l-platform-review)，定义与支持已展开，NE01/02 和 C5 待证；不依赖 M07 产物。
+
+**已交付（有限静态）：** [M06／P-trans F125/F126 本地合同和总差集](../../checklists/m06-effects/p-trans-review.md#p-trans-review)全文回读后按[M06 原账](../../checklists/m06-effects/index.md#p-trans-local)一次结转：72 个显式定义，71 个本地 Reviewed；仅 F125:M014 未逐分支闭合，C3 待证。
+
+**已交付（有限静态）：** [M06／P-shader 创建、发布、引用与释放整责](../../checklists/m06-effects/p-shader-lifetime-review.md#p-shader-lifetime)已全文回读，并结转[M06 原账](../../checklists/m06-effects/index.md#p-shader-local) 7 键；不关闭 P-shader 正式门。
+
+**已交付（有限静态）：** [M06／P-shader 纹理变量、坐标求值与常量装载整责](../../checklists/m06-effects/p-shader-data-review.md#p-shader-data)全文回读后独立结转 3 键；P-shader 累计 10/17，本地差集 7。
+
+**已交付（有限静态）：** [M06／P-shader DBG 诊断](../../checklists/m06-effects/p-shader-dbg-review.md#p-shader-dbg)全文回读并结转 F124:M001，P-shader 累计 11/17。
+
+**已交付（有限静态）：** [M06／P-shader 采样及条件乘法](../../checklists/m06-effects/p-shader-helpers-review.md#p-shader-helpers)全文回读并结转 F124:M011–M012，累计 13/17。
+
+**已交付（有限静态）：** [M06／P-shader 记录预取与编译会话](../../checklists/m06-effects/p-shader-orchestration-review.md#p-shader-orchestration)全文回读并结转 F124:M014、M016，累计 15/17。
+
+**已交付（有限静态）：** [M06／P-shader 两个记录消费者](../../checklists/m06-effects/p-shader-dispatch-review.md#p-shader-dispatch)已全文回读并结转 F124:M013、M015，累计 17/17。
+
+**已交付（有限静态）：** [M06／P-shader F062/F124 全组支持与对账](../../checklists/m06-effects/p-shader-group-reconciliation.md#p-shader-reconciliation)已全文回读并结转；17/17，本地定义与支持差集为零，正式 C3 等待证保留。
+
+**已交付（有限静态）：** [M06／P-trans F125:M014 第二遍解析记录](../../checklists/m06-effects/p-trans-initialize-pass2.md#initialize-pass2)已全文回读后结转；只缩小差集，Reviewed 仍为 71/72。
+
+**已交付（有限静态）：** [M06／P-trans F125:M014 第三遍插值和操作数准备](../../checklists/m06-effects/p-trans-initialize-operands.md#initialize-operands)已全文回读并结转，不新增 Reviewed。
+
+**已交付（有限静态）：** [M06／P-trans F125:M014 第三遍主分派](../../checklists/m06-effects/p-trans-initialize-dispatch.md#initialize-dispatch)已全文回读并结转；原键 Reviewed +1，P-trans 72/72，本地定义未展开差集为零，正式待证仍在。
+
+**已交付（有限静态）：** [M06／P-rdtrans 派生输出缓冲整责](../../checklists/m06-effects/p-rdtrans-buffer-review.md#p-rdtrans-buffer)全文回读后结转 5/5，正式 C3 与运行门仍待证。
+
+**已交付（有限静态）：** [M06／P-reg F129/F130 整组](../../checklists/m06-effects/p-reg-group-review.md#p-reg-group)全文回读后结转 6/6，定义及本地支持未展开差集为零。
+
+**已交付（有限静态）：** [M06／P-macros F119 整组](../../checklists/m06-effects/p-macros-group-review.md#p-macros-group)全文回读后结转 19/19 宏，0 个函数定义。
+
+**已交付（有限静态）：** [M06／P-shim F131 整组](../../checklists/m06-effects/p-shim-group-review.md#p-shim-group)全文回读并结转，0 个定义，本地声明/支持无未展开项；外部绑定仍待证。
+
+**已交付（有限静态）：** [M06／P-d3dhal F118 整组](../../checklists/m06-effects/p-d3dhal-group-review.md#p-d3dhal-group)全文回读后结转 2/2 定义、13/13 宏，本地未展开差集为零。
+
+**已交付（有限静态）：** [M06／P-d3dtypes F117 函数式宏及字段](../../checklists/m06-effects/p-d3dtypes-macro-review.md#p-d3dtypes-macros)全文回读并结转 20/20 个宏，无新增方法键。
+
+**已交付（有限静态）：** [M06／P-d3dtypes F117 渲染状态、顶点与操作码声明](../../checklists/m06-effects/p-d3dtypes-pipeline-review.md#p-d3dtypes-pipeline)全文回读后结转，不增定义键。
+
+**已交付（有限静态）：** [M06／P-d3dtypes F117 资源、查询与整组对账](../../checklists/m06-effects/p-d3dtypes-group-reconciliation.md#p-d3dtypes-reconciliation)全文回读后结转，1–1732 本地覆盖差集为零，20/20 宏、0 显式函数定义；运行/绑定与 C0 仍待证。
+
+**已交付（有限静态）：** [M06／E-build F003、E-pch F004/F005 原件对账](../../checklists/m06-effects/e-build-pch-physical-review.md#e-build-pch-physical)全文回读后结转，2 原组、3/3 原件，本地差集为零；有效配置缺件不重查。
+
+**已交付（有限静态）：** [M06／C-Dump F095 整组](../../checklists/m06-effects/c-dump-review.md#c-dump-review)全文回读后结转 5/5，本地差集为零，正式待证仍在。
+
+**已交付（有限静态）：** [M06／DBG_DUMP 诊断句柄转接](../../checklists/m06-effects/dump-handle-review.md#dump-handle-review)全文回读后按原组结转 3/3（J-access F026 一项、C-Program F111 两项），两父组不关闭。
+
+**已交付（有限静态）：** [M06／C-Bubbler DBG 诊断](../../checklists/m06-effects/c-bubbler-dbg-review.md#c-bubbler-dbg)全文回读后结转，同一签名的两个互斥物理定义及计数支持；不关闭 C-Bubbler 父组。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph F094 DBG 一致性诊断](../../checklists/m06-effects/c-dependency-graph-dbg-review.md#c-dependency-graph-dbg)全文回读后结转两个签名、四个互斥物理定义，非诊断主体不关闭。
+
+**已交付（有限静态）：** [M06／C-Shuffle F113 条件诊断局部](../../checklists/m06-effects/c-shuffle-dbg-review.md#c-shuffle-dbg)全文回读后结转，0 新增 Reviewed，`ShuffleSpan` 主体仍未审。
+
+**已交付（有限静态）：** [M06／C-Program 阶段诊断条件](../../checklists/m06-effects/c-program-diagnostics-review.md#c-program-diagnostics)全文回读后结转，不增方法，未勾阶段主方法。
+
+**已交付（有限静态）：** [M06／C-Program 普通记录收集与快照](../../checklists/m06-effects/c-program-collection-review.md#c-program-collection)全文回读后结转 24 个定义，本地累计 39。
+
+**已交付（有限静态）：** [M06／C-Program 普通状态与暂存去重](../../checklists/m06-effects/c-program-state-storage-review.md#c-program-state-storage)全文回读后结转 F111 21 个，本地累计 60；输出布局／复制留差集。
+
+**已交付（有限静态）：** [M06／C-Program F110 化简查询与工作队列](../../checklists/m06-effects/c-program-reduction-worklist-review.md#c-program-reduction-worklist)全文回读后结转六定义，本地累计 66。
+
+**已交付（有限静态）：** [M06／C-Program F110 区间查询](../../checklists/m06-effects/c-program-interval-review.md#c-program-interval)全文回读后结转两定义，累计 68，余项按物理定义留账。
+
+**已交付（有限静态）：** [M06／C-Program F110 普通赋值记录化简](../../checklists/m06-effects/c-program-assignment-review.md#c-program-assignment)全文回读后结转两定义，本地累计 70。
+
+**已交付（有限静态）：** [M06／C-Program F110 单字载入记录折叠](../../checklists/m06-effects/c-program-load-fold-review.md#c-program-load-fold)全文回读后结转一项，本地累计 71。
+
+**已交付（有限静态）：** [M06／C-Program F110 普通常量暂存归并](../../checklists/m06-effects/c-program-constant-pool-review.md#c-program-constant-pool)全文回读后结转，本地累计 72。
+
+**已交付（有限静态）：** [M06／C-Program F110 按位中间记录化简](../../checklists/m06-effects/c-program-andnot-review.md#c-program-andnot)全文回读后结转，本地累计 73。
+
+**已交付（有限静态）：** [M06／C-Program F110 阶段调度与状态传播](../../checklists/m06-effects/c-program-stage-review.md#c-program-stage)全文回读后结转一项，本地累计 74；后端仍留账。
+
+**已交付（有限静态）：** [M06／C-Program F110 地址表达式中间记录](../../checklists/m06-effects/c-program-address-ir-review.md#c-program-address-ir)全文回读后结转三定义，本地累计 77。
+
+**已交付（边界对账）：** [M06／C-Program F110/F111 输出余差](../../checklists/m06-effects/c-program-output-boundary.md#c-program-output-boundary)全文回读并结转，77 已审、4 个定位未审，后端未展开。
+
+**已交付（有限静态）：** [M06／C-FlowControl F096 普通流记录状态](../../checklists/m06-effects/c-flow-control-state-review.md#c-flow-control-state)全文回读后结转 M001、M004，本地 2/7。
+
+**已交付（有限静态）：** [M06／C-FlowControl F096 普通流记录暂存](../../checklists/m06-effects/c-flow-control-staging-review.md#c-flow-control-staging)全文回读后结转 M002、M003、M006，本地 5/7。
+
+**已交付（有限静态）：** [M06／C-FlowControl F096 普通流记录合并及组对账](../../checklists/m06-effects/c-flow-control-merge-review.md#c-flow-control-merge)全文回读后结转 M005、M007，7/7，本地差集为零，正式 C4 等待证。
+
+**已交付（有限静态）：** [M06／C-Locator 普通位置状态记录与初始化](../../checklists/m06-effects/c-locator-record-review.md#c-locator-record)全文回读后结转 12 键，本地 19/28。
+
+**已交付（有限静态）：** [M06／C-Locator 位置元数据转换](../../checklists/m06-effects/c-locator-transition-review.md#c-locator-transition)全文回读后结转 6 键，本地 25/28。
+
+**已交付（有限静态）：** [M06／C-Locator 作用域、标记重设和组对账](../../checklists/m06-effects/c-locator-scope-review.md#c-locator-scope)全文回读后结转 3 键，本地 28/28、差集为零，正式 C4 等待证。
+
+**已交付（有限静态）：** [M06／C-Mapper 基础记录与访问](../../checklists/m06-effects/c-mapper-state-review.md#c-mapper-state)全文回读后结转 +5，本地累计 10，F103 6/6。
+
+**已交付（有限静态）：** [M06／C-Mapper 上下文历史记录](../../checklists/m06-effects/c-mapper-history-review.md#c-mapper-history)全文回读后结转 +7，本地累计 17。
+
+**已交付（有限静态）：** [M06／C-Mapper 上下文记录位置与回写](../../checklists/m06-effects/c-mapper-context-location-review.md#c-mapper-context-location)全文回读后结转 +1，`CMapContext` 8/8，组内累计 18。
+
+**已交付（有限静态）：** [M06／C-Mapper MapProgram 阶段入口](../../checklists/m06-effects/c-mapper-entry-review.md#c-mapper-entry)全文回读后结转 +1，组内累计 19，分派目标各自留账。
+
+**已交付（有限静态）：** [M06／C-Mapper MapLoop 循环记录及上下文边界](../../checklists/m06-effects/c-mapper-loop-review.md#c-mapper-loop)全文回读后结转 +1，组内累计 20，被调定义留账。
+
+**已交付（有限静态）：** [M06／C-Mapper MapBranch 分支记录及上下文边界](../../checklists/m06-effects/c-mapper-branch-review.md#c-mapper-branch)全文回读后结转 +1，组内累计 21。
+
+**已交付（有限静态）：** [M06／C-Mapper 子例程三入口记录边界](../../checklists/m06-effects/c-mapper-subroutine-review.md#c-mapper-subroutine)全文回读后结转 +3，组内累计 24，三个入口无定义差集。
+
+**已交付（有限静态）：** [M06／C-Mapper 剩余静态合同与整组对账](../../checklists/m06-effects/c-mapper-group-reconciliation.md#c-mapper-reconciliation)全文回读后一次结转 +15，本地 39/39（F102 33/33、F103 6/6），定义和直接支持差集为零，正式 C4 等待证。
+
+**已交付（有限静态）：** [M06／C-FlushMemory 块管理与对象接口](../../checklists/m06-effects/c-flush-memory-group-review.md#c-flush-memory-reconciliation)全文回读后一次结转 +9，本地 13/13，定义及直接支持差集为零，正式 C4 等待证。
+
+**已交付（有限静态）：** [M06／C-Shuffle CHookList 有界记录容器](../../checklists/m06-effects/c-shuffle-hook-list-review.md#c-shuffle-hook-list)全文回读后一次结转 +7，类内 7/7，F113 其余八个定义未审。
+
+**已交付（有限静态）：** [M06／C-Shuffle 挂钩记录的分配、附加、摘取与回收](../../checklists/m06-effects/c-shuffle-hook-lifecycle-review.md#c-shuffle-hook-lifecycle)全文回读后一次结转 +4，F113 11/15。
+
+**已交付（有限静态）：** [M06／C-Shuffle 依赖记录](../../checklists/m06-effects/c-shuffle-dependencies-review.md#c-shuffle-dependencies)全文回读后一次结转 +2，F113 13/15。
+
+**已交付（有限静态）：** [M06／C-Shuffle 记录汇总及整组对账](../../checklists/m06-effects/c-shuffle-group-review.md#c-shuffle-group)全文回读后一次结转 +2，F113 15/15，定义及直接支持差集为零，既有诊断不重计。
+
+**已交付（有限静态）：** [M06／C-ShuffleRegs 普通记录构造、访问及消费边界](../../checklists/m06-effects/c-shuffle-regs-record-review.md#c-shuffle-regs-record)全文回读后一次结转 +6，F115 6/6，F114 `Assemble` 定义仍未审。C-Coder86/C-Assemble 保留发射边界，C-Dump 已交付不复领。
+
+**已交付（有限静态）：** [M06／P-build 与 P-pch 原件和直接边](../../checklists/m06-effects/p-build-pch-physical-review.md#p-build-pch-physical)全文回读后一次结转，两个原组各 2/2，本地直接支持差集为零，方法净增 0。
+
+**已交付（有限静态）：** [M06／P-caps 能力声明原件及来源边界](../../checklists/m06-effects/p-caps-group-reconciliation.md#p-caps-reconciliation)全文回读后一次结转，1/1，本地支持差集为零，方法净增 0。后续 P-d3dtypes 至 P-shader 本地已交付，不重复结转。
+
+**已交付（有限静态）：** [M06／C-Bubbler 普通记录及整组对账](../../checklists/m06-effects/c-bubbler-group-review.md#c-bubbler-group)已结转；方法键复核校正为 16 个已审普通定义、整组 19 个物理正文／18 个签名键，非新增审查，直接支持差集为零。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 普通链接记录](../../checklists/m06-effects/c-dependency-graph-link-review.md#c-dependency-graph-link)全文回读后一次结转 +6，累计 10 个物理定义，F094 未闭。
+
+**已交付（有限静态）：** [M06／C-Register 枚举赋值与整组对账](../../checklists/m06-effects/c-register-group-review.md#c-register-group)全文回读后一次结转 +3，F112 20/20，本地差集为零。
+
+**已交付（模块账对账）：** [M06 原组静态差集](../../checklists/m06-effects/module-static-group-difference.md#m06-static-group-difference)全文回读后一次结转，86 组分为 65 已有本地覆盖证据、21 未审或未证齐（J 13、C 8）。正式门不由此升级。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 集合记录](../../checklists/m06-effects/c-dependency-graph-worklists-review.md#c-dependency-graph-worklists)全文回读后一次结转 +6，F094 累计 16。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 消费者距离记录](../../checklists/m06-effects/c-dependency-graph-distance-review.md#c-dependency-graph-distance)全文回读后一次结转 +1，F094 累计 17。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 指令节点与跨 span 连接](../../checklists/m06-effects/c-dependency-graph-instruction-records-review.md#c-dependency-graph-instruction-records)全文回读后一次结转 +7，F094 累计 24。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph span 分区和依赖入口](../../checklists/m06-effects/c-dependency-graph-span-entry-review.md#c-dependency-graph-span-entry)全文回读后一次结转 +2，F094 累计 26。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 提供者与变量使用记录](../../checklists/m06-effects/c-dependency-graph-variable-flow-review.md#c-dependency-graph-variable-flow)全文回读后一次结转 +6，F094 累计 32。
+
+**已交付（有限静态）：** [M06／C-DependencyGraph 整组](../../checklists/m06-effects/c-dependency-graph-group-reconciliation.md#c-dependency-graph-group)全文回读后一次结转末四定义，本地 36/36；M06 组级差集降至 20。
+
+**已交付（有限静态）：** [M06／J-C_s32x4 本地物理定义对账](../../checklists/m06-effects/j-s32x4-group-reconciliation.md#j-s32x4-physical)全文回读后一次结转，既有 22/22，不增定义，组级差集降至 19。
+
+**已交付（有限静态）：** [M06／J-typedefs F082 整头](../../checklists/m06-effects/j-typedefs-group-reconciliation.md#j-typedefs-physical)全文回读后一次结转，本地 4/4、净增 3 个显式定义；M06 差集 18（J 11、C 7）。
+
+**已交付（有限静态）：** [M06／J-access F026/F058](../../checklists/m06-effects/j-access-group-reconciliation.md#j-access-physical)全文回读后一次结转，15/15、净增 11；M06 差集 17（J 10、C 7）。
+
+**已交付（有限静态）：** [M06／J-Branch F008/F039](../../checklists/m06-effects/j-branch-group-reconciliation.md#j-branch-physical)全文回读后一次结转，14/14、净增 12；M06 差集 16（J 9、C 7）。
+
+**已交付（有限静态）：** [M06／J-MmValue F028/F060](../../checklists/m06-effects/j-mmvalue-group-reconciliation.md#j-mmvalue-physical)全文回读后一次结转，21/21、净增 18；M06 差集 15（J 8、C 7）。
+
+**已交付（有限静态）：** [M06／J-XmmValue F038/F086](../../checklists/m06-effects/j-xmmvalue-group-reconciliation.md#j-xmmvalue-physical)全文回读后一次结转，30/30、净增 27；M06 差集 14（J 7、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_f32x4 F033/F066](../../checklists/m06-effects/j-p-f32x4-group-reconciliation.md#j-p-f32x4-physical)全文回读后一次结转，本地 51/51、净增 4；两声明仍待绑定，M06 差集 13（J 6、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_u16 F034/F069](../../checklists/m06-effects/j-p-u16-group-reconciliation.md#j-p-u16-physical)全文回读后一次结转，本地 11/11、净增 7；M06 差集 12（J 5、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_u16x8 F035/F071](../../checklists/m06-effects/j-p-u16x8-group-reconciliation.md#j-p-u16x8-physical)全文回读后一次结转，本地 23/23、净增 7；三声明绑定待证，M06 差集 11（J 4、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_u32x4 F037/F074](../../checklists/m06-effects/j-p-u32x4-group-reconciliation.md#j-p-u32x4-physical)全文回读后一次结转，本地 28/28、净增 7；M06 差集 10（J 3、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_u32 F036/F072](../../checklists/m06-effects/j-p-u32-group-reconciliation.md#j-p-u32-physical)全文回读后一次结转，本地 31/31、净增 10；M06 差集 9（J 2、C 7）。
+
+**已交付（有限静态）：** [M06／J-P_f32x1 F032/F065](../../checklists/m06-effects/j-p-f32x1-group-reconciliation.md#j-p-f32x1-physical)全文回读后一次结转，本地 22/22、净增 20；M06 差集 8（J 1、C 7）。
+
+**已交付（有限静态）：** [M06／J-PVOID F031/F064](../../checklists/m06-effects/j-pvoid-group-reconciliation.md#j-pvoid-physical)全文回读后一次结转，本地 68/68、净增 35；J 域本地 48/48，M06 差集 7，均在 C 域。
+
+**已交付（有限静态）：** [M06 七组证据](../../checklists/m06-effects/module-static-group-difference.md#m06-static-group-difference)全文回读后一次结转，已知定义 +36、Reviewed +42；仅 F106 C-OperatorFlags 移出原组差集，现 80/86、余 6 组。
+
+**已交付（有限静态）：** [三个标准分派与本地表](../../checklists/m06-effects/c-operator-standard-dispatch-review.md#c-operator-standard-dispatch-review)及[特殊分派](../../checklists/m06-effects/c-operator-irregular-dispatch-review.md#c-operator-irregular-dispatch-review)先后全文回读结转 +4 Reviewed，已知定义净增 0，C-Operator 原组 43/44，M06 差集仍 6 组。
+
+**已交付（有限静态）：** [通用 `COperator::Assemble`](../../checklists/m06-effects/c-operator-generic-dispatch-review.md#c-operator-generic-dispatch-review)全文回读后结转 +1 Reviewed；C-Operator 原组 44/44，移出差集，M06 81/86、余 5。
+
+**已交付（有限静态）：** [C-OperatorOpcodes F107 整表](../../checklists/m06-effects/c-operator-opcodes-contract-review.md#c-operator-opcodes-contract-review)全文回读后结转；0 方法，移出差集，M06 82/86、余 4；标量最小/最大映射待证。
+
+**已交付（有限静态）：** [C-Program 后端编排及发布](../../checklists/m06-effects/c-program-assemble-contract-review.md#c-program-assemble-contract-review)全文回读后结转 +1 Reviewed，81/81，移出差集，M06 83/86、余 3。
+
+**已交付（有限静态）：** [C-ShuffleRegs 记录消费](../../checklists/m06-effects/c-shuffle-regs-consumer-review.md#c-shuffle-regs-consumer-review)全文回读后结转 +1 Reviewed，本地 7/7，移出差集，M06 84/86、余 2。
+
+**已交付（有限静态）：** [C-Coder86 F092 支持及后端](../../checklists/m06-effects/c-coder86-backend-contract-review.md#c-coder86-backend-contract-review)全文回读后一次结转 +106 签名键，整组 133 键／141 物理正文，M06 85/86、余 1。
+
+**已交付（有限静态）：** [C-Assemble 两趟及输出合同](../../checklists/m06-effects/c-assemble-backend-contract-review.md#c-assemble-backend-contract-review)与[M06 仓内组覆盖对账](../../checklists/m06-effects/module-static-closure-review.md#m06-static-closure-review)全文回读后一次结转；本组新增 13 键，20/20；M06 86/86、组级差集 0。模块方法分母、产物、运行及正式门不动。
+
+**已交付（仓内键对账第一批）：** [M06 方法键双向聚合原件](../../checklists/m06-effects/module-method-key-reconciliation.md#m06-method-key-reconciliation)全文回读后结转；[模块权威账](../../checklists/m06-effects/index.md#m06-method-key-local)为 52/86 组双向通过、余 34 组未结转。C-Bubbler 校正为 19 正文／18 键，非新增 Reviewed；组级差集仍 0，模块键分母仍 Unknown / MethodInventoryIncomplete。
+
+**已交付（仓内键对账第二批）：** [M06 C 域余六组及 J 连续四值组](../../checklists/m06-effects/module-method-key-reconciliation-002.md#m06-method-keys-002)全文回读且一次结转。[模块权威账](../../checklists/m06-effects/index.md#m06-method-key-local)累计 62/86 原组双向通过，组级差集仍 0；没有新增 Reviewed，完整方法分母保持 Unknown / MethodInventoryIncomplete。
+
+**已交付（仓内键对账第三批）：** [J 剩余八值组及十六指针组](../../checklists/m06-effects/module-method-key-reconciliation-003.md#m06-method-keys-003)全文回读结转。累计 86/86 原组已对账、85/86 双向零差集；F020 正向余五条定义、反向为空，`AssertSSE41` 条件正文保留原归属。不新增 Reviewed，模块规范签名分母仍 Unknown / MethodInventoryIncomplete。
+
+**已交付（M06 仓内签名收口）：** [F020 五签名与子门处置](../../checklists/m06-effects/module-static-signature-review.md#f020-value-records)全文回读并一次结转；仓内双向差集、静态分母及正式余证见[模块权威账](../../checklists/m06-effects/index.md#m06-method-key-local)。[缺证](../../checklists/m06-effects/module-static-signature-review.md#m06-acceptance-artifacts)留原组，不阻塞独立模块静态任务。
+
+**已交付（有限静态）：** M08／[H57b 阶段与采样索引助手](../../checklists/m08-device/methods-h57-stage-sampler-indices.md#h57-stage-sampler-indices-review)全文回读并[一次结转](../../checklists/m08-device/index.md#h57-stage-sampler-indices-local)，累计 66（40＋26）；H57 未关组。
+
+**已交付（静态关组）：** M08／[S01 历史编译入口整组](../../checklists/m08-device/checklist-004.md#s01-task)全文回读后一次结转，零定义。
+
+**已交付（静态关组）：** M08／[S14 ShaderGen C++ 输出链](../../checklists/m08-device/checklist-005.md#s14-task)全文回读后一次结转，十键。
+
+**已交付（静态关组）：** M08／[S15 fake device](../../checklists/m08-device/checklist-005.md#s15-task)全文回读后一次结转，15 个显式正文、122 个本地宏实例。
+
+**已交付（静态关组）：** M08／[S16 ShaderGen 资源输出](../../checklists/m08-device/checklist-005.md#s16-task)全文回读后一次结转，十键。
+
+**已交付（静态关组）：** M08／[S17 ShaderGen 调度与构建支持](../../checklists/m08-device/checklist-005.md#s17-task)全文回读并一次结转，一键及五份支持。
+
+**已交付（静态关组）：** M08／[效果资源合同 S02/S03/S04/S09](../../checklists/m08-device/index.md#effect-support-static-local)全文回读后一次结转，分别零定义。
+
+**已交付（静态关组）：** M08／[七个效果源](../../checklists/m08-device/static-group-effect-shader-sources.md#effect-sources-static-closure)全文回读后一次结转，12 个既有键不重计；[模块现行余差](../../checklists/m08-device/index.md#m08-static-group-difference)。
+
+**已交付（静态关组）：** M08／[S13 四变体文字着色器](../../checklists/m08-device/index.md#s13-static-local)全文回读并一次结转；Q 17/17，M08 余 109 组。
+
+**已交付（静态关组）：** M08／[H23/H24 硬件资源入口](../../checklists/m08-device/index.md#h23-h24-static-local)全文回读并一次结转，各零定义，M08 余 107 组。
+
+**已交付（静态关组）：** M08／[H25/H78/H79 硬件项目、PCH 与效果资源目标](../../checklists/m08-device/index.md#h25-h78-h79-static-local)全文回读并一次结转，三个原组四文件，M08 余 104 组。
+
+**已交付（静态关组）：** M08／[H80 文字资源 ID](../../checklists/m08-device/index.md#h80-static-local)全文回读并一次结转；H81 载荷未核，留在差集，M08 余 103 组。
+
+**已交付（静态关组）：** M08／[H70/H82 软件回退](../../checklists/m08-device/static-group-h70-h82-software-fallback.md#h70-h82-static-closure)全文回读后一次结转，两组四文件。
+
+**已交付（静态关组）：** M08／[H54/H55、H64–H66、H72 画刷与色源](../../checklists/m08-device/static-group-brush-source-lifetimes.md#brush-source-static-closure)全文回读后一次结转，六组十二文件。
+
+**已交付（静态关组）：** M08／[H49/H50/H71 线性渐变和纹理色源](../../checklists/m08-device/static-group-h49-h50-h71-linear-texture.md#h49-h50-h71-static-closure)全文回读后一次结转，三组六文件。
+
+**已交付（静态关组）：** M08／[H56/H83/H84 栅格几何、分格与说明](../../checklists/m08-device/static-group-h56-h83-h84-geometry.md#h56-h83-h84-static-closure)全文回读后一次结转，三组五文件。
+
+**已交付（静态关组）：** M08／[H15/H16/H46 交换链与 HWND](../../checklists/m08-device/static-group-h15-h16-h46-swapchains.md#h15-h16-h46-static-closure)全文回读后一次结转，三组六文件。
+
+**已交付（静态关组）：** M08／[H17/H18/H20 纹理与表面包装](../../checklists/m08-device/static-group-h17-h18-h20-textures.md#h17-h18-h20-static-closure)全文回读后一次结转，三组六文件。
+
+**已交付（静态关组）：** M08／[H39/H40/H76 目的纹理与显存复用](../../checklists/m08-device/static-group-h39-h40-h76-texture-reuse.md#h39-h40-h76-static-closure)全文回读后一次结转，三组六文件。
+
+**已交付（静态关组）：** M08／[H04/H19/H21 图元顶点与边界](../../checklists/m08-device/static-group-h04-h19-h21-vertex-bounds.md#h04-h19-h21-static-closure)全文回读后一次结转，三组四文件；H19 补 16 个 DUV8 签名键。
+
+**已交付（静态关组）：** M08／[H22/H44/H47 设备诊断、标识与启动](../../checklists/m08-device/static-group-h22-h44-h47-device-support.md#h22-h44-h47-static-closure)全文回读后一次结转，三组五文件。
+
+**已交付（静态关组）：** M08／[H58/H61/H63 着色器设备交接与常量](../../checklists/m08-device/methods-h63-float-constants.md#shader-device-static-closure)全文回读后一次结转，三组六文件；H63 补四个普通定义。
+
+**已交付（静态关组）：** M08／[H43/H53 固定功能材质与主色源](../../checklists/m08-device/methods-h53-primary-color-source.md#material-primary-static-closure)全文回读后一次结转，二组三文件。
+
+**已交付（静态关组）：** M08／[H36/H37/H48 分量、基础与照明色源](../../checklists/m08-device/methods-h48-lighting-source.md#component-base-lighting-static-closure)全文回读后一次结转，三组五文件。
+
+**已交付（静态关组）：** M08／[H38/H51 常量色源与管线合同](../../checklists/m08-device/methods-h38-constant-color-source.md#constant-pipeline-static-closure)全文回读后一次结转，二组四文件。
+
+**已交付（静态关组）：** M08／[H69/H74 共享资源与纹理传输](../../checklists/m08-device/methods-h69-ordinary-remainder.md#shared-transfer-static-closure)全文回读后一次结转，二组四文件。
+
+**已交付（静态关组）：** M08／[H67 状态表模板与显式实例](../../checklists/m08-device/methods-h67-state-table-lifecycle-support.md#h67-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H73/H77 目标纹理与互操作快照寿命](../../checklists/m08-device/methods-h77-software-snapshot.md#texture-target-interop-static-closure)全文回读后一次结转，二组四文件。
+
+**已交付（静态关组）：** M08／[H05/H06 硬件文字缓存与绘制](../../checklists/m08-device/h05-h06-local-reconciliation.md#h05-h06-static-closure)全文回读后一次结转，二组四文件。
+
+**已交付（静态关组）：** M08／[H26 几何流及顶点/索引缓冲](../../checklists/m08-device/methods-h26-geometry-renderer.md#h26-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H75 顶点构建、分格与提交](../../checklists/m08-device/h75-static-coverage.md#h75-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[X10/X11/X12 后端工厂选择](../../checklists/m08-device/support-x10-x12-static-coverage.md#x10-x12-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[H60 着色器缓存树](../../checklists/m08-device/methods-h60-cache-key.md#h60-static-closure)全文回读后一次结转，一组两文件，新增三个内联定义。
+
+**已交付（静态关组）：** M08／[X01/X13/X28 颜色主模板与后端特化](../../checklists/m08-device/support-color-specializations.md#color-specializations-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[H32 画刷基类](../../checklists/m08-device/checklist-002.md#h32-static-closure)全文回读后一次结转，一组一文件。
+
+**已交付（静态关组）：** M08／[H31 盒色源映射与实现化](../../checklists/m08-device/checklist-002.md#h31-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H28 位图画刷与遮罩引用](../../checklists/m08-device/methods-h28-bitmap-brush.md#h28-static-closure)全文回读后一次结转，一组两文件。
+
+**已复核（未关组）：** M08／[H29 位图缓存](../../checklists/m08-device/methods-h29-bitmap-cache.md#h29-static-gap)仍有本地签名与条件体缺口，保留在差集，不增计。
+
+**已交付（静态关组）：** M08／[X16/X19/X21 公共数学主模板](../../checklists/m08-device/methods-public-math-templates.md#public-math-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[X17/X20 四元数和三维向量主模板](../../checklists/m08-device/methods-public-math-templates.md#quaternion-vector3-template-static-closure)全文回读后一次结转，二组两文件。
+
+**已交付（静态关组）：** M08／[X02/X14/X36 公共后端类型与断言](../../checklists/m08-device/support-x14-x36.md#backend-common-static-closure)全文回读后一次结转，三组三文件，X14 新增 20 个源码键。
+
+**已交付（静态关组）：** M08／[X05/X24/X31 四元数后端与值基类](../../checklists/m08-device/methods-quaternion-base.md#quaternion-backend-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[X25/X26/X27 向量值基类](../../checklists/m08-device/static-vector-base-coverage.md#vector-base-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[X07/X33、X09/X35 二维与四维后端](../../checklists/m08-device/static-vector24-backends.md#vector24-backend-static-closure)全文回读后一次结转，四组四文件。
+
+**已交付（静态关组）：** M08／[X08/X34 三维向量后端](../../checklists/m08-device/static-vector3-backends.md#vector3-backend-static-closure)全文回读后一次结转，二组两文件。
+
+**已交付（静态关组）：** M08／[X22/X23 颜色和矩阵值基类](../../checklists/m08-device/static-color-matrix-base.md#color-matrix-base-static-closure)全文回读后一次结转，二组两文件。
+
+**已交付（静态关组）：** M08／[X04/X30 矩阵后端](../../checklists/m08-device/static-matrix-backends.md#matrix-backends-static-closure)全文回读后一次结转，二组两文件。
+
+**已交付（静态关组）：** M08／[X03/X15/X29 通用数学扩展](../../checklists/m08-device/static-math-extensions.md#math-extensions-static-closure)全文回读后一次结转，三组三文件。
+
+**已交付（静态关组）：** M08／[X06/X18/X32 着色器包装与普通缓冲](../../checklists/m08-device/static-shader-wrapper-coverage.md#shader-wrapper-static-closure)全文回读后一次结转，三组三文件，X 36/36 静态闭合。
+
+**已交付（静态关组）：** M08／[H29 位图缓存](../../checklists/m08-device/methods-h29-bitmap-cache.md#h29-static-closure)全文回读后一次结转，一组两文件，补 11 个普通定义及条件支持。
+
+**已交付（静态关组）：** M08／[H27 BitBlt 设备位图色源](../../checklists/m08-device/methods-h27-bitblt-device-bitmap.md#h27-static-closure)全文回读并一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H41 设备位图色源基类](../../checklists/m08-device/methods-h41-device-bitmap-sync.md#h41-static-closure)全文回读并一次结转，补 13 个普通定义，一组两文件。
+
+**已交付（静态关组）：** M08／[H52 固定功能构建器](../../checklists/m08-device/h52-static-coverage.md#h52-static-closure)全文回读并一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H45 片段描述与本地接口](../../checklists/m08-device/methods-h45-fragments.md#h45-static-closure)全文回读并一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H81 文字 RC 源覆盖](../../checklists/m08-device/h81-rc-static-coverage.md#h81-static-closure)全文回读后一次结转，一组一文件，零定义。
+
+**已交付（静态关组）：** M08／[H57 渲染状态管理器](../../checklists/m08-device/h57-static-coverage.md#h57-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H59 着色器管线构建职责](../../checklists/m08-device/h59-static-coverage.md#h59-static-closure)全文回读后一次结转，一组两文件。
+
+**已复核（未关组）：** M08／[H62 本地真差](../../checklists/m08-device/methods-h62-converter-contract.md#h62-static-gap)全文回读后登记；内部多数正文仍未逐签覆盖，不减项。
+
+**已交付（静态关组）：** M08／[H68 硬件渲染目标](../../checklists/m08-device/h68-static-coverage.md#h68-static-closure)全文回读后一次结转，一组两文件，九个条件体单列支持。
+
+**已交付（静态关组）：** M08／[H42 显示目标与呈现](../../checklists/m08-device/h42-static-coverage.md#h42-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H01 设备位图](../../checklists/m08-device/methods-h01.md#h01-static-closure)按实际物理键复核，全文回读后一次结转，一组两文件；通用资源管理器不属于 H01。
+
+**已交付（静态关组）：** M08／[H03 设备管理器](../../checklists/m08-device/h03-manager-static-coverage.md#h03-static-closure)全文回读并一次结转，一组两文件。
+
+**已交付（静态关组）：** M08／[H30 位图色源](../../checklists/m08-device/h30-static-coverage.md#h30-static-closure)全文回读并一次结转，一组两文件。
+
+**已交付（局部，未关组）：** M08／[H62 计长、缓冲与寿命](../../checklists/m08-device/methods-h62-converter-contract.md#h62-buffer-lifetime-review)全文回读后一次结转，新增五个静态 Reviewed，文本构造仍未审。
+
+**已交付（局部，未关组）：** M08／[H02 能力、滤波与上限读口](../../checklists/m08-device/h02-capability-read-contract.md#h02-capability-read-review)全文回读后一次结转，b 补 21 个普通键及一个条件体，组级差集不减。
+
+**已交付（局部，未关组）：** M08／[H02 顶点输入与图元缓冲](../../checklists/m08-device/h02-primitive-buffer-handoff.md#h02-primitive-buffer-review)全文回读后一次结转，两条普通重载，不重计结束与借用。
+
+**已交付（局部，未关组）：** M08／[H02 纹理需求与管理池](../../checklists/m08-device/h02-texture-pool-contract.md#h02-texture-pool-review)全文回读后一次结转，两条普通定义。
+
+**已交付（局部，未关组）：** M08／[H02 调试诊断接线](../../checklists/m08-device/h02-diagnostic-condition-contract.md#h02-diagnostic-condition-review)全文回读后一次结转，八个物理条件体单列。
+
+**已交付（静态关组）：** M08／[H02 设备包装整组覆盖](../../checklists/m08-device/h02-static-coverage.md#h02-static-closure)全文回读后一次结转，一组两文件。
+
+**已交付（局部，未关组）：** M08／[H62 通用输入辅助与剩余定义](../../checklists/m08-device/methods-h62-converter-contract.md#h62-text-input-remaining)全文回读后一次结转，四个普通定义与 19 个真实未审定位；旧入口不提升状态。
+
+**已交付（静态关组）：** M08／[H62 末 19 体及独立入口](../../checklists/m08-device/h62-static-coverage.md#h62-static-closure)全文回读后一次结转，一组两文件；[M08 整组静态差集](../../checklists/m08-device/index.md#m08-static-group-difference)归零。
+
+**已交付（有限规范键对账）：** M08／[S／X 批](../../checklists/m08-device/module-method-key-reconciliation-sx.md)独立核清路径并结转至[模块方法键账](../../checklists/m08-device/index.md#m08-method-keys-local)：53 组／64 文件／527 键，批内双向差集为空，不增加 Reviewed。
+
+**已交付（有限规范键对账）：** M08／[H 批一](../../checklists/m08-device/module-method-key-reconciliation-h01.md)全文回读并结转 13 组／26 文件／260 键；H62 签名转录差已修，批内双向无余差。[21 条基线差](../../inventory/reconciliation/m08-h-physical-baseline-delta.md)单列：当前确在、归 M08，历史来源时点待证，不混入键数。
+
+**已交付（有限规范键对账）：** M08／[H 批二](../../checklists/m08-device/module-method-key-reconciliation-h02.md)全文回读并结转 7 组／14 文件／363 键，七对条件替代体完成去重，批内双向无余差。
+
+**已交付（有限规范键对账）：** M08／[H 批三](../../checklists/m08-device/module-method-key-reconciliation-h03.md)全文回读并结转 7 组／12 文件／145 键，批内双向无余差。累计 80 组／116 文件／1,295 键。
+
+**已交付（有限规范键对账）：** M08／[H 批四](../../checklists/m08-device/module-method-key-reconciliation-h04.md)，19 组／31 文件／217 键，双向无余差。
+
+**已交付（原基线规范键对账）：** M08／[H 批五](../../checklists/m08-device/module-method-key-reconciliation-h05.md)已全文回读并结转 27 组／50 文件／337 键。[模块原基线](../../checklists/m08-device/index.md#m08-method-keys-local)累计 126/126 原组、197/197 原文件、1,849 个源级规范键；本轮两批 D/R 双向无余差，不增 Reviewed，不关闭正式门。
+
+**已交付（当前独立增量）：** [21 条物理行／11 个组](../../inventory/m08-device/files-delta-001.md)和[审查路径](../../checklists/m08-device/delta-001.md)全文回读后结转；[HD11 四个能力读口](../../inventory/m08-device/methods-delta-001.md#hd11-methods)完成静态源审。原 197／1,849 不动；历史基线仍未知。
+
+**已交付（当前增量静态整组）：** [HD01 字形运行](../../inventory/m08-device/methods-hd01.md#hd01-methods)独立证据全文回读后一次结转，2 文件／21 键；宏体位单列。
+
+**已交付（当前增量静态整组）：** [HD02 可锁纹理](../../inventory/m08-device/methods-hd02.md#hd02-methods)独立证据全文回读后一次结转，2 文件／17 键（含 PERFMETER 一键）。
+
+**已交付（当前增量静态整组）：** [HD03 设备日志](../../inventory/m08-device/methods-hd03.md#hd03-methods)独立证据全文回读后一次结转，2 文件／7 DBG 键，宏与数据另列。
+
+**已交付（当前增量静态整组）：** [HD04 D3D 注册表接口](../../inventory/m08-device/methods-hd04.md#hd04-methods)独立证据全文回读后一次结转，2 文件／8 键，头声明不重计。
+
+**已交付（当前增量静态整组）：** [HD05 设备渲染状态](../../inventory/m08-device/methods-hd05.md#hd05-methods)独立证据全文回读后一次结转，2 文件／79 体／76 键；三对条件体去重，B16/H57 不搬原键。
+
+**已交付（当前增量静态整组）：** [HD06 资源与管理器](../../inventory/m08-device/methods-hd06.md#hd06-methods)全文回读后一次结转，2 文件／45 键（5 条完整条件体），宏模板与回调支持不重计。
+
+**已交付（当前增量静态整组）：** [HD07 设备统计](../../inventory/m08-device/methods-hd07.md#hd07-methods)全文回读后一次结转，2 文件／7 DBG 键；声明、计量、H02 消费边不重计。
+
+**已交付（当前增量静态整组）：** [HD08 D3D 表面](../../inventory/m08-device/methods-hd08.md#hd08-methods)全文回读后一次结转，2 文件／15 键。
+
+**已交付（当前增量静态整组）：** [HD09 画刷上下文](../../inventory/m08-device/methods-hd09.md#hd09-methods)全文回读后一次结转，2 文件／11 键。
+
+**已交付（当前增量静态整组）：** [HD10 画刷池](../../inventory/m08-device/methods-hd10.md#hd10-methods)全文回读后一次结转，2 文件／24 键。
+
+**已交付（当前增量源级总对账）：** [M08 独立增量对账](../../inventory/m08-device/delta-001-reconciliation.md#delta-closeout)全文回读后一次同步。11 组／21 文件／238 显式体／235 规范键，组内显式差集为空；候选映射余 235 键、反向闭包未知。产物与有效绑定留原 owner，不阻塞其他模块的静态职责。
+
+**唯一下一：** M09／I／[M03a:387 `UINT CDummyRenderTarget::GetRealizationCacheIndex()`](../../checklists/m09-targets/checklist-001.md#m03-dummy-contract-reviewed)，按[原组账](../../checklists/m09-targets/index.md#m03-local)的 44／43 差额领取诊断与无效缓存索引合同。只读此责任的原体、配对声明和条件宏，不依赖 M08 产物，不预勾。四格 NotRun，Stage3=GlobalLocked。
+
 **已交付（有限静态）：** [M09／T01 基础状态、创建与引用](../../checklists/m09-targets/index.md#t01-local)。M08 未审与正式待证不关闭；不改变 M09 或全局正式门。
 
 <a id="m09-t01-region-next"></a>
@@ -23,7 +437,1775 @@ M01 仍为 **51/51 有限组（1026 个既有键），组外 0 片/0 键**，Rev
 
 <a id="m09-t02-surface-state-next"></a>
 
-**唯一续接（仅登记、未启动）：** [M09／T02 基础表面状态与生灭接缝](../../checklists/m09-targets/checklist-001.md#t02-task)，`CBaseSurfaceRenderTarget<TRenderTargetLayerData>`，T02a/T02b。先定位定义及条件、去重声明和显式实例化，再按同职责核构析和直接状态边；不展开层绘制、条件诊断或整个模块，不回头重审 T01。T01 验收待证留原 owner，不另开并行入口。
+**已交付（有限静态）：** [M09／T02 完整层状态包（含 DBG／非 DBG）](../../checklists/m09-targets/checklist-001.md#t02-layer-state-package)及[同组局部捕获](../../checklists/m09-targets/checklist-001.md#t02-partial-layer-capture)；[基础表面状态与生灭接缝](../../checklists/m09-targets/checklist-001.md#t02-surface-state)只回链。计数见 [T02 权威账](../../checklists/m09-targets/index.md#t02-local)，绑定和验收仍[待证](../../checklists/m09-targets/checklist-001.md#t02-layer-state-evidence)。T01 待证留原 owner；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（支持边界）：** [M09／T02 条件支持](../../checklists/m09-targets/checklist-001.md#t02-support-next)已据既有静态记录结转并回读；11 键不重审、不重计。生产绑定保留原 owner 与明确恢复条件，不占当前续接。
+
+**已交付（有限静态）：** [M09／T04 `CRenderTargetLayer` 整类](../../checklists/m09-targets/index.md#t04-local)已先落证据并全文回读，再结转 **+2 已定位／+2 Reviewed**；[T04-NE01](../../checklists/m09-targets/t04-layer-lifetime.md#t04-ne01)仍待证。依 [M09 原队列](../../plans/m09-targets/queue-001.md#L14-L15)，T03 为 A 域 PCH 支持项，非本轮普通类／层职责，原位保留、未启动。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-t04-stack-next"></a>
+
+**已交付（有限静态）：** [M09／T04 `CRenderTargetLayerStack` 整类证据](../../checklists/m09-targets/t04-layer-stack-lifetime.md#t04-stack-evidence)先写后全文回读，再一次结转 **+5 已定位／+5 Reviewed**；累计见[权威账](../../checklists/m09-targets/index.md#t04-local)。[T03 PCH 文本支持](../../checklists/m09-targets/checklist-001.md#t03-task)同次归原组，不推实际产物；T02 不重审，生产绑定不启动，正式门不动。
+
+<a id="m09-t05-shape-clipper-next"></a>
+
+**已交付（有限静态）：** [M09／T05 `CShapeClipperForFEB` 整类](../../checklists/m09-targets/t05-shape-clipper.md#t05-shape-clipper-evidence) **9 键**，同上下文的 [`CSnappingTask`](../../checklists/m09-targets/t05-shape-clipper.md#t05-snapping-task-evidence) **4 键**保留原归属，证据全文回读后一次结转 **+13 已定位／+13 Reviewed**。见[权威账](../../checklists/m09-targets/index.md#t05-local)及[待证 T05-NE01](../../checklists/m09-targets/t05-shape-clipper.md#t05-ne01)。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m06-aliased-clip-next"></a>
+
+**已交付（有限静态）：** [M09／M06 `CAdjustAliasedClip` 整类](../../checklists/m09-targets/m06-aliased-clip.md#m06-aliased-clip-evidence)证据先写并全文回读，再一次结转；[权威账](../../checklists/m09-targets/index.md#m06-local)记录方法增量，[M06-NE01](../../checklists/m09-targets/m06-aliased-clip.md#m06-ne01)保留生产绑定和兼容验收待证。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m07-bitmap-source-next"></a>
+
+**已交付（有限静态）：** [M09／M07 `CAdjustBitmapSource` 整类](../../checklists/m09-targets/m07-bitmap-source.md#m07-bitmap-source-evidence)证据先写并全文回读，再一次结转；[权威账](../../checklists/m09-targets/index.md#m07-local)记录方法增量，[M07-NE01](../../checklists/m09-targets/m07-bitmap-source.md#m07-ne01)保留生产映射和兼容验收待证。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m08-bounds-next"></a>
+
+**已交付（有限静态）：** [M09／M08 `CAdjustBounds` 整类](../../checklists/m09-targets/m08-bounds.md#m08-bounds-evidence)先写并全文回读，再结转 **+4 已定位／+4 Reviewed**；组内签名与[权威账](../../checklists/m09-targets/index.md#m08-local)均已回读。[M08-NE01](../../checklists/m09-targets/m08-bounds.md#m08-ne01)仍待证，未合批，正式门不动；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m09-adjust-object-next"></a>
+
+**已交付（有限静态）：** [M09／M09 `CAdjustObject` 整类](../../checklists/m09-targets/m09-adjust-object.md#m09-adjust-object-evidence)先写并全文回读，[原清单八条签名](../../checklists/m09-targets/checklist-001.md#m09-adjust-object-reviewed)均已勾选，历史一次结转误记 **+7／+7**；按[权威账](../../checklists/m09-targets/index.md#m09-local)校正为组内 **8／8**，不新增审查。[M09-NE01](../../checklists/m09-targets/m09-adjust-object.md#m09-ne01)仍待证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m10-adjust-transforms-next"></a>
+
+**已交付（有限静态）：** [M09／M10 `CAdjustTransform` 整类](../../checklists/m09-targets/m10-adjust-transforms.md#m10-adjust-transforms-evidence) **7 键**，同一矩阵借用入口的[轻量指针适配](../../checklists/m09-targets/m10-adjust-transforms.md#m10-matrix-pointer-adapter-evidence) **2 键**保留原归属。证据全文回读后一次结转 **+9 已定位／+9 Reviewed**，见[权威账](../../checklists/m09-targets/index.md#m10-local)。[M10-NE01](../../checklists/m09-targets/m10-adjust-transforms.md#m10-ne01) 待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m11-meta-bitmap-target-next"></a>
+
+**已交付（有限静态）：** [M09／M11 创建、构造及释放七定义](../../checklists/m09-targets/checklist-001.md#m11-creation-reviewed)写入原组页并回读，[权威账](../../checklists/m09-targets/index.md#m11-local)一次结转 **+7 已定位／+7 Reviewed** 并回读；[M11-NE01](../../checklists/m09-targets/checklist-001.md#m11-ne01)仍待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M09／M11 位图接口、目标转发与借用查询 16 定义](../../checklists/m09-targets/checklist-001.md#m11-remaining-reviewed)已按原组逐键落盘并回读；[权威账](../../checklists/m09-targets/index.md#m11-local)一次结转 **+16 已定位／+16 Reviewed**，原 7 键不重计，组局部 **23／23**，M09 模块有限账面累计 **102／102**。[M11-NE01](../../checklists/m09-targets/checklist-001.md#m11-ne01) 仍待证，正式门不动；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m12-meta-iterator-next"></a>
+
+**已交付（有限静态）：** [M09／M12 `CMetaIterator` 整类逐键证据](../../checklists/m09-targets/m12-meta-iterator.md#m12-iterator-evidence)已全文回读；[权威账](../../checklists/m09-targets/index.md#m12-local)一次结转 **+7 已定位／+7 Reviewed**，M09 有限账面 **109／109**。[M12-NE01](../../checklists/m09-targets/m12-meta-iterator.md#m12-ne01) 待证，正式门不动；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-lifetime-next"></a>
+
+**已交付（有限静态）：** [M09／M13 `CMetaRenderTarget` 聚合目标创建与释放](../../checklists/m09-targets/m13-meta-target-lifetime.md#m13-lifetime-evidence)已全文回读；构造、创建、析构与直接显示集合借用见[权威账](../../checklists/m09-targets/index.md#m13-local)，一次结转 **+4 已定位／+4 Reviewed**，M09 有限账面 **113／113**。[M13-NE01](../../checklists/m09-targets/m13-meta-target-lifetime.md#m13-ne01) 待证，M11／M12 支持不重计，正式门不动；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-enabled-slots-next"></a>
+
+**已交付（有限静态）：** [M09／M13 `CMetaRenderTarget` 启用槽查询与普通派发](../../checklists/m09-targets/m13-enabled-slots.md#m13-enabled-slots-evidence)先写并全文回读，再按[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转。`FindFirstEnabledRT`、`ReadEnabledDisplays` 与共享槽合同的 `GetType`、`SetClearTypeHint`、`GetNumQueuedPresents`、`HasEnabledDeviceIndex` 逐键存证；[M13-NE02](../../checklists/m09-targets/m13-enabled-slots.md#m13-ne02) 待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-layer-dispatch-next"></a>
+
+**已交付（有限静态）：** [M09／M13 层派发三定义](../../checklists/m09-targets/m13-layer-dispatch.md#m13-layer-dispatch-evidence)全文回读后按[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转 **+3 已定位／+3 Reviewed**；组局部 **13／13**，M09 有限账面 **122／122**。[M13-NE03](../../checklists/m09-targets/m13-layer-dispatch.md#m13-ne03) 待证，正式门不动；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-3d-dispatch-next"></a>
+
+**已交付（有限静态）：** [M09／M13 3D 开始／结束派发](../../checklists/m09-targets/m13-3d-dispatch.md#m13-3d-dispatch-evidence)先写并全文回读，再按[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转。[M13-NE04](../../checklists/m09-targets/m13-3d-dispatch.md#m13-ne04) 保留生产绑定及兼容验收待证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-clear-next"></a>
+
+**已交付（有限静态）：** [M09／M13 清空、有效边界与普通 2D 绘制派发](../../checklists/m09-targets/m13-drawing-dispatch.md#m13-drawing-evidence)逐键写入并全文回读，按[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转；[M13-NE05](../../checklists/m09-targets/m13-drawing-dispatch.md#m13-ne05) 待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-compose-effect-next"></a>
+
+**已交付（有限静态）：** [M09／M13 共享槽上下文续批](../../checklists/m09-targets/m13-drawing-dispatch.md#m13-shared-context-dispatch-evidence)先核两物理文件与原 21 键的差集，再将 `ComposeEffect`、`DrawMesh3D`、`DrawVideo` 及共用诊断辅助定义合包，写入现有实证页并全文回读。[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转 **+4 已定位／+4 Reviewed**，M13 局部 **25／25**，M09 有限账面 **134／134**。[M13-NE06](../../checklists/m09-targets/m13-drawing-dispatch.md#m13-ne06) 待证，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m13-interface-device-tail-next"></a>
+
+**已交付（有限静态）：** [M09／M13 接口识别与设备查询尾包](../../checklists/m09-targets/m13-interface-device-tail.md#m13-interface-device-tail-evidence)四键、双向差集及 [M13-NE07](../../checklists/m09-targets/m13-interface-device-tail.md#m13-ne07) 已回读。[权威账](../../checklists/m09-targets/index.md#m13-local)一次结转 **+4 已定位／+4 Reviewed**；M13 局部 **29／29**、两文件显式差集 **4 → 0**，M09 历史有限账面 **134／134 → 138／138**。待证保留，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m14-pch-first-next"></a>
+
+**已交付（有限文本支持）：** [M09／M14 PCH 入口与聚合头](../../checklists/m09-targets/m14-meta-pch.md#m14-meta-pch-evidence)已落盘并全文回读；按[权威账](../../checklists/m09-targets/index.md#m14-local)一次结转 **1 个支持包／2 个既有物理键**，方法净增 **0／0**。实际绑定仍待证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m14-pch-binding-next"></a>
+
+**已交付（有限文本支持）：** [M09／M14 PCH 项目声明与直接消费者配置接缝](../../checklists/m09-targets/m14-meta-pch.md#m14-pch-config-evidence)补记原包，六个使用项与同目录字面包含双向无差，原支持及方法不重计。实际配置、产物及绑定留 [M14-NE01](../../checklists/m09-targets/m14-meta-pch.md#m14-ne01) 待证；正式门不动。
+
+<a id="m09-m01-hwnd-contract-next"></a>
+
+**已交付（有限静态）：** [M09／M01（D 域）HWND 关联初态与创建接缝](../../checklists/m09-targets/checklist-001.md#m01-hwnd-creation-static)五键已回读，按 [M09 权威账](../../checklists/m09-targets/index.md#m01-local)一次结转。外组创建回链不计定义，正式门不动。
+
+<a id="m09-m01-position-size-next"></a>
+
+**已交付（有限静态）：** [M09／M01 HWND 位置／尺寸变更职责](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-position-size-evidence)已全文回读，并按[原组四条签名](../../checklists/m09-targets/checklist-001.md#m01-position-size-next)及[权威账](../../checklists/m09-targets/index.md#m01-local)一次结转。[M01-NE01](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-position-size-ne01) 待证，正式门不动。
+
+<a id="m09-m01-invalid-regions-next"></a>
+
+**已交付（有限静态）：** [M09／M01 HWND 失效区导出](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-invalid-regions-evidence)逐键落盘并回读。按[组内签名](../../checklists/m09-targets/checklist-001.md#m01-invalid-regions-reviewed)及[权威账](../../checklists/m09-targets/index.md#m01-local)一次结转；同次失效生命周期与直接轻量定义只保留接缝证据，不重计。[M01-NE02](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-ne02) 待证，正式门不动。
+
+<a id="m09-m01-hwnd-present-next"></a>
+
+**已交付（有限静态）：** [M09／M01 HWND 呈现入口及同次显示状态收尾](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-hwnd-present-evidence)已全文回读；仅 [M01a:1110](../../checklists/m09-targets/checklist-001.md#m01-hwnd-present-reviewed) 按[权威账](../../checklists/m09-targets/index.md#m01-local)一次结转，直接交接与旧键不重计。[M01-NE03](../../checklists/m09-targets/m01-hwnd-position-size.md#m01-ne03) 待证，正式门不动。
+
+<a id="m09-m01-hwnd-present-properties-next"></a>
+
+**已交付（有限静态）：** [窗口呈现属性、状态与边界五键](../../checklists/m09-targets/m01-hwnd-position-size.md#hwnd-present-properties-evidence)及原组签名已回读；按 [M01 两键](../../checklists/m09-targets/index.md#m01-local)及 [M02 三键](../../checklists/m09-targets/index.md#m02-local)的既有结转，M09 有限账面 **149／149 → 154／154**，本次同步不重计。[生产绑定及验收](../../checklists/m09-targets/m01-hwnd-position-size.md#hwnd-present-properties-ne)仍待证，正式门不动。
+
+<a id="m09-m02-frame-pacing-next"></a>
+
+**已交付（有限静态）：** M09／D／M02 [呈现节奏三键](../../checklists/m09-targets/m02-frame-pacing.md#m02-frame-pacing-evidence)：`WaitForVBlank`、`AdvanceFrame`、`GetNumQueuedPresents`。先写逐键证据并全文回读，再同步[原组签名](../../checklists/m09-targets/checklist-001.md#m02-frame-pacing-reviewed)，按[权威账](../../checklists/m09-targets/index.md#m02-local)一次结转并回读。旧属性五键不重计，[节奏待证](../../checklists/m09-targets/m02-frame-pacing.md#m02-frame-pacing-ne)保留，正式门不动。
+
+<a id="m09-m02-scroll-next"></a>
+
+**已交付（有限静态）：** M09／D／M02 [滚动判断与派发](../../checklists/m09-targets/m02-scroll-dispatch.md#m02-scroll-evidence)连同同窗薄入口 `Invalidate` 三键已逐签落盘并全文回读，按[原组签名](../../checklists/m09-targets/checklist-001.md#m02-scroll-reviewed)及[权威账](../../checklists/m09-targets/index.md#m02-local)一次结转。旧属性、呈现节奏及显示槽支持不重计；[本批待证](../../checklists/m09-targets/m02-scroll-dispatch.md#m02-scroll-ne)留原归属，正式门不动。
+
+<a id="m09-m02-intermediate-bitmap-next"></a>
+
+**已交付（有限静态）：** M09／D／M02 [中间位图目标、对象接口与所有权七键](../../checklists/m09-targets/m02-intermediate-bitmap-ownership.md#m02-bitmap-ownership-evidence)，含 `CreateRenderTargetBitmap`、工厂及初始化、单槽选择、构析与接口识别。先全文回读证据，再核[组内签名](../../checklists/m09-targets/checklist-001.md#m02-bitmap-ownership-reviewed)，按[权威账](../../checklists/m09-targets/index.md#m02-local)一次结转并回读；旧键、宏支持及外组交接不重计。[生产绑定及验收](../../checklists/m09-targets/m02-intermediate-bitmap-ownership.md#m02-bitmap-ownership-ne)保留待证，正式门不动。
+
+<a id="m09-m02-render-present-next"></a>
+
+**已交付（有限静态）：** M09／D／M02 [普通渲染与呈现派发](../../checklists/m09-targets/m02-render-present.md#m02-render-present-evidence)四键 `Clear`、`Begin3D`、`End3D`、`Present` 已逐键落盘及全文回读，按[原组签名](../../checklists/m09-targets/checklist-001.md#m02-render-present-reviewed)和[权威账](../../checklists/m09-targets/index.md#m02-local)仅一次结转。生产绑定与验收保留待证，正式门不动。
+
+<a id="m09-m02-dbg-drawing-next"></a>
+
+**已交付（有限静态）：** M09／D／M02 [五个 `#if DBG` 绘制转发](../../checklists/m09-targets/m02-dbg-drawing.md#m02-dbg-drawing-evidence)已全文回读；`M02a:{982,1009,1040,1074,1095}` 的[原组签名](../../checklists/m09-targets/checklist-001.md#m02-dbg-drawing-reviewed)与[权威账](../../checklists/m09-targets/index.md#m02-local)已同步并回读，一次结转使 M09 **171／171 → 176／176**。显式定义局部差集归零不等于正式覆盖；[生产绑定与验收](../../checklists/m09-targets/m02-dbg-drawing.md#m02-dbg-drawing-ne)仍待证。
+
+<a id="m09-m03-dummy-identity-next"></a>
+
+**已交付（有限静态）：** M09／I／M03 [静态 dummy 的构造、接口身份与引用](../../checklists/m09-targets/m03-dummy.md#m03-dummy-identity-evidence)四键已全文回读，按[原组签名](../../checklists/m09-targets/checklist-001.md#m03-dummy-identity-reviewed)与[权威账](../../checklists/m09-targets/index.md#m03-local)一次结转 **176／176 → 180／180**。M02 待证留原归属；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m03-dummy-contract-next"></a>
+
+**已交付（有限静态）：** M09／I／M03 [普通 dummy 39 键](../../checklists/m09-targets/m03-dummy.md#m03-dummy-contract-evidence)先全文回读，后按[原组逐键框](../../checklists/m09-targets/checklist-001.md#m03-dummy-contract-reviewed)与[权威账](../../checklists/m09-targets/index.md#m03-local)一次结转。M03 **44 已定位／43 Reviewed**，M09 **220／219**；`M03a:387` 仅计定位，[诊断与支持](../../checklists/m09-targets/m03-dummy.md#m03-dummy-remainder)及[生产绑定与验收](../../checklists/m09-targets/m03-dummy.md#m03-dummy-ne)留 M03 待证，不单派。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m04-meta-aggregation-next"></a>
+
+**已交付（有限静态支持）：** [M09／A／M04 聚合、可见性及直接消费者](../../checklists/m09-targets/m04-meta-aggregation.md#m04-meta-aggregation-evidence)既有证据先全文回读、不覆盖，按[原组](../../checklists/m09-targets/checklist-001.md#m04-task)及[权威账](../../checklists/m09-targets/index.md#m04-local)一次结转 1 个支持包／1 个既有物理键；方法净增 **0／0**，M09 仍 **220／219**。[M04-NE01](../../checklists/m09-targets/m04-meta-aggregation.md#m04-ne01)与 M03 待证各留原归属；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-m05-meta-project-next"></a>
+
+**已交付（有限静态支持）：** [M09／A／M05 项目文本简表](../../checklists/m09-targets/m05-meta-project.md#m05-meta-project-evidence)已全文回读，[原组简表](../../checklists/m09-targets/checklist-001.md#m05-task)与[权威账](../../checklists/m09-targets/index.md#m05-local)一次结转并回读：**1 个支持包／1 个既有物理键**，方法净增 **0／0**，M09 仍 **220／219**。[M05-NE01](../../checklists/m09-targets/m05-meta-project.md#m05-ne01) 留原归属；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m09-t06-targets-aggregation-next"></a>
+
+**已交付（有限静态支持）：** [M09／A／T06 聚合头与 T07 项目文本](../../checklists/m09-targets/t06-t07-targets-text-support.md)已全文回读；[两个原组](../../checklists/m09-targets/checklist-001.md#t06-t07-text-support)及[权威账](../../checklists/m09-targets/index.md#t06-t07-local)已一次结转并回读：**1 个支持包／2 个既有物理键**，各留原组；方法净增 **0／0**，历史有限账面仍 **220／219**。两组待证不关闭，不推配置求值、生产绑定或产物。
+
+**21 组轻量交付差集（非正式覆盖）：** [原队列](../../plans/m09-targets/queue-001.md#L12-L32)对照 [M09 权威账](../../checklists/m09-targets/index.md)。有限方法交付：T01、T02、T04、T05、M01–M03、M06–M13（15 组）；有限支持交付：T03、T06、T07、M04、M05、M14（6 组）。两集合不交叠，并集等于原 21 组；**没有尚无有限交付的实施组**。本次只核组级交付存在性，不核全量签名、不重算历史账、不清除组内差集或待证。物理分母仍 21 组／33 文件，完整方法分母仍 `Unknown / MethodInventoryIncomplete`。
+
+<a id="m09-module-reconciliation-next"></a>
+
+**已交付（仅文档对账）：** [M09 对账证据](../../checklists/m09-targets/module-reconciliation.md)与[模块权威账](../../checklists/m09-targets/index.md#module-reconciliation)对齐 21 组／33 文件的有限交付。`CAdjustObject` 八条既有勾选历史少入一条，只校正账面 **220／219 → 221／220**（+1 已定位／+1 有限静态 Reviewed），不新增审查；`M03a:387` 已含在定位数内，未勾，原 `NeedsEvidence` 不拆派。完整方法分母仍 `Unknown / MethodInventoryIncomplete`；组、子域、模块和全局正式门均不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a01-abi-first-next"></a>
+
+**已交付（有限静态）：** [M10／A01 接口身份第一包](../../checklists/m10-abi/a01-interface-identity.md#a01-identity-evidence) 已先写并全文回读，再同步[逐签名框及未审留账](../../checklists/m10-abi/checklist-001.md#a01-identity-reviewed)与[模块权威账](../../checklists/m10-abi/index.md#a01-local)。[A01-NE01](../../checklists/m10-abi/a01-interface-identity.md#a01-ne01) 留原归属；M09 待证不动。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A01 `CMILObject` 常规 COM 引用与生灭](../../checklists/m10-abi/a01-com-lifetime.md#a01-com-lifetime-evidence)已全文回读；`AddRef`／`Release` 与同一职责的构造／析构合并，在[独立签名账](../../checklists/m10-abi/checklist-001.md#a01-com-lifetime-reviewed)和[模块权威账](../../checklists/m10-abi/index.md#a01-local)一次结转，既有接口身份项不重计。共享实现只作支持边，[A01-NE01](../../checklists/m10-abi/a01-interface-identity.md#a01-ne01)仍待证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a01-local-template-next"></a>
+
+**已交付（有限静态）：** [M10／A01 `LocalMILObject<MILObject>` 局部寿命与 COM 接口](../../checklists/m10-abi/a01-com-lifetime.md#a01-local-template-evidence)与同合同声明／宏尾项已在原证据账落盘并回读，按[独立签名框](../../checklists/m10-abi/checklist-001.md#a01-local-template-reviewed)与[权威账](../../checklists/m10-abi/index.md#a01-local)一次结转。既有六键不重计，支持尾项不增方法数；实例与生产闭包不推定已审，[A01-NE01](../../checklists/m10-abi/a01-interface-identity.md#a01-ne01)留原组。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a02-basebrushes-next"></a>
+
+**已交付（有限静态）：** [M10／A／A02-P01 基础表示](../../checklists/m10-abi/a02-basebrushes-inventory.md#a02-p01-evidence)已全文分段回读；仅 `A02b:33,38` 结转[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p01-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)，不重计已定位值。支持项不增定义，[生产绑定与 ABI](../../checklists/m10-abi/a02-basebrushes-inventory.md#a02-p01-ne01)仍待证。A02 保持 `PendingExpansion`，不拆派 A01 待证；正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P02 渐变数据表示、读视图与清空](../../checklists/m10-abi/a02-basebrushes-inventory.md#a02-p02-evidence)先落盘并全文回读；仅 `A02b:86,91,96,101` 一次结转[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p02-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)，不重计已定位。 [读视图、清空的生产绑定及 ABI](../../checklists/m10-abi/a02-basebrushes-inventory.md#a02-p02-ne01)留原组待证，不推定缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P03 等距停靠点数据设置与失败清空](../../checklists/m10-abi/a02-p03-set-colors.md#a02-p03-evidence)先落盘并全文回读；仅 `A02a:33` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p03-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／7**，M10 **35／19**。共享边只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p03-set-colors.md#a02-p03-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P04 单停靠点数据追加与失败清空](../../checklists/m10-abi/a02-p04-add-color-with-position.md#a02-p04-evidence)先落盘并全文回读；仅 `A02a:111` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p04-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／8**，M10 **35／20**。共享证据只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p04-add-color-with-position.md#a02-p04-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P05 渐变数据复制与失败清空](../../checklists/m10-abi/a02-p05-copy-from.md#a02-p05-evidence)先落盘并全文回读；仅 `A02a:152` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p05-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／9**，M10 **35／21**。共享边只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p05-copy-from.md#a02-p05-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P06 渐变数据透明度](../../checklists/m10-abi/a02-p06-apply-opacity.md#a02-p06-evidence)先落盘并全文回读；仅 `A02a:190` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p06-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／10**，M10 **35／22**。共享边只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p06-apply-opacity.md#a02-p06-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P07 渐变画刷插值、环绕及唯一性属性族](../../checklists/m10-abi/a02-p07-gradient-properties.md#a02-p07-evidence)先落盘并全文回读；仅 `A02a:257,278,439`、`A02b:165,200` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p07-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+5 有限静态 Reviewed**，A02 **23／15**，M10 **35／27**。共享边只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p07-gradient-properties.md#a02-p07-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P08 渐变几何端点与平铺查询](../../checklists/m10-abi/a02-p08-gradient-endpoints-tiling.md#a02-p08-evidence)先落盘并全文分段回读；仅 `A02a:340,360`、`A02b:147`（仅 `DBG`）按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p08-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+3 有限静态 Reviewed**，A02 **23／18**，M10 **35／30**。P01 只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p08-gradient-endpoints-tiling.md#a02-p08-ne01)留原组待证，不判缺实现。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P09 画刷颜色数据访问](../../checklists/m10-abi/a02-p09-color-data-view.md#a02-p09-evidence)先落盘并全文分段回读；仅 `A02b:203` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p09-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／19**，M10 **35／31**。既有支持只回链，[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p09-color-data-view.md#a02-p09-ne01)留原组待证。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P10 画刷设置颜色入口](../../checklists/m10-abi/a02-p10-brush-set-colors.md#a02-p10-evidence)先落盘并全文回读；仅 `A02a:379` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p10-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／20**，M10 **35／32**。P03 只回链，不重审；[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p10-brush-set-colors.md#a02-p10-ne01)留原组待证。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P11 画刷追加颜色入口](../../checklists/m10-abi/a02-p11-brush-add-color-with-position.md#a02-p11-evidence)先落盘并全文回读；仅 `A02a:411` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p11-reviewed)与[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+1 有限静态 Reviewed**，A02 **23／21**，M10 **35／33**。P04 只回链，不重审；[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a02-p11-brush-add-color-with-position.md#a02-p11-ne01)留原组待证。A02 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A02-P12 基础梯度画刷构造与析构](../../checklists/m10-abi/a02-p12-gradient-lifetime.md#a02-p12-evidence)先落盘并全文回读；仅 `A02a:225,245` 按[原组逐签名框](../../checklists/m10-abi/checklist-001.md#a02-p12-reviewed)和[M10 权威账](../../checklists/m10-abi/index.md#a02-local)一次结转 **+0 已定位／+2 有限静态 Reviewed**。基类及成员寿命仅作支持。[仅文档对账](../../checklists/m10-abi/index.md#a02-finite-reconciliation)：P01–P12 **12／12** 有限批、**23／23** 显式定义（13 CPP＋10 头，含 1 个 DBG 条件体），重复和双向差集均为 0；A02 **23／23**，M10 **35／35**。有限批完成不等于正式闭包，A02 仍 `PendingExpansion`；[各项待证](../../checklists/m10-abi/index.md#a02-finite-reconciliation)留原归属。正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-solid-next"></a>
+
+**已交付（仅启动盘点，非静态 Reviewed）：** 已按[原队列 A03](../../plans/m10-abi/queue-001.md#L14)将 [CMILBrushSolid 首片证据](../../checklists/m10-abi/a03-solid-inventory.md#a03-solid-inventory)先落盘并分段全文回读，再同步[原签名账](../../checklists/m10-abi/checklist-001.md#a03-task)与[M10 权威账](../../checklists/m10-abi/index.md#a03-local)。余窗未盘点，[A03-NE01](../../checklists/m10-abi/a03-solid-inventory.md#a03-solid-support)留原组。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A03-P01 `CMILBrushSolid` 创建与生灭](../../checklists/m10-abi/a03-p01-create-lifetime.md#a03-p01-evidence)先落盘并全文回读，仅 `A03a:35,40,44`、`A03b:40` 按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p01-create-lifetime)与[M10 权威账](../../checklists/m10-abi/index.md#a03-local)一次结转；宏和基类只作支持、不重计。[P01 待证](../../checklists/m10-abi/a03-p01-create-lifetime.md#a03-p01-ne01)留 A03-NE01 原归属。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A03-P02 `CMILBrushSolid` 颜色、alpha 与类型](../../checklists/m10-abi/a03-p02-color-alpha-type.md#a03-p02-evidence)先落盘并分段全文回读，仅 `A03a:95,103,111`、`A03b:67,72` 按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p02-color-alpha-type)与[M10 权威账](../../checklists/m10-abi/index.md#a03-local)一次结转 **+0 已定位／+5 有限静态 Reviewed**；A03 **19／9**（首片未审 **10**），M10 **54／44**。P01 与既有支持只回链；[候选映射、生产绑定及 ABI](../../checklists/m10-abi/a03-p02-color-alpha-type.md#a03-p02-ne01)仍留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A03-P03 `CMILBrushSolid` COM 身份与引用](../../checklists/m10-abi/a03-p03-com-identity-ref.md#a03-p03-evidence)先落盘并全文回读，仅 `A03a:131` `HrFindInterface` 与 `A03b:63` 的 `AddRef`、`Release`、`QueryInterface` 三个独立宏体按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p03-com-identity-ref)与[M10 权威账](../../checklists/m10-abi/index.md#a03-local)一次结转 **+0 已定位／+4 有限静态 Reviewed**；A03 **19／13**（首片未审 **6**），M10 **54／48**。共享支持仅回链；[P03 待证边界](../../checklists/m10-abi/a03-p03-com-identity-ref.md#a03-p03-ne01)留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A03-P04 `CMILBrushSolid` 常规分配与释放](../../checklists/m10-abi/a03-p04-ordinary-allocation.md#a03-p04-evidence)先落盘并分段全文回读，仅 `A03b:59` 的四个常规分配／释放签名按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p04-ordinary-allocation)与[M10 权威账](../../checklists/m10-abi/index.md#a03-local)一次结转 **+0 已定位／+4 有限静态 Reviewed**；A03 **19／17**（首片未审 **2**），M10 **54／52**。共享堆、计量与诊断只作支持；[P04 待证边界](../../checklists/m10-abi/a03-p04-ordinary-allocation.md#a03-p04-ne01)留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（有限静态）：** [M10／A／A03-P05 `CMILBrushSolid` placement 分配与释放](../../checklists/m10-abi/a03-p05-placement.md#a03-p05-evidence)先落盘并分段全文回读，仅 `A03b:59` 的两个 placement 重载按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p05-placement)及[M10 权威账](../../checklists/m10-abi/index.md#a03-local)一次结转 **+0 已定位／+2 有限静态 Reviewed**。[Solid 首片仅文档对账](../../checklists/m10-abi/index.md#a03-solid-finite-reconciliation)：**5／5** 有限批、**19／19** 互异键，重复与双向差集均为 0；A03 **19／19**（首片未审 **0**），M10 **54／54**。[P05 待证](../../checklists/m10-abi/a03-p05-placement.md#a03-p05-ne01)留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-first-window"></a>
+
+**已交付（第一窗盘点＋P06 有限静态）：** [证据](../../checklists/m10-abi/a03-p06-bitmap-lifetime.md#a03-remainder-first-window)先落盘并全文回读；仅盘点 `A03a:151–250`、`A03b:89–160`，按[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p06-bitmap-lifetime)与[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转 **+16 已定位／+3 有限静态 Reviewed**。Reviewed 仅 `A03a:155,171,176`；线性 12 键、径向 1 键仅定位，切断体与 Solid 不重计。A03 **35／22**，M10 **70／57**；[待证](../../checklists/m10-abi/a03-p06-bitmap-lifetime.md#a03-p06-ne01)留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第二窗证据](../../checklists/m10-abi/a03-p06-bitmap-lifetime.md#a03-remainder-second-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-second-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:251–350`、`A03b:161–230`，仅回接 `A03a:234–250`、`A03b:149–160`。位图切断体已闭合，径向类旧 `Create` 不重计；`BitmapToXSpaceTransform` 仍跨界。本窗不标审，累计以权威账为准；既有待证和正式门不动。
+
+<a id="m10-a03-remainder-third-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第三窗证据](../../checklists/m10-abi/a03-remainder-third-window.md#a03-remainder-third-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-third-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:351–450`、`A03b:231–300`，仅回接 `A03b:226–230`；**+16 已定位（7 显式＋9 宏体）／+0 有限静态 Reviewed**。窗末 DBG 方法不计，位图类余部待接；A03 **68／22**（已定位未审 **46**），M10 **103／57**。A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-fourth-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第四窗证据](../../checklists/m10-abi/a03-remainder-fourth-window.md#a03-remainder-fourth-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-fourth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:451–550`、`A03b:301–370`，仅回接 `A03a:447–450`；**+6 已定位（3 CPP＋3 头，含 1 个已闭合 `DBG` 条件键）／+0 有限静态 Reviewed**。仅声明和窗末注释线索不计，位图类余部待接。A03 **74／22**（已定位未审 **52**），M10 **109／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-fifth-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第五窗证据](../../checklists/m10-abi/a03-remainder-fifth-window.md#a03-remainder-fifth-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-fifth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:551–650`、`A03b:371–440`，仅回接 `A03a:549–550`；**+8 已定位（2 CPP＋6 头）／+0 有限静态 Reviewed**。未闭合的 `Initialize` 不计，位图类余部待接。A03 **82／22**（已定位未审 **60**），M10 **117／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-sixth-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第六窗证据](../../checklists/m10-abi/a03-remainder-sixth-window.md#a03-remainder-sixth-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-sixth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:651–750`、`A03b:441–510`，仅回接 `A03a:617–650`；**+7 已定位（6 CPP＋1 头）／+0 有限静态 Reviewed**。`Initialize` 本窗闭合才计，着色器 `Create` 的截断声明不计。A03 **89／22**（已定位未审 **67**），M10 **124／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-seventh-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第七窗证据](../../checklists/m10-abi/a03-remainder-seventh-window.md#a03-remainder-seventh-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-seventh-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:751–850`、`A03b:511–559`，仅回接 `A03b:510`；**+15 已定位（6 显式＋9 宏体）／+0 有限静态 Reviewed**。径向 factory `Create` 未闭合、着色器 `Create` 仅声明，均不计；头文件已读至末行。A03 **104／22**（已定位未审 **82**），M10 **139／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-eighth-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第八窗证据](../../checklists/m10-abi/a03-remainder-eighth-window.md#a03-remainder-eighth-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-eighth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读仅 `A03a:851–950`，仅回接 `A03a:843–850`；`A03b` 无新读。**+4 已定位（4 CPP 显式体）／+0 有限静态 Reviewed**；径向 factory `Create` 本窗闭合才计，配对声明不另计。A03 **108／22**（已定位未审 **86**），M10 **143／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-ninth-next"></a>
+
+**已交付（仅盘点）：** [A03 余片第九窗证据](../../checklists/m10-abi/a03-remainder-ninth-window.md#a03-remainder-ninth-window)已落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-ninth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读仅 `A03a:951–1050`，无回接，`A03b` 无新读。**+5 已定位（5 CPP 显式体）／+0 有限静态 Reviewed**；窗末未闭合的 `HrFindInterface` 不计。A03 **113／22**（已定位未审 **91**），M10 **148／57**；A03-NE01 留原组，A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-remainder-tenth-next"></a>
+
+**已交付（仅盘点与定位对账）：** [A03 余片第十窗证据](../../checklists/m10-abi/a03-remainder-tenth-window.md#a03-remainder-tenth-window)已先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-remainder-tenth-window-located)和[M10 权威账](../../checklists/m10-abi/index.md#a03-remainder-local)一次结转。新读 `A03a:1051–1081`，仅回接 `A03a:1043–1050`；`A03b` 无新读，两文件既定盘点窗已读至末行。**+2 已定位／+0 有限静态 Reviewed**（`HrFindInterface`、`PreparePass`）。[去重对账](../../checklists/m10-abi/a03-remainder-tenth-window.md#a03-located-reconciliation)：A03 **115／22**（未审 **93**，重复与双向差集均为 **0**），M10 **150／57**。A03-NE01 留原组，A03 仍 `PendingExpansion`；完整分母仍 `Unknown / MethodInventoryIncomplete`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p07-next"></a>
+
+**已交付（有限静态）：** [A03-P07 位图画刷平铺与环绕](../../checklists/m10-abi/a03-p07-bitmap-tiling-wrap.md#a03-p07-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p07-bitmap-tiling-wrap)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p07-local)一次结转。仅 `A03a:234–254,489–525,527–547`、`A03b:385–388`，**+0 已定位／+4 有限静态 Reviewed**；A03 **115／26**（未审 **89**），M10 **150／61**。共享支持只回链，[P07 待证](../../checklists/m10-abi/a03-p07-bitmap-tiling-wrap.md#a03-p07-ne01)留 A03-NE01。A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p08-next"></a>
+
+**已交付（有限静态）：** [A03-P08 位图源引用读写](../../checklists/m10-abi/a03-p08-bitmap-source.md#a03-p08-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p08-bitmap-source)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p08-local)一次结转。仅 `A03a:260–272` `SetBitmap`、`A03a:274–302` `GetBitmap`，配对限 `A03b:302–304,306–308`。**+0 已定位／+2 有限静态 Reviewed**；A03 **115／28**（未审 **87**），M10 **150／63**。[P08 待证](../../checklists/m10-abi/a03-p08-bitmap-source.md#a03-p08-ne01)留 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p09-next"></a>
+
+**已交付（有限静态）：** [A03-P09 位图空间变换](../../checklists/m10-abi/a03-p09-bitmap-transform.md#a03-p09-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p09-bitmap-transform)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p09-local)一次结转。仅 `A03a:313–350,361–384,400–409`，配对限 `A03b:320–324,326–329,331–333`。**+0 已定位／+3 有限静态 Reviewed**；A03 **115／31**（未审 **84**），M10 **150／66**。DBG 辅助体仅回链，[P09 待证](../../checklists/m10-abi/a03-p09-bitmap-transform.md#a03-p09-ne01)留 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p10-next"></a>
+
+**已交付（有限静态）：** [A03-P10 位图源裁剪](../../checklists/m10-abi/a03-p10-bitmap-source-clip.md#a03-p10-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p10-bitmap-source-clip)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p10-local)一次结转。仅 `A03a:421–445,557–602` 与 `A03b:345–350,352–356,358–364`，配对限 `A03b:337–343,366–369`。**+0 已定位／+5 有限静态 Reviewed**（2 CPP＋3 头）；A03 **115／36**（未审 **79**），M10 **150／71**。P09 与 DBG 辅助体仅回链，[P10 待证](../../checklists/m10-abi/a03-p10-bitmap-source-clip.md#a03-p10-ne01)留 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p11-next"></a>
+
+**已交付（有限静态）：** [A03-P11 位图纹理直接访问与唯一性令牌](../../checklists/m10-abi/a03-p11-bitmap-texture-access.md#a03-p11-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p11-bitmap-texture-access)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p11-local)一次结转。仅 `A03a:604–610`、`A03b:372–375,378–382` 三个既有键，`A03b:282–284` 仅配对。**+0 已定位／+3 有限静态 Reviewed**（1 CPP＋2 头）；A03 **115／39**（未审 **76**），M10 **150／74**。共享支持与候选不计，[P11 待证](../../checklists/m10-abi/a03-p11-bitmap-texture-access.md#a03-p11-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p12-next"></a>
+
+**已交付（有限静态）：** [A03-P12 位图边色与透明度](../../checklists/m10-abi/a03-p12-bitmap-border-opacity.md#a03-p12-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p12-bitmap-border-opacity)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p12-local)一次结转。仅 `A03b:391–394,396–399,401–404` 三个既有键，**+0 已定位／+3 有限静态 Reviewed**（3 头）；A03 **115／42**（未审 **73**），M10 **150／77**。成员、支持与候选不计，[P12 待证](../../checklists/m10-abi/a03-p12-bitmap-border-opacity.md#a03-p12-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p13-next"></a>
+
+**已交付（有限静态）：** [A03-P13 位图局部 setter 包装](../../checklists/m10-abi/a03-p13-bitmap-local-setter.md#a03-p13-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p13-bitmap-local-setter)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p13-local)一次结转。仅 `A03b:463–478`、`A03a:617–657,659–663` 三个既有键，**+0 已定位／+3 有限静态 Reviewed**（2 CPP＋1 头）；A03 **115／45**（未审 **70**），M10 **150／80**。`A03b:480,484–491` 只配对，`DBG` 不拆键，支持与候选不计。[P13 待证](../../checklists/m10-abi/a03-p13-bitmap-local-setter.md#a03-p13-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p14-next"></a>
+
+**已交付（有限静态）：** [A03-P14 位图接口查找](../../checklists/m10-abi/a03-p14-bitmap-interface.md#a03-p14-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p14-bitmap-interface)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p14-local)一次结转。仅 `A03a:669–681` `CMILBrushBitmap::HrFindInterface` 一个既有键，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／46**（未审 **69**），M10 **150／81**。`A03b:279` 只配对，三个转发体不计。[P14 待证](../../checklists/m10-abi/a03-p14-bitmap-interface.md#a03-p14-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p15-next"></a>
+
+**已交付（有限静态）：** [A03-P15 线性渐变画刷生命周期](../../checklists/m10-abi/a03-p15-linear-lifetime.md#a03-p15-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p15-linear-lifetime)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p15-local)一次结转。仅 `A03a:694–697,706–708,717–749` 三个既有键，**+0 已定位／+3 有限静态 Reviewed**（3 CPP）；A03 **115／49**（未审 **66**），M10 **150／84**。配对声明和无 factory 转发重载不计。[P15 待证](../../checklists/m10-abi/a03-p15-linear-lifetime.md#a03-p15-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p16-next"></a>
+
+**已交付（有限静态）：** [A03-P16 线性渐变端点写入](../../checklists/m10-abi/a03-p16-linear-line-points.md#a03-p16-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p16-linear-line-points)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p16-local)一次结转。仅 `A03a:761–776`，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／50**（未审 **65**），M10 **150／85**。配对与 A02 setter 不计。[P16 待证](../../checklists/m10-abi/a03-p16-linear-line-points.md#a03-p16-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p17-next"></a>
+
+**已交付（有限静态）：** [A03-P17 线性渐变接口查找](../../checklists/m10-abi/a03-p17-linear-interface.md#a03-p17-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p17-linear-interface)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p17-local)一次结转。仅 `A03a:786–806`，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／51**（未审 **64**），M10 **150／86**。配对、转发体、基类和共享查询不计。[P17 待证](../../checklists/m10-abi/a03-p17-linear-interface.md#a03-p17-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p18-next"></a>
+
+**已交付（有限静态）：** [A03-P18 线性渐变分类查询](../../checklists/m10-abi/a03-p18-linear-type.md#a03-p18-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p18-linear-type)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p18-local)一次结转。仅 `A03b:126–129,139`，**+0 已定位／+2 有限静态 Reviewed**；A03 **115／53**（未审 **62**），M10 **150／88**。基类声明、创建包装和宏体不计。[P18 待证](../../checklists/m10-abi/a03-p18-linear-type.md#a03-p18-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p19-next"></a>
+
+**已交付（有限静态）：** [A03-P19 线性渐变无 factory 创建包装](../../checklists/m10-abi/a03-p19-linear-create-wrapper.md#a03-p19-evidence)先落盘并全文回读，再与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p19-linear-create-wrapper)和[M10 权威账](../../checklists/m10-abi/index.md#a03-p19-local)一次结转。仅 `A03b:102–106`，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／54**（未审 **61**），M10 **150／89**。双参重载只回链，宏不计。[P19 待证](../../checklists/m10-abi/a03-p19-linear-create-wrapper.md#a03-p19-ne01)留原 A03-NE01；A03 仍 `PendingExpansion`，正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a03-p20-next"></a>
+
+**已交付（有限静态）：** [A03-P20 线性渐变 COM 转发](../../checklists/m10-abi/a03-p20-linear-com-forwarders.md#a03-p20-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p20-linear-com-forwarders)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p20-local)一次结转。`A03b:122` 三键，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／57**（未审 **58**），M10 **150／92**。支持只回链，待证留 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p21-next"></a>
+
+**已交付（有限静态）：** [A03-P21 径向渐变生命周期](../../checklists/m10-abi/a03-p21-radial-lifetime.md#a03-p21-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p21-radial-lifetime)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p21-local)一次结转。`A03a:819–823,832–834,843–875`，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／60**（未审 **55**），M10 **150／95**；声明及支持不计，待证留 A03-NE01。`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p22-next"></a>
+
+**已交付（有限静态）：** [A03-P22 径向渐变原点读写](../../checklists/m10-abi/a03-p22-radial-origin.md#a03-p22-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p22-radial-origin)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p22-local)一次结转。`A03a:887–903,905–920`，**+0 已定位／+2 有限静态 Reviewed**；A03 **115／62**（未审 **53**），M10 **150／97**；声明、访问器见证和共享支持不计，待证留原 A03-NE01。`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p23-next"></a>
+
+**已交付（有限静态）：** [A03-P23 径向渐变接口查找](../../checklists/m10-abi/a03-p23-radial-interface.md#a03-p23-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p23-radial-interface)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p23-local)一次结转。`A03a:930–950`，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／63**（未审 **52**），M10 **150／98**。声明、转发体和共享支持不计，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p24-next"></a>
+
+**已交付（有限静态）：** [A03-P24 径向渐变分类与中心访问](../../checklists/m10-abi/a03-p24-radial-getters.md#a03-p24-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p24-radial-getters)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p24-local)一次结转。`A03b:181–184,193,198,202`，**+0 已定位／+4 有限静态 Reviewed**；A03 **115／67**（未审 **48**），M10 **150／102**。读写边只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p25-next"></a>
+
+**已交付（有限静态）：** [A03-P25 径向渐变无 factory 创建包装](../../checklists/m10-abi/a03-p25-radial-create-wrapper.md#a03-p25-evidence)全文回读后与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p25-radial-create-wrapper)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p25-local)一次结转。`A03b:156–160`，**+0 已定位／+1 有限静态 Reviewed**；A03 **115／68**（未审 **47**），M10 **150／103**。有 factory 重载只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p26-next"></a>
+
+**已交付（有限静态）：** [A03-P26 径向渐变 COM 转发](../../checklists/m10-abi/a03-p26-radial-com-forwarders.md#a03-p26-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p26-radial-com-forwarders)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p26-local)一次结转。`A03b:177` 三键，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／71**（未审 **44**），M10 **150／106**。共享支持与查找只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p27-next"></a>
+
+**已交付（有限静态）：** [A03-P27 位图创建包装与分类](../../checklists/m10-abi/a03-p27-bitmap-create-classification.md#a03-p27-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p27-bitmap-create-classification)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p27-local)一次结转。`A03b:254–258,288–291,295–298`，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／74**（未审 **41**），M10 **150／109**。共享支持只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p28-next"></a>
+
+**已交付（有限静态）：** [A03-P28 位图 COM 转发](../../checklists/m10-abi/a03-p28-bitmap-com-forwarders.md#a03-p28-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p28-bitmap-com-forwarders)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p28-local)一次结转。`A03b:279` 三键，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／77**（未审 **38**），M10 **150／112**。支持只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p29-next"></a>
+
+**已交付（有限静态）：** [A03-P29 着色器画刷分类](../../checklists/m10-abi/a03-p29-shader-classification.md#a03-p29-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p29-shader-classification)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p29-local)一次结转。`A03b:542–545,547–550` 两键，**+0 已定位／+2 有限静态 Reviewed**；A03 **115／79**（未审 **36**），M10 **150／114**。既有证据只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p30-next"></a>
+
+**已交付（有限静态）：** [A03-P30 着色器画刷生命周期](../../checklists/m10-abi/a03-p30-shader-lifetime.md#a03-p30-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p30-shader-lifetime)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p30-local)一次结转。`A03a:958–964,972–974,982–1002`，**+0 已定位／+3 有限静态 Reviewed**；A03 **115／82**（未审 **33**），M10 **150／117**。支持只回链，待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p31-next"></a>
+
+**已交付（有限静态）：** [A03-P31 着色器 pass 与采样变换](../../checklists/m10-abi/a03-p31-shader-transform.md#a03-p31-evidence)全文回读后，与[原签名账](../../checklists/m10-abi/checklist-001.md#a03-p31-shader-transform)、[M10 权威账](../../checklists/m10-abi/index.md#a03-p31-local)一次结转。`A03a:1011–1019,1029–1035`，**+0 已定位／+2 有限静态 Reviewed**；A03 **115／84**（未审 **31**），M10 **150／119**。待证留原 A03-NE01；`PendingExpansion`、正式门、四格 `NotRun`、`Stage3=GlobalLocked` 不变。
+
+<a id="m10-a03-p32-next"></a>
+
+**已交付（有限静态）：** [P32 证据](../../checklists/m10-abi/a03-p32-shader-interface-pass.md#a03-p32-evidence)全文回读后与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p32-shader-interface-pass)、[权威累计](../../checklists/m10-abi/index.md#a03-p32-local)一次同步；`A03a:1043–1061,1069–1077` 两键。待证留 A03-NE01，正式门不动。
+
+<a id="m10-a03-p33-next"></a>
+
+**已交付（有限静态）：** [P33 证据](../../checklists/m10-abi/a03-p33-shader-com-debug.md#a03-p33-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p33-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p33-local)一次同步，五键。
+
+<a id="m10-a03-p34-next"></a>
+
+**已交付（有限静态）：** [P34 证据](../../checklists/m10-abi/a03-p34-linear-alloc.md#a03-p34-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p34-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p34-local)一次同步，四键。
+
+<a id="m10-a03-p35-next"></a>
+
+**已交付（有限静态）：** [P35 证据](../../checklists/m10-abi/a03-p35-linear-placement.md#a03-p35-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p35-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p35-local)一次同步，两键。
+
+<a id="m10-a03-p36-next"></a>
+
+**已交付（有限静态）：** [P36 证据](../../checklists/m10-abi/a03-p36-radial-alloc.md#a03-p36-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p36-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p36-local)一次同步，四键。
+
+<a id="m10-a03-p37-next"></a>
+
+**已交付（有限静态）：** [P37 证据](../../checklists/m10-abi/a03-p37-radial-bitmap-placement.md#a03-p37-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p37-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p37-local)一次同步，四键。
+
+<a id="m10-a03-p38-next"></a>
+
+**已交付（有限静态）：** [P38 证据](../../checklists/m10-abi/a03-p38-bitmap-alloc.md#a03-p38-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p38-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p38-local)一次同步，四键。
+
+<a id="m10-a03-p39-next"></a>
+
+**已交付（有限静态）：** [P39 证据](../../checklists/m10-abi/a03-p39-shader-alloc.md#a03-p39-evidence)全文回读，与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p39-signatures)和[权威累计](../../checklists/m10-abi/index.md#a03-p39-local)一次同步，五键。
+
+<a id="m10-a03-p40-next"></a>
+
+**已交付（有限静态）：** [P40 证据](../../checklists/m10-abi/a03-p40-shader-placement-reconciliation.md#a03-p40-evidence)及[既有键双向对账](../../checklists/m10-abi/a03-p40-shader-placement-reconciliation.md#a03-finite-key-reconciliation)全文回读后与[签名账](../../checklists/m10-abi/checklist-001.md#a03-p40-signatures)、[权威累计](../../checklists/m10-abi/index.md#a03-p40-local)一次同步；仅一键结转，差集对账不增键、不关闭 A03-NE01 或正式门。
+
+<a id="m10-a04-first-location-next"></a>
+
+**已交付（仅盘点）：** [A04 首窗](../../checklists/m10-abi/a04-codec-factory.md#a04-first-location)全文回读后，与[原账](../../checklists/m10-abi/checklist-001.md#a04-task)、[权威账](../../checklists/m10-abi/index.md#a04-local)一次同步；不勾方法或正式门。
+
+<a id="m10-a04-tail-next"></a>
+
+**已交付（仅盘点）：** [A04 尾窗](../../checklists/m10-abi/a04-codec-factory.md#a04-tail-location)全文回读后与[原账](../../checklists/m10-abi/checklist-001.md#a04-task)、[权威账](../../checklists/m10-abi/index.md#a04-local)一次同步；不勾方法或正式门。
+
+<a id="m10-a04-codecdll-review-next"></a>
+
+**已交付（有限静态）：** [CodecDll 装载及创建转发](../../checklists/m10-abi/a04-codec-factory.md#a04-codecdll-reviewed)全文回读后与[原账](../../checklists/m10-abi/checklist-001.md#a04-task)、[权威账](../../checklists/m10-abi/index.md#a04-local)一次同步；[A04-NE01](../../checklists/m10-abi/a04-codec-factory.md#a04-ne01)未关闭。
+
+<a id="m10-a04-cmil-review-next"></a>
+
+**已交付（有限静态）：** [A04 GetImagingFactory](../../checklists/m10-abi/a04-codec-factory.md#a04-cmil-reviewed)及[有限键双向对账](../../checklists/m10-abi/a04-codec-factory.md#a04-finite-reconciliation)全文回读后，与[原账](../../checklists/m10-abi/checklist-001.md#a04-task)、[M10 权威账](../../checklists/m10-abi/index.md#a04-local)一次同步；仅结转该签名，对账不增键，[A04-NE01](../../checklists/m10-abi/a04-codec-factory.md#a04-ne01)和正式门不关闭。
+
+<a id="m10-a05-first-location-next"></a>
+
+**已交付（仅盘点）：** [A05-P01 首窗](../../checklists/m10-abi/a05-p01-first-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p02-next"></a>
+
+**已交付（仅盘点）：** [A05-P02 头／源第二窗](../../checklists/m10-abi/a05-p02-second-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+5 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p03-next"></a>
+
+**已交付（仅盘点）：** [A05-P03 源第三窗](../../checklists/m10-abi/a05-p03-third-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p04-next"></a>
+
+**已交付（仅盘点）：** [A05-P04 源第四窗](../../checklists/m10-abi/a05-p04-fourth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p05-next"></a>
+
+**已交付（仅盘点）：** [A05-P05 源第五窗](../../checklists/m10-abi/a05-p05-fifth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p06-next"></a>
+
+**已交付（仅盘点）：** [A05-P06 切断边界](../../checklists/m10-abi/a05-p06-sixth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-p06-boundary)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p07-next"></a>
+
+**已交付（仅盘点）：** [A05-P07 源第七窗](../../checklists/m10-abi/a05-p07-seventh-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p08-next"></a>
+
+**已交付（仅盘点）：** [A05-P08 源第八窗](../../checklists/m10-abi/a05-p08-eighth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p09-next"></a>
+
+**已交付（仅盘点）：** [A05-P09 源第九窗](../../checklists/m10-abi/a05-p09-ninth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p10-next"></a>
+
+**已交付（仅盘点）：** [A05-P10 源尾窗与显式键对照](../../checklists/m10-abi/a05-p10-tail-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a05-p11-next"></a>
+
+**已交付（有限静态）：** [A05-P11 `MILCreateFactory`](../../checklists/m10-abi/a05-p11-create-factory.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p12-next"></a>
+
+**已交付（有限静态）：** [A05-P12 工厂分配、构造、初始化及销毁](../../checklists/m10-abi/a05-p12-factory-lifetime.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+4 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p13-next"></a>
+
+**已交付（有限静态）：** [A05-P13 `HrFindInterface`](../../checklists/m10-abi/a05-p13-interface.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p14-next"></a>
+
+**已交付（有限静态）：** [A05-P14 位图目标](../../checklists/m10-abi/a05-p14-bitmap-target.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p15-next"></a>
+
+**已交付（有限静态）：** [A05-P15 WIC 位图目标](../../checklists/m10-abi/a05-p15-wic-target.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p16-next"></a>
+
+**已交付（有限静态）：** [A05-P16 媒体创建](../../checklists/m10-abi/a05-p16-media.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p17-next"></a>
+
+**已交付（有限静态）：** [A05-P17 显示集读取与初始发布](../../checklists/m10-abi/a05-p17-display-set.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+2 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p18-next"></a>
+
+**已交付（有限静态）：** [A05-P18 显示状态更新](../../checklists/m10-abi/a05-p18-update-display.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p19-next"></a>
+
+**已交付（有限静态）：** [A05-P19 图形能力查询](../../checklists/m10-abi/a05-p19-query-caps.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p20-next"></a>
+
+**已交付（有限静态）：** [A05-P20 呈现方式选择](../../checklists/m10-abi/a05-p20-present-choice.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p21-next"></a>
+
+**已交付（有限静态）：** [A05-P21 桌面目标](../../checklists/m10-abi/a05-p21-desktop-target.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0 定位／+1 有限静态 Reviewed，待证不关闭。
+
+<a id="m10-a05-p22-next"></a>
+
+**已交付（仅对账）：** [A05-P22 显式定位与有限 Reviewed 双向对账](../../checklists/m10-abi/a05-p22-reconciliation.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a05-p22-reconciled)、[权威账](../../checklists/m10-abi/index.md#a05-local)一次同步；+0／+0，不重审、不关闭待证。
+
+<a id="m10-a06-first-location-next"></a>
+
+**已交付（仅盘点）：** [A06-P01 light data 头／源首窗](../../checklists/m10-abi/a06-p01-first-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+5 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p02-next"></a>
+
+**已交付（仅盘点）：** [A06-P02 light data 头／源第二窗](../../checklists/m10-abi/a06-p02-second-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+9 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p03-next"></a>
+
+**已交付（仅盘点）：** [A06-P03 light data 头／源第三窗](../../checklists/m10-abi/a06-p03-third-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p04-next"></a>
+
+**已交付（仅盘点）：** [A06-P04 light data 源第四窗](../../checklists/m10-abi/a06-p04-fourth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+4 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p05-next"></a>
+
+**已交付（仅盘点）：** [A06-P05 light data 源第五窗](../../checklists/m10-abi/a06-p05-fifth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p06-next"></a>
+
+**已交付（仅盘点）：** [A06-P06 light data 源第六窗](../../checklists/m10-abi/a06-p06-sixth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+3 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p07-next"></a>
+
+**已交付（仅盘点）：** [A06-P07 light data 源第七窗](../../checklists/m10-abi/a06-p07-seventh-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+3 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p08-next"></a>
+
+**已交付（仅盘点）：** [A06-P08 源第八窗](../../checklists/m10-abi/a06-p08-eighth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+0 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p09-next"></a>
+
+**已交付（仅盘点）：** [A06-P09 源第九窗](../../checklists/m10-abi/a06-p09-ninth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+0 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p10-next"></a>
+
+**已交付（仅盘点）：** [A06-P10 源第十窗](../../checklists/m10-abi/a06-p10-tenth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p11-next"></a>
+
+**已交付（仅盘点）：** [A06-P11 源第十一窗 :801–880](../../checklists/m10-abi/a06-p11-shader-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p12-next"></a>
+
+**已交付（仅盘点）：** [A06-P12 源尾 :881–1056](../../checklists/m10-abi/a06-p12-source-tail.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+5 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a06-p13-next"></a>
+
+**已交付（有限静态）：** [A06-P13 shader pass 及常量上传](../../checklists/m10-abi/a06-p13-shader-pass.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+0 定位／+4 有限静态 Reviewed，[A06-NE01](../../checklists/m10-abi/a06-p13-shader-pass.md#a06-ne01)保留待证。
+
+<a id="m10-a06-p14-next"></a>
+
+**已交付（有限静态）：** [A06-P14 CPU 光照贡献](../../checklists/m10-abi/a06-p14-cpu-light.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+0 定位／+2 有限静态 Reviewed，[A06-NE02](../../checklists/m10-abi/a06-p14-cpu-light.md#a06-ne02)保留待证。
+
+<a id="m10-a06-p15-next"></a>
+
+**已交付（有限静态）：** [A06-P15 材质色与高光参数](../../checklists/m10-abi/a06-p15-material.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；+0 定位／+6 有限静态 Reviewed，[A06-NE03](../../checklists/m10-abi/a06-p15-material.md#a06-ne03)保留待证。
+
+<a id="m10-a06-p16-next"></a>
+
+**已交付（有限静态）：** [A06-P16 灯集合登记与计数](../../checklists/m10-abi/a06-p16-light-registration.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；[A06-NE04](../../checklists/m10-abi/a06-p16-light-registration.md#a06-ne04)保留待证。
+
+<a id="m10-a06-p17-next"></a>
+
+**已交付（有限静态）：** [A06-P17 对象/灯集合寿命与复制](../../checklists/m10-abi/a06-p17-light-lifetime.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；[A06-NE05](../../checklists/m10-abi/a06-p17-light-lifetime.md#a06-ne05)保留待证。
+
+<a id="m10-a06-p18-next"></a>
+
+**已交付（有限静态）：** [A06-P18 光照计算启停与空间状态](../../checklists/m10-abi/a06-p18-light-space.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；[A06-NE06](../../checklists/m10-abi/a06-p18-light-space.md#a06-ne06)保留待证。
+
+<a id="m10-a06-p19-next"></a>
+
+**已交付（有限静态）：** [A06-P19 RGB 自由函数](../../checklists/m10-abi/a06-p19-rgb-helpers.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；[A06-NE07](../../checklists/m10-abi/a06-p19-rgb-helpers.md#a06-ne07)保留待证。
+
+<a id="m10-a06-p20-next"></a>
+
+**已交付（支持静态处置）：** [A06-P20 两文件共享支持](../../checklists/m10-abi/a06-p20-shared-support.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；[A06-NE08](../../checklists/m10-abi/a06-p20-shared-support.md#a06-ne08)保留待证。
+
+<a id="m10-a06-p21-next"></a>
+
+**已交付（有限对账）：** [A06-P21 有限显式键双向对账](../../checklists/m10-abi/a06-p21-reconciliation.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-local)一次同步；未解待证及正式门保持原状。
+
+<a id="m10-a07-p01-next"></a>
+
+**已交付（仅盘点）：** [A07-P01 light 对象源／头首窗](../../checklists/m10-abi/a07-p01-first-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p02-next"></a>
+
+**已交付（仅盘点）：** [A07-P02 源／头第二窗](../../checklists/m10-abi/a07-p02-second-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+6 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p03-next"></a>
+
+**已交付（仅盘点）：** [A07-P03 源／头第三窗](../../checklists/m10-abi/a07-p03-third-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+4 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p04-next"></a>
+
+**已交付（仅盘点）：** [A07-P04 源第四窗／头尾](../../checklists/m10-abi/a07-p04-fourth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+1 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p05-next"></a>
+
+**已交付（仅盘点）：** [A07-P05 源第五窗](../../checklists/m10-abi/a07-p05-fifth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+3 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p06-next"></a>
+
+**已交付（仅盘点）：** [A07-P06 源第六窗](../../checklists/m10-abi/a07-p06-sixth-location.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+2 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p07-next"></a>
+
+**已交付（仅盘点）：** [A07-P07 源尾](../../checklists/m10-abi/a07-p07-source-tail.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；+3 定位／+0 有限静态 Reviewed。
+
+<a id="m10-a07-p08-next"></a>
+
+**已交付（有限静态）：** [A07-P08 五个显式构造](../../checklists/m10-abi/a07-p08-constructors.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE01](../../checklists/m10-abi/a07-p08-constructors.md#a07-ne01)保留待证。
+
+<a id="m10-a07-p09-next"></a>
+
+**已交付（有限静态）：** [A07-P09 四个属性设置](../../checklists/m10-abi/a07-p09-setters.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE02](../../checklists/m10-abi/a07-p09-setters.md#a07-ne02)保留待证。
+
+<a id="m10-a07-p10-next"></a>
+
+**已交付（有限静态）：** [A07-P10 四个空间变换](../../checklists/m10-abi/a07-p10-transforms.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE03](../../checklists/m10-abi/a07-p10-transforms.md#a07-ne03)保留待证。
+
+<a id="m10-a07-p11-next"></a>
+
+**已交付（有限静态）：** [A07-P11 四个 shader 上传入口](../../checklists/m10-abi/a07-p11-shader-upload.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE04](../../checklists/m10-abi/a07-p11-shader-upload.md#a07-ne04)保留待证。
+
+<a id="m10-a07-p12-next"></a>
+
+**已交付（有限静态）：** [A07-P12 灯因子与类型查询](../../checklists/m10-abi/a07-p12-light-queries.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE05](../../checklists/m10-abi/a07-p12-light-queries.md#a07-ne05)保留待证。
+
+<a id="m10-a07-p13-next"></a>
+
+**已交付（支持静态处置）：** [A07-P13 共享支持](../../checklists/m10-abi/a07-p13-shared-support.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；[A07-NE06](../../checklists/m10-abi/a07-p13-shared-support.md#a07-ne06)保留待证。
+
+<a id="m10-a07-p14-next"></a>
+
+**已交付（有限对账）：** [A07-P14 有限显式键双向对账](../../checklists/m10-abi/a07-p14-reconciliation.md#evidence)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-local)一次同步；原待证及正式门不变。
+
+<a id="m10-a08-p01-next"></a>
+
+**已交付（仅盘点）：** [A08-P01 网格对象源／头首窗](../../checklists/m10-abi/a08-mesh3d.md#p01)全文回读后，与[签名账](../../checklists/m10-abi/checklist-001.md#a08-task)、[权威账](../../checklists/m10-abi/index.md#a08-local)一次同步；无闭合定义。
+
+<a id="m10-a08-p02-next"></a>
+
+**已交付（仅盘点）：** [A08-P02 源／头续窗](../../checklists/m10-abi/a08-mesh3d.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a08-local)。
+
+<a id="m10-a08-p03-next"></a>
+
+**已交付（仅盘点）：** [A08-P03 源中段](../../checklists/m10-abi/a08-mesh3d.md#p03)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a08-local)。
+
+<a id="m10-a08-p04-next"></a>
+
+**已交付（仅盘点）：** [A08-P04 源尾](../../checklists/m10-abi/a08-mesh3d.md#p04)全文回读并一次同步三账；源／头到 EOF，[计数](../../checklists/m10-abi/index.md#a08-local)。
+
+<a id="m10-a08-p05-next"></a>
+
+**已交付（有限静态）：** [A08-P05 构析与创建](../../checklists/m10-abi/a08-mesh3d.md#p05)全文回读并一次同步三账；[A08-NE01](../../checklists/m10-abi/a08-mesh3d.md#a08-ne01) 待证。
+
+<a id="m10-a08-p06-next"></a>
+
+**已交付（有限静态）：** [A08-P06 几何借用视图](../../checklists/m10-abi/a08-mesh3d.md#p06)全文回读并一次同步三账；[A08-NE02](../../checklists/m10-abi/a08-mesh3d.md#a08-ne02) 待证。
+
+<a id="m10-a08-p07-next"></a>
+
+**已交付（有限静态）：** [A08-P07 颜色、计数与失效](../../checklists/m10-abi/a08-mesh3d.md#p07)全文回读并一次同步三账；[A08-NE03](../../checklists/m10-abi/a08-mesh3d.md#a08-ne03) 待证。
+
+<a id="m10-a08-p08-next"></a>
+
+**已交付（有限静态）：** [A08-P08 位置、法线与索引写入](../../checklists/m10-abi/a08-mesh3d.md#p08)全文回读并一次同步三账；[A08-NE04](../../checklists/m10-abi/a08-mesh3d.md#a08-ne04) 待证。
+
+<a id="m10-a08-p09-next"></a>
+
+**已交付（有限静态）：** [A08-P09 UV 写入与克隆](../../checklists/m10-abi/a08-mesh3d.md#p09)全文回读并一次同步三账；[A08-NE05](../../checklists/m10-abi/a08-mesh3d.md#a08-ne05) 待证。
+
+<a id="m10-a08-p10-next"></a>
+
+**已交付（有限静态）：** [A08-P10 通知与边界](../../checklists/m10-abi/a08-mesh3d.md#p10)全文回读并一次同步三账；[A08-NE06](../../checklists/m10-abi/a08-mesh3d.md#a08-ne06) 待证。
+
+<a id="m10-a08-p11-next"></a>
+
+**已交付（有限静态）：** [A08-P11 法线批处理与光照](../../checklists/m10-abi/a08-mesh3d.md#p11)全文回读并一次同步三账；[A08-NE07](../../checklists/m10-abi/a08-mesh3d.md#a08-ne07) 待证。
+
+<a id="m10-a08-p12-next"></a>
+
+**已交付（有限静态）：** [A08-P12 面法线](../../checklists/m10-abi/a08-mesh3d.md#p12)全文回读并一次同步三账；[A08-NE08](../../checklists/m10-abi/a08-mesh3d.md#a08-ne08) 待证。
+
+<a id="m10-a08-p13-next"></a>
+
+**已交付（有限静态）：** [A08-P13 网格接口查询](../../checklists/m10-abi/a08-mesh3d.md#p13)全文回读并一次同步三账；[A08-NE09](../../checklists/m10-abi/a08-mesh3d.md#a08-ne09) 待证。
+
+<a id="m10-a08-p14-next"></a>
+
+**已交付（有限支持）：** [A08-P14 共享支持](../../checklists/m10-abi/a08-mesh3d.md#p14)全文回读并一次同步三账；[A08-NE10](../../checklists/m10-abi/a08-mesh3d.md#a08-ne10) 待证。
+
+<a id="m10-a08-p15-next"></a>
+
+**已交付（有限对账）：** [A08-P15 有限双向对账](../../checklists/m10-abi/a08-mesh3d.md#p15)全文回读并一次同步三账；原待证和正式门不变。
+
+<a id="m10-a09-p01-next"></a>
+
+**已交付（仅盘点）：** [A09-P01 源／头首窗](../../checklists/m10-abi/a09-renderstate.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a09-local)。
+
+<a id="m10-a09-p02-next"></a>
+
+**已交付（仅盘点）：** [A09-P02 源／头尾窗](../../checklists/m10-abi/a09-renderstate.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a09-local)。
+
+<a id="m10-a09-p03-next"></a>
+
+**已交付（有限静态）：** [A09-P03 内部状态默认值](../../checklists/m10-abi/a09-renderstate.md#p03)全文回读并一次同步三账；[A09-NE01](../../checklists/m10-abi/a09-renderstate.md#a09-ne01) 待证。
+
+<a id="m10-a09-p04-next"></a>
+
+**已交付（有限静态）：** [A09-P04 外层构析与创建](../../checklists/m10-abi/a09-renderstate.md#p04)全文回读并一次同步三账；[A09-NE02](../../checklists/m10-abi/a09-renderstate.md#a09-ne02) 待证。
+
+<a id="m10-a09-p05-next"></a>
+
+**已交付（有限静态）：** [A09-P05 四个状态设置](../../checklists/m10-abi/a09-renderstate.md#p05)全文回读并一次同步三账；[A09-NE03](../../checklists/m10-abi/a09-renderstate.md#a09-ne03) 待证。
+
+<a id="m10-a09-p06-next"></a>
+
+**已交付（有限静态）：** [A09-P06 内部取值与接口查询](../../checklists/m10-abi/a09-renderstate.md#p06)全文回读并一次同步三账；[A09-NE04](../../checklists/m10-abi/a09-renderstate.md#a09-ne04) 待证。
+
+<a id="m10-a09-p07-next"></a>
+
+**已交付（有限支持）：** [A09-P07 共享支持](../../checklists/m10-abi/a09-renderstate.md#p07)全文回读并一次同步三账；[A09-NE05](../../checklists/m10-abi/a09-renderstate.md#a09-ne05) 待证。
+
+<a id="m10-a09-p08-next"></a>
+
+**已交付（有限对账）：** [A09-P08 双向对账](../../checklists/m10-abi/a09-renderstate.md#p08)全文回读并一次同步三账；A09-NE01–05 及正式门不变。
+
+<a id="m10-a10-p01-next"></a>
+
+**已交付（仅盘点）：** [A10-P01 着色器源／头首窗](../../checklists/m10-abi/a10-shader.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p02-next"></a>
+
+**已交付（仅盘点）：** [A10-P02 着色器源／头续窗](../../checklists/m10-abi/a10-shader.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p03-next"></a>
+
+**已交付（仅盘点）：** [A10-P03 着色器源第三窗／头尾窗](../../checklists/m10-abi/a10-shader.md#p03)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p04-next"></a>
+
+**已交付（仅盘点）：** [A10-P04 着色器源第四窗](../../checklists/m10-abi/a10-shader.md#p04)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p05-next"></a>
+
+**已交付（仅盘点）：** [A10-P05 着色器源第五窗](../../checklists/m10-abi/a10-shader.md#p05)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p06-next"></a>
+
+**已交付（仅盘点）：** [A10-P06 着色器源尾窗](../../checklists/m10-abi/a10-shader.md#p06)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a10-p07-next"></a>
+
+**已交付（有限静态）：** [A10-P07 基类与刷着色器构析](../../checklists/m10-abi/a10-shader.md#p07)全文回读并一次同步三账；[A10-NE01](../../checklists/m10-abi/a10-shader.md#a10-ne01) 待证。
+
+<a id="m10-a10-p08-next"></a>
+
+**已交付（有限静态）：** [A10-P08 表面源读取与设置](../../checklists/m10-abi/a10-shader.md#p08)全文回读并一次同步三账；[A10-NE02](../../checklists/m10-abi/a10-shader.md#a10-ne02) 待证。
+
+<a id="m10-a10-p09-next"></a>
+
+**已交付（有限静态）：** [A10-P09 刷实现转发](../../checklists/m10-abi/a10-shader.md#p09)，[A10-NE03](../../checklists/m10-abi/a10-shader.md#a10-ne03) 待证。
+
+<a id="m10-a10-p10-next"></a>
+
+**已交付（有限静态）：** [A10-P10 派生构造与镜面幂设置](../../checklists/m10-abi/a10-shader.md#p10)，[A10-NE04](../../checklists/m10-abi/a10-shader.md#a10-ne04) 待证。
+
+<a id="m10-a10-p11-next"></a>
+
+**已交付（有限静态）：** [A10-P11 三个创建入口](../../checklists/m10-abi/a10-shader.md#p11)，[A10-NE05](../../checklists/m10-abi/a10-shader.md#a10-ne05) 待证。
+
+<a id="m10-a10-p12-next"></a>
+
+**已交付（有限静态）：** [A10-P12 三个接口查找](../../checklists/m10-abi/a10-shader.md#p12)，[A10-NE06](../../checklists/m10-abi/a10-shader.md#a10-ne06) 待证。
+
+<a id="m10-a10-p13-next"></a>
+
+**已交付（有限静态）：** [A10-P13 三个类型判别](../../checklists/m10-abi/a10-shader.md#p13)，[A10-NE07](../../checklists/m10-abi/a10-shader.md#a10-ne07) 待证。
+
+<a id="m10-a10-p14-next"></a>
+
+**已交付（有限静态）：** [A10-P14 三个 GetClass](../../checklists/m10-abi/a10-shader.md#p14)，[A10-NE08](../../checklists/m10-abi/a10-shader.md#a10-ne08) 待证。
+
+<a id="m10-a10-p15-next"></a>
+
+**已交付（有限支持与对账）：** [A10-P15 共享支持与有限双向对账](../../checklists/m10-abi/a10-shader.md#p15)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a10-local)。
+
+<a id="m10-a11-p01-next"></a>
+
+**已交付（仅盘点）：** [A11-P01 工具源／头首窗](../../checklists/m10-abi/a11-utils.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a11-local)。
+
+<a id="m10-a11-p02-next"></a>
+
+**已交付（仅盘点）：** [A11-P02 工具源尾窗](../../checklists/m10-abi/a11-utils.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a11-local)。
+
+<a id="m10-a11-p03-next"></a>
+
+**已交付（有限静态）：** [A11-P03 初始化参数校验](../../checklists/m10-abi/a11-utils.md#p03)全文回读并一次同步三账；[A11-NE01](../../checklists/m10-abi/a11-utils.md#a11-ne01) 待证。
+
+<a id="m10-a11-p04-next"></a>
+
+**已交付（有限支持与对账）：** [A11-P04 支持处置与有限双向对账](../../checklists/m10-abi/a11-utils.md#p04)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a11-local)。
+
+<a id="m10-a12-p01-next"></a>
+
+**已交付（仅盘点）：** [A12-P01 PCH 源／头首窗](../../checklists/m10-abi/a12-pch.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a12-local)。
+
+<a id="m10-a12-p02-next"></a>
+
+**已交付（仅盘点）：** [A12-P02 PCH 头尾窗](../../checklists/m10-abi/a12-pch.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a12-local)。
+
+<a id="m10-a12-p03-next"></a>
+
+**已交付（有限支持与对账）：** [A12-P03 PCH 支持与有限双向对账](../../checklists/m10-abi/a12-pch.md#p03)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a12-local)。
+
+<a id="m10-a13-p01-next"></a>
+
+**已交付（仅盘点）：** [A13-P01 API 项目文本盘点](../../checklists/m10-abi/a13-project.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a13-local)。
+
+<a id="m10-a13-p02-next"></a>
+
+**已交付（有限支持与对账）：** [A13-P02 项目支持与有限双向对账](../../checklists/m10-abi/a13-project.md#p02)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a13-local)。
+
+<a id="m10-a14-p01-next"></a>
+
+**已交付（仅盘点）：** [A14-P01 API 聚合头盘点](../../checklists/m10-abi/a14-include.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a14-local)。
+
+<a id="m10-a14-p02-next"></a>
+
+**已交付（有限支持与对账）：** [A14-P02 聚合头支持与有限双向对账](../../checklists/m10-abi/a14-include.md#p02)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a14-local)。
+
+<a id="m10-a15-p01-next"></a>
+
+**已交付（仅盘点）：** [A15-P01 渲染上下文头首窗](../../checklists/m10-abi/a15-rendercontext.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a15-local)。
+
+<a id="m10-a15-p02-next"></a>
+
+**已交付（仅盘点）：** [A15-P02 渲染上下文头第二窗](../../checklists/m10-abi/a15-rendercontext.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a15-local)。
+
+<a id="m10-a15-p03-next"></a>
+
+**已交付（仅盘点）：** [A15-P03 渲染上下文头第三窗](../../checklists/m10-abi/a15-rendercontext.md#p03)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a15-local)。
+
+<a id="m10-a15-p04-next"></a>
+
+**已交付（仅盘点）：** [A15-P04 渲染上下文头尾窗](../../checklists/m10-abi/a15-rendercontext.md#p04)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a15-local)。
+
+<a id="m10-a15-p05-next"></a>
+
+**已交付（有限静态）：** [A15-P05 构析与采样坐标空间](../../checklists/m10-abi/a15-rendercontext.md#p05)全文回读并一次同步三账；[A15-NE01](../../checklists/m10-abi/a15-rendercontext.md#a15-ne01) 待证。
+
+<a id="m10-a15-p06-next"></a>
+
+**已交付（有限静态）：** [A15-P06 显示设置与 DPI 访问器](../../checklists/m10-abi/a15-rendercontext.md#p06)全文回读并一次同步三账；[A15-NE02](../../checklists/m10-abi/a15-rendercontext.md#a15-ne02) 待证。
+
+<a id="m10-a15-p07-next"></a>
+
+**已交付（有限支持与对账）：** [A15-P07 头文件支持与有限双向对账](../../checklists/m10-abi/a15-rendercontext.md#p07)全文回读并一次同步三账；[计数及待证](../../checklists/m10-abi/index.md#a15-local)。
+
+<a id="m10-a16-p01-next"></a>
+
+**已交付（仅盘点）：** [A16-P01 API 导出源首窗](../../checklists/m10-abi/a16-exports.md#p01)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p02-next"></a>
+
+**已交付（仅盘点）：** [A16-P02 API 导出源第二窗](../../checklists/m10-abi/a16-exports.md#p02)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p03-next"></a>
+
+**已交付（仅盘点）：** [A16-P03 API 导出源第三窗](../../checklists/m10-abi/a16-exports.md#p03)全文回读并一次同步三账；误解造成的阻塞解除，[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p04-next"></a>
+
+**已交付（仅盘点）：** [A16-P04 API 导出源第四窗](../../checklists/m10-abi/a16-exports.md#p04)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p05-next"></a>
+
+**已交付（仅盘点）：** [A16-P05 API 导出源第五窗](../../checklists/m10-abi/a16-exports.md#p05)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p06-next"></a>
+
+**已交付（仅盘点）：** [A16-P06 API 导出源第六窗](../../checklists/m10-abi/a16-exports.md#p06)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p07-next"></a>
+
+**已交付（仅盘点）：** [A16-P07 API 导出源第七窗](../../checklists/m10-abi/a16-exports.md#p07)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p08-next"></a>
+
+**已交付（仅盘点）：** [A16-P08 API 导出源第八窗](../../checklists/m10-abi/a16-exports.md#p08)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p09-next"></a>
+
+**已交付（仅盘点）：** [A16-P09 API 导出源第九窗](../../checklists/m10-abi/a16-exports.md#p09)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p10-next"></a>
+
+**已交付（仅盘点）：** [A16-P10 API 导出源第十窗](../../checklists/m10-abi/a16-exports.md#p10)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p11-next"></a>
+
+**已交付（仅盘点）：** [A16-P11 API 导出源第十一窗](../../checklists/m10-abi/a16-exports.md#p11)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p12-next"></a>
+
+**已交付（仅盘点）：** [A16-P12 API 导出源第十二窗](../../checklists/m10-abi/a16-exports-tail.md#p12)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p13-next"></a>
+
+**已交付（仅盘点）：** [A16-P13 API 导出源尾窗](../../checklists/m10-abi/a16-exports-tail.md#p13)全文回读并一次同步三账；已至 EOF，[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p14-next"></a>
+
+**已交付（有限静态）：** [A16-P14 引用计数转发](../../checklists/m10-abi/a16-p14-refcount.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p15-next"></a>
+
+**已交付（有限静态）：** [A16-P15 接口查询](../../checklists/m10-abi/a16-p15-query.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p16-next"></a>
+
+**已交付（有限静态）：** [A16-P16 工厂位图目标创建](../../checklists/m10-abi/a16-p16-factory-target.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p17-next"></a>
+
+**已交付（有限静态）：** [A16-P17 工厂媒体播放器创建](../../checklists/m10-abi/a16-p17-factory-media.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p18-next"></a>
+
+**已交付（有限静态）：** [A16-P18 模块资源借用](../../checklists/m10-abi/a16-p18-load-resource.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p19-next"></a>
+
+**已交付（有限静态）：** [A16-P19 位图目标取位图](../../checklists/m10-abi/a16-p19-get-bitmap.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p20-next"></a>
+
+**已交付（有限静态）：** [A16-P20 位图目标清屏](../../checklists/m10-abi/a16-p20-clear.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p21-next"></a>
+
+**已交付（有限静态）：** [A16-P21 媒体打开、停止、关闭](../../checklists/m10-abi/a16-p21-media-lifecycle.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p22-next"></a>
+
+**已交付（有限静态）：** [A16-P22 媒体位置读写](../../checklists/m10-abi/a16-p22-media-position.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p23-next"></a>
+
+**已交付（有限静态）：** [A16-P23 媒体速率、音量与平衡](../../checklists/m10-abi/a16-p23-media-double.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p24-next"></a>
+
+**已交付（有限静态）：** [A16-P24 媒体布尔控制与查询](../../checklists/m10-abi/a16-p24-media-bool.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p25-next"></a>
+
+**已交付（有限静态）：** [A16-P25 媒体进度查询](../../checklists/m10-abi/a16-p25-media-progress.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p26-next"></a>
+
+**已交付（有限静态）：** [A16-P26 音视频存在查询](../../checklists/m10-abi/a16-p26-media-tracks.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p27-next"></a>
+
+**已交付（有限静态）：** [A16-P27 自然尺寸与媒体时长](../../checklists/m10-abi/a16-p27-media-metadata.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p28-next"></a>
+
+**已交付（有限静态）：** [A16-P28 媒体帧更新、关闭与退出通知](../../checklists/m10-abi/a16-p28-media-notify.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p29-next"></a>
+
+**已交付（有限静态）：** [A16-P29 软件双缓冲位图创建](../../checklists/m10-abi/a16-p29-double-create.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p30-next"></a>
+
+**已交付（有限静态）：** [A16-P30 软件双缓冲位图取背缓冲](../../checklists/m10-abi/a16-p30-double-back.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p31-next"></a>
+
+**已交付（有限静态）：** [A16-P31 软件双缓冲位图添加脏矩形](../../checklists/m10-abi/a16-p31-double-dirty.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p32-next"></a>
+
+**已交付（有限静态）：** [A16-P32 软件双缓冲位图保护背缓冲](../../checklists/m10-abi/a16-p32-double-protect.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p33-next"></a>
+
+**已交付（有限静态）：** [A16-P33 流包装器构造与析构](../../checklists/m10-abi/a16-p33-stream-lifetime.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p34-next"></a>
+
+**已交付（有限静态）：** [A16-P34 流包装器接口查找](../../checklists/m10-abi/a16-p34-stream-query.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p35-next"></a>
+
+**已交付（有限静态）：** [A16-P35 流读、定位、状态与写](../../checklists/m10-abi/a16-p35-stream-io.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p36-next"></a>
+
+**已交付（有限静态）：** [A16-P36 流复制、设长、提交与回滚](../../checklists/m10-abi/a16-p36-stream-mutate.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p37-next"></a>
+
+**已交付（有限静态）：** [A16-P37 流锁区、克隆与能力查询](../../checklists/m10-abi/a16-p37-stream-capabilities.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p38-next"></a>
+
+**已交付（有限静态）：** [A16-P38 创建描述符流与公开写出口](../../checklists/m10-abi/a16-p38-stream-exports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p39-next"></a>
+
+**已交付（有限静态）：** [A16-P39 事件代理创建](../../checklists/m10-abi/a16-p39-event-create.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p40-next"></a>
+
+**已交付（有限静态）：** [A16-P40 系统参数更新调度](../../checklists/m10-abi/a16-p40-system-update.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p41-next"></a>
+
+**已交付（有限静态）：** [A16-P41 WIC 颜色上下文代理](../../checklists/m10-abi/a16-p41-wic-context.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p42-next"></a>
+
+**已交付（有限支持）：** [A16-P42 显式键对账与支持](../../checklists/m10-abi/a16-p42-support.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p43-next"></a>
+
+**已交付（仅盘点）：** [A16-P43 宏内联键盘点](../../checklists/m10-abi/a16-p43-macro-inventory.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p44-next"></a>
+
+**已交付（有限静态）：** [A16-P44 COM 内联转发](../../checklists/m10-abi/a16-p44-com-inline.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p45-next"></a>
+
+**已交付（有限静态）：** [A16-P45 普通与数组分配释放](../../checklists/m10-abi/a16-p45-heap-inline.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p46-next"></a>
+
+**已交付（有限静态）：** [A16-P46 placement 分配与释放](../../checklists/m10-abi/a16-p46-placement.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-a16-p47-next"></a>
+
+**已交付（局部对账）：** [A16-P47 局部复核与待证分流](../../checklists/m10-abi/a16-p47-reconcile.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#a16-local)。
+
+<a id="m10-d01-p01-next"></a>
+
+**已交付（仅盘点）：** [D01-P01 DLL 入口首窗](../../checklists/m10-abi/d01-p01-entry-inventory.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d01-local)。
+
+<a id="m10-d01-p02-next"></a>
+
+**已交付（有限静态）：** [D01-P02 DLL 入口转发](../../checklists/m10-abi/d01-p02-entry-forward.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d01-local)。
+
+<a id="m10-d01-p03-next"></a>
+
+**已交付（有限支持）：** [D01-P03 DLL 入口支持与对账](../../checklists/m10-abi/d01-p03-entry-support.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d01-local)。
+
+<a id="m10-d02-p01-next"></a>
+
+**已交付（有限支持）：** [D02-P01 DLL sources 导入与消费](../../checklists/m10-abi/d02-p01-dll-sources.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d02-local)。
+
+<a id="m10-d03-p01-next"></a>
+
+**已交付（有限支持）：** [D03-P01 DLL 资源与版本](../../checklists/m10-abi/d03-p01-dll-resource.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d03-local)。
+
+<a id="m10-d04-p01-next"></a>
+
+**已交付（有限支持）：** [D04-P01 DLL PCH 支持](../../checklists/m10-abi/d04-p01-dll-pch.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d04-local)。
+
+<a id="m10-d05-p01-next"></a>
+
+**已交付（仅盘点）：** [D05-P01 DLL 导出定义首窗](../../checklists/m10-abi/d05-p01-def-first.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p02-next"></a>
+
+**已交付（有限支持）：** [D05-P02 DLL 导出定义余窗与生成边](../../checklists/m10-abi/d05-p02-def-tail.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p03-next"></a>
+
+**已交付（有限支持）：** [D05-P03 引用、查询与工厂出口对照](../../checklists/m10-abi/d05-p03-com-factory-exports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p04-next"></a>
+
+**已交付（有限支持）：** [D05-P04 工厂、资源与位图目标出口](../../checklists/m10-abi/d05-p04-factory-resource-target.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p05-next"></a>
+
+**已交付（有限支持）：** [D05-P05 媒体生命周期、控制与位置出口](../../checklists/m10-abi/d05-p05-media-control.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p06-next"></a>
+
+**已交付（有限支持）：** [D05-P06 媒体状态、进度、元数据与通知出口](../../checklists/m10-abi/d05-p06-media-state.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p07-next"></a>
+
+**已交付（有限支持）：** [D05-P07 双缓冲、流、系统参数与版本出口](../../checklists/m10-abi/d05-p07-buffer-stream-version.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p08-next"></a>
+
+**已交付（有限支持）：** [D05-P08 合成、连接与通道出口](../../checklists/m10-abi/d05-p08-composition-connection.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p09-next"></a>
+
+**已交付（有限支持）：** [D05-P09 播放器、工具与消息／命令出口](../../checklists/m10-abi/d05-p09-player-messages-commands.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p10-next"></a>
+
+**已交付（有限支持）：** [D05-P10 几何及剩余出口](../../checklists/m10-abi/d05-p10-geometry-tail.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d05-p11-next"></a>
+
+**已交付（有限支持对账）：** [D05-P11](../../checklists/m10-abi/d05-p11-support-reconciliation.md)全文回读并一次同步三账；[计数与待证](../../checklists/m10-abi/index.md#d05-local)。
+
+<a id="m10-d06-p01-next"></a>
+
+**已交付（有限支持）：** [D06-P01 DLL solution 配置与项目关联](../../checklists/m10-abi/d06-p01-dll-solution.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d06-local)。
+
+<a id="m10-d07-p01-next"></a>
+
+**已交付（有限支持）：** [D07-P01 DLL 项目配置](../../checklists/m10-abi/d07-p01-dll-project.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#d07-local)。
+
+<a id="m10-c01-p01-next"></a>
+
+**已交付（有限静态）：** [C01-P01 control DLL 入口](../../checklists/m10-abi/c01-p01-control-entry.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c01-local)。
+
+<a id="m10-c02-p01-next"></a>
+
+**已交付（有限静态）：** [C02-P01 control DLL 平面出口](../../checklists/m10-abi/c02-p01-control-exports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c02-local)。
+
+<a id="m10-c03-p01-next"></a>
+
+**已交付（有限静态）：** [C03-P01 托管导入与附着路径](../../checklists/m10-abi/c03-p01-managed-attach.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p02-next"></a>
+
+**已交付（有限静态）：** [C03-P02 附着工厂与错误／取值首窗](../../checklists/m10-abi/c03-p02-managed-factories.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p03-next"></a>
+
+**已交付（有限静态）：** [C03-P03 清理后备缓冲与脏区域支持](../../checklists/m10-abi/c03-p03-backbuffer-dirty-region.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p04-next"></a>
+
+**已交付（有限静态）：** [C03-P04 半透明渲染与 Alpha 效果标志](../../checklists/m10-abi/c03-p04-translucency-alpha.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p05-next"></a>
+
+**已交付（有限静态）：** [C03-P05 两个软件回退标志](../../checklists/m10-abi/c03-p05-software-fallback.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p06-next"></a>
+
+**已交付（有限静态）：** [C03-P06 Fant 缩放与 3D 绘制标志](../../checklists/m10-abi/c03-p06-fant-draw3d.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p07-next"></a>
+
+**已交付（有限静态）：** [C03-P07 帧率、脏矩形与合成时间读数](../../checklists/m10-abi/c03-p07-frame-composition-metrics.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p08-next"></a>
+
+**已交付（有限静态）：** [C03-P08 三角形读数](../../checklists/m10-abi/c03-p08-triangle-metrics.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p09-next"></a>
+
+**已交付（有限静态）：** [C03-P09 填充像素读数](../../checklists/m10-abi/c03-p09-filled-pixel-metrics.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p10-next"></a>
+
+**已交付（有限静态）：** [C03-P10 纹理更新读数](../../checklists/m10-abi/c03-p10-texture-update-metrics.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p11-next"></a>
+
+**已交付（有限静态）：** [C03-P11 显存用量读数](../../checklists/m10-abi/c03-p11-video-memory-metrics.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p12-next"></a>
+
+**已交付（有限静态）：** [C03-P12 软件与硬件渲染目标数](../../checklists/m10-abi/c03-p12-render-target-counts.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p13-next"></a>
+
+**已交付（有限静态）：** [C03-P13 中间渲染目标最大值](../../checklists/m10-abi/c03-p13-intermediate-target-max.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p14-next"></a>
+
+**已交付（有限支持）：** [C03-P14 托管与原生共享布局对照](../../checklists/m10-abi/c03-p14-shared-layout.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p15-next"></a>
+
+**已交付（有限支持）：** [C03-P15 数据指针桥接与映射借用边界](../../checklists/m10-abi/c03-p15-data-pointer-borrow.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p16-next"></a>
+
+**已交付（有限支持）：** [C03-P16 异名标志槽原生读写与分支](../../checklists/m10-abi/c03-p16-recolor-flag.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p17-next"></a>
+
+**已交付（有限支持）：** [C03-P17 节名前缀与原生映射检查](../../checklists/m10-abi/c03-p17-section-name-version.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p18-next"></a>
+
+**已交付（有限支持）：** [C03-P18 四个导入的出口与封送对照](../../checklists/m10-abi/c03-p18-import-export-marshalling.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c03-p19-next"></a>
+
+**已交付（有限支持）：** [C03-P19 原文件去重与项目纳入对账](../../checklists/m10-abi/c03-p19-source-reconciliation.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c03-local)。
+
+<a id="m10-c04-p01-next"></a>
+
+**已交付（有限支持）：** [C04-P01 control DLL 定义文件四出口](../../checklists/m10-abi/c04-p01-control-def.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c04-local)。
+
+<a id="m10-c05-p01-next"></a>
+
+**已交付（有限支持）：** [C05-P01 control DLL 资源与版本输入](../../checklists/m10-abi/c05-p01-control-resource.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c05-local)。
+
+<a id="m10-c06-p01-next"></a>
+
+**已交付（有限支持）：** [C06-P01 control DLL 项目配置与依赖](../../checklists/m10-abi/c06-p01-control-project.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c06-local)。
+
+<a id="m10-c07-p01-next"></a>
+
+**已交付（有限支持）：** [C07-P01 control DLL 预编译头直接包含](../../checklists/m10-abi/c07-p01-control-pch.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c07-local)。
+
+<a id="m10-c08-p01-next"></a>
+
+**已交付（有限支持）：** [C08-P01 control util 公共头](../../checklists/m10-abi/c08-p01-control-common.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c08-local)。
+
+<a id="m10-c09-p01-next"></a>
+
+**已交付（有限静态）：** [C09-P01 性能计数器](../../checklists/m10-abi/c09-p01-performance-counter.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p02-next"></a>
+
+**已交付（有限静态）：** [C09-P02 控制对象构造与映射初始化](../../checklists/m10-abi/c09-p02-control-init.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p03-next"></a>
+
+**已交付（有限静态）：** [C09-P03 附着初始化与探查](../../checklists/m10-abi/c09-p03-attach-probe.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p04-next"></a>
+
+**已交付（有限静态）：** [C09-P04 工厂、释放与数据视图](../../checklists/m10-abi/c09-p04-control-lifetime.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p05-next"></a>
+
+**已交付（有限静态）：** [C09-P05 逐帧计数与峰值更新](../../checklists/m10-abi/c09-p05-per-frame-counters.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p06-next"></a>
+
+**已交付（有限静态）：** [C09-P06 ARGB 位图着色](../../checklists/m10-abi/c09-p06-argb-tint.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c09-p07-next"></a>
+
+**已交付（有限支持）：** [C09-P07 共享布局与原文件对账](../../checklists/m10-abi/c09-p07-native-layout-reconciliation.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c09-local)。
+
+<a id="m10-c10-p01-next"></a>
+
+**已交付（有限支持）：** [C10-P01 control util 预编译头](../../checklists/m10-abi/c10-p01-util-pch.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c10-local)。
+
+<a id="m10-c11-p01-next"></a>
+
+**已交付（有限支持）：** [C11-P01 control util 项目与链接合同](../../checklists/m10-abi/c11-p01-util-project.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#c11-local)。
+
+<a id="m10-i01-p01-next"></a>
+
+**已交付（有限静态）：** [I01-P01 组合锁、复制与资源导入首窗](../../checklists/m10-abi/i01-p01-lock-copy-resource-imports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p02-next"></a>
+
+**已交付（有限支持）：** [I01-P02 通道及呈现导入](../../checklists/m10-abi/i01-p02-channel-imports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p03-next"></a>
+
+**已交付（有限支持）：** [I01-P03 命令发送导入](../../checklists/m10-abi/i01-p03-command-imports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p04-next"></a>
+
+**已交付（有限支持）：** [I01-P04 资源释放、通知与通道消息导入](../../checklists/m10-abi/i01-p04-channel-message-imports.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p05-next"></a>
+
+**已交付（有限支持）：** [I01-P05 通道消息声明与布局](../../checklists/m10-abi/i01-p05-message-layout.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p06-next"></a>
+
+**已交付（有限静态）：** [I01-P06 通道创建、句柄状态与关闭](../../checklists/m10-abi/i01-p06-channel-lifetime.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p07-next"></a>
+
+**已交付（有限静态）：** [I01-P07 通道闭批、提交、同步刷新与呈现](../../checklists/m10-abi/i01-p07-channel-submit.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p08-next"></a>
+
+**已交付（有限静态）：** [I01-P08 通道资源句柄包装](../../checklists/m10-abi/i01-p08-channel-resources.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p09-next"></a>
+
+**已交付（有限静态）：** [I01-P09 普通与分段命令包装](../../checklists/m10-abi/i01-p09-channel-command.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p10-next"></a>
+
+**已交付（有限静态）：** [I01-P10 位图源与媒体 SafeHandle 命令](../../checklists/m10-abi/i01-p10-channel-safehandles.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p11-next"></a>
+
+**已交付（有限静态）：** [I01-P11 通道查询与消息](../../checklists/m10-abi/i01-p11-channel-notifications.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p12-next"></a>
+
+**已交付（有限静态）：** [I01-P12 单通道资源结构](../../checklists/m10-abi/i01-p12-single-channel-resource.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p13-next"></a>
+
+**已交付（有限静态）：** [I01-P13 资源句柄布局与值操作](../../checklists/m10-abi/i01-p13-resource-handle.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p14-next"></a>
+
+**已交付（有限静态）：** [I01-P14 泛型单项优化映射核心](../../checklists/m10-abi/i01-p14-generic-map-core.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p15-next"></a>
+
+**已交付（有限静态）：** [I01-P15 泛型映射读取与索引](../../checklists/m10-abi/i01-p15-generic-map-read.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p16-next"></a>
+
+**已交付（有限静态）：** [I01-P16 非泛型映射核心](../../checklists/m10-abi/i01-p16-map-core.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p17-next"></a>
+
+**已交付（有限静态）：** [I01-P17 非泛型映射读取与索引](../../checklists/m10-abi/i01-p17-map-read.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p18-next"></a>
+
+**已交付（有限静态）：** [I01-P18 多通道资源创建、复制与释放](../../checklists/m10-abi/i01-p18-multichannel-lifetime.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p19-next"></a>
+
+**已交付（有限静态）：** [I01-P19 多通道资源查询](../../checklists/m10-abi/i01-p19-multichannel-query.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p20-next"></a>
+
+**已交付（有限静态）：** [I01-P20 视觉节点首窗属性命令](../../checklists/m10-abi/i01-p20-visual-properties.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p21-next"></a>
+
+**已交付（有限静态）：** [I01-P21 视觉节点透明度及相邻属性命令](../../checklists/m10-abi/i01-p21-visual-render-properties.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p22-next"></a>
+
+**已交付（有限静态）：** [I01-P22 视觉子节点变更命令](../../checklists/m10-abi/i01-p22-visual-children.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p23-next"></a>
+
+**已交付（有限静态）：** [I01-P23 视觉辅助线可变载荷命令](../../checklists/m10-abi/i01-p23-visual-guidelines.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p24-next"></a>
+
+**已交付（有限静态）：** [I01-P24 三维视口节点命令](../../checklists/m10-abi/i01-p24-viewport3d.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p25-next"></a>
+
+**已交付（有限静态）：** [I01-P25 三维视觉节点命令](../../checklists/m10-abi/i01-p25-visual3d.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p26-next"></a>
+
+**已交付（有限静态）：** [I01-P26 合成目标 HWND 初始化与 DPI 变更](../../checklists/m10-abi/i01-p26-hwnd-target.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p27-next"></a>
+
+**已交付（有限静态）：** [I01-P27 打印目标初始化及通用设置](../../checklists/m10-abi/i01-p27-generic-target.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p28-next"></a>
+
+**已交付（有限静态）：** [I01-P28 窗口设置与失效提交](../../checklists/m10-abi/i01-p28-window-settings.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p29-next"></a>
+
+**已交付（有限静态）：** [I01-P29 分区策略与 ETW 通知命令](../../checklists/m10-abi/i01-p29-tail-notifications.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p30-next"></a>
+
+**已交付（有限支持）：** [I01-P30 资源接口声明族](../../checklists/m10-abi/i01-p30-resource-interface.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i01-p31-next"></a>
+
+**已交付（有限对账）：** [I01-P31 原文件差集与项目纳入对账](../../checklists/m10-abi/i01-p31-source-reconciliation.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i01-local)。
+
+<a id="m10-i02-p01-next"></a>
+
+**已交付（有限支持）：** [I02-P01 生成脚本参数与输入契约（只读）](../../checklists/m10-abi/i02-p01-generator-entry.md)复核对应性、全文回读后一次同步三账；[计数](../../checklists/m10-abi/index.md#i02-local)。
+
+<a id="m10-i02-p02-next"></a>
+
+**已交付（有限静态）：** [I02-P02 模板块与外部文件分发](../../checklists/m10-abi/i02-p02-generator-blocks.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i02-local)。
+
+<a id="m10-i02-p03-next"></a>
+
+**已交付（有限静态）：** [I02-P03 C# 行转换](../../checklists/m10-abi/i02-p03-generator-csharp.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i02-local)。
+
+<a id="m10-i02-p04-next"></a>
+
+**已交付（有限静态）：** [I02-P04 C++ 行输出与脚本对账](../../checklists/m10-abi/i02-p04-generator-cpp-reconciliation.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i02-local)。
+
+<a id="m10-i03-p01-next"></a>
+
+**已交付（有限支持）：** [I03-P01 图形 include 生成项目](../../checklists/m10-abi/i03-p01-graphics-include-project.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i03-local)。
+
+<a id="m10-i04-p01-next"></a>
+
+**已交付（有限支持）：** [I04-P01 内部 GUID 声明与消费者](../../checklists/m10-abi/i04-p01-internal-guids.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i04-local)。
+
+<a id="m10-i05-p01-next"></a>
+
+**已交付（有限支持）：** [I05-P01 字符串注解条件与只读结果族](../../checklists/m10-abi/i05-p01-string-readonly-annotations.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i05-local)。
+
+<a id="m10-i05-p02-next"></a>
+
+**已交付（有限支持）：** [I05-P02 指针计数与后续活动注解](../../checklists/m10-abi/i05-p02-pointer-count-annotations.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i05-local)。
+
+<a id="m10-i05-p03-next"></a>
+
+**已交付（有限支持）：** [I05-P03 非分析分支注解差集](../../checklists/m10-abi/i05-p03-string-fallback.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i05-local)。
+
+<a id="m10-i06-p01-next"></a>
+
+**已交付（有限支持）：** [I06-P01 标准头聚合与条件宏](../../checklists/m10-abi/i06-p01-std-pch-types.md)全文回读并一次同步三账；[计数](../../checklists/m10-abi/index.md#i06-local)。
+
+<a id="m10-i06-p02-next"></a>
+
+**已交付：** [I06-P02 原生链表 API、分析宏与聚合支持对账](../../checklists/m10-abi/i06-p02-native-api-reconciliation.md) · [原账](../../checklists/m10-abi/checklist-003.md#i06-task) · [权威计数与父项](../../checklists/m10-abi/index.md#i06-local)。
+
+**静态收口：** [I06 NE01／NE02 与正式待证处置](../../checklists/m10-abi/i06-static-closure.md#i06-disposition)。
+
+<a id="m10-i07-next"></a>
+
+**已交付（完整静态职责）：** [M10 I07 AV schema：定义、生成、消费与静态收口](../../checklists/m10-abi/i07-av-schema-static-closure.md)，全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i07-task)与[权威账](../../checklists/m10-abi/index.md#i07-local)。NE01／NE02／NE03 静态差集处置闭合；1 个支持包、1 个既有物理键，方法 +0／+0；[NE04／NE05](../../checklists/m10-abi/i07-av-schema-static-closure.md#i07-disposition) 正式仍 `NeedsEvidence`，各正式门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i08-next"></a>
+
+**已交付（完整静态职责）：** [M10 I08 DLL 名称静态对账](../../checklists/m10-abi/i08-dll-name-static-closure.md)全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i08-task)与[权威账](../../checklists/m10-abi/index.md#i08-local)。NE01／NE02／NE03 静态闭合，1 个支持包、2 个既有物理键，方法 +0／+0；NE04／NE05 正式 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i09-next"></a>
+
+**已交付（完整静态职责）：** [M10 I09 core schema](../../checklists/m10-abi/i09-core-schema-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i09-task)与[权威账](../../checklists/m10-abi/index.md#i09-local)。NE01–NE03 闭合；有效生成、物理布局及真实消费 NE04／NE05 仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i10-next"></a>
+
+**已交付（完整静态职责）：** [M10 I10 core types compat](../../checklists/m10-abi/i10-core-compat-static-closure.md)全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i10-task)与[权威账](../../checklists/m10-abi/index.md#i10-local)。NE01–NE03 闭合，NE04／NE05 正式 `NeedsEvidence`；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i11-next"></a>
+
+**已交付（完整静态职责）：** [M10 I11 effect 类型](../../checklists/m10-abi/i11-effect-types-static-closure.md)全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i11-task)与[权威账](../../checklists/m10-abi/index.md#i11-local)。NE01–NE03 闭合，NE04／NE05 正式 `NeedsEvidence`；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i12-next"></a>
+
+**已交付（完整静态职责）：** [M10 I12 HRESULT 静态对账](../../checklists/m10-abi/i12-hresult-static-closure.md)全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i12-task)与[权威账](../../checklists/m10-abi/index.md#i12-local)。NE01–NE03 闭合；实际传播、异常映射及 D3DImage 差异的正式收据仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i13-next"></a>
+
+**已交付（完整静态职责）：** [I13 DllImport 合同](../../checklists/m10-abi/i13-import-static-closure.md)全文回读并整包结转[原账](../../checklists/m10-abi/checklist-003.md#i13-task)和[权威账](../../checklists/m10-abi/index.md#i13-local)。NE01–NE03 闭合；正式绑定／运行仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i14-p01-next"></a>
+
+**已交付（完整局部职责）：** [I14-P01 HRESULT 分类、转换与抛出](../../checklists/m10-abi/i14-p01-hresult-contract.md)全文回读并整包结转[原账](../../checklists/m10-abi/checklist-003.md#i14-task)与[权威账](../../checklists/m10-abi/index.md#i14-local)。不是 I14 父项完成；四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i14-p02-next"></a>
+
+**已交付（完整局部职责）：** [I14-P02 数据／布局](../../checklists/m10-abi/i14-p02-data-layout.md)全文回读后一次同步[原账](../../checklists/m10-abi/checklist-003.md#i14-task)与[权威账](../../checklists/m10-abi/index.md#i14-local)。方法 +0／+0，NE04／NE05 数据分支待证，不关闭 I14 父项。
+
+<a id="m10-i14-p03-next"></a>
+
+**已交付（完整静态职责）：** [I14-P03 接口／消费](../../checklists/m10-abi/i14-p03-interface-consumption.md)全文回读并一次同步[原账](../../checklists/m10-abi/checklist-003.md#i14-task)与[权威账](../../checklists/m10-abi/index.md#i14-local)。I14 静态门 NE01–NE03 闭合；正式 NE04／NE05 仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i15-next"></a>
+
+**已交付（完整静态职责）：** [I15 render types](../../checklists/m10-abi/i15-render-types-static-closure.md)全文回读后整包结转[原账](../../checklists/m10-abi/checklist-003.md#i15-task)与[权威账](../../checklists/m10-abi/index.md#i15-local)。NE01–NE03 闭合；NE04／NE05 正式 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i16-next"></a>
+
+**已交付（完整静态职责）：** [I16 SDK 版本](../../checklists/m10-abi/i16-sdk-version-static-closure.md)全文回读后整包结转[原账](../../checklists/m10-abi/checklist-003.md#i16-task)与[权威账](../../checklists/m10-abi/index.md#i16-local)。NE01–NE03 闭合，两个访问器已审；NE04／NE05 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i17-next"></a>
+
+**已交付（完整静态职责）：** [I17 WIC private](../../checklists/m10-abi/i17-wic-private-static-closure.md)全文回读后整包结转[原账](../../checklists/m10-abi/checklist-003.md#i17-task)与[权威账](../../checklists/m10-abi/index.md#i17-local)。NE01–NE03 闭合，NE04／NE05 正式 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+原队列末尾的[静态未闭合差集](../../checklists/m10-abi/static-open-difference.md)已按三份原账落盘及全文回读。
+
+<a id="m10-a12-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A12 API PCH](../../checklists/m10-abi/a12-pch-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a12-task)与[权威账](../../checklists/m10-abi/index.md#a12-local)。A12-NE01 正式待证，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d04-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D04 DLL PCH](../../checklists/m10-abi/d04-pch-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d04-task)与[权威账](../../checklists/m10-abi/index.md#d04-local)。有效配置及产物正式待证，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c07-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C07 control DLL PCH](../../checklists/m10-abi/c07-control-dll-pch-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c07-task)、[权威账](../../checklists/m10-abi/index.md#c07-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际编译项和 PCH 配置仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c10-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C10 control util PCH](../../checklists/m10-abi/c10-control-util-pch-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c10-task)、[权威账](../../checklists/m10-abi/index.md#c10-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。PCH 同责组已静态收齐；有效配置及产物仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c08-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C08 control util 公共头](../../checklists/m10-abi/c08-control-common-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c08-task)、[权威账](../../checklists/m10-abi/index.md#c08-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际宏和产物仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c09-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C09 control util 对象及共享映射](../../checklists/m10-abi/c09-control-util-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c09-task)、[权威账](../../checklists/m10-abi/index.md#c09-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。生效 ABI 及运行仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c11-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C11 control util 项目](../../checklists/m10-abi/c11-control-util-project-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c11-task)、[权威账](../../checklists/m10-abi/index.md#c11-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效配置与实际链接仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c06-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C06 control DLL 项目](../../checklists/m10-abi/c06-control-dll-project-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c06-task)、[权威账](../../checklists/m10-abi/index.md#c06-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效编译与链接仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c05-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C05 control DLL 资源](../../checklists/m10-abi/c05-control-dll-resource-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c05-task)、[权威账](../../checklists/m10-abi/index.md#c05-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际输入及版本产物仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c04-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C04 control DLL 定义文件](../../checklists/m10-abi/c04-control-def-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c04-task)、[权威账](../../checklists/m10-abi/index.md#c04-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际 PE 与绑定仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c02-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C02 control DLL 原生导出](../../checklists/m10-abi/c02-control-exports-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c02-task)、[权威账](../../checklists/m10-abi/index.md#c02-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际 ABI 与绑定仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c03-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C03 control DLL 托管使用方](../../checklists/m10-abi/c03-control-managed-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c03-task)、[权威账](../../checklists/m10-abi/index.md#c03-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际纳入、ABI 与共享合同仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-c01-closeout-next"></a>
+
+**已交付（完整静态职责）：** [C01 control DLL 入口](../../checklists/m10-abi/c01-control-entry-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#c01-task)、[权威账](../../checklists/m10-abi/index.md#c01-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。control 族已静态收齐；实际 CRT 与候选绑定仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d07-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D07 主图形 DLL 项目](../../checklists/m10-abi/d07-wpfgfx-project-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d07-task)、[权威账](../../checklists/m10-abi/index.md#d07-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效配置与实际链接仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d06-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D06 主图形 DLL solution](../../checklists/m10-abi/d06-wpfgfx-solution-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d06-task)、[权威账](../../checklists/m10-abi/index.md#d06-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际解析与产物仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d05-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D05 主图形 DLL 定义文件](../../checklists/m10-abi/d05-wpfgfx-def-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d05-task)、[权威账](../../checklists/m10-abi/index.md#d05-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际预处理、PE 和 ABI 仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d03-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D03 主图形 DLL 资源](../../checklists/m10-abi/d03-wpfgfx-resource-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d03-task)、[权威账](../../checklists/m10-abi/index.md#d03-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际资源仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d02-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D02 主图形 DLL sources](../../checklists/m10-abi/d02-wpfgfx-sources-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-002.md#d02-task)、[权威账](../../checklists/m10-abi/index.md#d02-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际导入和链接仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-d01-closeout-next"></a>
+
+**已交付（完整静态职责）：** [D01 主图形 DLL 入口](../../checklists/m10-abi/d01-wpfgfx-entry-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#d01-task)、[权威账](../../checklists/m10-abi/index.md#d01-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。主图形 DLL 族已静态收齐；实际入口及生命周期仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i03-closeout-next"></a>
+
+**已交付（完整静态职责）：** [I03 图形 include 生成项目](../../checklists/m10-abi/i03-graphics-include-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i03-task)、[权威账](../../checklists/m10-abi/index.md#i03-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效生成、增量及绑定仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i02-closeout-next"></a>
+
+**已交付（完整静态职责）：** [I02 schema 生成脚本](../../checklists/m10-abi/i02-gencode-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i02-task)、[权威账](../../checklists/m10-abi/index.md#i02-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际生成闭包与产物仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i04-closeout-next"></a>
+
+**已交付（完整静态职责）：** [I04 内部 GUID](../../checklists/m10-abi/i04-internal-guids-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i04-task)、[权威账](../../checklists/m10-abi/index.md#i04-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效链接和接口身份仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i05-closeout-next"></a>
+
+**已交付（完整静态职责）：** [I05 字符串注解](../../checklists/m10-abi/i05-string-annotations-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i05-task)、[权威账](../../checklists/m10-abi/index.md#i05-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际宏与分析效果仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-i01-closeout-next"></a>
+
+**已交付（完整静态职责）：** [I01 托管前端](../../checklists/m10-abi/i01-managed-frontend-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-003.md#i01-task)、[权威账](../../checklists/m10-abi/index.md#i01-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。I 域静态收齐；有效纳入、绑定及运行合同仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a13-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A13 API 项目](../../checklists/m10-abi/a13-api-project-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a13-task)、[权威账](../../checklists/m10-abi/index.md#a13-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效配置、PCH 和链接仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a14-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A14 API 聚合头](../../checklists/m10-abi/a14-api-include-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a14-task)、[权威账](../../checklists/m10-abi/index.md#a14-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效预处理与声明可见性仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a15-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A15 API 渲染上下文头](../../checklists/m10-abi/a15-rendercontext-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a15-task)、[权威账](../../checklists/m10-abi/index.md#a15-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际状态、引用和寿命合同仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a16-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A16 API 导出源](../../checklists/m10-abi/a16-api-exports-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a16-task)、[权威账](../../checklists/m10-abi/index.md#a16-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。实际导出、ABI 和运行合同仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a11-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A11 API 工具](../../checklists/m10-abi/a11-api-utils-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a11-task)、[权威账](../../checklists/m10-abi/index.md#a11-local)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效绑定与运行合同仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a10-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A10 Shader](../../checklists/m10-abi/a10-shader-static-closure.md)全文回读后一次结转[原账](../../checklists/m10-abi/checklist-001.md#a10-task)、[权威账](../../checklists/m10-abi/index.md#a10-macro-closeout)及[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。补类内分配／COM 定义；实际绑定与 ABI 仍 `NeedsEvidence`，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="m10-a09-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A09 渲染状态](../../checklists/m10-abi/a09-renderstate-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a09-task)、[权威账](../../checklists/m10-abi/index.md#a09-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a08-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A08 网格](../../checklists/m10-abi/a08-mesh3d-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a08-task)、[权威账](../../checklists/m10-abi/index.md#a08-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a07-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A07 光源对象](../../checklists/m10-abi/a07-lights-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a06-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A06 光源数据](../../checklists/m10-abi/a06-lightdata-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a05-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A05 API 工厂](../../checklists/m10-abi/a05-factory-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。有效绑定、ABI 与运行合同正式待证。
+
+<a id="m10-a04-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A04 编解码器工厂](../../checklists/m10-abi/a04-codec-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a04-task)、[权威账](../../checklists/m10-abi/index.md#a04-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a03-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A03 画刷对象](../../checklists/m10-abi/a03-brush-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a03-task)、[权威账](../../checklists/m10-abi/index.md#a03-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收仍待证。
+
+<a id="m10-a02-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A02 基础画刷](../../checklists/m10-abi/a02-basebrush-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a02-task)、[权威账](../../checklists/m10-abi/index.md#a02-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式待证保留。
+
+<a id="m10-a01-closeout-next"></a>
+
+**已交付（完整静态职责）：** [A01 API 基类](../../checklists/m10-abi/a01-base-static-closure.md)全文回读后结转[原账](../../checklists/m10-abi/checklist-001.md#a01-local-template-reviewed)、[权威账](../../checklists/m10-abi/index.md#a01-closeout)与[差集](../../checklists/m10-abi/static-open-difference.md#closeout-delta)。正式验收保留。
+
+<a id="m10-module-static-verification-next"></a>
+
+**已交付（模块核验的完整 A01 职责段）：** [模块核验记录](../../checklists/m10-abi/module-static-verification.md)原文已全文回读；[A01 反查](../../checklists/m10-abi/module-verification-a01.md)已落盘并全文回读。12 个既有签名双向差集 0／0，3 个 K0 边回 A16，不列 A01 CandidateOnly；A01-NE01 保留。模块物理差集 0 组／0 文件，签名、CandidateOnly、问题／待证的模块级差集未清零；正式父门不动，四格 `NotRun`，`Stage3=GlobalLocked`。
+
+**已交付（模块核验的完整 A02 职责段）：** [A02 证据组合](../../checklists/m10-abi/module-verification-a02.md)落盘并全文回读后，一次结转[原组](../../checklists/m10-abi/checklist-001.md#a02-task)及[模块核验账](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。签名和已登记待证双向差集均为 0／0；K3 对照不增本地 CandidateOnly，完整候选差集仍待证。不重审、不改正式门。
+
+**已交付（模块核验的完整 A03 职责段）：** [共用对账](../../checklists/m10-abi/module-verification-a03-a11.md#group-reconciliation)落盘并全文回读后，一次同步[原组](../../checklists/m10-abi/checklist-001.md#a03-task)、[权威账](../../checklists/m10-abi/index.md#a03-closeout)与[模块核验范围](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。A03 签名和已登记待证双向差集均为 0／0；A03-NE01 未关闭。A04–A11 只核汇总，不结转各组完整职责，不改正式门。
+
+**已交付（模块核验的完整 A04 职责段）：** [A04 证据](../../checklists/m10-abi/module-verification-a03-a11.md#a04-verification)落盘并全文回读后，结转[原组](../../checklists/m10-abi/checklist-001.md#a04-task)、[权威账](../../checklists/m10-abi/index.md#a04-closeout)与[模块核验范围](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。物理、签名与已登记待证双向差集均为 0／0；K2 已登记回边不增本地 CandidateOnly，候选全集待证；A04-NE01 保持开放。
+
+**已交付（模块核验的完整 A05 职责段）：** [A05 证据](../../checklists/m10-abi/module-verification-a03-a11.md#a05-verification)落盘并全文回读后，结转[原组](../../checklists/m10-abi/checklist-001.md#a05-task)、[权威账](../../checklists/m10-abi/index.md#a05-closeout)与[模块核验范围](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。物理、签名与已登记待证双向差集均为 0／0；K1/K2 已登记回边不增本地 CandidateOnly，候选全集待证；A05-NE01 保持开放。
+
+**已交付（A06 模块核验）：** [证据](../../checklists/m10-abi/module-verification-a03-a11.md#a06-verification)全文回读后结转[原组](../../checklists/m10-abi/checklist-001.md#a06-task)、[权威账](../../checklists/m10-abi/index.md#a06-closeout)和[模块账](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。41 个既有键及 8 项开放待证双向对账无差；K4 候选全集仍待证。
+
+**已交付（A07 模块核验）：** [证据](../../checklists/m10-abi/module-verification-a03-a11.md#a07-verification)全文回读后结转[原组](../../checklists/m10-abi/checklist-001.md#a07-task)、[权威账](../../checklists/m10-abi/index.md#a07-closeout)和[模块账](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。45 个既有键及 6 项开放待证双向对账无差；K4 候选全集仍待证。
+
+**已交付（A08→A11 模块核验）：** [各组证据](../../checklists/m10-abi/module-verification-a03-a11.md#a08-verification)依序落盘并全文回读后，一次结转四组原账、权威账和[模块账](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。减 4 组／8 文件、116 个既有签名，25 项待证仍开放；全量候选和 K9 未闭。
+
+**已交付（A12 API PCH 模块核验）：** [证据](../../checklists/m10-abi/module-verification-a03-a11.md#a12-verification)落盘并全文回读后，结转原组、权威账和模块账。减 1 组／2 文件、0 个签名，A12-NE01 保持开放；K9 两条线索未结转。
+
+**已交付（A13→A16→D01→D07，按队列连续核验）：** [一文档组合证据](../../checklists/m10-abi/module-verification-a13-d07.md)全文回读后一次同步原账 001/002、权威账及[模块账](../../checklists/m10-abi/module-static-verification.md#已结转与剩余核验范围)。组级覆盖减 11 组／12 文件、74 个既有签名；A16 和 D01–D07 的组级回链不清零逐包差集，正式待证、候选全集与 K9 缺口保留。
+
+**已交付（C01→C11→I01→I17 组级覆盖）：** [组合证据与逐组缺口](../../checklists/m10-abi/module-verification-c01-i17.md)及[模块收尾底账](../../checklists/m10-abi/module-candidate-issue-difference.md)均已落盘全文回读后一次同步原账 002/003、权威账与模块账。本批减 28 组／34 文件、199 个既有签名，组级差集清零；K9 两条诊断的文本归属已核，未判候选全集或逐包问题清零。
+
+**已交付（A16 P14–P47 → D01–D07 问题双向回链）：** [证据](../../checklists/m10-abi/module-issue-reconciliation-a16-d07.md)先落盘并全文回读，再一次结转原组、权威账及模块差集。8 组／53 包归并为 42 个开放追踪簇（A16 32、D 域 10），不销项、不重计；方法 +0／+0。
+
+**已交付（C01–C04 → C05–C11 问题双向回链）：** [C 全域证据](../../checklists/m10-abi/module-issue-reconciliation-c01-c11.md)全文回读后一次结转，11 组／35 包／24 个开放追踪簇，不销项、不重计。
+
+**已交付（I01 → I02–I05 问题双向回链）：** [托管前端与生成／声明支持证据](../../checklists/m10-abi/module-issue-reconciliation-i01-i05.md)全文回读后一次结转，5 组／40 包／17 个开放追踪簇，不销项、不重计。
+
+**已交付（I06–I17 与整体已登记问题对账）：** [证据](../../checklists/m10-abi/module-issue-reconciliation-i06-i17.md)全文回读后结转 35 个静态处置键与 24 个正式未证键；51 组已登记文档往返差集 0／0 组，不销项、不重计。
+
+**已启动（M10 候选静态范围鉴别）：** [范围证据](../../checklists/m10-abi/module-candidate-static-scope.md)全文回读后结转；区分生产、诊断、生成／外部，定位一条 Core 命名候选待反配，未判 CandidateOnly。
+
+**已交付（M10 限定命名枚举）：** [Core/Common/Shared → Abi 及 DEF 反配](../../checklists/m10-abi/module-candidate-named-exports.md)已全文回读并一次结转[权威账](../../checklists/m10-abi/index.md#m10-candidate-named-local)、D05/C04 与差集账；不关模块门。
+
+**已交付（Core／milctrl 限定静态处置）：** [参考版本及异名负证](../../checklists/m10-abi/module-candidate-residual-contracts.md)落盘全文回读后结转 D05/C04、差集与权威账；不清名称差集、不关闭正式待证。
+
+**已交付（M10 候选签名余差及六项门复核）：** [签名余差](../../checklists/m10-abi/module-candidate-signature-delta.md)、[门裁决](../../checklists/m10-abi/module-static-gate-residual.md)先落盘并全文回读后结转。限定的主 DEF 声明索引及原组文件路径子项已闭；模块静态总门未闭。
+
+**已交付（M10 A16-P14/P15 COM 对象生产—消费差集）：** [证据](../../checklists/m10-abi/a16-p14-p15-com-object-delta.md)落盘并全文回读后一次结转；仓内对象来源、接口身份及引用/释放边已分流，两个原待证簇保留，不重计签名、候选或问题，不关模块门。
+
+**已交付（M10 A16-P16 位图目标合同余差）：** [证据](../../checklists/m10-abi/a16-p16-bitmap-target-delta.md)已全文回读并一次结转；两入口的数值、分支、失败写槽和所有权已静态处置，原正式簇保留。
+
+**已交付（M10 A16-P17 工厂媒体合同余差）：** [证据](../../checklists/m10-abi/a16-p17-factory-media-delta.md)已全文回读并一次结转；源端分派、失败读槽及直接引用已处置，正式簇保留。
+
+**已交付（M10 A16-P18 模块资源借用余差）：** [证据](../../checklists/m10-abi/a16-p18-load-resource-delta.md)全文回读后一次结转；主 EXE 归属、失败消费者和借用界限已处置，正式簇保留。
+
+**已交付（M10 A16-P19–P20 位图目标直接消费合同）：** [组合证据](../../checklists/m10-abi/a16-p19-p20-target-consumer-delta.md)全文回读后一次结转两个原键：取位图的 WIC 输出与临时引用、清屏空裁剪与 x86 条件；正式簇保留。
+
+**已交付（M10 A16-P21 媒体生命周期直接合同）：** [证据](../../checklists/m10-abi/a16-p21-media-lifecycle-delta.md)全文回读后一次结转；三个原键的直接调用、字符串、停止及关闭边已处置，正式簇保留。
+
+**已交付（M10 A16-P22–P23 媒体位置与数值控制直接合同）：** [组合证据](../../checklists/m10-abi/a16-p22-p23-media-numeric-delta.md)全文回读后一次结转，五个原键各有证据，两个正式簇保留。
+
+**已交付（M10 A16-P24–P25 媒体交互与加载状态直接合同）：** [组合证据](../../checklists/m10-abi/a16-p24-p25-media-loading-delta.md)全文回读后一次结转；五个原键、两个直接静态包余差处置，正式原簇各留，不重计。
+
+**已交付（M10 A16-P26–P27 媒体能力与元数据直接读取合同）：** [组合证据](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md)全文回读后一次结转；五个原键、两个直接静态包余差处置，正式原簇各留，不重计。
+
+**已交付（M10 A16-P28 媒体帧更新、关闭与进程退出直接通知合同）：** [证据](../../checklists/m10-abi/a16-p28-media-notification-delta.md)全文回读后一次结转；三个原键的消费、返回和释放余差已处置，原正式簇保留，不重计。
+
+**已交付（M10 A16-P29–P32 软件双缓冲位图直接合同）：** [组合证据](../../checklists/m10-abi/a16-p29-p32-double-buffer-delta.md)全文回读后一次结转，四包四原键的生产、背缓冲、复制提交和写保护直接差异已处置；四正式簇保留，不重计。
+
+**已交付（M10 A16-P33–P38、P44 托管流桥直接合同）：** [组合证据](../../checklists/m10-abi/a16-p33-p38-p44-managed-stream-delta.md)全文回读后一次结转，18 显式键与 3 内联键直接余差已处置，七正式簇保留，不重计。
+
+**已交付（M10 A16-P39 事件代理创建、保活与释放）：** [证据](../../checklists/m10-abi/a16-p39-event-proxy-delta.md)全文回读后一次结转，一原键的生产/接管/消费余差已处置，原正式簇保留。
+
+**已交付（M10 A16-P40 系统参数更新与显示策略）：** [证据](../../checklists/m10-abi/a16-p40-display-policy-delta.md)全文回读后一次结转，一原键的信号、显示集和候选策略直接消费差异已处置，原正式簇保留。
+
+**已交付（M10 A16-P41 WIC 生产及三查询）：** [证据](../../checklists/m10-abi/a16-p41-wic-color-context-delta.md)全文回读后一次结转，三原键直接余差已处置，原正式簇保留。
+
+**已交付（M10 A16 P45–P46 及 P42／P43／P47 终账）：** [证据](../../checklists/m10-abi/a16-p45-p47-remaining-static-delta.md)全文回读后一次结转，六宏键和共享支持的直接余差已处置；1 文件、66 键、34 包归 32 开放簇，限定直接静态差集为 0，不销项。
+
+**已交付（M10 D03 版本资源生成与消费静态补证）：** [证据](../../checklists/m10-abi/d03-native-version-producer-delta.md)全文回读后一次结转；已定位仓内 SDK 的生成调用及 RC 搜索/扩展资源链，外部有效输入及实际资源留原簇。
+
+**已交付（M10 D01 入口桩与生命周期）：** [证据](../../checklists/m10-abi/d01-entry-lifecycle-delta.md)全文回读后一次结转；原入口桩和生命周期直接文本链及候选生成边界已核，正式簇保留。
+
+**已交付（M10 D02／D04–D07 主 DLL 构建及导出支持）：** [证据](../../checklists/m10-abi/d02-d04-d07-main-dll-support-delta.md)全文回读后一次结转；5 组／6 原键／15 包的限定仓内前置差集为 0，8 正式簇保留。D02 历史消费未定位，不判弃用；未物化产物与运行分列。
+
+**已交付（M10 C01、C04–C08、C10–C11 control DLL／util 构建支持）：** [证据](../../checklists/m10-abi/c01-c04-c08-c10-c11-control-build-delta.md)全文回读后同次结转；8 组／9 原键／8 包的限定仓内前置差集为 0，8 正式簇保留。不重计方法、出口或问题。
+
+**已交付（M10 C02／C03／C09 control 四出口接入、出参与对象寿命）：** [证据](../../checklists/m10-abi/c02-c03-c09-control-access-lifetime-delta.md)全文回读后一次结转；7 个原簇的限定静态余边已处置，保留异名前缀负证、生产侧后续失败清理缺口与裸指针保活边界，正式簇不销项，四原名仍 `Unmapped / NeedsEvidence`。
+
+**已交付（M10 C03／C09 共享布局与渲染标志、着色消费）：** [证据](../../checklists/m10-abi/c03-c09-control-layout-render-flags-delta.md)全文回读后一次结转；5 个既有簇限定仓内余差为 0，有效布局、实际同步与渲染保留待证，不复计。
+
+**已交付（M10 C03／C09 统计生产、单位及复位）：** [证据](../../checklists/m10-abi/c03-c09-control-statistics-delta.md)全文回读后一次结转，4 个余簇限定静态边已处置。C 域 24 个正式簇均留原 owner（8＋7＋5＋4），四个控制出口候选映射不变。
+
+**已交付（M10 I01-P31 托管前端纳入与配置）：** [证据](../../checklists/m10-abi/i01-p31-frontend-source-config-delta.md)全文回读后一次结转；已区分 Common、I01、control 同名文件及两条生成配置，I01 有效纳入和选支仍未证，原簇保留。
+
+**已交付（M10 I02／I03 schema 生成与发布支持）：** [证据](../../checklists/m10-abi/i02-i03-schema-generation-support-delta.md)全文回读后一次结转；3 簇仓内前置与声明缺口已处置，历史 targets、有效输入与真实发布留原簇，M12 副本不重计。
+
+**已交付（M10 I04 内部 GUID 定义宏、存储与身份消费）：** [证据](../../checklists/m10-abi/i04-guid-storage-consumption-delta.md)全文回读后一次结转；1 个既有簇、8 条活动宏，仓内前置与直接消费已处置，唯一存储、有效链接和实际 QI 保留待证。
+
+**已交付（M10 I05-P01–P03 SAL 只读结果、指针计数及空宏回退）：** [证据](../../checklists/m10-abi/i05-sal-consumer-contract-delta.md)全文回读后一次结转，1 个既有簇限定静态余边已处置；SDK 展开和实际分析留原簇。I06–I17 复用已有[静态处置](../../checklists/m10-abi/module-issue-reconciliation-i06-i17.md#i06-i17-issues)，不重领历史项。
+
+**已交付（M10 I01-P01–P05 组合锁、复制、19 导入与消息直接合同）：** [证据](../../checklists/m10-abi/i01-p01-p05-direct-import-message-delta.md)全文回读后一次结转；2 簇限定静态余边已处置，保留短缓冲仍出队、实际消息布局和绑定待证，不重计。
+
+**已交付（M10 I01-P06–P11 通道寿命、提交、记录器及通知）：** [证据](../../checklists/m10-abi/i01-p06-p11-channel-direct-delta.md)全文回读后一次结转；3 簇限定静态边已处置。原跨线程 Present 不是 no-op，媒体/位图传输引用分列，失败重试、丢批清理及通知交错留原簇。
+
+**已交付（M10 I01-P12–P19、P30 资源键、映射容器与分发）：** [证据](../../checklists/m10-abi/i01-resource-map-dispatch-delta.md)全文回读后一次结转；3 簇限定静态边已处置，源批交接及真实实现分支有据，复制、并发及记录失败留原簇。
+
+**已交付（M10 I01-P20–P25 视觉树与 3D 命令）：** [证据](../../checklists/m10-abi/i01-visual-tree-3d-direct-delta.md)全文回读后一次结转，2 簇的限定静态余边已处置；实际布局、条件路由及行为仍待证。
+
+**已交付（M10 I01-P26–P29 窗口、通用目标及策略事件）：** [证据](../../checklists/m10-abi/i01-p26-p29-window-policy-direct-delta.md)全文回读后一次结转；I01 最后一簇的仓内直边已处置，12 个正式簇仍开放。
+
+**已交付（M10 静态总门六项余差诊断）：** [现态证据](../../checklists/m10-abi/module-static-gate-current-diagnosis.md)全文回读后一次结转；保留物理路径既有勾选及限定候选子项，方法分母、逐项支持/映射/待证处置和全链闭包不清零。产物与运行分列。
+
+**已交付（M10 A01-NE01 有界对象生产与存储期）：** [证据](../../checklists/m10-abi/a01-ne01-object-production-delta.md)全文回读后一次结转；区分堆交付与成员 NoRef、标准 IUnknown 与私有绘制槽。只闭已核直边，原簇、其余对象边界和有效绑定不销项。
+
+**已交付（M10 A02-P01–P05 渐变数据生产、追加／复制与采样前置）：** [证据](../../checklists/m10-abi/a02-p01-p05-direct-gradient-data-delta.md)全文回读后一次结转；本片原始定义至签名框双向无差，平铺／剪枝、stop 基数及精度投影、别名和失败点已分列。原待证不销项，方法不重计。
+
+**已交付（M10 A02-P06–P08 透明度、渐变属性和端点消费）：** [证据](../../checklists/m10-abi/a02-p06-p08-direct-gradient-render-delta.md)全文回读后一次结转；独立定义反查无差，补协议接入、缓存分支和硬件焦点读边，原待证不销项。
+
+**已交付（M10 A02-P09–P12 借用视图、更新／失败与生灭；A02 独立定义总对账）：** [证据](../../checklists/m10-abi/a02-p09-p12-direct-lifetime-and-definition-reconciliation.md)全文回读后一次结转；两原文件的显式定义至原签名框双向无差，限定直接静态处置完成。原 12 簇保留；实际候选接线、有效配置、持有及 ABI 不由此闭合。
+
+**已交付（M10 A03-NE01 画刷生产、存储期与定义反查）：** [三页证据](../../checklists/m10-abi/a03-ne01-definition-reconciliation.md)全文回读后一次结转；限定直边与 K3 文本对照已处置，原两文件及类内宏 115 键双向差集 0／0、重复 0，原簇不销项。
+
+**已交付（M10 A04-NE01 编解码器工厂缓存、调用与失败输出）：** [证据](../../checklists/m10-abi/a04-ne01-codec-cache-direct-delta.md)全文回读后一次结转；缓存和外部调用的限定负证与实际可见的相邻 WIC 路径分列，原 3 个条件键双向差集 0／0，原簇不销项。
+
+**已交付（M10 A05-NE01 工厂出口直接消费、初始化失败与寿命）：** [证据](../../checklists/m10-abi/a05-ne01-factory-consumer-lifetime-delta.md)全文回读后一次结转；24 键传递对账双向差集及重复均 0，净减 3 束直接静态余边，原簇不销项、方法不重计。
+
+**已交付（M10 A06 NE01–NE08 光照聚合直接余差）：** [证据](../../checklists/m10-abi/a06-ne01-ne08-lightdata-direct-delta.md)全文回读后一次结转；41 键传递对账双向差集及重复均 0，净减 4 束直接静态余边，8 个原簇不销项、方法不重计。
+
+**已交付（M10 A07 NE01–NE06 分类光源直接余差）：** [证据](../../checklists/m10-abi/a07-ne01-ne06-light-resource-direct-delta.md)全文回读后一次结转；45 键传递对账双向差集及重复均 0，净减 4 束直接静态余边，6 个原簇不销项、方法不重计。
+
+**已交付（M10 A08 NE01–NE10 网格发布与消费）：** [证据](../../checklists/m10-abi/a08-ne01-ne10-mesh-production-consumer-delta.md)全文回读后一次结转；38 键传递对账双向差集及重复均 0，净减 3 束直接静态余边，10 个原簇不销项、方法不重计。
+
+**已交付（M10 A09 NE01–NE05 渲染状态）：** [证据](../../checklists/m10-abi/a09-ne01-ne05-renderstate-direct-delta.md)全文回读后一次结转；19 键往返差集及重复均 0，净减 3 束直边，5 簇不销项。
+
+**已交付（M10 A10 NE01–NE09 着色器）：** [证据](../../checklists/m10-abi/a10-ne01-ne09-shader-material-direct-delta.md)全文回读后一次结转；58 键往返差集及重复均 0，净减 2 束直边，9 簇不销项。
+
+**已交付（M10 A11-NE01 联合校验）：** [证据](../../checklists/m10-abi/a11-ne01-validation-direct-delta.md)全文回读后一次结转；1 键往返差集及重复均 0，净减 1 束直边，原簇不销项。
+
+**已交付（M10 A12–A14 API 编译支持链）：** [三组证据](../../checklists/m10-abi/a12-a14-api-pch-project-include-direct-delta.md)全文回读后一次结转；4 物理键、0 本地签名，双向差集及重复均 0，净减 2 束直边，3 簇不销项。
+
+**已交付（M10 A15 NE01／NE02 渲染上下文）：** [证据](../../checklists/m10-abi/a15-ne01-ne02-rendercontext-direct-delta.md)全文回读后一次结转；7 键双向差集及重复均 0，净减 3 束直边，2 簇不销项。
+
+**已交付（M10 模块静态门第一批补差）：** [证据](../../checklists/m10-abi/module-static-gate-key-and-support-delta.md)全文回读后一次结转；API 共享实例、I02 子程序、C08 语句宏与 I14/M01 无名回调四项限定余差已处置。未新增静态门勾选，不重审 A16。
+
+**已交付（M10 I01 原文件反查与模块仓内定义分母）：** [I01 双向证据](../../checklists/m10-abi/i01-original-definition-reverse-delta.md)与[模块分母证据](../../checklists/m10-abi/module-original-definition-denominator.md)已全文回读并结转；计数见[权威实框](../../checklists/m10-abi/index.md#模块验收门)，正式签名门不动。
+
+**已交付并挂起（M10／I03 生效生成与发布）：** [有界核查与恢复输入](../../checklists/m10-abi/module-support-effective-input-gate.md)已全文回读。缺历史导入和同基线生效目标、Copy 与消费证据；保留相应支持验收与父门，不再重复搜索。四格 `NotRun` 不是此项阻碍。
+
+**已交付（M10／I14b 本地软件位图目标槽 7／8／10）：** [三键证据](../../checklists/m10-abi/i14b-software-bitmap-target-slots-delta.md)落盘并全文回读后一次结转至 [I14 原归口](../../checklists/m10-abi/i14-p03-interface-consumption.md#i14-p03-disposition)。净减 3 条限定静态回配余边；A16 槽 9／4 不重审，正式问题及验收门不销项。
+
+**唯一续接未登记：** 不从历史「下一」复领，也不在未核实前新开任务。已核的 M01／C07 N04 本地 Close 片已交付，剩同职责候选媒体类型查询与关闭状态、输出及 HRESULT 绑定；M02／Q15 的分派切片与局部对账已有交付，剩生成产物/实际包含、`DEBUG`、ABI 和生产 handler 绑定，不能把现有切片再登记为新职责。本次未确认一个尚未交付且可独立领取的职责；以后若有明确的新静态键，可依[串行规则](../../checklists/rules.md#紧凑交付约定q08-试点推广)从本入口单独领取，不以 M10 产物为前置。M10 现有缺件留原处：I14-NE04 有效槽/ABI 与绑定，I14-NE05 实际行为，I03 历史导入、有效生成、Copy 与消费；不重复搜索。四格 `NotRun`，`Stage3=GlobalLocked`。
 
 <a id="m08-s03-s04-effect-resource-next"></a>
 **已交付（有限静态）：** [M08 S03／S04 效果着色器资源模板与 ID 声明](../../checklists/m08-device/index.md#s03-s04-effect-resource-local)已全文回读并一次结转：1 个支持包、2 个原文件键、8 组声明配对，known／原生静态 Reviewed 净增均为 0。两组由待核移入部分区，仍 `PendingExpansion`；正式分母和验收门不动，四格 `NotRun`，`Stage3=GlobalLocked`。

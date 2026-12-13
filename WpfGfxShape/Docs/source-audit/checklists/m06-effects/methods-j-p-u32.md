@@ -44,6 +44,8 @@ F049 值右项回连[加减乘](methods-j-u32.md#j-u32-add-sub-mul)、[除余](m
 两键仅在本地构造接口范围内为 `SourceLocated / Reviewed`。静态判据是无参走默认基类构造，有参不改变所转交的地址；空指针、无效地址、初始化后状态及失败行为均不据此断言。F064 构造只定位委托，不重计或改变[原底层待证状态](methods-j-pvoid.md#j-pvoid-ne03)。F072 的 21 个本地显式定义均已有限对账；不构成正式组验收。
 
 <a id="j-p-u32-unreviewed"></a>
+
+以下为前批状态；[本地整组](j-p-u32-group-reconciliation.md#j-p-u32-physical)已展开 F036 十定义，活动编译与下游仍待证。
 ## F036 仅登记签名，不审行为
 
 | 未勾键 | 签名行 | 跨文件边界 |

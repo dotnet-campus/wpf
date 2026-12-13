@@ -27,6 +27,25 @@
 - **3×2 候选边：** [托管 `SetMatrix3x2`][managed3] 组装同形两槽并交 VS setter；其先拒绝零 shader 令牌（异常），原入口没有对应的令牌形参或检查，不把内部分支形似当作外部合同等价。实际委托绑定、句柄来源、发布配置／ABI、设备寿命、逐键映射和实机写回留 H63 `NeedsEvidence`；后续应从普通色源和包装调用点对到实际 writer，再以本页判据核对返回、载荷和缓存。不是缺陷确认或通过结论。
 - **停止点：** 只结转以上六个公共定义，私有直边及条件支持、`SetState` 与构造／参数表余项留 H63。见[权威局部账](index.md#h63-float-constants-local)；未改变正式组门或运行格。
 
+<a id="shader-device-static-closure"></a>
+
+## H58／H61／H63 整组静态对账
+
+按[三个原组各自 a/b](../../inventory/m08-device/files-002.md#L40-L51)独立结转，不重复登记既有签名。
+
+- **H58**：复用[两文件全文与六键](methods-h58-mesh-shader.md#h58-mesh-shader-review)，a6/b0。`ValidTechniqueFound` 和纯虚入口仅声明，遍数/照明标记是字段；PCH 与计量不引入新手写体。固定功能回退留同一网格职责，外部派生体不计。
+- **H61**：复用[两文件全文与七键](methods-h61-shader-effect.md#h61-shader-effect-review)，a4/b3。[b90–104](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderEffect.h#L90-L104) 的 `PERFMETERTAG GetPerfMeterTag() const` 仅 `PERFMETER`，返回占位标签而非 `E_NOTIMPL`；复核为条件支持。DBG 设备字段只借用，创建成功才记录、提交时断言；引用宏与清零分配不改普通键数。
+- **H63**：a1–633/b1–140；[工厂、初始化和析构原证](methods-pipeline-shader-ownership.md#pipeline-shader-ownership-review)三键，本页上文公共常量六键。下表补四个普通体；b 仅配对声明、字段、计量分配与常量宏，无独立内联体。
+
+| H63a 新增静态 Reviewed | 本地合同 |
+| --- | --- |
+| [`HRESULT SetState(bool)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L85-L113) | 先设 VS 的 2D/3D 变换（槽 0），再依次绑定 VS、PS，最后恢复默认纹理坐标索引；首错停止、不回滚之前状态。 |
+| [`CHwPipelineShader(CD3DDeviceLevel1 * const)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L399-L411) | 借用设备，VS、PS 槽清空；DBG 同时清空源文本槽，不增引用。 |
+| [`HRESULT InitParameterTable(const HwPipelineItem *, UINT)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L494-L528) | 按片段顺序向独立 VS/PS 数组追加各常量类型；追加失败即退出，不撤销已经追加的前缀；工厂不发布失败对象。 |
+| [`HRESULT SetFloat4Internal(MILSPHandle, const float *)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L540-L574) | 上文已有直边，此次单独按定义结转；按 PS 偏移分流，PS 减偏移，借用四项数据，提交一个寄存器，返回设备结果。 |
+
+[H63a `void DbgVerifyParameter(MILSPHandle, ShaderFunctionConstantData::Enum)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L585-L629) 仅 DBG：按句柄选表，逐项累计类型寄存器宽度，对容量、表索引和类型作断言；不是发布态校验，也不写设备。单列为条件支持。H63 普通静态 Reviewed 9→13；H58/H61 普通旧键不重计。三组本地差集为空，产物、生产绑定和验收留原组，正式门不动。
+
 [scalar]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L359-L388
 [float2]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L319-L348
 [float3]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwShaderPipeline.cpp#L278-L308

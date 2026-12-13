@@ -14,7 +14,7 @@
 | M06 效果 | `core/fxjit/**`、`common/effects/**` | **约 130**；已核 ≥2；排程 115–150 | SDK 兼容布局和指令参数族按支持处理，不混入主类估数 | 未知 | 未知 | [136 文件范围分窗](#final-module-estimates)；支持窗有截断，未报总量 |
 | M07 字形 | `core/glyph/**` | **粗总数 10**（10 个显式具名 class，含条件定义） | 全树词法命中已判；外部声明不入账 | 未知；本地性能宏只建对象 | 物理清单未发现已提交生成文件；构建产物未知 | [13/13 物理文件的全树宽筛](#m07-glyph)；未展开包含树/预处理 |
 | M08 硬件设备 | `core/hw/**`、`common/DirectXLayer/**` | **约 210**；已核 ≥6；排程 190–230 | HLSL 和无标签 struct 单列；有独立定义的模板特化按职责计 | 未知 | 未知；存在 `Shaders.h/.rc` | [197 文件双分支主窗](#m08-device)；候选未逐体复核 |
-| M09 渲染目标 | `core/targets/**`、`core/meta/**` | **粗估 22** 个显式具名（已核 ≥11） | `MetaData` 内 2 个匿名 struct 单列；另 11 个高置信定义候选未逐体核实 | 未知；已见调试基类/字段宏不另计类 | 未知，未核生成来源/产物 | [两支初筛；7 个文件的定义体已核](#m09-targets)；其余文件未逐体核读 |
+| M09 渲染目标 | `core/targets/**`、`core/meta/**` | **粗估 22** 个显式具名（本账已核 ≥13） | `MetaData` 内 2 个匿名 struct 单列；其余候选不在本次类型对账内 | 未知；已见调试基类/字段宏不另计类 | 未知，未核生成来源/产物 | [两支初筛与 M10 类型补核](#m09-targets)；不是完整逐体盘点 |
 | M10 ABI | `core/api/**`、`core/dll/**`、`core/control/**`、`include` 其余（剔除 `Generated/`、`processed/`） | **约 80**；已核 ≥4；排程 70–90 | `.w` 输入及接口宏不计；`Generated`、`processed` 归 M12 | 未知 | 未知 | [70 文件范围分窗](#final-module-estimates)；未逐体验证来源 |
 | M11 基础设施 | `core/common/**`、`core/regkeys/**`、`common/DynamicCall/**`、`common/shared/**`、`shared/**` | **约 155**；已核 ≥5；排程 140–175 | 模板参数、重复条件分支及宏形参另排除 | 未知 | 未知 | [229 文件五支宽筛](#final-module-estimates)；非常规声明未穷尽 |
 | M12 生成 | `codegen/**`、`tools/**`、`include/Generated/**`、`include/processed/**` | **约 95**；已核 ≥4；排程 85–110 | 只估工具/生成器手写实现；模板文本、测试样例及生成部分不重复计 | 未知 | 已核 ≥9 个生成 struct，总量未知 | [手写工具范围宽筛](#final-module-estimates)；[生成区仅有限初盘](#m12-generated) |
@@ -69,7 +69,8 @@
 对[根对账的 33 个文件](root-reconciliation.md#各模块实际分母与分片)所在两支做全树词法宽筛（`class`/`struct` 和常见接口宏），本轮未达上限、无命中截断标记。排除注释、前置、友元、模板参数及显式实例化；两支得到 8 + 14 个具名定义或高置信候选，调度粗估 **22**（已核体 11）；2 个匿名 struct 另列。22 是显式源码的候选折算，不是预处理结果或严格上界。
 
 - `core/targets` 行首候选逐体核出 **8 class**：`BaseRT.h:24` `CBaseRenderTarget`；`BaseSurfRT.h:35,49,61` `ISteppedRenderingSurfaceRT`、`ISteppedRenderingDisplayRT`（两项受 `DBG_STEP_RENDERING` 控制）、`CBaseSurfaceRenderTarget<T>`；`RTLayer.h:40,97` `CRenderTargetLayer<TBounds,TTargetSpecificData>`、`CRenderTargetLayerStack<TBounds,TTargetSpecificData>`；`ShapeClipperForFEB.cpp:158` `CSnappingTask`；`ShapeClipperForFEB.h:47` `CShapeClipperForFEB`。前置 `C...Stack`、`CD3DSurface`、`CSnappingFrame` 不重计。非行首写法和宏展开未系统穷尽。
-- `core/meta` 已核 `metaadjustobject.h:35` `CAdjustObject<TAdjustor>`、`metart.h:35` `MetaData`，另有 `MetaData` 内第 58、74 行的两个匿名 struct，独立记位置但不进具名下界。`CMetaRenderTarget` 体的开头也已在 `metart.h:86–90` 确认，计入具名 class。其余行首候选包括桌面/HWND 目标、dummy 的两个类型、clip/bitmap/bounds/transform 调整器、矩阵包装、meta bitmap 目标及 iterator；未逐体核读。类型模板只计定义，友元、typedef 的类型实例以及条件宏注入的基类/字段不计。
+- `core/meta` 已核 `metaadjustobject.h:35` `CAdjustObject<TAdjustor>`、`metart.h:35` `MetaData`，另有 `MetaData` 内第 58、74 行的两个匿名 struct，独立记位置但不进具名下界。`CMetaRenderTarget` 体的开头也已在 `metart.h:86–90` 确认，计入具名 class。其余初筛候选包括桌面/HWND 目标、dummy 的两个类型、clip/bitmap/bounds/transform 调整器、矩阵包装、meta bitmap 目标及 iterator。类型模板只计定义，友元、typedef 的类型实例以及条件宏注入的基类/字段不计。
+- M09／M10 [本次实核](../checklists/m09-targets/m10-adjust-transforms.md#m10-adjust-transforms-evidence)将上述候选中的 `metaadjusttransforms.h:37–57` `PVariantInMultiOutSpaceMatrix`、`:71–103` `CAdjustTransform` 转为已核，故本账确认下界从 11 到 13、粗估 22 不变。不借此对账其他候选，不改变方法分母或验收。
 
 <a id="m04-geometry"></a>
 ## M04：`core/geometry` 60 文件粗估
@@ -122,7 +123,7 @@ H17 已定位 `d3dtexture.h:14` 的单一具名类型 `CD3DTexture`；[两文件
 ## M06/M10/M11/M12/M13 排程估算口径
 
 - **M06**：`core/fxjit` 与 `common/effects` 分树查行首 `class`/`struct`，能纳入跨行定义。Compiler 约 44、Public 约 70（不计 `typedefs.h` 的平台兼容声明族）、PixelShader 主窗补扫得到 10 个 class 候选与约 7 个主要数据结构，另加 effects 2 项，取约 130。`d3d9types.h`、`pstrans.hpp` 广窗截断；SDK 兼容布局、`_PSTRINST_*` 同族指令参数列为支持，不为这些家族报数量，不当漏扫为零。J-C_f32x4 局部盘点确认 F041:26 `f32x4`（结构体无显式方法）、F041:42 `C_f32x4`（有显式方法）；二者回挂原 Public 粗估，不另加估数。F011 是配对实现，不另计类型。[J-C_u16x8 局部盘点](../checklists/m06-effects/methods-j-u16x8.md#j-u16x8-first)：F048:26 `u16x8` 为零显式方法布局支持，F048:42 `C_u16x8` 为本地有显式方法的类，均回挂 Public 原粗估。F017 配对实现及 F048:127–128 的 `C_u32x4` 成员定义不新增类型。[J-C_u8x16 局部盘点](../checklists/m06-effects/methods-j-u8x16.md#j-u8x16-layout)：F055:26 `u8x16` 为零显式方法布局支持，F055:43 `C_u8x16` 为有显式方法的类，均回挂 Public 原粗估；F024 配对实现及 F055:102–105 的 `C_u16x8` 成员定义不新增类型。估数不动。
-- **M10**：`core/api` 约 30，`core/control` 4 项，`core/dll` 主窗未命中。`include` 宽窗因 `exports.cs` 截断，按 A–M 和 N–Z/小写/下划线补窗；只取本模块直属 `include` 匹配，另排除 `.w` 生成输入。不含 M12 生成/处理目录的截断命中。直属手写约 45（含 `exports.cs` 的嵌套类型、其他托管和原生声明），总计取约 80；ABI 接口宏不估。
+- **M10**：`core/api` 约 30，`core/control` 4 项，`core/dll` 主窗未命中。`include` 宽窗因 `exports.cs` 截断，按 A–M 和 N–Z/小写/下划线补窗；只取本模块直属 `include` 匹配，另排除 `.w` 生成输入。不含 M12 生成/处理目录的截断命中。直属手写约 45（含 `exports.cs` 的嵌套类型、其他托管和原生声明），总计取约 80；ABI 接口宏不估。[A01 局部核读](../checklists/m10-abi/a01-interface-identity.md#a01-identity-evidence)：A01b:24 `CMILObject`、A01b:69–70 `LocalMILObject<MILObject>` 分列，A01a 为前者配对实现，不另计类型；原粗估不动。
 - **M11**：五支覆盖 `core/common` 约 70、`core/regkeys` 主窗未命中、`common/DynamicCall` 约 10、`common/shared` 约 50 多、`shared` 约 22，合取约 155。`WatermarkStack` 的 `class TValue` 是模板参数，`milcom.h` 的条件变体和 `DelegatingIUnknown.h` 的宏占位不重复计；宏与生成未知。各拥有目录本轮主窗未见截断。
 - **M12**：`codegen` 以 C# 修饰符和声明头宽筛，主体约 85；`tools` 主体约 9，合取约 95。剔除 `[[…]]` 及生成字符串中的声明、`readme.txt` 和 `asmmeta` 文本、`tools/csp/test` 样例；同一 `ManagedResources` partial 合并，`ResourceModel/Generated` 独立列为生成部分，不重复加到手写项。`include/Generated` 和 `include/processed` 位于生成列，总量未知。
 - **M13**：`DbgXHelper` 约 19、`exts` 约 12（去掉生成的 `MILCOMMAND`），合取约 31；两支主窗未截断。其余采用[直属文件对账 F042–F045](m13-support/files-001.md#唯一归属对账)的具体构建范围：三个根构建文件、一个 `core` 构建文件，`common` 无直属文件；不把这些支持文件当类型。调试类的来源、非常规写法及匿名 typedef 名尚未逐体核验。

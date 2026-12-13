@@ -27,7 +27,9 @@
 
 <a id="j-p-f32x1-unreviewed"></a>
 
-## 未审签名：只登记位置，不授予后续底层审查
+## 历史签名定位
+
+以下为前批状态；[整组证据](j-p-f32x1-group-reconciliation.md#j-p-f32x1-physical)已补核二十个本地文本，不扩底层审查。
 
 以下为 `SourceLocated / NotReviewed`、`mapping=NeedsEvidence`。均未发现本地预处理分支；这不等于 F032 纳入任何架构。F065 的参考代理为独立类型，不在本批；F032 只定位外置定义，不审其实现合同。继承模板与隐式特殊成员不作本组显式定义重计。F032 与 F065 同名转换体分别登记物理文本，活跃定义及总分母仍待证。
 

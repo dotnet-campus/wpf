@@ -90,6 +90,15 @@
 
 对照 cpp／h 文件边界、四个类的逐签名原证据与本节：H38a `{46,65,80,97,119,181,210,241,287,321,339,366,385,399,420,463,497,524,540,566,583}`（21），H38b `{71,80,103,145,185,190,199,271}`（8）。四类分桶 `11+4+7+7=29`，普通显式定义与已审键的差集**可判为 `∅`**。h99–101 纯虚声明、其余配对声明、隐式成员与分配／计量支持不是普通显式余键。正式方法分母仍 `Unknown / MethodInventoryIncomplete`；有效配置、C4 生产绑定、scratch／引用时序、候选等价与正式验收仍 `NeedsEvidence`。前三类行为不重审；组及正式门不关闭。
 
+<a id="constant-pipeline-static-closure"></a>
+
+### H38／H51 本地整组对账
+
+- H38：上表四类 21/8 个既审体不重计。b245–247 的 [dispenser 宏](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/common/BufferDispenser.h#L197-L235)给该可缩放色源提供单体/数组分配（传尺寸、类型对齐、计量标识给 dispenser）和四个释放形态（均转 `Free`）；计为源码支持，不据宏选择证明实际对象、scratch 寿命或堆回退。纯虚与配对声明不加键。
+- H51：复用[三类正文对账](checklist-002.md#h51-shader-class-review)及其执行、固定功能和提交分账，17/3 个既审体；a 文件末 857，b 文件末 488。头文件 `HwPipelineItem`、静态混合描述接线、未用状态哨兵及 scratch 尺寸预算属于数据/支持，未额外实现常量上传；H38 的分配体与 H63 的包装均不迁入。基类、固定功能和 shader 变体按原方法保留，不因共享调用重计。
+
+两原组四文件的源码差集归零；49 个普通旧键不重复结转。有效配置与绑定、候选、运行和验收留证；正式门不动。
+
 [cpp]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwConstantColorSource.cpp
 [header]: ../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwConstantColorSource.h
 [candidate]: ../../../Code/WpfGfxShape/Core/Direct3D9Pipeline.cs#L44-L301

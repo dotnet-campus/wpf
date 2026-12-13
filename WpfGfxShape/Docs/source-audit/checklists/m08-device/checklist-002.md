@@ -4,6 +4,8 @@
 
 21组/38文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
 
+[原基线方法键反查结转](index.md#m08-method-keys-local)不改本页旧签名合同或正式勾项。
+
 - [ ] <a id="h30-task"></a>M08-S2-H30 — H30a/H30b；[queue H30](../../plans/m08-device/queue-001.md)；PendingExpansion。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -255,6 +257,10 @@ H30a 为 `hwbitmapcolorsource.cpp`，H30b 为 `HwBitmapColorSource.h`。下列�
 
 **H32 合批判定。** `HwBrush.h`（至 h66）虽轻量且同为 B／C4，但声明独立的画刷基类 `CHwBrush`，关注设备借用与派生画刷边界；H31 直接基类为 `CHwTexturedColorSource`（H71），不走 H32 基类合同。不合批，各 owner 保留。见 [M08 主账](index.md#h31-ordinary-box-local)和[唯一串行续接](../../reviews/m01-av/index.md#m08-serial-after-h31-ordinary-box)。
 
+<a id="h31-static-closure"></a>
+
+**H31 整组复核。** 复用上文 a1–279/b1–109 全文件及 8/3 定义键。a212–214 仅 `DBG` 时为既有矩阵标记 `XSpaceIsIrrelevant`，随后普通路径仍重置 alpha；不增加方法或改变普通采样。b40 分配宏、配对声明、计量标签及 `CHwVidMemTextureManager` 成员各留支持，外部管理器实现不计回本组。中央四 texel、有效 alpha 提交及首错传播已覆盖；实际 pitch、配置、候选及设备状态留证。本地差集为零，旧键不重计，正式门不动。
+
 - [ ] <a id="h32-task"></a>M08-S2-H32 — H32；[queue H32](../../plans/m08-device/queue-001.md#L35)；PendingExpansion。[普通整类证据](#h32-ordinary-brush-base-review)；组及下列正式子门不动。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -273,6 +279,10 @@ H30a 为 `hwbitmapcolorsource.cpp`，H30b 为 `HwBitmapColorSource.h`。下列�
 **派生及持有边。** `HwBrushPool.h:42–59,68–89` 将设备传给基类，但池化画刷的缓存引用转发与摘链由派生层处理；`HwTexturedColorSourceBrush.cpp:24–41,50–55` 同样转发设备，但析构体为空，`AddRef` 是诊断路径，不可用池化合同代替。`hwsurfrt.cpp:39–49,1151–1159,1214–1218` 给出渲染目标持设备引用、绘制使用上下文断言和从设备派生画刷的局部实证，不外推到所有调用或清理顺序。派生类与消费者均留原 owner，不重计。
 
 **映射及待证。** C4 邻近候选 `Direct3D9BitmapBrush.cs:12–49` 是 sealed 类型，以委托组合 `Direct3D9PrimaryColorSource`，该构造不接收设备指针；只能作职责回链，未证明相同设备借用、派生寿命和生产绑定，不判等价或缺实现。有效配置、生产绑定、跨派生与清理的寿命保证、托管等价及验收仍 `NeedsEvidence`；正式分母仍 `Unknown / MethodInventoryIncomplete`。
+
+<a id="h32-static-closure"></a>
+
+**H32 整组复核。** 对本组 [`HwBrush.h` 1–66](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBrush.h#L1-L66) 重读至末；原账 `{38}` 是唯一正文，不多勾也不缺键。头无显式条件、分配宏或本地虚方法定义；引用及 `SendOperations` 来自接口，隐式析构不作为新签名。成员 const 只固定指针值，不延长借用设备寿命。复用上文派生与持有边即足以闭合本地静态责任，候选、配置及清理绑定继续留证。既有一键不重计，正式门不动。
 
 - [ ] <a id="h36-task"></a>M08-S2-H36 — H36a/H36b；[queue H36](../../plans/m08-device/queue-001.md#L36)；PendingExpansion。[普通整类证据](#h36-ordinary-component-review)；组及下列正式子门不动。
   - [ ] 完整方法/支持盘点并拆有限批。

@@ -39,3 +39,9 @@
 - H45 有效包含/宏配置、`NO_DEFAULT` 的有效展开、空阶段消费者合同、实际参数与资源绑定、常量 ABI/打包/上传、外部生命周期、候选 C6 映射和图形运行验收：`NeedsEvidence`。只结转局部 `SourceLocated / Reviewed`；正式分母仍 `Unknown / MethodInventoryIncomplete`。
 - 着色器发射、字节码/机器码、漏洞和利用明确不在本批，不审、不立结论。组及正式门不动，运行矩阵四格 `NotRun`，`Stage3=GlobalLocked`。
 - [唯一串行记录及独立后继](../../reviews/m01-av/index.md#m08-h45-fragments-next)。
+
+<a id="h45-static-closure"></a>
+
+## 整组覆盖复核
+
+在本页全文件 **a1–1624/b1–518** 的原证上分别反查：a 的命名空间及宏实例是静态描述数据（空阶段 2、片段 27、组合 24、索引表 1）；b 的四构造、一转换、三助手是全部八个本地 C++ 正文。`VertexShaderFunction` 的循环位、空阶段与 `Total` 边界、默认分支无普通数值返回均沿既审原证，不复制片段正文，不把 HLSL 数据或 traits 常量当成额外 C++ 方法，也不扩 H62/H59 的职责。未见独立条件方法待补；有效宏/编译及运行仍留待证，但不阻塞源码静态关组。八个已审键不重计。

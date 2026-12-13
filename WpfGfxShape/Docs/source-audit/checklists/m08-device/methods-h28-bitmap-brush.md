@@ -19,3 +19,7 @@
 - **遮罩与管线。** `hwtexturedcolorsource.cpp` 536–562：先清出参，仅启用源裁剪时获取暂用遮罩并交接引用；H28 共用出口归还局部遮罩引用。按 [H59 既审提交及清理边](methods-h59-texture-source.md#引用归属与失败出口旁证不计)，着色器管线条目另持色源引用，槽追加失败不增持，缓存推进失败不撤销已追加条目；引用由管线资源清理或析构归还。不将该路径外推至所有 builder，也不推定失败后立即清理。
 
 **边界。** H28a 六个自有显式定义，H28b 无显式余键；配对声明、宏、直接调用边不计。生产绑定、有效配置、失败后的调用方恢复、托管等价及验收仍 `NeedsEvidence`；四格 `NotRun`。见[权威局部账](index.md#h28-bitmap-brush-local)。
+
+<a id="h28-static-closure"></a>
+
+**静态整组复核。** [实现至 182](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBitmapBrush.cpp#L1-L182) 对上表六键，[头至 81](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/HwBitmapBrush.h#L1-L81) 六条皆配对、后部只有两指针。无独立条件体；断言/诊断宏不等于发布态防护，`MtDefine` 与类级堆分配只作支持，不把池、色源或设备的引用行为计入本组。两文件差集清零，既有六键不重计；本组只归还实际持有的引用，不推断调用方失败恢复或有效生产绑定。

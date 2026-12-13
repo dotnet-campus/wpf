@@ -1,0 +1,9 @@
+# M10 I01-P06–P11：通道寿命、提交、记录器与通知
+
+[原账](module-issue-reconciliation-i01-i05.md#i01-issues)3 个既有簇。复用 I01-P06–P11 和 M02 生产/消费证据，不重计、不开 P12 以后容器或视觉合同。主 DLL/托管有效纳入仍按 P31 和 D05。
+
+- **交付、销毁与同步点。** [M02 连接销毁](../../reviews/m02-composition/M02-F006-M002.md)补原包装的失败边：CloseBatch/Commit 失败则尚不走 Destroy；Destroy 内部忽略一次 SyncFlush 结果，随后先释放表引用/槽再试关服务端。因而包装未清 `_hChannel` 不证明底层仍拥有或可重试。三个 getter 分别是当前 MediaContext 状态或构造标志，不证明原生句柄有效。[M02 Commit](../../reviews/m02-composition/M02-F004-M013.md)已证已闭批处理、失败不回滚已交前缀、队列转移与同线程直接消费/跨线程入队差；[SyncFlush](../../reviews/m02-composition/M02-F004-M022.md)是专用回复事件链，不等于 Commit 或通知队列。`apifunc.cpp:129–138` 直接委派 `connection.cpp:479–494`，非 SameThread 返回 `E_UNEXPECTED`，并非 P07 注释中的异步 no-op；候选拒绝调度器连接回 P07，不据之判同 HRESULT 或同线程可达。
+- **资源/命令/句柄交接。** [P08](i01-p08-channel-resources.md) 的槽语义沿 [P01–P05 配对](i01-p01-p05-direct-import-message-delta.md)，资源最后释放不按包装返回值认定。[M02 记录器](../../reviews/m02-composition/M02-F004-M009.md)核 Begin 的预留与首段立即复制、首段失败仍可能留下开放标记；Append/End 的入口不是 CloseBatch/Commit，不能以包装 `checked` 等同回滚/缓冲寿命。`apifunc.cpp:600–620,718–751` 分别是媒体不额外加引用、位图明确加额外引用并在发送失败释放。`MediaPlayerState.cs:985–1016` 实际托管调用先 AddRef 再发送，无本地补偿；`videoslave.cpp:253–290` 消费时释放转交媒体引用。失败/丢批不等于已进入该消费；`cmdbatch.cpp:49–51` 析构本体空，不足以断言所有清理路径无释放或已配平。候选近邻沿 [P10](i01-p10-channel-safehandles.md) 分两类，不把 SafeHandle 临时保活当长期传输引用。
+- **通知等待与取消息。** 复用 [M02 窗口注册](../../reviews/m02-composition/M02-F004-M019.md)：零 HWND 抑制后续窗口投递，不清积压、撤销已发消息或销窗口；原先空队列的投递与事件是两条边。复用 [M02 Wait](../../reviews/m02-composition/M02-F004-M025.md)：前置 CloseBatch/Commit 后才等待；非空队列直接回结果槽、不检查外部句柄，托管固定无限等待并忽略返回码，CompleteRender 再处理通知；flush/zombie 旁路不证明能唤醒普通队列。Peek 的取项与长度合同不重审。候选的身份/线程筛选、队列锁和销毁交错沿 M02 原证据，不能从同名判断对等。
+
+**裁决：** 3 簇限定直接余边已处置；仍缺有效导入、编译条件和配置，以及运行中的失败重试、批释放、调度完成、借用引用、断开/窗口/等待交错。明确保留静态疑点，不确认实际泄漏、重试安全或等价。不增方法或候选，不销项，四格 `NotRun`；只从[唯一动态](../../reviews/m01-av/index.md#m10-module-static-verification-next)领取。

@@ -28,3 +28,14 @@
 - [x] H77a:576 · [`HRESULT CInteropDeviceBitmap::AddUserDirtyRect(const CMilRectU &rc)`](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/InteropDeviceBitmap.cpp#L575-L615)：持实例锁，矩形超出位图边界则返回 `E_INVALIDARG`；已有单条矩形覆盖输入时成功且不改列表；未满则追加，已满则把旧列表与新矩形合并为一条包围矩形。
 
 [前缓冲与提交既审定义](methods-h77-front-buffer.md#h77-front-buffer-review)只回链，不重计。导出／托管映射、有效配置、实际设备模式及脏区呈现验收仍 `NeedsEvidence`。本次结转后 H77a/H77b 已定位的普通显式余键均为 `∅`，不据此推定正式分母；见[权威累计结转](index.md#h77-dirty-update-local)。
+
+<a id="texture-target-interop-static-closure"></a>
+
+## H73／H77 整组静态覆盖矩阵
+
+| 原组 | 本地定义、余项与支持处置 |
+| --- | --- |
+| H73a/b | [创建至缓存/绘制的原证并集](methods-h73-texture-target-content.md#h73-texture-target-content-review)覆盖 a1–704 的 23 个普通体；b1–188 无手写体。`DECLARE_COM_BASE` 三转发沿同一 `CMILCOMBase` 内部入口，非本地 QI 实现的重复键。创建/Init 的 `DBG_STEP_RENDERING` 参数成对转发；a339–342 成功初始化后保存父目标并增引，a178–181 析构归还并清槽；不据此推定有效步进配置。分配与计量实例留支持。 |
+| H77a/b | [生命周期](methods-h77-interop-bitmap-lifetime.md)、[前缓冲](methods-h77-front-buffer.md)、[提交](methods-h77-present.md)、[依赖色源](methods-h77-dependent-color-source.md)与本页按各自物理锚点核合计 22 个普通键；b54/55 两个带锁读状态体已计。其余 b 为回调类型、模式/脏区/引用字段、配对声明和计量分配支持。`BOOL` 回调宽度为源码接口约定，不推断实际托管 ABI；快照借用/交付和前缓冲更新不与 H73 导出合并。 |
+
+两个原组本地差集为空，既有普通键不重计；运行绑定、设备失效时序及验收留原属，正式门不动。

@@ -4,6 +4,8 @@
 
 21组/27文件；全部 PendingExpansion，方法 Unknown / MethodInventoryIncomplete，NotReviewed。三个子门依次要求完整签名/定义行/条件/原methodId及共享去重、逐签名每批1–5方法（复杂方法独占）及支持/生成合同和映射缺口处置、方法/review/问题/待证/父项与唯一续接同步回读。零方法须读取及producer/consumer证据；无法解析保持NeedsEvidence；Unmapped不得跳审或凭同名缺失判缺实现。不预造空review。
 
+[原基线方法键反查结转](index.md#m08-method-keys-local)不改本页旧签名合同或正式勾项。
+
 - [ ] <a id="h75-task"></a>M08-S2-H75 — H75a/H75b；[queue H75](../../plans/m08-device/queue-001.md#L75)；PendingExpansion。[字段表示与平行四边形收尾结转](index.md#h75-final-four-local)已落盘；已定位的显式余键清零，完整分母及配置、映射与验收仍待证。后继见[唯一串行入口](../../reviews/m01-av/index.md#m08-h56-raster-geometry-next)。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -16,6 +18,8 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
+[H78／H79 静态关组](index.md#h25-h78-h79-static-local)（两原组分别记账，正式子门不改）。
+
 <a id="h78-pch-support"></a>
 - [ ] M08-S2-H78 — H78a/H78b；[queue H78](../../plans/m08-device/queue-001.md#L78)；PendingExpansion。
   - [ ] 完整方法/支持盘点并拆有限批。
@@ -34,7 +38,7 @@
 
   **实际绑定待证（H79）。** 有效 target 图/顺序、SDK 工具路径与 host、每配置输入/输出路径、模板解析及资源 ID 到消费者关系均未证；分别核对有效 target 元数据和原 owner 的 producer/consumer 对应，不从声明推导文件存在、生成成功、嵌入或链接。H24、shader 各组与工具留原位，不计本批交付。
 
-- [ ] <a id="h80-task"></a>M08-S2-H80 — H80；[queue H80](../../plans/m08-device/queue-001.md#L80)；PendingExpansion。[ID 宏与消费者文本边](support-h80-h81-text-shader-resource.md#h80-h81-text-shader-resource-review)与 H81 [一次结转](index.md#h80-h81-text-shader-resource-local)；有效头解析、生成来源及 CA 绑定待证。
+- [ ] <a id="h80-task"></a>M08-S2-H80 — H80；[queue H80](../../plans/m08-device/queue-001.md#L80)；PendingExpansion。[ID 宏与消费者文本边](support-h80-h81-text-shader-resource.md#h80-h81-text-shader-resource-review)与 H81 [一次结转](index.md#h80-h81-text-shader-resource-local)；[H80 静态关组](index.md#h80-static-local)，有效头解析、生成来源及 CA 绑定待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
@@ -42,7 +46,7 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="h82-task"></a>M08-S2-H82 — H82a/H82b；[queue H82](../../plans/m08-device/queue-001.md#L82)；PendingExpansion。[普通图元软件回退整类证据](methods-h82-software-fallback.md#h82-software-fallback-review) · [权威局部结转及待证](index.md#h82-software-fallback-local)。已定位普通显式余键归零；组及三个子门不变。
+- [ ] <a id="h82-task"></a>M08-S2-H82 — H82a/H82b；[queue H82](../../plans/m08-device/queue-001.md#L82)；PendingExpansion。[普通图元软件回退整类证据](methods-h82-software-fallback.md#h82-software-fallback-review) · [权威局部结转及待证](index.md#h82-software-fallback-local) · [静态整组对账](static-group-h70-h82-software-fallback.md#h70-h82-static-closure)。组及三个子门不变。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
@@ -54,22 +58,24 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] M08-S2-S01 — S01；[queue S01](../../plans/m08-device/queue-002.md)；PendingExpansion。
+- [ ] <a id="s01-task"></a>M08-S2-S01 — S01；[queue S01](../../plans/m08-device/queue-002.md#L11)；PendingExpansion。[整组静态支持](support-s01-historical-shader-build.md#s01-historical-shader-build-review)已[结转](index.md#s01-historical-shader-build-local)，零定义；正式门不勾。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="s02-task"></a>M08-S2-S02 — S02；[queue S02](../../plans/m08-device/queue-002.md#L12)；PendingExpansion。[历史／当前生成说明](support-s09-s02-shader-source-notes.md#shader-source-notes-review)与 S09 同批按原键[一次结转](index.md#s09-s02-shader-source-notes-local)；零定义，正式验收仍待证。
+- [ ] <a id="s02-task"></a>M08-S2-S02 — S02；[queue S02](../../plans/m08-device/queue-002.md#L12)；PendingExpansion。[历史／当前生成说明](support-s09-s02-shader-source-notes.md#shader-source-notes-review)与 S09 同批按原键[一次结转](index.md#s09-s02-shader-source-notes-local)；零定义，[静态关组](index.md#effect-support-static-local)，正式验收仍待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="s03-task"></a>M08-S2-S03 — S03；[queue S03](../../plans/m08-device/queue-002.md#L13)；PendingExpansion。[RC 模板证据](support-s03-s04-effect-resources.md#s03-s04-effect-resource-review)与 S04 共一[支持包](index.md#s03-s04-effect-resource-local)，本组零定义；复制、RC 包含和嵌入待证。
+- [ ] <a id="s03-task"></a>M08-S2-S03 — S03；[queue S03](../../plans/m08-device/queue-002.md#L13)；PendingExpansion。[RC 模板证据](support-s03-s04-effect-resources.md#s03-s04-effect-resource-review)与 S04 共一[支持包](index.md#s03-s04-effect-resource-local)，本组零定义，[静态关组](index.md#effect-support-static-local)；复制、RC 包含和嵌入待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="s04-task"></a>M08-S2-S04 — S04；[queue S04](../../plans/m08-device/queue-002.md#L14)；PendingExpansion。[ID 声明证据](support-s03-s04-effect-resources.md#s03-s04-effect-resource-review)与 S03 共用同一[结转](index.md#s03-s04-effect-resource-local)，本组零定义；生产绑定及 C6 映射待证。
+- [ ] <a id="s04-task"></a>M08-S2-S04 — S04；[queue S04](../../plans/m08-device/queue-002.md#L14)；PendingExpansion。[ID 声明证据](support-s03-s04-effect-resources.md#s03-s04-effect-resource-review)与 S03 共用同一[结转](index.md#s03-s04-effect-resource-local)，本组零定义，[静态关组](index.md#effect-support-static-local)；生产绑定及 C6 映射待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
+[效果源原组 S05–S08、S10–S11 静态关组](index.md#m08-static-group-difference)；各原任务及正式子门不变。
+
 - [ ] <a id="s05-task"></a>M08-S2-S05 — S05；[queue S05](../../plans/m08-device/queue-002.md#L15)；PendingExpansion。[DropShadow PS](methods-s05-drop-shadow-ps.md#s05-drop-shadow-ps-review)已静态交付并[一次结转](index.md#s05-drop-shadow-ps-local)；[同文件 VS](methods-s05-s06-s07-s11-s12-effects-vs.md#effects-vs-support-review)已静态交付并[结转](index.md#effects-vs-support-local)，有效绑定、C6 映射与正式验收仍待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
@@ -86,7 +92,7 @@
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。
-- [ ] <a id="s09-task"></a>M08-S2-S09 — S09；[queue S09](../../plans/m08-device/queue-002.md#L19)；PendingExpansion。[源目录说明](support-s09-s02-shader-source-notes.md#shader-source-notes-review)与 S02 同批按原键[一次结转](index.md#s09-s02-shader-source-notes-local)；零定义，正式验收仍待证。
+- [ ] <a id="s09-task"></a>M08-S2-S09 — S09；[queue S09](../../plans/m08-device/queue-002.md#L19)；PendingExpansion。[源目录说明](support-s09-s02-shader-source-notes.md#shader-source-notes-review)与 S02 同批按原键[一次结转](index.md#s09-s02-shader-source-notes-local)；零定义，[静态关组](index.md#effect-support-static-local)，正式验收仍待证。
   - [ ] 完整方法/支持盘点并拆有限批。
   - [ ] 逐签名有限只读审查及支持/映射处置。
   - [ ] 证据、状态、父项、唯一续接同步并回读。

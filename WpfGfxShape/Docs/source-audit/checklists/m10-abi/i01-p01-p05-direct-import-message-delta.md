@@ -1,0 +1,9 @@
+# M10 I01-P01–P05：锁、复制、导入与消息直接合同
+
+[原账](module-issue-reconciliation-i01-i05.md#i01-issues)2 个原簇；不重审 P31 纳入或 P06 以后提交/寿命。19 条声明沿 P01–P04 口径；锁导入由另一文件持有，不算第 20/21 条。以下原生方法仅回链。
+
+- **锁与复制。** `PresentationCore/System/Windows/Media/UnsafeNativeMethodsMilCoreApi.cs:25–29` 显式映射两个 void 入口，同 [D05 P08](d05-p08-composition-connection.md)；`core/uce/apifunc.cpp:783–800` 对同一 `g_csCompositionEngine` 直接 Enter/Leave，不从包装推定线程匹配、重复 Dispose 或结构值复制安全。I01 的 `CopyBytes`（`include/exports.cs:123–149`）按 DWORD 前向逐项复制，长度/对齐为断言，无重叠修正；实际项目侧的 `LinearGradientBrush.cs:152–176` 是局部 double/Point 到命令字段的 8/16 字节调用，沿 Common 副本，不当作 I01 被编入的证据。
+- **19 项配对。** P01 的 2 项资源创建/复制与 P04 的 Release/GetRefCount 回 [D05 P09](d05-p09-player-messages-commands.md) 和 `apifunc.cpp:385–458`：创建传可改槽，复制单独输出目标键；Release 的可选 BOOL 与计数的可选 UINT 不是返回 HRESULT。P02 的 6 项中 Create/Destroy/CloseBatch/CommitChannel/SameThreadPresent 回 [D05 P08](d05-p08-composition-connection.md)，GetMarshalType 回 P09；CloseBatch/Commit 的托管别名不是原生出口名。P03 的 6 项普通/分段命令、媒体/位图源均回 P09 的 92–95、97–98 各出口，通知 BOOL 仅媒体签名有，不能把 SafeHandle 声明当原生接管。P04 其余 3 项 SetNotificationWindow、Peek/Wait 回 P09 的 99、82–83；`apifunc.cpp:323–379` 对 Peek 验通道、缓存、标志槽，Wait 验结果槽、非零计数的数组及 `MAXIMUM_WAIT_OBJECTS-1` 上限。封送、有效数组长度和句柄行为不从参数形状推定。
+- **消息生产/消费。** 复用 [P05/M12 对照](i01-p05-message-layout.md)：保留字后叠载荷，Tier/Caps 同值，不把原生其他联合成员当成托管声明。`composition.cpp:1576,2401,2488` 与 `rendertargetmanager.cpp:986` 有 Tier/Presented/SyncModeStatus 生成点；`clientchannel.cpp:920–975` 空队列清零 `min(cbSize,sizeof(MIL_MESSAGE))`，非空即使短缓冲也弹最旧项、按该上限复制并释放，返回标志与 HRESULT 分离，不是一次纯预览。Common 副本 `exports.cs:863–867` 传托管 `sizeof`；`MediaContext.cs:257–329` 同步泵忽略 Caps/SyncModeStatus/Presented，异步泵消费这些载荷、Zombie HRESULT 与无载荷 BadPixelShader；默认路径处理未识别消息。未见这两条泵读取保留位，不证明所有生产者置零或其他成员永不出现。
+
+**裁决：** 2 簇限定直接余边已处置，19 条不重计，P31 有效纳入仍未知。实际导入/PE、结构嵌套尺寸和 Pack、封送与结果槽需两架构产物；锁配对、线程、短缓冲及队列交错另留运行。原正式簇不销项，四格 `NotRun`；只从[唯一动态](../../reviews/m01-av/index.md#m10-module-static-verification-next)领取。

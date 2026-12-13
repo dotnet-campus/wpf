@@ -14,6 +14,18 @@
 
 三个主模板各有一项可执行定义，键为原 fileId＋限定主模板＋构造签名。`std::forward` 保留各实参值类别，包装本身不选择具体基类重载、不处理失败；空参数包是否可构造、指针实参契约、默认值与异常性质均取决于实例化后的基类，不从空函数体推出。无本地出参、显式锁或资源交接。静态判据是对照具体实例化前后的基类重载和值序，不以构造成功或产出单位矩阵／零向量为默认结果。X20 的转发构造和 `create` [已有逐签名记录](methods-vector3-value-transfer.md#vector3-value-transfer-review)，本包不另勾或重计。
 
+<a id="public-math-static-closure"></a>
+
+## X16／X19／X21 静态整组结论
+
+本轮对矩阵 113 行、二维向量 45 行、四维向量 44 行各读到末尾。三份文件各仅一个上列转发构造体；X16 其余 25 条为无体声明，X19／X21 各五条为索引及定长数组转换声明。不把 `inline` 字样或特化实现算作主模板正文，包含与 `base_t` 是各自的接线支持。三原组分别移出源码静态差集，旧三键不重复计数；X20 及各后端另留原组，构造是否被实例化、有效库绑定及验收不推定。
+
+<a id="quaternion-vector3-template-static-closure"></a>
+
+## X17／X20 静态整组结论
+
+X17 [`quaternion_t.hpp` 1–34](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/common/DirectXLayer/interfaces/quaternion_t.hpp) 全文为一个完美转发构造体与两个 `axis_4d` 无体声明；[原值证据](index.md#quaternion-value-local)中的后端 const 重载自递归只属特化，不迁入主模板。X20 [1–84][v3] 全文为转发构造及 `create(const T&)` 两体，后者按 `X/Y/Z` 组建值，不做归一化；其余十二条（四索引、归一化、长度平方、三包围盒、dot/cross、数组转换）仅声明。两首层包含、模板基类别名和守卫无额外函数或条件体。既审 1+2 键不重计，两个原组各自闭合；实例、有效后端与正式验收不据此关闭。
+
 ## X16 声明边界
 
 以下 `M`、`V3`、`V4`、`Q` 分别为同一 `apiset` 的矩阵、三维／四维向量、四元数类型；表内 **25 条均无方法体**，包括写了 `inline` 的 `decompose`。

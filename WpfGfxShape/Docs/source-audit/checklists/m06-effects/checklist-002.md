@@ -53,7 +53,7 @@
 <a id="j-u32x4-task"></a>
 
 - [ ] M06-S2-J-C_u32x4 · F020/F051 · [原J-C_u32x4](../../plans/m06-effects/queue-001.md#L41) · [B01–B02 初始化／赋值](methods-j-u32x4.md#j-u32x4-init)、[B03 同型右项按值运算](methods-j-u32x4.md#j-u32x4-object-binary)、[B04 扩宽乘法、交错与相邻四字值右项](methods-j-u32x4.md#j-u32x4-wide-interleave)、[B05 有符号分量饱和打包](methods-j-u32x4.md#j-u32x4-pack)、[B06 普通复合赋值与直接助手](methods-j-u32x4.md#j-u32x4-compound)、[B07 普通引用右项及直接助手](methods-j-u32x4.md#j-u32x4-reference)、[B08 普通移位、返回与回写](methods-j-u32x4.md#j-u32x4-shift)、[B09 普通取反、转换、分量及混合](methods-j-u32x4.md#j-u32x4-remaining)已有限静态交付；[类末对账 72/72](methods-j-u32x4.md#j-u32x4-closeout)，[现行账](index.md#j-u32x4-local)，[NE01](methods-j-u32x4.md#j-u32x4-ne01)／[NE02](methods-j-u32x4.md#j-u32x4-ne02)／[NE03](methods-j-u32x4.md#j-u32x4-ne03)／[NE04](methods-j-u32x4.md#j-u32x4-ne04)／[NE05](methods-j-u32x4.md#j-u32x4-ne05)／[NE06](methods-j-u32x4.md#j-u32x4-ne06)／[NE07](methods-j-u32x4.md#j-u32x4-ne07)／[NE08](methods-j-u32x4.md#j-u32x4-ne08)验收待证，组级正式门仍未勾；后继仅见[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)。
-  - [ ] 建完整方法签名/条件去重清单并拆有限批：按值组默认顺序，核lane/移位。
+  - [x] [仓内已枚举定义与条件对账](module-static-signature-review.md#m06-static-denominator)实闭：原类范围、F020 五个旁系签名和跨组诊断分别入账；完整支持、配置及候选验收仍待证，不勾组父。
   - [ ] 先展开独立签名框再逐方法有限只读审查；支持项证据/处置、映射缺口取证按规则。
   - [ ] 同步文档证据、问题/待证、方法与父状态，实际回读。
 <a id="j-u64-task"></a>
@@ -92,19 +92,19 @@
 
 <a id="j-pvoid-task"></a>
 
-- [ ] M06-S2-J-PVOID · F031/F064 · [原 J-PVOID](../../plans/m06-effects/queue-001.md#L47) · [类型视图职责有限交付](methods-j-pvoid.md#j-pvoid-view)，正式组未完。
-  - [x] 本地显式签名、条件和配对声明已登记；本批仅勾类型视图签名。
-  - [ ] [布局与寿命 NE01](methods-j-pvoid.md#j-pvoid-ne01)、[C2 映射 NE02](methods-j-pvoid.md#j-pvoid-ne02)、[范围外底层签名 NE03](methods-j-pvoid.md#j-pvoid-ne03)均待证，底层签名未勾。
+- [ ] M06-S2-J-PVOID · F031/F064 · [原 J-PVOID](../../plans/m06-effects/queue-001.md#L47) · [本地整组 68/68](j-pvoid-group-reconciliation.md#j-pvoid-physical)，正式组未完。
+  - [x] 本地定义、条件及配对声明已核，模板实例与消费者不重计。
+  - [ ] [布局与寿命 NE01](methods-j-pvoid.md#j-pvoid-ne01)、[C2 映射 NE02](methods-j-pvoid.md#j-pvoid-ne02)和 [NE03 下游边界](methods-j-pvoid.md#j-pvoid-ne03)仍待证。
   - [x] 本批证据与[模块现行账](index.md#j-pvoid-local)、[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)同步；正式父门不动。
 <a id="j-p-f32x1-task"></a>
 
-- [ ] M06-S2-J-P_f32x1 · F032/F065 · [原 J-P_f32x1](../../plans/m06-effects/queue-001.md#L48) · [包装职责有限交付](methods-j-p-f32x1.md#j-p-f32x1-wrapper)，正式组未完。
-  - [x] 两文件显式物理签名及本地条件已登记；本批仅勾 `P_f32x1` 内联构造。
-  - [ ] [编译归属／布局 NE01](methods-j-p-f32x1.md#j-p-f32x1-ne01)、[C2 NE02](methods-j-p-f32x1.md#j-p-f32x1-ne02)及[未审签名](methods-j-p-f32x1.md#j-p-f32x1-unreviewed)保留未勾。
+- [ ] M06-S2-J-P_f32x1 · F032/F065 · [原 J-P_f32x1](../../plans/m06-effects/queue-001.md#L48) · [本地整组 22/22](j-p-f32x1-group-reconciliation.md#j-p-f32x1-physical)，正式组未完。
+  - [x] 两文件显式物理定义及本地支持已审，不推断活动定义。
+  - [ ] [编译归属／布局 NE01](methods-j-p-f32x1.md#j-p-f32x1-ne01)、[C2 NE02](methods-j-p-f32x1.md#j-p-f32x1-ne02)保留未勾。
   - [x] 本批证据与[模块现行账](index.md#j-p-f32x1-local)、[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)同步；正式父门不动。
 <a id="j-p-f32x4-task"></a>
 
-- [ ] M06-S2-J-P_f32x4 · F033/F066 · [原 J-P_f32x4](../../plans/m06-effects/queue-001.md#L49) · [普通接口合同有限交付](methods-j-p-f32x4.md#j-p-f32x4-contract)，正式组未完。
+- [ ] M06-S2-J-P_f32x4 · F033/F066 · [原 J-P_f32x4](../../plans/m06-effects/queue-001.md#L49) · [本地显式定义 51/51](j-p-f32x4-group-reconciliation.md#j-p-f32x4-physical)，正式组未完。
   - [x] 两文件物理定义及配对声明按签名去重；普通返回／写回合同逐键登记，不把接口勾选外推为底层已审。
   - [ ] [物理归属／布局 NE01](methods-j-p-f32x4.md#j-p-f32x4-ne01)、[C2 映射 NE02](methods-j-p-f32x4.md#j-p-f32x4-ne02)、[后续独立组 NE03](methods-j-p-f32x4.md#j-p-f32x4-ne03)仍待证；底层项未勾。
   - [x] 本批证据与[模块现行账](index.md#j-p-f32x4-local)、[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)同步；正式父门不动。
@@ -125,9 +125,9 @@
 
 <a id="j-p-u16-task"></a>
 
-- [ ] M06-S2-J-P_u16 · F034/F069 · [原 J-P_u16](../../plans/m06-effects/queue-001.md#L52) · [普通图形接口有限交付](methods-j-p-u16.md#j-p-u16-contract)，正式组未完。
-  - [x] 两文件的 11 个显式物理定义逐键登记；仅 F069 的 4 个普通接口勾审，跨组共享证据不重计。
-  - [ ] [编译归属及布局 NE01](methods-j-p-u16.md#j-p-u16-ne01)、[C2 映射 NE02](methods-j-p-u16.md#j-p-u16-ne02)待证；[F034 七键](methods-j-p-u16.md#j-p-u16-unreviewed)和[底层 NE03](methods-j-p-u16.md#j-p-u16-ne03)未审、未勾。
+- [ ] M06-S2-J-P_u16 · F034/F069 · [原 J-P_u16](../../plans/m06-effects/queue-001.md#L52) · [本地整组 11/11](j-p-u16-group-reconciliation.md#j-p-u16-physical)，正式组未完。
+  - [x] F034 七定义与 F069 四定义均有本地证据，跨组共享不重计。
+  - [ ] [编译归属及布局 NE01](methods-j-p-u16.md#j-p-u16-ne01)、[C2 映射 NE02](methods-j-p-u16.md#j-p-u16-ne02)及[底层 NE03](methods-j-p-u16.md#j-p-u16-ne03)仍待证。
   - [x] 证据与[模块现行账](index.md#j-p-u16-local)、[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)同步；正式父门不动。
 
 <a id="j-p-u16x4-task"></a>
@@ -139,15 +139,15 @@
 
 <a id="j-p-u16x8-task"></a>
 
-- [ ] M06-S2-J-P_u16x8 · F035/F071 · [原 J-P_u16x8](../../plans/m06-effects/queue-001.md#L54) · [普通图形接口有限交付](methods-j-p-u16x8.md#j-p-u16x8-contract)，正式组未完。
-  - [x] 23 个显式物理定义文本逐键登记，只勾审 F071 的 16 个普通接口；F017/F048/F064 共享证据不重计。
-  - [ ] [F035 七定义与 F071 三外置声明](methods-j-p-u16x8.md#j-p-u16x8-unreviewed)留账未审；[绑定与布局 NE01](methods-j-p-u16x8.md#j-p-u16x8-ne01)、[C2 NE02](methods-j-p-u16x8.md#j-p-u16x8-ne02)待证，[底层 NE03](methods-j-p-u16x8.md#j-p-u16x8-ne03)未领取。
+- [ ] M06-S2-J-P_u16x8 · F035/F071 · [原 J-P_u16x8](../../plans/m06-effects/queue-001.md#L54) · [本地整组 23/23](j-p-u16x8-group-reconciliation.md#j-p-u16x8-physical)，正式组未完。
+  - [x] 23 个显式物理定义有本地审查证据；F017/F048/F064 共享证据不重计。
+  - [ ] [F071 三外置声明](methods-j-p-u16x8.md#j-p-u16x8-unreviewed)仍待活动绑定；[绑定与布局 NE01](methods-j-p-u16x8.md#j-p-u16x8-ne01)、[C2 NE02](methods-j-p-u16x8.md#j-p-u16x8-ne02)待证，[底层 NE03](methods-j-p-u16x8.md#j-p-u16x8-ne03)未领取。
   - [x] 有限证据与[模块现行账](index.md#j-p-u16x8-local)、[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)同步；正式父门不动。
 
 <a id="j-p-u32-task"></a>
 
-- [ ] M06-S2-J-P_u32 · F036/F072 · [原队列](../../plans/m06-effects/queue-001.md#L55) · [R_u32 普通接口有限交付](methods-j-p-u32.md#j-p-u32-contract)，正式组未完。
+- [ ] M06-S2-J-P_u32 · F036/F072 · [原队列](../../plans/m06-effects/queue-001.md#L55) · [本地整组 31/31](j-p-u32-group-reconciliation.md#j-p-u32-physical)，正式组未完。
   - [ ] 物理显式签名已在证据账逐键登记；活动编译归属及完整展开待证。
   - [x] F072 的 19 条 R_u32 普通接口与 [P_u32 两条普通构造](methods-j-p-u32.md#j-p-u32-ptr-constructors)均已有限审查。
-  - [ ] [F036 十个定义](methods-j-p-u32.md#j-p-u32-unreviewed)仍只登记签名，行为未审；[NE01](methods-j-p-u32.md#j-p-u32-ne01)、[NE02](methods-j-p-u32.md#j-p-u32-ne02)、[NE03](methods-j-p-u32.md#j-p-u32-ne03)保留待证或范围外状态。
+  - [ ] F036 十个本地文本已审；[NE01](methods-j-p-u32.md#j-p-u32-ne01)、[NE02](methods-j-p-u32.md#j-p-u32-ne02)、[NE03](methods-j-p-u32.md#j-p-u32-ne03)保留待证或范围外状态。
   - [x] 本批有限证据同步至[模块现行账](index.md#j-p-u32-local)及[唯一续接](../../reviews/m01-av/index.md#stage2-evidence-blocker)；仅为本批结转，不代表正式组验收。

@@ -76,3 +76,14 @@ H05b `{66,146}` 分别是暂存表面、tank 的 `PERFMETER` 条件余项，独�
 - **M08/H05：** 生产绑定、设备串行化、失效与借用寿命、帧末回收、有效诊断配置、x86/x64 ABI、HRESULT／所有权及验收仍待证。条件与支持留原账，不另派 H05 普通包。
 - **M08/H06：** 五路选择在实际配置中的绑定、顶点布局／步长、单／三遍与状态恢复、验证失败及提交失败的清理、HRESULT／所有权、候选映射与运行验收仍待证。现有托管委托线索不证明等价，也不证明缺实现。
 - H05/H06 保持 `PendingExpansion`、候选映射 `NeedsEvidence`；组子门、T、M08 和全局正式门不勾。正式分母 `Unknown / MethodInventoryIncomplete`，x86/x64 × 原生/托管四格 `NotRun`，`Stage3=GlobalLocked`。
+
+<a id="h05-h06-static-closure"></a>
+
+## 硬件文字整组覆盖矩阵
+
+| 原组 | 差集核对 |
+| --- | --- |
+| H05 | 上表 bank/tank/暂存面全部 44 个普通键对账；[b65–70](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/d3dglyphbank.h#L65-L70) 暂存面的 `PERFMETERTAG GetPerfMeterTag() const` 返回 `D3DResource_GlyphBankTempSurface`，[b145–150](../../../../../src/Microsoft.DotNet.Wpf/src/WpfGfx/core/hw/d3dglyphbank.h#L145-L150) tank 同名体返回 `D3DResource_GlyphTank`，各归自身类、不改槽或寿命。两个现已静态核对的条件体仅单列支持，不抬普通计数。计量、分配、聚合声明按原物理键保留。 |
+| H06 | 上表覆盖构析、绘制入口、循环、顶点及单遍/多遍 20 键。a165–176 只在 alpha map 无效时按 `D3DLOG_ENABLED` 统计再生、像素、持久和淘汰，不代替 `ValidateAlphaMap` 或改变其 HRESULT。a681–687 在非 `_PREFIX_` 情形接五条成员函数指针（普通、混合、三路纹理、三遍及 ClearType），属于已有模板选择而非五个手写方法；读至 691 未见尾体。 |
+
+两组本地静态差集为空，64 个既有普通键不重计；不判实际模板展开、设备寿命或运行结果。

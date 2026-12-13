@@ -1,8 +1,13 @@
 # 当前恢复：wpfgfx 逐模块源码审查
 
-## 当前恢复导航（唯一动态账优先）
+<a id="stage2-current-navigation"></a>
+## 当前恢复导航
 
-仅从[M01 唯一动态索引](../source-audit/reviews/m01-av/index.md)和[阶段二覆盖对账计划](../source-audit/plans/m01-av/stage2-reconciliation.md)恢复。[R04/C01–C07 有限批级汇总](../source-audit/reviews/m01-av/stage2-reconciliation-r04.md)已交付并全文回读，不再领取；正式父门不动。[当前续接与正式待证](../source-audit/reviews/m01-av/index.md#stage2-evidence-blocker)记录当前有限批交付、未勾的正式父门及唯一待另派的独立任务；无已领取的批次。M01 局部待证保留，不作其他有限任务的全局前置。E012/支持闭包验收与 Balance/Rate 不开放；四格 NotRun，Stage3GlobalLocked。下方旧入口均为历史，不再调度。
+**修订范围阶段二探索完成。** 按[修订方案](../source-audit/plans/m01-av/stage2-reconciliation.md#stage2-revised-closeout)，当前导航指向[统一阶段三移交表（待授权）](../source-audit/stage3-revised-handoff.md)；[唯一动态结转](../source-audit/reviews/m01-av/index.md#stage2-revised-handoff-current)记录 19 条具名职责／验证项，未移交差集为 0。正式待证、历史覆盖、四格 `NotRun` 与 `Stage3=GlobalLocked` 不变，未授权阶段三实施或宣告最终验收。
+
+### 历史：M01 有限对账与正式待证（不作当前调度）
+
+[M01 动态索引](../source-audit/reviews/m01-av/index.md)及[原续接与正式待证记录](../source-audit/reviews/m01-av/index.md#stage2-evidence-blocker)保留原任务、既有交付与未勾的正式父门。[R04/C01–C07 有限批级汇总](../source-audit/reviews/m01-av/stage2-reconciliation-r04.md)已交付并全文回读，不再领取；原记录无已领取批次。M01 局部待证保留，不作本轮全局前置。E012/支持闭包验收与 Balance/Rate 不开放；四格 NotRun，Stage3GlobalLocked。本轮不改变这些记录；下方旧入口也不再调度。
 
 ## 历史恢复入口（原B006摘要，不作当前调度）
 

@@ -15,7 +15,7 @@ revision/dirty/hash=Unknown，不称冻结快照。结论组合各分片的工�
 | M05 | core/sw/**、common/scanop/** | 74/44 | [Part 02](reconciliation/part-02-m05-m08.md) |
 | M06 | common/effects/**、core/fxjit/** | 136/86 | Part 02 |
 | M07 | core/glyph/** | 13/8 | Part 02 |
-| M08 | core/hw/**、common/DirectXLayer/** | 197/126 | Part 02；旧218/137无效，已删21悬空行并保留其余ID |
+| M08 | core/hw/**、common/DirectXLayer/** | 197/126（原快照） | Part 02；当前另有[独立增量 21 文件／11 组](m08-device/files-delta-001.md)，不回填原快照或恢复旧 ID |
 | M09 | core/targets/**、core/meta/** | 33/21 | [Part 03](reconciliation/part-03-m09-m11.md) |
 | M10 | core/api/**、core/dll/**、core/control/**、include其余全部 | 70/51 | Part 03；排除Generated/processed |
 | M11 | core/common/**、core/regkeys/**、common/DynamicCall/**、common/shared/**、shared/** | 229/229 | Part 03 |
