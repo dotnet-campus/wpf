@@ -466,39 +466,33 @@ public sealed unsafe class EventProxyTests
     }
 
     [TestMethod]
-    public void WhenOneCallbackIsBlockedThenAnotherCallbackCompletesOutsideRegistrationLock()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenCallbackReleasesItsOwnReferenceThenDispatchOwnerRemains(bool original) => VerifyLibrary(original, static create =>
     {
-        using var state = new ConcurrentState();
-        GCHandle root = GCHandle.Alloc(state);
-        nint instance = CreateConcurrent(root);
-        state.Instance = instance;
-        state.BlockCallback = true;
-        Task<int>? first = null;
-        Task<int>? second = null;
+        State state = default;
+        nint instance = Create(&state, create);
+        bool callbackOwnsReference = false;
+        uint finalCount;
         try
         {
-            first = Task.Run(() => Raise(instance, null, 0));
-            Assert.IsTrue(state.Entered.Wait(TimeSpan.FromSeconds(5)), "First callback did not enter.");
-            second = Task.Run(() => Raise(instance, null, 0));
-            Assert.IsTrue(second.Wait(TimeSpan.FromSeconds(5)), "Second callback waited for the first callback lock.");
-            Assert.AreEqual(0, second.Result);
+            uint count = AddReference(instance);
+            callbackOwnsReference = true;
+            state.CallbackOwner = instance;
+            Assert.AreEqual(2u, count);
+
+            int result = Raise(instance, null, 0);
+
+            Assert.AreEqual((unchecked((int)0x80004005), 1, 1u, 0, 0),
+                (result, state.Calls, state.CallbackRelease, state.DisposalsInCallback, state.Disposals));
         }
         finally
         {
-            state.Continue.Set();
-            try
-            {
-                Assert.IsTrue(first is null || first.Wait(TimeSpan.FromSeconds(20)));
-                Assert.IsTrue(second is null || second.Wait(TimeSpan.FromSeconds(20)));
-            }
-            finally
-            {
-                Release(instance);
-                root.Free();
-            }
+            if (callbackOwnsReference && state.CallbackOwner != 0) Release(instance);
+            finalCount = ReleaseReference(instance);
         }
-        Assert.AreEqual((2, 1, 0, 0), (state.Calls, state.Disposals, state.Errors, state.Active));
-    }
+        Assert.AreEqual((0u, 1), (finalCount, state.Disposals));
+    });
 
     private nint CreateConcurrent(GCHandle root)
     {
@@ -538,7 +532,7 @@ public sealed unsafe class EventProxyTests
     private static int OnConcurrentRaise(Descriptor* descriptor, byte* bytes, uint length)
     {
         var state = (ConcurrentState)GCHandle.FromIntPtr((nint)descriptor->Handle).Target!;
-        Interlocked.Increment(ref state.Active);
+        if (Interlocked.Increment(ref state.Active) != 1) Interlocked.Increment(ref state.Errors);
         int call = Interlocked.Increment(ref state.Calls);
         Guid iid = new("00000000-0000-0000-C000-000000000046");
         nint identity = 0;
@@ -569,8 +563,11 @@ public sealed unsafe class EventProxyTests
         => ((delegate* unmanaged[Stdcall]<nint, byte*, uint, int>)(*(void***)instance)[3])(instance, bytes, length);
     private static void Release(nint instance)
     {
-        if (instance != 0) _ = ((delegate* unmanaged[Stdcall]<nint, uint>)(*(void***)instance)[2])(instance);
+        if (instance != 0) _ = ReleaseReference(instance);
     }
+
+    private static uint ReleaseReference(nint instance)
+        => ((delegate* unmanaged[Stdcall]<nint, uint>)(*(void***)instance)[2])(instance);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Descriptor
@@ -590,6 +587,9 @@ public sealed unsafe class EventProxyTests
         internal int Result;
         internal nint ReentrantInstance, QueryIdentity;
         internal int QueryResult;
+        internal nint CallbackOwner;
+        internal uint CallbackRelease;
+        internal int DisposalsInCallback;
         internal fixed byte Snapshot[6];
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -616,6 +616,13 @@ public sealed unsafe class EventProxyTests
             state->QueryResult = Query(state->ReentrantInstance, &iid, &identity);
             state->QueryIdentity = identity;
             Release(identity);
+        }
+        if (state->CallbackOwner != 0)
+        {
+            nint owner = state->CallbackOwner;
+            state->CallbackOwner = 0;
+            state->CallbackRelease = ReleaseReference(owner);
+            state->DisposalsInCallback = state->Disposals;
         }
         return state->UseResult ? state->Result : unchecked((int)0x80004005);
     }

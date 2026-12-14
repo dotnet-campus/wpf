@@ -191,8 +191,7 @@ public sealed unsafe class IndependentNativeAbiTests
             callbackOwner = false;
             state.ReleaseInCallback = false;
             Record("proxy.callback.Release", state.CallbackRelease);
-            // RaiseEvent retains one reference until the callback has returned (EventProxy.cs).
-            Assert.AreEqual(2u, state.CallbackRelease);
+            Assert.AreEqual(1u, state.CallbackRelease);
             Assert.AreEqual(2L, Record("proxy.AddRef.afterDispatch", AddRef(proxy)));
             Assert.AreEqual(1L, Record("proxy.Release.afterDispatch", Release(proxy)));
             Assert.AreEqual(0, state.Disposals);

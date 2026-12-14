@@ -144,25 +144,10 @@ internal sealed unsafe class EventProxy
 
     internal int RaiseEvent(byte* bytes, uint length)
     {
-        EventProxyDescriptor* descriptor;
+        // The caller owns a reference; share the reentrant lock with Shutdown.
         lock (_lock)
         {
-            if (AddRef() == 0)
-            {
-                return unchecked((int)0x80070006);
-            }
-
-            descriptor = _isShutdown ? null : _descriptor;
-        }
-
-        // The retained reference protects descriptor storage during lock-free callbacks.
-        try
-        {
-            return descriptor == null ? 0 : descriptor->RaiseEvent(descriptor, bytes, length);
-        }
-        finally
-        {
-            _ = Release();
+            return _isShutdown ? 0 : _descriptor->RaiseEvent(_descriptor, bytes, length);
         }
     }
 

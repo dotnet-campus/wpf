@@ -879,7 +879,8 @@ internal sealed class IndependentMediaIdentity
             _events = null;
             if (events is not null) _exitEvents = events.Completion;
         }
-        // WmpPlayer::ProcessExitHandler only shuts down the proxy. No MF operation or wait here.
+        // Shutdown can wait for a callback that reenters this identity; keep it outside _gate.
+        // Like WmpPlayer::ProcessExitHandler, do not wait for media playback operations here.
         try { registration?.Shutdown(); events?.Shutdown(); }
         finally
         {

@@ -70,14 +70,8 @@ internal sealed class MediaEventProxy : IDisposable
         }
     }
 
-    internal void Shutdown()
-    {
-        EventProxy? proxy;
-        lock (_lock) { proxy = _proxy; }
-        if (proxy is null || proxy.AddRef() == 0) return;
-        try { proxy.Shutdown(); }
-        finally { proxy.Release(); }
-    }
+    // Shutdown callers own this instance until the call returns; do not hold the owner lock while waiting.
+    internal void Shutdown() => _proxy!.Shutdown();
 
     /// <summary>Releases this owner's references; queued items retain their own proxy reference.</summary>
     public void Dispose()
