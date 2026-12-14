@@ -6,6 +6,7 @@ namespace WpfGfxShape.Abi;
 
 internal static unsafe class EventProxyExports
 {
+    private const int InvalidArgument = unchecked((int)0x80070057);
     private const int PointerError = unchecked((int)0x80004003);
     private const int NoInterface = unchecked((int)0x80004002);
     private const int OutOfMemory = unchecked((int)0x8007000E);
@@ -38,7 +39,7 @@ internal static unsafe class EventProxyExports
     private static int Create(EventProxyDescriptor* descriptor, nint* output)
     {
         // Native exports.cpp does not modify the output before both pointer checks succeed.
-        if (output == null || descriptor == null) return PointerError;
+        if (output == null || descriptor == null) return InvalidArgument;
         NativeObject* native = null;
         GCHandle root = default;
         EventProxy? proxy = null;
@@ -77,7 +78,7 @@ internal static unsafe class EventProxyExports
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int QueryInterface(NativeObject* self, Guid* iid, nint* output)
     {
-        if (output == null) return PointerError;
+        if (output == null) return InvalidArgument;
         *output = 0;
         if (self == null || iid == null) return PointerError;
         try

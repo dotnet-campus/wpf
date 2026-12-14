@@ -89,7 +89,7 @@
 - [ ] M01-0005 [差异] 另一线程在回调进行中关闭代理时，核对 Shutdown 的返回边界
   原版回调和 Shutdown 共用一把锁，跨线程关闭等待正在执行的回调；候选持临时引用后锁外回调，已取快照的回调可在 Shutdown 返回后开始或继续。[I002](../../issues/m01-av/M01-AV-I002.md) · [I004](../../issues/m01-av/M01-AV-I004.md)
   候选 `MediaEventProxy.Shutdown` / `EventProxy.RaiseEvent`：在另一线程的回调体内阻塞，记录回调退出与关闭返回先后，跨线程观察须与原版一致；关闭后新请求不得触发回调。同线程重入不按排空验收。
-- [ ] M01-0004 [差异] 创建代理或查询接口的输出指针为空时，保持 ABI 错误码
+- [x] M01-0004 [差异] 创建代理或查询接口的输出指针为空时，保持 ABI 错误码
   原版创建导出和代理 QueryInterface 对空输出返回 E_INVALIDARG；候选对应入口返回 E_POINTER。原版创建导出对空描述符也返回 E_INVALIDARG，候选返回 E_POINTER。[I002](../../issues/m01-av/M01-AV-I002.md)
   候选 `EventProxyExports` 创建导出 / QueryInterface 槽 0：分别传空描述符、空创建输出、空查询输出，逐项比对原版 HRESULT；使用有效创建输出槽测空描述符时，哨兵值保持不变。
 - [ ] M01-0003 [核验] 创建代理失败时，按接管阶段准确归还描述符所有权

@@ -10,14 +10,18 @@ namespace WpfGfxShape.ComAcceptance;
 [DoNotParallelize]
 public sealed unsafe class EventProxyTests
 {
-    private delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> _create;
+    private const int InvalidArgument = unchecked((int)0x80070057);
+    private static readonly Lazy<nint> CandidateModule = new(() => LoadModule(AcceptancePaths.AotDll, original: false));
+
+    private delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> _create => GetCreate(CandidateModule.Value);
     public TestContext TestContext { get; set; } = null!;
 
-    [TestInitialize]
-    public void LoadPublishedLibrary()
+    [DllImport("kernel32.dll", EntryPoint = "GetModuleFileNameW", ExactSpelling = true)]
+    private static extern uint GetModuleFileName(nint module, char* path, uint size);
+
+    private static nint LoadModule(string path, bool original)
     {
         Assert.IsTrue(OperatingSystem.IsWindows());
-        string path = AcceptancePaths.AotDll;
         Assert.IsTrue(File.Exists(path), path);
         using (var stream = File.OpenRead(path))
         using (var pe = new PEReader(stream))
@@ -32,46 +36,90 @@ public sealed unsafe class EventProxyTests
             };
             Assert.AreEqual(expected, pe.PEHeaders.CoffHeader.Machine, path);
         }
-        TestContext.WriteLine($"{path}; SHA256={Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))}");
         nint module = NativeLibrary.Load(path);
-        // Native AOT unloading is not assumed. Keep the module mapped for the test process lifetime.
-        Assert.IsTrue(NativeLibrary.TryGetExport(module, "MILCreateEventProxy", out nint entry), "MILCreateEventProxy");
-        _create = (delegate* unmanaged[Stdcall]<Descriptor*, nint*, int>)entry;
+        try
+        {
+            char[] buffer = new char[32768];
+            fixed (char* name = buffer)
+            {
+                uint length = GetModuleFileName(module, name, (uint)buffer.Length);
+                Assert.IsTrue(length > 0 && length < (uint)buffer.Length, path);
+                Assert.AreEqual(path, new string(name, 0, (int)length), ignoreCase: true);
+            }
+            // Keep the candidate NativeAOT module mapped for the lifetime of the test process.
+            return module;
+        }
+        catch
+        {
+            if (original) NativeLibrary.Free(module);
+            throw;
+        }
+    }
+
+    private static delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> GetCreate(nint module)
+        => (delegate* unmanaged[Stdcall]<Descriptor*, nint*, int>)NativeLibrary.GetExport(module, "MILCreateEventProxy");
+
+    private delegate void VerifyCreate(delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> create);
+
+    private void VerifyLibrary(bool original, VerifyCreate verify)
+    {
+        string path = original ? AcceptancePaths.OriginalDll : AcceptancePaths.AotDll;
+        if (original) Assert.IsFalse(string.Equals(AcceptancePaths.AotDll, path, StringComparison.OrdinalIgnoreCase), path);
+        nint module = original ? LoadModule(path, original: true) : CandidateModule.Value;
+        try
+        {
+            TestContext.WriteLine($"{(original ? "original" : "candidate")}: {path}; SHA256={Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))}");
+            verify(GetCreate(module));
+        }
+        finally
+        {
+            if (original) NativeLibrary.Free(module);
+        }
     }
 
     [TestMethod]
-    public void WhenOutputIsNullThenCreateReturnsPointerError()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenOutputIsNullThenCreateReturnsInvalidArgument(bool original) => VerifyLibrary(original, static create =>
     {
         State state = default;
         Descriptor descriptor = MakeDescriptor(&state);
-        Assert.AreEqual(unchecked((int)0x80004003), _create(&descriptor, null));
-    }
+        Assert.AreEqual(InvalidArgument, create(&descriptor, null));
+    });
 
     [TestMethod]
-    public void WhenDescriptorIsNullThenCreateReturnsPointerError()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenDescriptorIsNullThenCreateReturnsInvalidArgumentAndPreservesOutput(bool original) => VerifyLibrary(original, static create =>
     {
-        nint instance = 0;
-        Assert.AreEqual(unchecked((int)0x80004003), _create(null, &instance));
-    }
+        nint sentinel = -1;
+        nint instance = sentinel;
+        int hr = create(null, &instance);
+        Assert.AreEqual((InvalidArgument, sentinel), (hr, instance));
+    });
 
     [TestMethod]
-    public void WhenQueryOutputIsNullThenPointerErrorIsReturned()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenQueryOutputIsNullThenInvalidArgumentIsReturned(bool original) => VerifyLibrary(original, static create =>
     {
         State state = default;
-        nint instance = Create(&state);
+        nint instance = Create(&state, create);
         try
         {
             Guid iid = new("00000000-0000-0000-C000-000000000046");
-            Assert.AreEqual(unchecked((int)0x80004003), Query(instance, &iid, null));
+            Assert.AreEqual(InvalidArgument, Query(instance, &iid, null));
         }
         finally { Release(instance); }
-    }
+    });
 
     [TestMethod]
-    public void WhenIidIsUnknownThenOutputIsCleared()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenIidIsUnknownThenOutputIsCleared(bool original) => VerifyLibrary(original, static create =>
     {
         State state = default;
-        nint instance = Create(&state);
+        nint instance = Create(&state, create);
         try
         {
             Guid iid = new("68b7e2de-0477-4edf-b3b2-453cdd40be87");
@@ -80,7 +128,7 @@ public sealed unsafe class EventProxyTests
             Assert.AreEqual((unchecked((int)0x80004002), (nint)0), (hr, output));
         }
         finally { Release(instance); }
-    }
+    });
 
     [TestMethod]
     public void WhenInterfacesAreQueriedThenUnknownIdentityIsStable()
@@ -130,17 +178,19 @@ public sealed unsafe class EventProxyTests
     }
 
     [TestMethod]
-    public void WhenLastReferenceIsReleasedThenDisposeOccursExactlyOnce()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenLastReferenceIsReleasedThenDisposeOccursExactlyOnce(bool original) => VerifyLibrary(original, static create =>
     {
         State state = default;
-        nint instance = Create(&state);
+        nint instance = Create(&state, create);
         var addRef = (delegate* unmanaged[Stdcall]<nint, uint>)(*(void***)instance)[1];
         _ = addRef(instance);
         Release(instance);
         int before = state.Disposals;
         Release(instance);
         Assert.AreEqual((0, 1), (before, state.Disposals));
-    }
+    });
 
     [TestMethod]
     public void WhenCreateFailsThenCallerDescriptorIsNotDisposed()
@@ -152,10 +202,12 @@ public sealed unsafe class EventProxyTests
     }
 
     [TestMethod]
-    public void WhenBothCreateArgumentsAreNullThenPointerErrorIsReturned()
+    [DataRow(true)]
+    [DataRow(false)]
+    public void WhenBothCreateArgumentsAreNullThenInvalidArgumentIsReturned(bool original) => VerifyLibrary(original, static create =>
     {
-        Assert.AreEqual(unchecked((int)0x80004003), _create(null, null));
-    }
+        Assert.AreEqual(InvalidArgument, create(null, null));
+    });
 
     [TestMethod]
     [DataRow("00000000-0000-0000-C000-000000000046")]
@@ -499,11 +551,13 @@ public sealed unsafe class EventProxyTests
         return 0;
     }
 
-    private nint Create(State* state)
+    private nint Create(State* state) => Create(state, _create);
+
+    private static nint Create(State* state, delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> create)
     {
         Descriptor descriptor = MakeDescriptor(state);
         nint instance = 0;
-        Assert.AreEqual(0, _create(&descriptor, &instance));
+        Assert.AreEqual(0, create(&descriptor, &instance));
         Assert.AreNotEqual((nint)0, instance);
         return instance;
     }
