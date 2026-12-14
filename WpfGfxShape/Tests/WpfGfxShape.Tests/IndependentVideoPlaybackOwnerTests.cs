@@ -71,6 +71,110 @@ public sealed partial class MediaFoundationResourceTests
         await player.CloseAsync();
     }
 
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task WhenSeekCancelsOldPtsThenNewTargetPublishesAndCloseStopsFrameNotifications(bool oldPtsDueBeforeSeek)
+    {
+        const long oldPts = 1_000_000;
+        const long targetPts = 25_000_000;
+        const double rate = 0.025;
+        TimeSpan oldPtsInterval = TimeSpan.FromTicks((long)(oldPts / rate));
+        TimeSpan timeout = TimeSpan.FromSeconds(15);
+        string root = Path.Combine(AppContext.BaseDirectory, "Results", "m01-0025", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        WriteSourceReaderAvi(input);
+
+        IndependentVideoPlaybackOwner player = new();
+        List<long> notifications = [];
+        TaskCompletionSource<Task> oldFramePreroll = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<Task> seekAfterOldFrame = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        TaskCompletionSource<Task> closeAfterNewFrame = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        player.FrameReady += pts =>
+        {
+            notifications.Add(pts);
+            if (pts == 0 && !oldPtsDueBeforeSeek)
+                oldFramePreroll.TrySetResult(player.PrerollAsync());
+            else if (pts == oldPts && oldPtsDueBeforeSeek)
+                seekAfterOldFrame.TrySetResult(player.SeekAsync(targetPts));
+            else if (pts == targetPts + oldPts)
+                closeAfterNewFrame.TrySetResult(player.CloseAsync());
+        };
+
+        try
+        {
+            await player.OpenAsync(input).WaitAsync(timeout);
+            await player.PrerollAsync().WaitAsync(timeout);
+            Stopwatch beforeAnchor = Stopwatch.StartNew();
+            await player.SetPlayingAsync(true, rate).WaitAsync(timeout);
+            if (oldPtsDueBeforeSeek)
+            {
+                // Seek is queued from the old frame's actual notification, not from a timer guess.
+                await seekAfterOldFrame.Task.Unwrap().WaitAsync(timeout);
+            }
+            else
+            {
+                // The first frame is already published; preroll now witnesses the next decoded sample.
+                await oldFramePreroll.Task.Unwrap().WaitAsync(timeout);
+                await player.SeekAsync(targetPts).WaitAsync(timeout);
+                Assert.IsTrue(beforeAnchor.Elapsed < oldPtsInterval, "Seek must finish before the old PTS can become due.");
+            }
+
+            // The next frame on the new anchor crosses the original deadline at the same rate.
+            await closeAfterNewFrame.Task.Unwrap().WaitAsync(timeout);
+        }
+        finally
+        {
+            await player.CloseAsync().WaitAsync(timeout);
+        }
+
+        // The owner is the only frame notifier. Completed close leaves no producer for another notification.
+        Assert.IsTrue(player.ThreadExited);
+        long[] expected = oldPtsDueBeforeSeek ? [0, oldPts, targetPts, targetPts + oldPts] : [0, targetPts, targetPts + oldPts];
+        CollectionAssert.AreEqual(expected, notifications);
+        Assert.AreEqual(expected.Length, player.PublishedFrames);
+    }
+
+    [TestMethod]
+    public async Task WhenCloseIsRequestedDuringFrameReadyThenNoFurtherFrameNotifications()
+    {
+        TimeSpan timeout = TimeSpan.FromSeconds(15);
+        string root = Path.Combine(AppContext.BaseDirectory, "Results", "m01-0025", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        WriteSourceReaderAvi(input);
+
+        using ManualResetEventSlim releaseCallback = new();
+        TaskCompletionSource callbackEntered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        List<long> frames = [], invalidations = [];
+        IndependentVideoPlaybackOwner player = new();
+        player.FrameReady += pts =>
+        {
+            frames.Add(pts);
+            callbackEntered.TrySetResult();
+            releaseCallback.Wait();
+        };
+        Task playback = player.PlayAsync(input, invalidations.Add);
+        try
+        {
+            await callbackEntered.Task.WaitAsync(timeout);
+            Task close = player.CloseAsync();
+            Assert.ThrowsExactly<ObjectDisposedException>(() => { _ = player.SetPlayingAsync(false); });
+            releaseCallback.Set();
+            await close.WaitAsync(timeout);
+            await Assert.ThrowsExactlyAsync<TaskCanceledException>(() => playback.WaitAsync(timeout));
+        }
+        finally
+        {
+            releaseCallback.Set();
+            await player.CloseAsync().WaitAsync(timeout);
+        }
+
+        CollectionAssert.AreEqual(new long[] { 0 }, frames);
+        Assert.AreEqual(0, invalidations.Count);
+    }
+
     private static unsafe object RenderPlayerTarget(GeneratedVisualResource visual, long timestamp, long wallTicks)
     {
         nint target = 0, bitmap = 0;

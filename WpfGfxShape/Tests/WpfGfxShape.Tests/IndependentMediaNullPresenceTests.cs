@@ -91,7 +91,8 @@ public sealed unsafe class IndependentMediaNullPresenceTests
             _proxy = proxy!;
             MediaEventProxy.Create(_proxy, out MediaEventProxy? events);
             _events = events!;
-            Field(Media, "_path", "assembled-source");
+            Field(Media, "_currentUrl", "assembled-source");
+            Field(Media, "_submittedPath", "assembled-source");
             Field(Media, "_hasVideo", true);
             Field(Media, "_events", _events);
             var owner = new IndependentVideoPlaybackOwner();

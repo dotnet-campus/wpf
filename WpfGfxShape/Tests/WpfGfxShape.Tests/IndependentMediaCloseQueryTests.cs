@@ -69,35 +69,145 @@ public sealed unsafe class IndependentMediaCloseQueryTests
         finally { ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(self); }
     }
 
-    /// <summary>Close is reusable; opening a source again must not fail with a disposed-object HRESULT.</summary>
+    [DataTestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenSameUrlIsSubmittedThenSlot3DoesNotAllocate(bool trailingData)
+    {
+        var media = IndependentMediaIdentity.Create();
+        string source = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
+        string repeated = trailingData ? source + "\0ignored" : source;
+        try
+        {
+            Assert.AreEqual(0, Open(media, source));
+            media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+            Task operation = media.Completion;
+            for (int i = 0; i < 64; i++) Open(media, repeated);
+
+            int result = 0;
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 64; i++) result |= Open(media, repeated);
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+            Assert.AreEqual((0, 0L, operation), (result, allocated, media.Completion));
+        }
+        finally { CloseAndRelease(media); }
+    }
+
     [TestMethod]
-    public void WhenClosedThenSubsequentOpenIsAcceptedAndSameSourceIsNoOp()
+    public void WhenUrlDiffersOnlyInCaseThenSlot3SubmitsAnotherOpen()
+    {
+        var media = IndependentMediaIdentity.Create();
+        string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.AreEqual(0, Open(media, Path.Combine(directory, "missing.mp4")));
+            Task first = media.Completion;
+
+            int result = Open(media, Path.Combine(directory, "Missing.mp4"));
+
+            Assert.AreEqual((0, false), (result, ReferenceEquals(first, media.Completion)));
+        }
+        finally { CloseAndRelease(media); }
+    }
+
+    [TestMethod]
+    public void WhenNullAndEmptyUrlsAlternateThenSlot3TreatsThemAsDistinct()
+    {
+        var media = IndependentMediaIdentity.Create();
+        try
+        {
+            Task initial = media.Completion;
+            int empty = Open(media, string.Empty);
+            Task opening = media.Completion;
+            int clear = Open(media, null);
+
+            Assert.AreEqual((0, false, 0, false),
+                (empty, ReferenceEquals(initial, opening), clear, ReferenceEquals(opening, media.Completion)));
+        }
+        finally { CloseAndRelease(media); }
+    }
+
+    [TestMethod]
+    public void WhenClosedThenOpeningNullDoesNotSubmitAnotherOperation()
     {
         var media = IndependentMediaIdentity.Create();
         nint self = media.Pointer;
         nint* table = *(nint**)self;
         try
         {
+            string source = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
+            Assert.AreEqual(0, Open(media, source));
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(self));
+            var closed = (media.Completion, media.UiFrameGeneration, media.State);
+
+            int result = Open(media, null);
+
+            Assert.AreEqual((0, closed), (result, (media.Completion, media.UiFrameGeneration, media.State)));
+        }
+        finally { CloseAndRelease(media); }
+    }
+
+    [DataTestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenClosedThenSubsequentOpenIsAcceptedAndSameSourceIsNoOp(bool empty)
+    {
+        var media = IndependentMediaIdentity.Create();
+        string source = empty ? string.Empty : Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
+        try
+        {
+            Assert.AreEqual(0, Open(media, source));
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)(*(nint**)media.Pointer)[5])(media.Pointer));
             object gate = typeof(IndependentMediaIdentity).GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(media)!;
-            string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
             lock (gate)
             {
-                fixed (char* path = missing)
-                {
-                    int first = ((delegate* unmanaged[Stdcall]<nint, char*, int>)table[3])(self, path);
-                    Task operation = media.Completion;
-                    int same = ((delegate* unmanaged[Stdcall]<nint, char*, int>)table[3])(self, path);
-                    Assert.AreEqual((0, 0, IndependentMediaState.Opening, operation), (first, same, media.State, media.Completion));
-                }
+                Task closed = media.Completion;
+                int reopened = Open(media, source);
+                Task operation = media.Completion;
+                int same = Open(media, source);
+                Assert.AreEqual((0, false, 0, IndependentMediaState.Opening, operation),
+                    (reopened, ReferenceEquals(closed, operation), same, media.State, media.Completion));
             }
         }
-        finally
+        finally { CloseAndRelease(media); }
+    }
+
+    [TestMethod]
+    public void WhenShutDownThenOpeningNullRemainsRejected()
+    {
+        var media = IndependentMediaIdentity.Create();
+        nint self = media.Pointer;
+        nint* table = *(nint**)self;
+        try
+        {
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[22])(self));
+            Task shutdown = media.Completion;
+
+            int result = Open(media, null);
+
+            Assert.AreEqual((unchecked((int)0x80000013), shutdown), (result, media.Completion));
+        }
+        finally { CloseAndRelease(media); }
+    }
+
+    private static int Open(IndependentMediaIdentity media, string? source)
+    {
+        nint self = media.Pointer;
+        fixed (char* path = source)
+            return ((delegate* unmanaged[Stdcall]<nint, char*, int>)(*(nint**)self)[3])(self, path);
+    }
+
+    private static void CloseAndRelease(IndependentMediaIdentity media)
+    {
+        nint self = media.Pointer;
+        nint* table = *(nint**)self;
+        try
         {
             ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(self);
             media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
-            ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(self);
         }
+        finally { ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(self); }
     }
 
     /// <summary>Terminal shutdown still rejects every sourcecase getter.</summary>

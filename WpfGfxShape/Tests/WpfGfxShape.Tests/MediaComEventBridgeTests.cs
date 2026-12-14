@@ -9,6 +9,8 @@ namespace WpfGfxShape.Tests;
 [TestClass]
 public sealed unsafe class MediaComEventBridgeTests
 {
+    private const int CallbackResult = unchecked((int)0x80004005);
+
     private sealed class Observation
     {
         internal byte[]? Packet;
@@ -32,8 +34,8 @@ public sealed unsafe class MediaComEventBridgeTests
             {
                 Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)(*(nint**)client)[2])(client));
                 client = 0;
-                Assert.AreEqual(0, MediaEventProxy.BuildPacket(8, unchecked((int)0x80070002), null, null, out byte[]? packet));
-                Assert.AreEqual(unchecked((int)0x80070002), bridge!.RaiseEvent(packet));
+                byte[] packet = [8, 0, 0, 0, 2, 0, 7, 0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+                Assert.AreEqual(CallbackResult, bridge!.RaiseEvent(packet));
                 CollectionAssert.AreEqual(packet, observation.Packet);
                 Assert.AreEqual(0, observation.Disposed);
             }
@@ -64,6 +66,6 @@ public sealed unsafe class MediaComEventBridgeTests
     private static int Receive(EventProxyDescriptor* descriptor, byte* bytes, uint length)
     {
         ((Observation)GCHandle.FromIntPtr((nint)descriptor->Handle).Target!).Packet = new ReadOnlySpan<byte>(bytes, checked((int)length)).ToArray();
-        return unchecked((int)0x80070002);
+        return CallbackResult;
     }
 }

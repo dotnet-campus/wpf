@@ -103,18 +103,43 @@ internal sealed class MediaEventProxy : IDisposable
 
     private sealed class EventItem(MediaEventProxy owner, EventProxy proxy, uint eventType, string? type, string? param, int failureHr) : IAvEventWorkItem
     {
+        private readonly char[]? _type = CopyString(type);
+        private readonly char[]? _param = CopyString(param);
+
+        private static char[]? CopyString(string? value)
+        {
+            if (value is null) return null;
+            ReadOnlySpan<char> source = value.AsSpan();
+            int zero = source.IndexOf('\0');
+            if (zero >= 0) source = source[..zero];
+            char[] copy = new char[source.Length + 1];
+            source.CopyTo(copy);
+            return copy;
+        }
+
         public void Run()
         {
-            // Admission is the callback boundary: Dispose cancels queued, not already admitted work.
+            // Owner release does not cancel queued items; each item holds its own proxy reference.
             lock (owner._lock)
             {
-                if (owner._invalidated || owner._proxy != proxy) return;
+                if (owner._invalidated) return;
                 owner._callbacksInFlight++;
             }
             try
             {
-                int result = BuildPacket(eventType, failureHr, type, param, out byte[]? packet);
-                if (result >= 0 && packet is not null) result = proxy.RaiseEvent(packet);
+                int result;
+                if (_type is null)
+                {
+                    Span<byte> packet = stackalloc byte[20];
+                    packet.Clear();
+                    WriteHeader(packet, eventType, failureHr, 0, 0);
+                    result = proxy.RaiseEvent(packet);
+                }
+                else
+                {
+                    result = BuildPacket(eventType, failureHr, _type.AsSpan()[..^1], _param.AsSpan()[..^1], out byte[]? packet);
+                    if (result >= 0) result = proxy.RaiseEvent(packet);
+                }
                 Volatile.Write(ref owner._lastDispatchResult, result);
             }
             finally
@@ -140,24 +165,22 @@ internal sealed class MediaEventProxy : IDisposable
         }
     }
 
-    internal static int BuildPacket(uint eventType, int failureHr, string? type, string? param, out byte[]? packet)
+    private static void WriteHeader(Span<byte> packet, uint eventType, int failureHr, int typeLength, int paramLength)
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(packet, eventType);
+        BinaryPrimitives.WriteInt32LittleEndian(packet[4..], failureHr);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet[8..], (uint)typeLength);
+        BinaryPrimitives.WriteUInt32LittleEndian(packet[12..], (uint)paramLength);
+    }
+
+    private static int BuildPacket(uint eventType, int failureHr, ReadOnlySpan<char> first, ReadOnlySpan<char> second, out byte[]? packet)
     {
         packet = null;
-        ReadOnlySpan<char> first = type.AsSpan();
-        ReadOnlySpan<char> second = param.AsSpan();
-        int zero = first.IndexOf('\0');
-        if (zero >= 0) first = first[..zero];
-        zero = second.IndexOf('\0');
-        if (zero >= 0) second = second[..zero];
-        if (type is null) second = default;
         long size = 20L + 2L * (first.Length + (long)second.Length);
         if (size > 4096) return unchecked((int)0x80070057);
         try { packet = new byte[(int)size]; }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
-        BinaryPrimitives.WriteUInt32LittleEndian(packet, eventType);
-        BinaryPrimitives.WriteInt32LittleEndian(packet.AsSpan(4), failureHr);
-        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(8), (uint)first.Length);
-        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(12), (uint)second.Length);
+        WriteHeader(packet, eventType, failureHr, first.Length, second.Length);
         int offset = 16;
         // Preserve UTF-16 code units (including unpaired surrogates), not encoding replacement fallbacks.
         foreach (char character in first) { BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(offset), character); offset += 2; }

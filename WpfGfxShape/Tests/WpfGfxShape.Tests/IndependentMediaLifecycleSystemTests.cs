@@ -237,7 +237,9 @@ public sealed partial class MediaFoundationResourceTests
                 Assert.IsTrue(owner.ThreadExited);
                 Assert.AreEqual(IndependentMediaState.Closed, identity.State);
                 Assert.AreEqual(mode is not ("callback-close" or "external-close"), events.Disposed);
-                Assert.AreEqual(packetsAtAcceptance, events.Packets.Count);
+                // Only process exit shuts down the event proxy; other close paths can drain queued packets.
+                if (mode is "callback-exit" or "opened-exit")
+                    Assert.AreEqual(packetsAtAcceptance, events.Packets.Count);
                 if (!mode.StartsWith("opened-", StringComparison.Ordinal))
                 {
                     Assert.IsNotNull(lease);

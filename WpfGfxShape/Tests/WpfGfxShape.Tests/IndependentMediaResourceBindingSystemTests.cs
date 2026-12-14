@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -43,6 +44,105 @@ public sealed partial class MediaFoundationResourceTests
             await media.Completion.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.AreEqual(0u, IdentityRef(pointer, 2));
             Assert.AreEqual(0u, IdentityRef(client, 2));
+        }
+    }
+
+    /// <summary>Verifies that the production media command retains the public factory player through frame acquisition.</summary>
+    [TestMethod]
+    public async Task WhenPublicFactoryCallerReleasesThenBoundResourceStillRendersAndReleasesMediaAsync()
+    {
+        string input = Path.Combine(Path.GetTempPath(), $"m01-0021-{Guid.NewGuid():N}.avi");
+        WriteSourceReaderAvi(input, includeAudio: false);
+        GeneratedProtocolHandleTable table = new();
+        GeneratedProtocolChannelRegistry registry = new();
+        Assert.IsTrue(registry.TryAdd(1, table));
+        var router = new GeneratedProtocolProductionContext(1, registry).CreateRouter();
+        nint client = IndependentMediaResourceBindingTests.CreateClient(out var disposals);
+        nint caller = 0;
+        try
+        {
+            caller = CreatePublicBindingMedia(client);
+            nint mediaKey = caller;
+            var identity = IndependentMediaIdentity.Resolve(mediaKey);
+            Assert.IsNotNull(identity);
+            Assert.IsTrue(identity.RequireVideoOnly);
+            Assert.AreEqual(0, table.Create(1, MilResourceType.MediaPlayer));
+            Assert.AreEqual(0, table.Create(2, MilResourceType.RenderData));
+            Assert.AreEqual(0, table.Create(3, MilResourceType.Visual));
+            byte[] binding = GeneratedProtocolPacketWriter.WriteMediaPlayer(1, unchecked((ulong)caller), 0);
+            Core.Direct3D9Factory.AddRef(caller); // The media master transfers one separate reference.
+            Assert.AreEqual(0, router.ProcessPacket(binding));
+            Assert.AreEqual(0, router.ProcessPackets([
+                GeneratedProtocolPacketWriter.WriteVisualCreate(3),
+                GeneratedProtocolPacketWriter.WriteRenderData(2, GeneratedProtocolPacketWriter.WriteDrawVideoRecord(new(0, 0, 2, 1), 1)),
+                GeneratedProtocolPacketWriter.WriteVisualSetContent(3, 2)]));
+            Assert.IsTrue(table.TryGetResource(1, out var resource));
+            Assert.IsTrue(table.TryGetResource(3, out var visual));
+
+            Assert.AreEqual(0, IdentityScrub(caller, 1));
+            Assert.AreEqual(0, IdentityOpen(caller, input));
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.AreEqual(IndependentMediaState.Opened, identity.State, $"Public factory Open failed: 0x{identity.Failure:X8}");
+            const long timestamp = 25000000;
+            Assert.AreEqual(0, IdentitySeek(caller, timestamp));
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+
+            uint remaining = IdentityRef(caller, 2);
+            caller = 0;
+            Assert.AreEqual(1u, remaining);
+            Assert.AreSame(identity, IndependentMediaIdentity.Resolve(mediaKey));
+            int acquire = ((GeneratedMediaPlayerResource)resource!).AcquireSystemFrame(out var lease);
+            using (lease)
+            {
+                Assert.AreEqual(0, acquire);
+                Assert.IsNotNull(lease);
+                Assert.AreNotEqual(nint.Zero, lease.Source);
+                Assert.AreEqual(timestamp, lease.Timestamp);
+                Assert.AreEqual("FF0000FFFF0000FF", ReadClosedLease(lease));
+            }
+            Assert.AreEqual(nint.Zero, lease.Source);
+            _ = RenderPlayerTarget((GeneratedVisualResource)visual!, timestamp, 0);
+
+            Assert.AreEqual(0, table.Delete(3, MilResourceType.Visual));
+            Assert.AreEqual(0, table.Delete(2, MilResourceType.RenderData));
+            Assert.AreEqual(0, table.Delete(1, MilResourceType.MediaPlayer));
+            // After deletion, mediaKey is only a registry key, never a COM pointer to call.
+            Assert.IsNull(IndependentMediaIdentity.Resolve(mediaKey));
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+            uint clientRemaining = IdentityRef(client, 2);
+            client = 0;
+            Assert.AreEqual(0u, clientRemaining);
+            Assert.AreEqual(1, disposals());
+        }
+        finally
+        {
+            _ = table.Delete(3, MilResourceType.Visual);
+            _ = table.Delete(2, MilResourceType.RenderData);
+            _ = table.Delete(1, MilResourceType.MediaPlayer);
+            Core.Direct3D9Factory.Release(caller);
+            Core.Direct3D9Factory.Release(client);
+        }
+    }
+
+    private static unsafe nint CreatePublicBindingMedia(nint client)
+    {
+        const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        var createFactory = (delegate* unmanaged[Stdcall]<nint*, uint, int>)typeof(Abi.BitmapRenderTargetExports)
+            .GetMethod("CreateFactory", flags)!.MethodHandle.GetFunctionPointer();
+        var createMedia = (delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)typeof(Abi.MediaExports)
+            .GetMethod("CreateMediaPlayer", flags)!.MethodHandle.GetFunctionPointer();
+        nint factory = 0;
+        try
+        {
+            Assert.AreEqual(0, createFactory(&factory, 0x200184C0));
+            nint media = 0;
+            Assert.AreEqual(0, createMedia(factory, client, 1, &media));
+            Assert.AreNotEqual(nint.Zero, media);
+            return media;
+        }
+        finally
+        {
+            Core.Direct3D9Factory.Release(factory);
         }
     }
 

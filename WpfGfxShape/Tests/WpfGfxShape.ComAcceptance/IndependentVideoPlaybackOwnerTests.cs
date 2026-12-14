@@ -77,7 +77,7 @@ public sealed class IndependentVideoPlaybackOwnerTests
         pure.WhenCallbackClosesOrReleasesIdentityThenCallbackReturnsWithoutSelfJoin(false);
         pure.WhenCallbackClosesOrReleasesIdentityThenCallbackReturnsWithoutSelfJoin(true);
         pure.WhenTwoExternalClosersRaceThenBothAreAcceptedAndNewOperationsAreRejected();
-        pure.WhenProxyClosesWithAnAdmittedCallbackThenQueuedAndLateEventsAreRejected();
+        pure.WhenOwnerIsReleasedDuringCallbackThenOnlyInvalidationCancelsQueuedDelivery(false, 2);
         pure.WhenTerminalSlotRunsThenItIsDistinctAndControlsAreRejected(22);
         pure.WhenTerminalSlotRunsThenItIsDistinctAndControlsAreRejected(23);
         await new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests()

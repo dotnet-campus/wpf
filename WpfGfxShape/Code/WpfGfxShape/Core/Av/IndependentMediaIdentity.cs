@@ -22,7 +22,9 @@ internal sealed class IndependentMediaIdentity
     private bool _terminal;
     private bool _stopRequested;
     private Task _exitEvents = Task.CompletedTask;
-    private string? _path;
+    private string? _currentUrl;
+    private string? _submittedPath;
+    private bool _metadataCleared;
     private object _sourceGeneration = new();
     private object _controlGeneration = new();
     private IndependentMediaState? _controlTarget;
@@ -82,7 +84,7 @@ internal sealed class IndependentMediaIdentity
             if (_closing || !ReferenceEquals(_owner, owner)) return;
             events = _events;
         }
-        // Dispose rejects queued work; an already admitted callback retains its own proxy reference.
+        // Dispose rejects new submissions; queued items retain their own proxy reference.
         int result = events?.RaiseEvent(kind, failure) ?? 0;
         lock (_gate) { if (!_closing && ReferenceEquals(_owner, owner) && result < 0) Failure = result; }
     }
@@ -149,7 +151,7 @@ internal sealed class IndependentMediaIdentity
         lock (RegistryGate) return Registry.GetValueOrDefault(pointer);
     }
 
-    private int BeginOpen(string? path)
+    private unsafe int BeginOpen(char* url)
     {
         MediaEventProxy? retiredEvents = null;
         bool sourceChanged = false;
@@ -158,8 +160,13 @@ internal sealed class IndependentMediaIdentity
             lock (_gate)
             {
                 if (_terminal) return ClosedError;
-                // Compare the actual source submitted to MF, not a lossy URI normalization.
-                if (!_closing && string.Equals(_path, path, StringComparison.Ordinal)) return 0;
+                // The native URL ends at the first NUL; a null pointer is not an empty URL.
+                ReadOnlySpan<char> source = url == null ? default : MemoryMarshal.CreateReadOnlySpanFromNullTerminated(url);
+                if (url == null ? _currentUrl is null : _currentUrl is not null && source.SequenceEqual(_currentUrl.AsSpan())) return 0;
+                // The public cache and URL are cleared even if the copy never reaches playback.
+                _metadataCleared = true;
+                _currentUrl = null;
+                string? path = _currentUrl = url == null ? null : new string(source);
                 MediaEventProxy? events = null;
                 if (path is not null && _registeredProxy is not null)
                 {
@@ -192,7 +199,7 @@ internal sealed class IndependentMediaIdentity
                 _seekPosition = null;
                 _deferredRate = _targetPlaying.HasValue ? (_targetPlaying.Value ? _targetRate : 0) : null;
                 // UI requests belong to the media identity, not the replacement source.
-                _path = path;
+                _submittedPath = path;
                 object generation = _sourceGeneration = new();
                 _controlGeneration = new();
                 _controlTarget = null;
@@ -202,9 +209,7 @@ internal sealed class IndependentMediaIdentity
                 if (owner is null) _operation = _cleanup = CompleteClearSourceAsync(_cleanup, generation);
                 else
                 {
-                    owner.FrameReady += timestamp => OnFrame(owner, timestamp);
-                    owner.PlaybackEnded += () => OnEnded(owner);
-                    owner.PlaybackFailed += failure => OnFailed(owner, failure);
+                    AttachPlaybackEvents(owner);
                     _operation = ObserveOpenAsync(owner, path!);
                 }
                 return 0;
@@ -218,13 +223,21 @@ internal sealed class IndependentMediaIdentity
         }
     }
 
+    // Keep the event closure off the same-URL path.
+    private void AttachPlaybackEvents(IndependentVideoPlaybackOwner owner)
+    {
+        owner.FrameReady += timestamp => OnFrame(owner, timestamp);
+        owner.PlaybackEnded += () => OnEnded(owner);
+        owner.PlaybackFailed += failure => OnFailed(owner, failure);
+    }
+
     private async Task CompleteClearSourceAsync(Task cleanup, object generation)
     {
         await cleanup.ConfigureAwait(false);
         lock (_gate)
         {
             // Like BeginUrlArc, clear presence at source commit, not at Open submission.
-            if (_terminal || _closing || _owner is not null || _path is not null ||
+            if (_terminal || _closing || _owner is not null || _submittedPath is not null ||
                 !ReferenceEquals(_sourceGeneration, generation)) return;
             _hasAudio = _hasVideo = false;
         }
@@ -237,6 +250,7 @@ internal sealed class IndependentMediaIdentity
             if (_closing || !ReferenceEquals(_owner, owner)) return;
             _hasAudio = owner.HasAudio == true;
             _hasVideo = owner is { Width: > 0, Height: > 0 };
+            _metadataCleared = false;
         }
     }
 
@@ -341,7 +355,6 @@ internal sealed class IndependentMediaIdentity
         }
         catch (Exception error)
         {
-            PublishMetadata(owner);
             lock (_gate)
             {
                 if (ReferenceEquals(_owner, owner) && !_closing)
@@ -359,6 +372,7 @@ internal sealed class IndependentMediaIdentity
             MediaEventProxy? events = null;
             lock (_gate)
             {
+                PublishMetadata(owner);
                 if (ReferenceEquals(_owner, owner) && !_closing && State != IndependentMediaState.Failed)
                 {
                     Failure = error.HResult;
@@ -394,6 +408,7 @@ internal sealed class IndependentMediaIdentity
                 _hasAudio = true;
                 _hasVideo = false;
                 _audioDuration = checked((long)metadata.Duration100ns);
+                _metadataCleared = false;
             }
         }
         if (result >= 0) result = await AudioResultAsync(audio.SetVolumeAsync(TargetVolume)).ConfigureAwait(false);
@@ -540,12 +555,12 @@ internal sealed class IndependentMediaIdentity
                 State = IndependentMediaState.Seeking;
                 _operation = ObserveReplayAsync(_owner, rate);
             }
-            else if (rate > 0 && State == IndependentMediaState.Opened && _path is not null)
+            else if (rate > 0 && State == IndependentMediaState.Opened && _submittedPath is not null)
             {
                 _controlGeneration = new();
                 _controlTarget = null;
                 State = IndependentMediaState.Playing;
-                _operation = ObservePlayAsync(_owner, _path, rate);
+                _operation = ObservePlayAsync(_owner, _submittedPath, rate);
             }
             else
             {
@@ -831,6 +846,11 @@ internal sealed class IndependentMediaIdentity
                 registration = _registeredProxy;
                 _registeredProxy = null;
             }
+            else
+            {
+                _currentUrl = null;
+                _submittedPath = null;
+            }
             if (!_stopRequested)
             {
                 _stopRequested = true;
@@ -951,7 +971,7 @@ internal sealed class IndependentMediaIdentity
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int Open(nint self, char* path)
     {
-        try { return Resolve(self)?.BeginOpen(path == null ? null : new string(path)) ?? ClosedError; }
+        try { return Resolve(self)?.BeginOpen(path) ?? ClosedError; }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
         catch (Exception error) { return error.HResult; }
     }
@@ -1190,7 +1210,7 @@ internal sealed class IndependentMediaIdentity
         lock (media._gate)
         {
             if (media._terminal) return ClosedError;
-            if ((media.HasAvailableVideo() || media.State == IndependentMediaState.Failed) && media._owner is { } owner)
+            if (!media._metadataCleared && (media.HasAvailableVideo() || media.State == IndependentMediaState.Failed) && media._owner is { } owner)
                 *value = width ? owner.Width : owner.Height;
             return 0;
         }
@@ -1205,6 +1225,7 @@ internal sealed class IndependentMediaIdentity
         lock (media._gate)
         {
             if (media._terminal) return ClosedError;
+            if (media._metadataCleared) return 0;
             if (media._audioOwner is not null && media._audioDuration is long audioDuration)
             {
                 *value = audioDuration;

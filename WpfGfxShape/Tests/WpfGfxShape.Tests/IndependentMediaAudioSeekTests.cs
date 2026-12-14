@@ -52,7 +52,7 @@ public sealed partial class MediaFoundationResourceTests
             typeof(IndependentMediaIdentity).GetProperty("State", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, IndependentMediaState.Seeking);
             AudioSeekField("_seekAfter").SetValue(media, IndependentMediaState.Paused);
             AudioSeekField("_seekPosition").SetValue(media, 10000000L);
-            AudioSeekField("_path").SetValue(media, "original.wav");
+            AudioSeekField("_currentUrl").SetValue(media, "original.wav");
             observer = (Task)typeof(IndependentMediaIdentity).GetMethod("ObserveAudioSeekAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
                 .Invoke(media, [audio, AudioSeekField("_sourceGeneration").GetValue(media), delayed.Task])!;
             AudioSeekField("_audioSeekOperation").SetValue(media, observer);

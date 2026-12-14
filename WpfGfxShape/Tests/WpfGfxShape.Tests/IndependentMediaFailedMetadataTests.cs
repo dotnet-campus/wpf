@@ -56,7 +56,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         try
         {
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
             Set(media, "State", IndependentMediaState.Failed);
             Set(media, "Failure", unchecked((int)0xc00d36b4));
             Set(owner, "Width", 640u);
@@ -103,7 +103,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         try
         {
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
             typeof(IndependentMediaIdentity).GetField("_deferredRate", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, (double?)1);
             Set(media, "State", (IndependentMediaState)state);
             string replacement = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
@@ -140,7 +140,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         {
             const string source = "same-source";
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, source);
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, source);
             Set(media, "State", (IndependentMediaState)state);
             Set(media, "Failure", -123);
             Task operation = media.Completion;
@@ -170,7 +170,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         {
             const string source = "same-source";
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, source);
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, source);
             Set(media, "State", IndependentMediaState.Failed);
             media.Source.Subscribe(listener);
             int same;
@@ -205,7 +205,8 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         try
         {
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
+            typeof(IndependentMediaIdentity).GetField("_submittedPath", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "old-source");
             Set(media, "State", IndependentMediaState.Opened);
             Set(owner, "HasAudio", (bool?)audio);
             Set(owner, "Width", video ? 2u : 0u);
@@ -278,7 +279,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         try
         {
             typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
-            typeof(IndependentMediaIdentity).GetField("_path", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "first-source");
+            typeof(IndependentMediaIdentity).GetField("_currentUrl", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, "first-source");
             Set(media, "State", IndependentMediaState.Opening);
             var first = QueryPresence(media);
             Set(owner, "HasAudio", (bool?)true);

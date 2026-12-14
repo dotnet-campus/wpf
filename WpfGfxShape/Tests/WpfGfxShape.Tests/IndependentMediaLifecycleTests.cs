@@ -16,10 +16,14 @@ public sealed unsafe class IndependentMediaLifecycleTests
         internal ManualResetEventSlim? Entered;
         internal ManualResetEventSlim? Continue;
         internal int Calls;
+        internal int Disposals;
+        internal DispatchBarrier? FinalRelease;
     }
 
     [TestMethod]
-    public void WhenProxyClosesWithAnAdmittedCallbackThenQueuedAndLateEventsAreRejected()
+    [DataRow(false, 2)]
+    [DataRow(true, 1)]
+    public void WhenOwnerIsReleasedDuringCallbackThenOnlyInvalidationCancelsQueuedDelivery(bool invalidate, int expectedCalls)
     {
         IndependentMediaIdentity media = IndependentMediaIdentity.Create();
         using ManualResetEventSlim entered = new();
@@ -34,14 +38,17 @@ public sealed unsafe class IndependentMediaLifecycleTests
             Assert.AreEqual(0, events!.RaiseEvent(1));
             Assert.IsTrue(entered.Wait(TimeSpan.FromSeconds(5)));
             Assert.AreEqual(0, events.RaiseEvent(13));
-            events.Invalidate();
-            Assert.IsTrue(events.RaiseEvent(13) < 0);
+            if (invalidate)
+            {
+                events.Invalidate();
+                Assert.IsTrue(events.RaiseEvent(13) < 0);
+            }
             events.Dispose();
             Assert.IsFalse(events.Completion.IsCompleted);
             Assert.IsTrue(events.RaiseEvent(13) < 0);
             proceed.Set();
             events.Completion.WaitAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
-            Assert.AreEqual(1, observation.Calls);
+            Assert.AreEqual(expectedCalls, observation.Calls);
         }
         finally
         {
@@ -50,6 +57,71 @@ public sealed unsafe class IndependentMediaLifecycleTests
             proxy!.Release();
             Release(media.Pointer);
         }
+    }
+
+    [TestMethod]
+    [DataRow(false, 1)]
+    [DataRow(true, 0)]
+    public void WhenSafeHandleShutdownReleasesIdentityThenQueuedDeliveryDependsOnProxyShutdown(bool processExit, int expectedCalls)
+    {
+        TimeSpan timeout = TimeSpan.FromSeconds(10);
+        var queued = new DispatchBarrier();
+        var releasing = new DispatchBarrier();
+        IndependentMediaIdentity media = IndependentMediaIdentity.Create();
+        Observation observation = new() { Media = media, FinalRelease = releasing };
+        GCHandle root = GCHandle.Alloc(observation);
+        EventProxyDescriptor descriptor = new() { Dispose = &Dispose, RaiseEvent = &Receive, Handle = (nuint)GCHandle.ToIntPtr(root) };
+        Assert.AreEqual(0, EventProxy.Create(descriptor, out EventProxy? proxy));
+        Assert.AreEqual(0, StateThread.Acquire(out StateThread? thread));
+        uint references = uint.MaxValue;
+        try
+        {
+            Assert.AreEqual(0, media.AttachEvents(proxy!));
+            Assert.AreEqual(1u, proxy!.Release());
+            Assert.AreEqual(0, thread!.AddItem(queued));
+            Assert.IsTrue(queued.Entered.Task.Wait(timeout));
+            string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".missing");
+            fixed (char* path = missing)
+                Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, char*, int>)(*(nint**)media.Pointer)[3])(media.Pointer, path));
+            // The open operation submits AVMediaFailed before completing; the event thread is still blocked.
+            Assert.IsTrue(media.Completion.Wait(timeout));
+            Assert.AreEqual(IndependentMediaState.Failed, media.State);
+            if (processExit) Assert.AreEqual(0, Call(media.Pointer, 23));
+            Assert.AreEqual(0, Call(media.Pointer, 22));
+            references = Release(media.Pointer);
+            Assert.AreEqual(0u, references);
+            Assert.IsNull(IndependentMediaIdentity.Resolve(media.Pointer));
+            Assert.IsFalse(media.Completion.IsCompleted);
+            Assert.IsFalse(releasing.Entered.Task.IsCompleted);
+
+            queued.Proceed.SetResult();
+            Assert.IsTrue(releasing.Entered.Task.Wait(timeout));
+            Assert.IsFalse(media.Completion.IsCompleted, "Completion must wait for the last item's proxy release.");
+            releasing.Proceed.SetResult();
+            Assert.IsTrue(media.Completion.Wait(timeout));
+            Assert.AreEqual((expectedCalls, 1), (observation.Calls, observation.Disposals));
+        }
+        finally
+        {
+            queued.Proceed.TrySetResult();
+            releasing.Proceed.TrySetResult();
+            if (references != 0) Release(media.Pointer);
+            thread!.Release();
+        }
+    }
+
+    private sealed class DispatchBarrier : IAvEventWorkItem
+    {
+        internal readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource Proceed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Run()
+        {
+            Entered.SetResult();
+            Proceed.Task.Wait(TimeSpan.FromSeconds(30));
+        }
+
+        public void Dispose() { }
     }
 
     [DataTestMethod]
@@ -156,11 +228,19 @@ public sealed unsafe class IndependentMediaLifecycleTests
             observation.Entered.Set();
             return observation.Continue!.Wait(TimeSpan.FromSeconds(5)) ? 0 : unchecked((int)0x800705B4);
         }
+        if (observation.FinalRelease is not null) return 0;
         observation.Result = observation.Release ? Release(observation.Media.Pointer) : unchecked((uint)Close(observation.Media.Pointer));
         observation.Returned = true;
         return 0;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static void Dispose(EventProxyDescriptor* descriptor) => GCHandle.FromIntPtr((nint)descriptor->Handle).Free();
+    private static void Dispose(EventProxyDescriptor* descriptor)
+    {
+        GCHandle root = GCHandle.FromIntPtr((nint)descriptor->Handle);
+        Observation observation = (Observation)root.Target!;
+        Interlocked.Increment(ref observation.Disposals);
+        observation.FinalRelease?.Run();
+        root.Free();
+    }
 }
