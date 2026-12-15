@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
@@ -7,6 +8,70 @@ namespace WpfGfxShape.ComAcceptance;
 [DoNotParallelize]
 public sealed unsafe class DoubleBufferedBitmapBehaviorTests
 {
+    public TestContext TestContext { get; set; } = null!;
+
+    [TestMethod]
+    [DataRow("7fddc324-4e03-4bfe-b185-3d77768dc910", unchecked((int)0x88982F80))]
+    [DataRow("6fddc324-4e03-4bfe-b185-3d77768dc91d", unchecked((int)0x88982F80))]
+    [DataRow("6fddc324-4e03-4bfe-b185-3d77768dc904", unchecked((int)0x80004003))]
+    [DataRow("6fddc324-4e03-4bfe-b185-3d77768dc910", 0)]
+    public void WhenCreatingDoubleBufferedBitmapThenOutputMatchesOriginal(string formatId, int expectedResult)
+    {
+        string originalPath = AcceptancePaths.OriginalDll;
+        string candidatePath = AcceptancePaths.AotDll;
+        string candidateHash = AcceptancePaths.ValidateIdentity();
+        using var originalFile = File.OpenRead(originalPath);
+        string originalHash = AcceptancePaths.ValidateIdentity(originalFile, null);
+        Assert.AreNotEqual(originalHash, candidateHash);
+
+        // Keep Native AOT mapped until the test process exits.
+        nint candidateModule = NativeLibrary.Load(candidatePath);
+        nint originalModule = NativeLibrary.Load(originalPath);
+        try
+        {
+            Assert.AreNotEqual(originalModule, candidateModule);
+            using var process = Process.GetCurrentProcess();
+            var modules = process.Modules.Cast<ProcessModule>().ToArray();
+            string loadedOriginal = modules.Single(module => module.BaseAddress == originalModule).FileName;
+            string loadedCandidate = modules.Single(module => module.BaseAddress == candidateModule).FileName;
+            Assert.IsTrue(string.Equals(originalPath, loadedOriginal, StringComparison.OrdinalIgnoreCase), loadedOriginal);
+            Assert.IsTrue(string.Equals(candidatePath, loadedCandidate, StringComparison.OrdinalIgnoreCase), loadedCandidate);
+
+            Guid format = new(formatId);
+            nint sentinel = 0x12345678;
+            var original = CreateAndObserve(originalModule, format, sentinel);
+            var candidate = CreateAndObserve(candidateModule, format, sentinel);
+            TestContext.WriteLine($"Original: {loadedOriginal}; SHA256={originalHash}; HRESULT=0x{original.Result:X8}; output=0x{original.Output:X}");
+            TestContext.WriteLine($"Candidate: {loadedCandidate}; SHA256={candidateHash}; HRESULT=0x{candidate.Result:X8}; output=0x{candidate.Output:X}");
+
+            Assert.AreEqual(expectedResult, original.Result);
+            Assert.AreEqual(original.Result, candidate.Result);
+            if (expectedResult == 0)
+            {
+                Assert.IsTrue(original.Output != 0 && original.Output != sentinel);
+                Assert.IsTrue(candidate.Output != 0 && candidate.Output != sentinel);
+            }
+            else
+            {
+                Assert.AreEqual(sentinel, original.Output);
+                Assert.AreEqual(original.Output, candidate.Output);
+            }
+        }
+        finally
+        {
+            NativeLibrary.Free(originalModule);
+        }
+    }
+
+    private static (int Result, nint Output) CreateAndObserve(nint module, Guid format, nint sentinel)
+    {
+        var create = (delegate* unmanaged[Stdcall]<uint, uint, double, double, Guid*, nint, nint*, int>)NativeLibrary.GetExport(module, "MILSwDoubleBufferedBitmapCreate");
+        nint output = sentinel;
+        int result = create(2, 2, 96, 96, &format, 0, &output);
+        if (result >= 0 && output != sentinel) Release(output);
+        return (result, output);
+    }
+
     [TestMethod]
     public void WhenOwnerIsReleasedThenBackBufferAndLockRetainPixels()
     {
@@ -19,6 +84,7 @@ public sealed unsafe class DoubleBufferedBitmapBehaviorTests
         try
         {
             Assert.AreEqual(0, create(2, 2, 96, 120, &format, 0, &owner));
+            Assert.AreNotEqual(nint.Zero, owner);
             uint size = 0;
             Assert.AreEqual(0, getBack(owner, &bitmap, &size));
             Assert.AreEqual(16u, size);

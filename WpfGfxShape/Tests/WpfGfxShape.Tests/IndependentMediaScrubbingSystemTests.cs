@@ -76,10 +76,8 @@ public sealed partial class MediaFoundationResourceTests
                 samples.Add(RenderPlayerTarget((GeneratedVisualResource)visual!, target, clock.Elapsed.Ticks));
             }
             Assert.AreEqual((2L, 2), (owner.Epoch, owner.PublishedFrames));
-            long start = clock.Elapsed.Ticks;
             Snapshot("pause-before", 0);
-            await Task.Delay(515);
-            pauseTicks = clock.Elapsed.Ticks - start;
+            pauseTicks = (await WaitAtLeastAsync(TimeSpan.FromMilliseconds(515))).Ticks;
             Assert.IsTrue(pauseTicks >= TimeSpan.FromMilliseconds(515).Ticks);
             Assert.AreEqual((2, 25000000L), (owner.PublishedFrames, owner.LastTimestamp));
             Snapshot("pause-after", 0);
@@ -88,7 +86,7 @@ public sealed partial class MediaFoundationResourceTests
             long generation = identity.UiFrameGeneration;
             Assert.AreEqual(0, IdentitySeek(identity.Pointer, 30000000));
             await identity.Completion;
-            await Task.Delay(515);
+            await WaitAtLeastAsync(TimeSpan.FromMilliseconds(515));
             Assert.AreEqual((2, generation, 30000000L, IndependentMediaState.Paused),
                 (owner.PublishedFrames, identity.UiFrameGeneration, owner.LastTimestamp, identity.State));
             Assert.AreEqual(2L, identity.UiConsumedGeneration);

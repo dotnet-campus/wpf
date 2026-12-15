@@ -226,6 +226,14 @@ internal sealed unsafe class MediaSurfaceRenderer
             if (_frame is not null) return ReturnBitmap(_frame.Source, output);
         }
 
+        // Without a video presenter, WMP returns the player's existing dummy source.
+        nint audioBlackSource = _media!.AcquireAudioBlackSource(_generation!);
+        if (audioBlackSource != 0)
+        {
+            *output = audioBlackSource;
+            return 0;
+        }
+
         // EVR supplies a black source at the content size when no sample is selected.
         var size = GetContentSize();
         lock (_gate)

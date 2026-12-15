@@ -69,9 +69,9 @@ public sealed unsafe class IndependentMediaIdentityTests
             Assert.AreEqual(3u, ((delegate* unmanaged[Stdcall]<nint, uint>)uv[2])(output));
             Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)pv[2])(provider));
             iid = new("00000141-a8f2-4877-ba0a-fd2b6645fb94");
-            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)uv[0])(unknown, &iid, &output));
-            Assert.AreEqual(self, output);
-            Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(output));
+            output = -1;
+            Assert.AreEqual(unchecked((int)0x80004002), ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)uv[0])(unknown, &iid, &output));
+            Assert.AreEqual((nint)0, output);
             Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)uv[2])(unknown));
             Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[1])(self));
             Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(self));

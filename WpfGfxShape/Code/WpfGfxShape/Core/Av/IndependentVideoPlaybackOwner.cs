@@ -109,6 +109,7 @@ internal sealed class IndependentVideoPlaybackOwner
         }
     }
 
+    // enableH264VideoOnly is the source probe's H.264-without-audio result, not the public path flag.
     internal Task OpenAsync(string path, bool enableH264VideoOnly = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -270,7 +271,9 @@ internal sealed class IndependentVideoPlaybackOwner
             _pendingRead.GetAwaiter().GetResult();
             _pendingRead = null;
             int result = reader.CompleteRead(out _, out uint flags, out long timestamp, out byte[]? pixels);
-            Volatile.Write(ref _presenterDisplaySize, reader.PresenterDisplaySize);
+            ulong displaySize = reader.PresenterDisplaySize;
+            if (displaySize != _presenterDisplaySize)
+                Volatile.Write(ref _presenterDisplaySize, displaySize);
             Marshal.ThrowExceptionForHR(result);
             _pendingEnd = (flags & 2) != 0;
             if (pixels is not null && timestamp >= _discardBefore)

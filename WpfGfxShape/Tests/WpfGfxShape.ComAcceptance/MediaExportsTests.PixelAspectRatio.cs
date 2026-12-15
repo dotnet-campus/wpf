@@ -32,6 +32,18 @@ public sealed unsafe partial class MediaExportsTests
         CompareParQueries(original[1], candidate[1], new(42, 48, 1));
     }
 
+    /// <summary>Verifies that closing a zero-width presentation returns the existing black source without a refresh.</summary>
+    [TestMethod]
+    public void WhenZeroNaturalWidthMp4ClosesThenExistingBlackSourceIsSelected()
+    {
+        string fixture = CreateParFixture(NewParRoot(), 1, 128);
+        ParObservation original = ObservePar(candidate: false, closeAfterPreroll: true, fixture)[0];
+        ParObservation candidate = ObservePar(candidate: true, closeAfterPreroll: true, fixture)[0];
+        CompareParQueries(original, candidate, new(0, 48, 1));
+        Assert.AreEqual(new SurfaceSample(123, 0, 320, 200, 0x0e, 0, 0), original.ClosedSample);
+        Assert.AreEqual(original.ClosedSample, candidate.ClosedSample);
+    }
+
     private static string NewParRoot() => Path.Combine(AcceptancePaths.Results, $"m01-0014-{Guid.NewGuid():N}");
 
     private static string CreateParFixture(string root, uint numerator, uint denominator)
@@ -39,12 +51,13 @@ public sealed unsafe partial class MediaExportsTests
         Directory.CreateDirectory(root);
         string fixture = Path.Combine(root, "video.mp4");
         var expected = new VideoFormat(64, 48, numerator, denominator);
-        VideoFormat actual = PixelAspectFixture.WriteAndRead(fixture, expected);
+        var actual = PixelAspectFixture.WriteAndRead(fixture, expected);
         File.WriteAllText(Path.Combine(root, "fixture.json"), JsonSerializer.Serialize(new
         {
-            Expected = expected, Actual = actual, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(fixture)))
+            Expected = expected, Actual = actual.Format, actual.VideoSubtype, actual.AudioStreamHr, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(fixture)))
         }));
-        Assert.AreEqual(expected, actual, "The reopened MP4 must expose the requested native frame size and PAR.");
+        Assert.AreEqual((expected, new Guid("34363248-0000-0010-8000-00aa00389b71"), unchecked((int)0xC00D36B3)),
+            actual, "The reopened MP4 must expose the requested frame size and PAR, H.264, and no audio stream.");
         return fixture;
     }
 
@@ -55,6 +68,8 @@ public sealed unsafe partial class MediaExportsTests
         RequireParQueries(candidate);
         Assert.AreEqual(expected, original.Dimensions);
         Assert.AreEqual(original.Dimensions, candidate.Dimensions);
+        Assert.AreEqual(new ParRectangles(0, 0, 64, 48, 0f, 0f, 64f, 48f), original.Rectangles);
+        Assert.AreEqual(original.Rectangles, candidate.Rectangles);
     }
 
     private static void RequireParQueries(ParObservation result)
@@ -66,11 +81,13 @@ public sealed unsafe partial class MediaExportsTests
         Assert.AreEqual((0, 0, 0), (result.WidthHr, result.HeightHr, result.VideoHr), detail);
     }
 
-    private static ParObservation[] ObservePar(bool candidate, params string[] fixtures)
+    private static ParObservation[] ObservePar(bool candidate, params string[] fixtures) => ObservePar(candidate, false, fixtures);
+
+    private static ParObservation[] ObservePar(bool candidate, bool closeAfterPreroll, params string[] fixtures)
     {
         string path = candidate ? AcceptancePaths.AotDll : AcceptancePaths.OriginalDll;
         using FileStream binary = File.OpenRead(path);
-        string sha256 = AcceptancePaths.ValidateIdentity(binary, expectedSha: null);
+        string sha256 = candidate ? AcceptancePaths.ValidateCandidateIdentity(path) : Convert.ToHexString(SHA256.HashData(binary));
         using var source = new SystemMedia(candidate);
         nint module = NativeLibrary.Load(path);
         try
@@ -79,6 +96,7 @@ public sealed unsafe partial class MediaExportsTests
             var width = (delegate* unmanaged[Stdcall]<nint, uint*, int>)NativeLibrary.GetExport(module, "MILMediaGetNaturalWidth");
             var height = (delegate* unmanaged[Stdcall]<nint, uint*, int>)NativeLibrary.GetExport(module, "MILMediaGetNaturalHeight");
             var video = (delegate* unmanaged[Stdcall]<nint, byte*, int>)NativeLibrary.GetExport(module, "MILMediaHasVideo");
+            var close = (delegate* unmanaged[Stdcall]<nint, int>)NativeLibrary.GetExport(module, "MILMediaClose");
             return fixtures.Select(ObserveOpen).ToArray();
 
             ParObservation ObserveOpen(string fixture)
@@ -108,7 +126,12 @@ public sealed unsafe partial class MediaExportsTests
                     videoHr = video(source.Media, &hasVideo);
                 }
                 var result = new ParObservation(path, sha256, openHr, preroll, source.Events.Skip(previousEvents).ToArray(),
-                    widthHr, heightHr, videoHr, new(w, h, hasVideo));
+                    widthHr, heightHr, videoHr, new(w, h, hasVideo), preroll is null ? null : ReadParRectangles(source.Media));
+                if (closeAfterPreroll && preroll is not null)
+                {
+                    Assert.AreEqual(0, close(source.Media));
+                    result = result with { ClosedSample = ReadClosedParSurface(source.Media) };
+                }
                 string role = candidate ? "candidate" : "original";
                 File.WriteAllText(Path.Combine(Path.GetDirectoryName(fixture)!, $"{role}.json"), JsonSerializer.Serialize(result));
                 return result;
@@ -122,7 +145,53 @@ public sealed unsafe partial class MediaExportsTests
     }
 
     private sealed record ParObservation(string Dll, string Sha256, int OpenHr, string? Preroll, string[] Events,
-        int? WidthHr, int? HeightHr, int? VideoHr, ParDimensions Dimensions);
+        int? WidthHr, int? HeightHr, int? VideoHr, ParDimensions Dimensions, ParRectangles? Rectangles, SurfaceSample? ClosedSample = null);
+
+    private sealed record ParRectangles(int X, int Y, int Width, int Height, float FloatX, float FloatY, float FloatWidth, float FloatHeight);
+
+    private static ParRectangles ReadParRectangles(nint media)
+    {
+        nint provider = QuerySurfaceInterface(media, SurfaceProviderId), renderer = 0;
+        try
+        {
+            renderer = GetSurfaceRenderer(provider);
+            void** table = *(void***)renderer;
+            SurfaceRect rect = default;
+            SurfaceRectF rectF = default;
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, SurfaceRect*, int>)table[8])(renderer, &rect));
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, SurfaceRectF*, int>)table[7])(renderer, &rectF));
+            return new(rect.X, rect.Y, rect.Width, rect.Height, rectF.X, rectF.Y, rectF.Width, rectF.Height);
+        }
+        finally
+        {
+            Release(renderer);
+            Release(provider);
+        }
+    }
+
+    private static SurfaceSample ReadClosedParSurface(nint media)
+    {
+        nint provider = QuerySurfaceInterface(media, SurfaceProviderId);
+        try
+        {
+            var clock = Stopwatch.StartNew();
+            // Native Close queues presenter removal; query the provider anew on each pass.
+            do
+            {
+                nint renderer = GetSurfaceRenderer(provider);
+                try
+                {
+                    SurfaceRect rect = default;
+                    Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, SurfaceRect*, int>)(*(void***)renderer)[8])(renderer, &rect));
+                    if ((rect.Width, rect.Height) == (320, 200)) return ReadSoftwareSurface(renderer, 123);
+                }
+                finally { Release(renderer); }
+                Thread.Sleep(20);
+            } while (clock.Elapsed < TimeSpan.FromSeconds(10));
+            throw new TimeoutException("Close did not select the original 320x200 dummy surface.");
+        }
+        finally { Release(provider); }
+    }
 
     private sealed record ParDimensions(uint Width, uint Height, byte HasVideo);
 
@@ -138,7 +207,7 @@ public sealed unsafe partial class MediaExportsTests
         private static readonly Guid InterlaceMode = new("e2724bb8-e676-4806-b4b2-a8d6efb44ccd");
         private static readonly Guid AverageBitrate = new("20332624-fb0d-4d9e-bd0d-cbf6786c102e");
 
-        internal static VideoFormat WriteAndRead(string path, VideoFormat format)
+        internal static (VideoFormat Format, Guid VideoSubtype, int AudioStreamHr) WriteAndRead(string path, VideoFormat format)
         {
             int apartment = CoInitializeEx(0, 0);
             if (apartment != unchecked((int)0x80010106)) Check(apartment, "CoInitializeEx");
@@ -208,20 +277,26 @@ public sealed unsafe partial class MediaExportsTests
             }
         }
 
-        private static VideoFormat Read(string path)
+        private static (VideoFormat Format, Guid VideoSubtype, int AudioStreamHr) Read(string path)
         {
-            nint reader = 0, type = 0;
+            nint reader = 0, type = 0, audioType = 0;
             try
             {
                 Check(MFCreateSourceReaderFromURL(path, 0, out reader), "Reopen completed MP4");
                 const uint firstVideoStream = 0xFFFFFFFC;
-                Check(((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Slot(reader, 5))(reader, firstVideoStream, 0, &type), "Read native video type");
+                const uint firstAudioStream = 0xFFFFFFFD;
+                var getNativeType = (delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Slot(reader, 5);
+                Check(getNativeType(reader, firstVideoStream, 0, &type), "Read native video type");
+                Guid key = Subtype, videoSubtype;
+                Check(((delegate* unmanaged[Stdcall]<nint, Guid*, Guid*, int>)Slot(type, 10))(type, &key, &videoSubtype), "Read native video subtype");
+                int audioHr = getNativeType(reader, firstAudioStream, 0, &audioType);
                 ulong size = GetUInt64(type, FrameSize);
                 ulong par = GetUInt64(type, PixelAspect);
-                return new((uint)(size >> 32), (uint)size, (uint)(par >> 32), (uint)par);
+                return (new((uint)(size >> 32), (uint)size, (uint)(par >> 32), (uint)par), videoSubtype, audioHr);
             }
             finally
             {
+                Release(audioType);
                 Release(type);
                 Release(reader);
             }

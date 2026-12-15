@@ -15,7 +15,6 @@ internal sealed class IndependentMediaIdentity
     private static readonly nint ProviderVtable = BuildProviderVtable();
     private static readonly nint UnknownVtable = BuildUnknownVtable();
     private static readonly Guid ProviderId = new("e6f1cc74-a0eb-4ebe-8241-089d1cb079d7");
-    private static readonly Guid MediaId = new("00000141-a8f2-4877-ba0a-fd2b6645fb94");
     private static readonly Guid UnknownId = new("00000000-0000-0000-c000-000000000046");
     private const int NotImplemented = unchecked((int)0x80004001);
     private const int PointerError = unchecked((int)0x80004003);
@@ -29,7 +28,7 @@ internal sealed class IndependentMediaIdentity
     private string? _currentUrl;
     private string? _submittedPath;
     private bool _metadataCleared;
-    private ulong _naturalDisplaySize;
+    private ulong? _naturalDisplaySize;
     private object _sourceGeneration = new();
     private bool _prerollPending;
     private object _controlGeneration = new();
@@ -114,13 +113,26 @@ internal sealed class IndependentMediaIdentity
         }
     }
 
+    internal nint AcquireAudioBlackSource(object generation)
+    {
+        lock (_gate)
+        {
+            if (!ReferenceEquals(generation, _surfaceGeneration) || _terminal || _closing ||
+                State != IndependentMediaState.Opened || _audioOwner is null)
+                return 0;
+
+            Direct3D9Factory.AddRef(_blackSource);
+            return _blackSource;
+        }
+    }
+
     internal (uint Width, uint Height) GetSurfaceContentSize(object generation)
     {
         lock (_gate)
         {
             if (!ReferenceEquals(generation, _surfaceGeneration) || _terminal) return default;
-            ulong size = _owner?.PresenterDisplaySize ?? 0;
-            return ((uint)(size >> 32), (uint)size);
+            // EVR's content rectangle uses the media dimensions, not the PAR-adjusted natural size.
+            return (_owner?.Width ?? 0, _owner?.Height ?? 0);
         }
     }
 
@@ -136,6 +148,7 @@ internal sealed class IndependentMediaIdentity
     private bool _initialSource = true;
     private bool _showCloseSource;
     private bool _closeFrameReady;
+    private bool UseClosedDummy => !_terminal && _closing && State == IndependentMediaState.Closed;
 
     internal bool TryBeginCloseComposition(out bool ready)
     {
@@ -143,7 +156,7 @@ internal sealed class IndependentMediaIdentity
         {
             ready = _closeFrameReady;
             _closeFrameReady = false;
-            return _showCloseSource;
+            return UseClosedDummy;
         }
     }
 
@@ -155,12 +168,12 @@ internal sealed class IndependentMediaIdentity
             int result;
             string phase;
             if (_terminal) { result = ClosedError; phase = "terminal"; }
-            else if (_showCloseSource || (_initialSource && !_closing && State == IndependentMediaState.Closed))
+            else if (UseClosedDummy || (_initialSource && !_closing && State == IndependentMediaState.Closed))
             {
                 sample = new SystemVideoSample(_blackSource, -1);
                 Direct3D9Factory.AddRef(_blackSource);
                 result = 0;
-                phase = _showCloseSource ? "close-black-source" : "initial-black-source";
+                phase = UseClosedDummy ? "close-black-source" : "initial-black-source";
             }
             else if (State == IndependentMediaState.Failed)
             {
@@ -283,6 +296,7 @@ internal sealed class IndependentMediaIdentity
                     _hasVideo = HasCurrentVideo();
                 }
                 Task audioCleanup = RetireAudio();
+                _naturalDisplaySize = null;
                 _owner = owner;
                 _events = events;
                 _cleanup = CompleteCloseAsync(retiredOwner,
@@ -350,8 +364,9 @@ internal sealed class IndependentMediaIdentity
     {
         if (_closing || !ReferenceEquals(_owner, owner)) return;
         _hasAudio = owner.HasAudio == true;
-        _naturalDisplaySize = owner.PresenterDisplaySize;
-        _hasVideo = _naturalDisplaySize != 0;
+        ulong displaySize = owner.PresenterDisplaySize;
+        _naturalDisplaySize = displaySize;
+        _hasVideo = displaySize != 0;
         _metadataCleared = false;
     }
 
@@ -395,6 +410,7 @@ internal sealed class IndependentMediaIdentity
     private async Task ObserveOpenAsync(IndependentVideoPlaybackOwner owner, string path)
     {
         bool publicSourceOpenFailed = false;
+        bool h264VideoOnly = false;
         try
         {
             lock (_gate)
@@ -408,8 +424,8 @@ internal sealed class IndependentMediaIdentity
                 // Probe owns a separate COM/MF balance; never infer content from the URL.
                 var probe = await Task.Run(() =>
                 {
-                    int hr = MediaFoundationAudioReader.ProbeAudioOnlyPcm(path, out bool audio, out bool sourceOpenFailed);
-                    return (Result: hr, Audio: audio, SourceOpenFailed: sourceOpenFailed);
+                    int hr = MediaFoundationAudioReader.ProbeAudioOnlyPcm(path, out bool audio, out bool sourceOpenFailed, out bool h264);
+                    return (Result: hr, Audio: audio, SourceOpenFailed: sourceOpenFailed, H264VideoOnly: h264);
                 }).ConfigureAwait(false);
                 publicSourceOpenFailed = probe.SourceOpenFailed;
                 Marshal.ThrowExceptionForHR(probe.Result);
@@ -433,8 +449,9 @@ internal sealed class IndependentMediaIdentity
                     await ObserveAudioOpenAsync(audio, generation).ConfigureAwait(false);
                     return;
                 }
+                h264VideoOnly = probe.H264VideoOnly;
             }
-            await owner.OpenAsync(path, enableH264VideoOnly: RequireVideoOnly).ConfigureAwait(false);
+            await owner.OpenAsync(path, enableH264VideoOnly: h264VideoOnly).ConfigureAwait(false);
             if (RequireVideoOnly)
             {
                 if (owner.HasAudio is null)
@@ -497,12 +514,15 @@ internal sealed class IndependentMediaIdentity
             MediaEventProxy? events = null;
             lock (_gate)
             {
-                PublishMetadata(owner);
-                if (ReferenceEquals(_owner, owner) && !_closing && State != IndependentMediaState.Failed)
+                if (ReferenceEquals(_owner, owner) && !_closing)
                 {
-                    Failure = error.HResult;
-                    State = IndependentMediaState.Failed;
-                    events = _events;
+                    _metadataCleared = false;
+                    if (State != IndependentMediaState.Failed)
+                    {
+                        Failure = error.HResult;
+                        State = IndependentMediaState.Failed;
+                        events = _events;
+                    }
                 }
             }
             // Capture this epoch's proxy before dispatch: callbacks may close or release the identity.
@@ -1152,8 +1172,8 @@ internal sealed class IndependentMediaIdentity
         lock (RegistryGate)
         {
             if (!Registry.TryGetValue(self, out IndependentMediaIdentity? value)) return ClosedError;
-            if (*iid == MediaId) *output = value.Pointer;
-            else if (*iid == ProviderId) *output = value.ProviderPointer;
+            // The factory returns IMILMedia directly; the original does not expose it via QI.
+            if (*iid == ProviderId) *output = value.ProviderPointer;
             else if (*iid == UnknownId) *output = value.UnknownPointer;
             else return Direct3D9Factory.NoInterfaceHResult;
             value._references++;
@@ -1357,7 +1377,7 @@ internal sealed class IndependentMediaIdentity
     private bool HasAvailableVideo() => HasAvailableVideo(State, _owner?.Width ?? 0, _owner?.Height ?? 0);
 
     private bool HasCurrentVideo() => State == IndependentMediaState.Failed
-        ? _owner is { Width: > 0, Height: > 0 }
+        ? _naturalDisplaySize is ulong size ? size != 0 : _owner is { Width: > 0, Height: > 0 }
         : IsPlaybackState(State) && _hasVideo;
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -1457,10 +1477,13 @@ internal sealed class IndependentMediaIdentity
         {
             if (media._terminal) return ClosedError;
             if (media._metadataCleared) return 0;
-            if (media.State == IndependentMediaState.Failed && media._owner is { } owner)
-                *value = width ? owner.Width : owner.Height;
-            else if (IsPlaybackState(media.State))
-                *value = width ? (uint)(media._naturalDisplaySize >> 32) : (uint)media._naturalDisplaySize;
+            if (IsPlaybackState(media.State) || media.State == IndependentMediaState.Failed)
+            {
+                if (media._naturalDisplaySize is ulong size)
+                    *value = width ? (uint)(size >> 32) : (uint)size;
+                else if (media.State == IndependentMediaState.Failed && media._owner is { } owner)
+                    *value = width ? owner.Width : owner.Height;
+            }
             return 0;
         }
     }
@@ -1497,7 +1520,8 @@ internal sealed class IndependentMediaIdentity
         {
             lock (value._gate)
             {
-                var renderer = value._surfaceRenderer ??= value._terminal || value._initialSource || value._showCloseSource
+                // Removing the presenter selects the existing dummy even without a frame refresh.
+                var renderer = value._surfaceRenderer ??= value._terminal || value._initialSource || value.UseClosedDummy
                     ? MediaSurfaceRenderer.CreateDummy(value._blackSource, value._showCloseSource && !value._terminal)
                     : MediaSurfaceRenderer.Create(value, value._surfaceGeneration);
                 Direct3D9Factory.AddRef(renderer.Pointer);

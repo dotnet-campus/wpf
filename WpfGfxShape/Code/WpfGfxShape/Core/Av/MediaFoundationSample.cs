@@ -276,7 +276,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     internal bool HasSample { get; private set; }
     internal List<string> Negotiation { get; } = [];
     internal Dictionary<string, string> SourceMetadata { get; } = [];
-    private bool _compressedVideo, _h264VideoOnly;
+    private bool _compressedVideo, _probedH264VideoOnly;
     private readonly MediaFoundationReaderCallback? _callback;
     private int? _seekFlushResult;
     internal int? FlushResult { get; private set; }
@@ -291,7 +291,11 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
         owner = null;
         if (!OperatingSystem.IsWindows()) return unchecked((int)0x80004001);
         if (string.IsNullOrWhiteSpace(path)) return unchecked((int)0x80070057);
-        var pending = new MediaFoundationSourceReader(callback) { _compressedVideo = enableCompressedVideo };
+        var pending = new MediaFoundationSourceReader(callback)
+        {
+            _compressedVideo = enableCompressedVideo,
+            _probedH264VideoOnly = enableH264VideoOnly
+        };
         nint attributes = 0, reader = 0;
         int hr = CoInitializeEx(0, 0);
         if (hr < 0) return hr;
@@ -301,8 +305,6 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             hr = MFStartup(0x00020070, 0);
             if (hr < 0) return hr;
             pending._started = true;
-            // Video processing must be selected before creating the playback reader.
-            pending._h264VideoOnly = enableH264VideoOnly && !enableCompressedVideo && IsH264VideoOnly(path);
             hr = MFCreateAttributes(&attributes, 0);
             if (hr < 0) return hr;
             if (callback is not null)
@@ -311,7 +313,8 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
                 hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint, int>)Table(attributes)[27])(attributes, &asyncKey, callback.Pointer);
                 if (hr < 0) return hr;
             }
-            if (enableCompressedVideo || pending._h264VideoOnly)
+            // The probe signal only selects creation attributes; Configure checks the playback source itself.
+            if (enableCompressedVideo || pending._probedH264VideoOnly)
             {
                 Guid processing = new("fb394f3d-ccf1-42ee-bbb3-f9b845d5681d");
                 hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, uint, int>)Table(attributes)[21])(attributes, &processing, 1);
@@ -458,23 +461,16 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int PropVariantClear(SourceVariant* value);
 
-    private static bool IsH264VideoOnly(string path)
+    internal static bool IsH264VideoOnly(nint reader, nint nativeVideoType)
     {
-        nint reader = 0, videoType = 0, audioType = 0;
+        if (ValidateRgbType(nativeVideoType, out Guid subtype) != InvalidMediaType || subtype != H264) return false;
+        nint audioType = 0;
         try
         {
-            if (MFCreateSourceReaderFromURL(path, 0, &reader) < 0) return false;
-            var getNativeType = (delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5];
-            if (getNativeType(reader, VideoStream, 0, &videoType) < 0) return false;
-            if (ValidateRgbType(videoType, out Guid subtype) != InvalidMediaType || subtype != H264) return false;
-            return getNativeType(reader, 0xfffffffd, 0, &audioType) == unchecked((int)0xc00d36b3);
+            return ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5])
+                (reader, 0xfffffffd, 0, &audioType) == unchecked((int)0xc00d36b3);
         }
-        finally
-        {
-            if (audioType != 0) MediaFoundationSample.Release(audioType);
-            if (videoType != 0) MediaFoundationSample.Release(videoType);
-            if (reader != 0) MediaFoundationSample.Release(reader);
-        }
+        finally { if (audioType != 0) MediaFoundationSample.Release(audioType); }
     }
 
     private int Configure()
@@ -497,7 +493,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             }
             hr = ValidateRgbType(type, out Guid subtype);
             Negotiation.Add($"native.Subtype:{subtype};validation:0x{hr:X8}");
-            if (hr == InvalidMediaType && (_compressedVideo || (_h264VideoOnly && subtype == H264 && HasAudio == false)))
+            if (hr == InvalidMediaType && (_compressedVideo || (_probedH264VideoOnly && subtype == H264 && HasAudio == false)))
             {
                 SourceMetadata["nativeVideoSubtype"] = subtype.ToString();
                 MediaFoundationSample.Release(type); type = 0;

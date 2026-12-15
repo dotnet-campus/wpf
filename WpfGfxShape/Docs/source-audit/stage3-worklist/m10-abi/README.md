@@ -170,15 +170,15 @@
   原宽高独立写缓存、时长直接写 100ns 值；候选共用双尺寸就绪门，时长受 owner/状态影响，可成功返回 0 并使调用端选 `Duration.Automatic`。[A16 P27](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md#p27)
   入口：`IndependentMediaIdentity.cs` 槽 18–20。对照仅一轴就绪、元数据到达、失败与关闭重开时各槽的 HRESULT、输出及零时长映射。
 
-- [ ] M10-0014 [核验] 查询媒体对象的 IMILMedia/provider 时匹配实际原版身份与引用
-  原 WmpPlayer 的 `IMILMedia` 分支可写地址却落入 provider 的失败分支，外层失败清槽；本地候选接受 `IMILMedia`，不公开 provider。[A16 P15](../../checklists/m10-abi/a16-p14-p15-com-object-delta.md#L29)
-  入口：`IndependentMediaIdentity.cs` 的 QI。固定实际产出的媒体对象，分别查询 `IMILMedia`、provider、`IUnknown`；比较 HRESULT、槽写回和成功引用是否恰好归还一次。
+- [x] M10-0014 [核验] 查询媒体对象的 IMILMedia/provider 时匹配实际原版身份与引用
+  实测 `MILFactoryCreateMediaPlayer` 返回的对象：旧候选对 `IID_IMILMedia` 返回 `S_OK` 并增加一次引用，原版返回 `E_NOINTERFACE`、清空出参且不增引用。[修复前 x64](../../../../artifacts/m10-0014/baseline-x64/Results/M10-0014/qi-baseline-x64.trx)／[x86](../../../../artifacts/m10-0014/baseline-x86/Results/M10-0014/qi-baseline-x86.trx)。候选只移除该 QI 成功分支，工厂仍直接返回媒体接口，内部桥仍按媒体指针查注册表。
+  最新 NativeAOT 候选与原版复验 [x64](../../../../artifacts/m10-0014/final-x64/Results/M10-0014/qi-final-x64.trx)／[x86](../../../../artifacts/m10-0014/final-x86/Results/M10-0014/qi-final-x86.trx) 各 25/25 通过：`IMILMedia` 失败清槽且引用为 1→1→1；provider 和 `IUnknown` 均返回 `S_OK` 及非空接口，释放一次后引用为 1→2→1，且媒体与 provider 共享同一 `IUnknown`。provider 取样、保留引用和媒体回调重绑回归通过。[x64 模块身份](../../../../artifacts/m10-0014/final-x64/Results/dl-oracle-identity/dual-modules.json)／[x86 模块身份](../../../../artifacts/m10-0014/final-x86/Results/dl-oracle-identity/dual-modules.json)。
 
-- [ ] M10-0013 [差异] 创建托管描述符流或公开写入的空参数返回原版错误码
+- [x] M10-0013 [差异] 创建托管描述符流或公开写入的空参数返回原版错误码
   原创建的空描述符/出参及公开写的空流返回 `E_INVALIDARG`；候选返回 `E_POINTER`；创建拒绝不应预清有效槽。[A16 P38](../../checklists/m10-abi/a16-p33-p38-p44-managed-stream-delta.md#p38)
   入口：`Abi/ManagedStreamExports.cs:64–81,111–117`。分别传各空参数，确认两个出口返回 `0x80070057`，并检查仍有效的创建或写量哨兵未被改写。
 
-- [ ] M10-0012 [差异] 双缓冲位图拒绝无效格式 GUID 时保留调用方出参
+- [x] M10-0012 [差异] 双缓冲位图拒绝无效格式 GUID 时保留调用方出参
   原先校验 GUID 再进对象，失败不改槽；候选过指针检查就预清，随后的格式拒绝留下零。[A16 P29](../../checklists/m10-abi/a16-p29-p32-double-buffer-delta.md#p29)
   入口：`Abi/DoubleBufferedBitmapExports.cs:33–71`。对非空输出预置哨兵，传异前缀或同族超上界 GUID，比较原始 HRESULT 及哨兵；有效格式只在成功时交付对象。
 

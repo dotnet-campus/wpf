@@ -47,6 +47,42 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
         }
     }
 
+    /// <summary>Checks that a transition failure does not replace published PAR dimensions with physical dimensions.</summary>
+    [TestMethod]
+    [DataRow(0u)]
+    [DataRow(42u)]
+    public void WhenVideoFailsAfterPublishingThenNaturalDimensionsStayPublished(uint naturalWidth)
+    {
+        const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+        const int failure = unchecked((int)0xc00d36b4);
+        var media = IndependentMediaIdentity.Create();
+        var owner = new IndependentVideoPlaybackOwner();
+        nint* table = *(nint**)media.Pointer;
+        try
+        {
+            Set(owner, "Width", 64u);
+            Set(owner, "Height", 48u);
+            typeof(IndependentVideoPlaybackOwner).GetField("_presenterDisplaySize", members)!
+                .SetValue(owner, ((ulong)naturalWidth << 32) | 48UL);
+            typeof(IndependentMediaIdentity).GetField("_owner", members)!.SetValue(media, owner);
+            Assert.IsTrue((bool)typeof(IndependentMediaIdentity).GetMethod("TryCommitOpen", members)!.Invoke(media, [owner])!);
+
+            typeof(IndependentMediaIdentity).GetMethod("OnFailed", members)!.Invoke(media, [owner, failure]);
+
+            uint width, height;
+            int widthHr = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)table[19])(media.Pointer, &width);
+            int heightHr = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)table[18])(media.Pointer, &height);
+            Assert.AreEqual((IndependentMediaState.Failed, failure, 0, naturalWidth, 0, 48u),
+                (media.State, media.Failure, widthHr, width, heightHr, height));
+        }
+        finally
+        {
+            ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(media.Pointer);
+            media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+            ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(media.Pointer);
+        }
+    }
+
     [TestMethod]
     public void WhenNullSourceReplacesFailedMediaThenMetadataAndFramesAreCleared()
     {

@@ -34,7 +34,6 @@ internal static unsafe class DoubleBufferedBitmapExports
     private static int Create(uint width, uint height, double dpiX, double dpiY, Guid* format, nint palette, nint* output)
     {
         if (output == null || format == null) return unchecked((int)0x80004003);
-        *output = 0;
         nint back = 0, front = 0, converter = 0;
         Instance* instance = null;
         try

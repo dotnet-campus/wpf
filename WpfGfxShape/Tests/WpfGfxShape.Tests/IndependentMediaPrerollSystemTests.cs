@@ -41,7 +41,8 @@ public sealed partial class MediaFoundationResourceTests
             int dispatchResult = events.LastDispatchResult;
             Assert.AreEqual(failCallback ? PrerollCallbackFailure : 0, dispatchResult);
             Assert.AreEqual((IndependentMediaState.Opened, 0), (media.State, media.Failure));
-            Assert.AreEqual(new PrerollMetadata(0, 1, 0, 0, 0, 1, 0, 40000000, 0, 2, 0, 1), metadata);
+            var expected = new PrerollMetadata(0, 1, 0, 0, 0, 1, 0, 40000000, 0, 2, 0, 1);
+            Assert.AreEqual((expected, expected), (await trace.FirstOpened.Task.WaitAsync(timeout), metadata));
 
             long epoch = owner.Epoch;
             Assert.AreEqual(0, IdentityScrub(media.Pointer, 1));
@@ -75,6 +76,7 @@ public sealed partial class MediaFoundationResourceTests
 
     private sealed class PrerollTrace(nint media, bool failCallback)
     {
+        internal readonly TaskCompletionSource<PrerollMetadata> FirstOpened = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource<PrerollMetadata> FirstPreroll = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly TaskCompletionSource NewFrame = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly ConcurrentQueue<PrerollPacket> Packets = new();
@@ -83,6 +85,7 @@ public sealed partial class MediaFoundationResourceTests
         {
             uint kind = BinaryPrimitives.ReadUInt32LittleEndian(packet);
             Packets.Enqueue(new PrerollPacket(kind, Convert.ToHexString(packet)));
+            if (kind == 1) FirstOpened.TrySetResult(ReadPrerollMetadata(media));
             if (kind == 13) NewFrame.TrySetResult();
             if (kind == 11 && FirstPreroll.TrySetResult(ReadPrerollMetadata(media)) && failCallback)
                 return PrerollCallbackFailure;
@@ -131,6 +134,7 @@ public sealed partial class MediaFoundationResourceTests
         try { return trace.Receive(new ReadOnlySpan<byte>(packet, checked((int)size))); }
         catch (Exception error)
         {
+            trace.FirstOpened.TrySetException(error);
             trace.FirstPreroll.TrySetException(error);
             trace.NewFrame.TrySetException(error);
             return error.HResult;

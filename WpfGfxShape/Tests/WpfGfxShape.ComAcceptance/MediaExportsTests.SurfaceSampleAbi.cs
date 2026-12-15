@@ -141,21 +141,34 @@ public sealed unsafe partial class MediaExportsTests
     }
 
     [TestMethod]
-    [DataRow(false)]
-    [DataRow(true)]
-    public void WhenMediaIidIsQueriedThenItsDivergenceIsRecorded(bool candidate)
+    [DataRow(false, "IMILMedia", unchecked((int)0x80004002))]
+    [DataRow(true, "IMILMedia", unchecked((int)0x80004002))]
+    [DataRow(false, "IMILSurfaceRendererProvider", 0)]
+    [DataRow(true, "IMILSurfaceRendererProvider", 0)]
+    [DataRow(false, "IUnknown", 0)]
+    [DataRow(true, "IUnknown", 0)]
+    public void WhenFactoryMediaIsQueriedThenOutputAndReferencesMatchOriginal(bool candidate, string interfaceName, int expectedHr)
     {
         using var player = new SystemMedia(candidate);
         nint media = player.Media, output = -1;
-        Guid iid = new("00000141-a8f2-4877-ba0a-fd2b6645fb94");
+        Guid iid = interfaceName switch
+        {
+            "IMILMedia" => new("00000141-a8f2-4877-ba0a-fd2b6645fb94"),
+            "IMILSurfaceRendererProvider" => SurfaceProviderId,
+            "IUnknown" => SurfaceUnknownId,
+            _ => throw new ArgumentOutOfRangeException(nameof(interfaceName))
+        };
         uint before = ProbeSurfaceReferenceCount(media);
         int hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)media)[0])(media, &iid, &output);
         uint during = ProbeSurfaceReferenceCount(media);
-        if (hr >= 0 && output != 0 && output != -1) Release(output);
+        bool wroteInterface = output != 0 && output != -1;
+        if (hr >= 0 && wroteInterface) Release(output);
         uint after = ProbeSurfaceReferenceCount(media);
 
-        // M01-0021 does not require the candidate to reproduce the original media IID failure.
-        TestContext.WriteLine($"Media IID QI: hr=0x{hr:X8}; media=0x{media:X}; output=0x{output:X}; references={before}->{during}->{after}");
+        TestContext.WriteLine($"{interfaceName} QI: hr=0x{hr:X8}; media=0x{media:X}; output=0x{output:X}; references={before}->{during}->{after}");
+        var expected = expectedHr == 0 ? (0, true, before + 1, before) : (expectedHr, true, before, before);
+        var actual = (hr, expectedHr == 0 ? wroteInterface && output != media : output == 0, during, after);
+        Assert.AreEqual(expected, actual);
     }
 
     [TestMethod]

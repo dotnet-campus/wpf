@@ -5,7 +5,7 @@ namespace WpfGfxShape.Abi;
 
 internal static unsafe class ManagedStreamExports
 {
-    private const int PointerError = unchecked((int)0x80004003);
+    private const int InvalidArgument = unchecked((int)0x80070057);
     private const int Unexpected = unchecked((int)0x8000FFFF);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -64,7 +64,7 @@ internal static unsafe class ManagedStreamExports
     [UnmanagedCallersOnly(EntryPoint = "MILCreateStreamFromStreamDescriptor", CallConvs = [typeof(CallConvStdcall)])]
     private static int Create(Descriptor* descriptor, nint* output)
     {
-        if (descriptor == null || output == null) return PointerError;
+        if (descriptor == null || output == null) return InvalidArgument;
         try
         {
             nint vtable = VtableOwner.Address;
@@ -111,7 +111,7 @@ internal static unsafe class ManagedStreamExports
     [UnmanagedCallersOnly(EntryPoint = "MILIStreamWrite", CallConvs = [typeof(CallConvStdcall)])]
     private static int WriteExport(nint stream, byte* buffer, uint count, uint* written)
     {
-        if (stream == 0) return PointerError;
+        if (stream == 0) return InvalidArgument;
         try { return ((delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)(*(void***)stream)[4])(stream, buffer, count, written); }
         catch { return Unexpected; }
     }

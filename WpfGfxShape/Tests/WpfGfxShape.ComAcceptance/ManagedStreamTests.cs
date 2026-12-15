@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Reflection.PortableExecutable;
 using System.Runtime.CompilerServices;
@@ -10,6 +11,7 @@ namespace WpfGfxShape.ComAcceptance;
 [DoNotParallelize]
 public sealed unsafe partial class ManagedStreamTests
 {
+    private nint _candidateModule;
     private delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> _create;
     private delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int> _write;
     public TestContext TestContext { get; set; } = null!;
@@ -31,10 +33,10 @@ public sealed unsafe partial class ManagedStreamTests
             }, pe.PEHeaders.CoffHeader.Machine);
         }
         TestContext.WriteLine($"{path}; SHA256={Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))}");
-        nint module = NativeLibrary.Load(path);
-        Assert.IsTrue(NativeLibrary.TryGetExport(module, "MILCreateStreamFromStreamDescriptor", out nint entry));
+        _candidateModule = NativeLibrary.Load(path);
+        Assert.IsTrue(NativeLibrary.TryGetExport(_candidateModule, "MILCreateStreamFromStreamDescriptor", out nint entry));
         _create = (delegate* unmanaged[Stdcall]<Descriptor*, nint*, int>)entry;
-        Assert.IsTrue(NativeLibrary.TryGetExport(module, "MILIStreamWrite", out entry));
+        Assert.IsTrue(NativeLibrary.TryGetExport(_candidateModule, "MILIStreamWrite", out entry));
         _write = (delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)entry;
     }
 
@@ -44,11 +46,27 @@ public sealed unsafe partial class ManagedStreamTests
     [DataRow(true, true)]
     public void WhenCreateArgumentIsNullThenCallerRetainsDescriptor(bool nullDescriptor, bool nullOutput)
     {
+        nint original = LoadOriginalAndCheckIdentity();
+        try
+        {
+            var originalCreate = (delegate* unmanaged[Stdcall]<Descriptor*, nint*, int>)NativeLibrary.GetExport(original, "MILCreateStreamFromStreamDescriptor");
+            var expected = TryCreateWithNullArgument(originalCreate, nullDescriptor, nullOutput);
+            var actual = TryCreateWithNullArgument(_create, nullDescriptor, nullOutput);
+            TestContext.WriteLine($"nullDescriptor={nullDescriptor}; nullOutput={nullOutput}; original={expected}; candidate={actual}");
+            Assert.AreEqual((unchecked((int)0x80070057), (nint)(-1), 0), expected);
+            Assert.AreEqual(expected, actual);
+        }
+        finally { NativeLibrary.Free(original); }
+    }
+
+    private static (int Result, nint Output, int Disposals) TryCreateWithNullArgument(
+        delegate* unmanaged[Stdcall]<Descriptor*, nint*, int> create, bool nullDescriptor, bool nullOutput)
+    {
         State state = default;
         Descriptor descriptor = MakeDescriptor(&state);
         nint output = -1;
-        int result = _create(nullDescriptor ? null : &descriptor, nullOutput ? null : &output);
-        Assert.AreEqual((unchecked((int)0x80004003), (nint)(-1), 0), (result, output, state.Disposals));
+        int result = create(nullDescriptor ? null : &descriptor, nullOutput ? null : &output);
+        return (result, output, state.Disposals);
     }
 
     [TestMethod]
@@ -199,8 +217,50 @@ public sealed unsafe partial class ManagedStreamTests
     }
 
     [TestMethod]
-    public void WhenExportStreamIsNullThenPointerErrorIsReturned()
-        => Assert.AreEqual(unchecked((int)0x80004003), _write(0, null, 0, null));
+    public void WhenExportStreamIsNullThenInvalidArgumentPreservesWrittenCount()
+    {
+        nint original = LoadOriginalAndCheckIdentity();
+        try
+        {
+            var originalWrite = (delegate* unmanaged[Stdcall]<nint, byte*, uint, uint*, int>)NativeLibrary.GetExport(original, "MILIStreamWrite");
+            byte value = 42;
+            const uint sentinel = 0x12345678;
+            uint originalWritten = sentinel, candidateWritten = sentinel;
+            int originalResult = originalWrite(0, &value, 1, &originalWritten);
+            int candidateResult = _write(0, &value, 1, &candidateWritten);
+            TestContext.WriteLine($"original=0x{originalResult:X8}/0x{originalWritten:X8}; candidate=0x{candidateResult:X8}/0x{candidateWritten:X8}");
+            Assert.AreEqual((unchecked((int)0x80070057), sentinel), (originalResult, originalWritten));
+            Assert.AreEqual((originalResult, originalWritten), (candidateResult, candidateWritten));
+        }
+        finally { NativeLibrary.Free(original); }
+    }
+
+    private nint LoadOriginalAndCheckIdentity()
+    {
+        string originalPath = AcceptancePaths.OriginalDll;
+        using var originalFile = File.OpenRead(originalPath);
+        string originalHash = AcceptancePaths.ValidateIdentity(originalFile, null);
+        string candidateHash = AcceptancePaths.ValidateIdentity();
+        Assert.AreNotEqual(originalHash, candidateHash);
+        nint original = NativeLibrary.Load(originalPath);
+        try
+        {
+            Assert.AreNotEqual(original, _candidateModule);
+            using var process = Process.GetCurrentProcess();
+            var modules = process.Modules.Cast<ProcessModule>().ToArray();
+            string loadedOriginal = modules.Single(module => module.BaseAddress == original).FileName;
+            string loadedCandidate = modules.Single(module => module.BaseAddress == _candidateModule).FileName;
+            Assert.IsTrue(string.Equals(originalPath, loadedOriginal, StringComparison.OrdinalIgnoreCase), loadedOriginal);
+            Assert.IsTrue(string.Equals(AcceptancePaths.AotDll, loadedCandidate, StringComparison.OrdinalIgnoreCase), loadedCandidate);
+            TestContext.WriteLine($"{RuntimeInformation.ProcessArchitecture}; original={loadedOriginal}; SHA256={originalHash}; candidate={loadedCandidate}; SHA256={candidateHash}");
+            return original;
+        }
+        catch
+        {
+            NativeLibrary.Free(original);
+            throw;
+        }
+    }
 
     [TestMethod]
     public void WhenAdditionalReferenceExistsThenOnlyFinalReleaseDisposes()

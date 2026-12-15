@@ -1,21 +1,22 @@
+using System.Runtime.InteropServices;
 #if MEDIA_OPEN_MATRIX
 using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+#endif
 
 namespace WpfGfxShape.ComAcceptance;
 
 public sealed unsafe partial class MediaExportsTests
 {
+#if MEDIA_OPEN_MATRIX
     private const uint MatrixFailed = 8, MatrixPrerolled = 11;
 
     /// <summary>Compares both flag values through the public native media exports using only local sources.</summary>
     [TestMethod]
     public void WhenBothLibrariesOpenLocalMediaThenCanOpenAnyMediaMatrixMatches()
     {
-        Assert.AreEqual(Architecture.X64, RuntimeInformation.ProcessArchitecture);
         string inputs = Path.Combine(AppContext.BaseDirectory, "inputs");
         string avi = Path.Combine(inputs, "purevideo.avi");
         var uri = new Uri(avi);
@@ -28,12 +29,8 @@ public sealed unsafe partial class MediaExportsTests
 
         string originalPath = Path.Combine(inputs, "original", "wpfgfx_cor3.dll");
         string candidatePath = AcceptancePaths.AotDll;
-        const string originalHash = "AD1C9DBBC2FCC2B274145727E8F04D5ADF49A0C9AE4D1A3C33EC969FCD5B4BF1";
-        const string candidateHash = "026D8B79E4CB57DB6DD858B561791B5EE9FD39C925A89451047004D4884D208E";
-        using (FileStream binary = File.OpenRead(originalPath))
-            AcceptancePaths.ValidateIdentity(binary, originalHash);
-        using (FileStream binary = File.OpenRead(candidatePath))
-            AcceptancePaths.ValidateIdentity(binary, candidateHash);
+        string originalHash = ValidateOfficialMediaIdentity(originalPath);
+        string candidateHash = AcceptancePaths.ValidateCandidateIdentity(candidatePath);
         nint original = NativeLibrary.Load(originalPath);
         nint candidate = NativeLibrary.Load(candidatePath);
         Assert.AreNotEqual(original, candidate);
@@ -67,7 +64,7 @@ public sealed unsafe partial class MediaExportsTests
         string report = Path.Combine(AcceptancePaths.Results, "m01-0010-media-open-matrix.json");
         File.WriteAllText(report, JsonSerializer.Serialize(new
         {
-            Fixture = avi, FixtureSha256 = fixtureHash,
+            Architecture = RuntimeInformation.ProcessArchitecture.ToString(), Fixture = avi, FixtureSha256 = fixtureHash,
             OriginalPath = originalPath, OriginalSha256 = originalHash,
             CandidatePath = candidatePath, CandidateSha256 = candidateHash,
             Passed = failures.Count == 0, Failures = failures, Rows = rows
@@ -127,5 +124,18 @@ public sealed unsafe partial class MediaExportsTests
 
     private sealed record MatrixEvent(uint Kind, string? HResult);
     private sealed record MatrixObservation(string? OpenHr, bool TimedOut, bool Drained, string? Error, MatrixEvent[] Events);
-}
 #endif
+
+    private static string ValidateOfficialMediaIdentity(string path)
+    {
+        // Official Windows Desktop 10.0.13 hashes recorded by the r4 x64/x86 reference runs.
+        string expectedSha = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.X64 => "AD1C9DBBC2FCC2B274145727E8F04D5ADF49A0C9AE4D1A3C33EC969FCD5B4BF1",
+            Architecture.X86 => "5EBD18E019D7D82144EE068A7D56F47200E2D82A2121E3F3A066DAA6AC36B834",
+            _ => throw new PlatformNotSupportedException()
+        };
+        using FileStream binary = File.OpenRead(path);
+        return AcceptancePaths.ValidateIdentity(binary, expectedSha);
+    }
+}

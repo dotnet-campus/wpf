@@ -229,10 +229,8 @@ public sealed partial class MediaFoundationResourceTests
             Assert.AreEqual(owner.Position100ns, before.position);
             await FencePrerollEventsAsync(TimeSpan.FromSeconds(10));
             CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, count + 1)).ToArray(), events.Kinds.ToArray());
-            long start = clock.Elapsed.Ticks;
             // A fixed wall-clock observation window, independent of image content.
-            await Task.Delay(TimeSpan.FromMilliseconds(515));
-            pauseDuration = clock.Elapsed.Ticks - start;
+            pauseDuration = (await WaitAtLeastAsync(TimeSpan.FromMilliseconds(515))).Ticks;
             Assert.IsTrue(pauseDuration >= TimeSpan.FromMilliseconds(515).Ticks);
             Assert.AreEqual((count, position), (owner.PublishedFrames, owner.LastTimestamp));
             var after = IdentityQuery(identity.Pointer);
@@ -298,6 +296,20 @@ public sealed partial class MediaFoundationResourceTests
         }
         Assert.AreEqual(0u, finalReferences);
         Assert.IsTrue(events.Disposed);
+    }
+
+    private static async Task<TimeSpan> WaitAtLeastAsync(TimeSpan minimum)
+    {
+        long start = Stopwatch.GetTimestamp();
+        TimeSpan elapsed = Stopwatch.GetElapsedTime(start);
+        while (elapsed < minimum)
+        {
+            // The delay timer can wake before the Stopwatch deadline; round up sub-millisecond remainders.
+            TimeSpan remaining = minimum - elapsed;
+            await Task.Delay((int)Math.Ceiling(remaining.TotalMilliseconds)).ConfigureAwait(false);
+            elapsed = Stopwatch.GetElapsedTime(start);
+        }
+        return elapsed;
     }
 
     private static unsafe (int lengthHr, long length, int pauseHr, byte canPause) IdentityDuration(nint self)
