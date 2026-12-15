@@ -18,6 +18,102 @@ internal static unsafe partial class SoftwareBitmap
         internal static readonly void** Lock = CreateMilLockTable();
     }
 
+    private static class BlackSourceTable
+    {
+        internal static readonly void** Value = CreateBlackSourceTable();
+        internal static readonly void** Unknown = CreateBlackSourceUnknownTable();
+    }
+
+    internal static int CreateBlackSource(uint width, uint height, out nint source)
+    {
+        source = 0;
+        try
+        {
+            void** table = BlackSourceTable.Value;
+            void** unknown = BlackSourceTable.Unknown;
+            Bitmap* bitmap = (Bitmap*)NativeMemory.AllocZeroed((nuint)sizeof(Bitmap));
+            bitmap->Vtable = unknown;
+            bitmap->MilVtable = table;
+            bitmap->References = 1;
+            bitmap->Width = width;
+            bitmap->Height = height;
+            bitmap->BitsPerPixel = 32;
+            // BGR32's fourth byte is ignored; zero pixels are opaque black.
+            bitmap->Format = new Guid("6fddc324-4e03-4bfe-b185-3d77768dc90e");
+            source = (nint)(&bitmap->MilVtable);
+            return 0;
+        }
+        catch (OutOfMemoryException) { return OutOfMemory; }
+    }
+
+    private static void** CreateBlackSourceTable()
+    {
+        void** table = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(SoftwareBitmap), 8 * sizeof(nint));
+        for (int i = 1; i < 6; i++) table[i] = MilTables.Bitmap[i];
+        table[0] = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryMilBlackSource;
+        table[6] = (delegate* unmanaged[Stdcall]<nint, nint, int>)&CopyBlackSourcePalette;
+        table[7] = (delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapSourceRectangle*, uint, uint, byte*, int>)&CopyBlackSourcePixels;
+        return table;
+    }
+
+    private static void** CreateBlackSourceUnknownTable()
+    {
+        void** table = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(SoftwareBitmap), 3 * sizeof(nint));
+        table[0] = (delegate* unmanaged[Stdcall]<Bitmap*, Guid*, nint*, int>)&QueryBlackSourceUnknown;
+        table[1] = (delegate* unmanaged[Stdcall]<Bitmap*, uint>)&AddRef;
+        table[2] = (delegate* unmanaged[Stdcall]<Bitmap*, uint>)&Release;
+        return table;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int QueryMilBlackSource(nint self, Guid* id, nint* output) => QueryBlackSource(FromMil(self), id, output);
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int QueryBlackSourceUnknown(Bitmap* self, Guid* id, nint* output) => QueryBlackSource(self, id, output);
+
+    private static int QueryBlackSource(Bitmap* self, Guid* id, nint* output)
+    {
+        if (output == null) return InvalidArgument;
+        *output = 0;
+        if (id == null) return PointerError;
+        // CDummySource returns its CMILCOMBase identity for IUnknown.
+        if (*id == UnknownId) *output = (nint)self;
+        else if (*id == MilSourceId) *output = (nint)(&self->MilVtable);
+        else return unchecked((int)0x80004002);
+        Retain((nint)self);
+        return 0;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int CopyBlackSourcePalette(nint self, nint palette) => 0;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int CopyBlackSourcePixels(nint self, Direct3D9BitmapSourceRectangle* requested, uint stride, uint size, byte* pixels)
+    {
+        if (requested == null || pixels == null) return InvalidArgument;
+        Bitmap* bitmap = FromMil(self);
+        var rectangle = *requested;
+        if (rectangle.X < 0 || rectangle.Y < 0 || rectangle.Width <= 0 || rectangle.Height <= 0
+            || (long)rectangle.X + rectangle.Width > unchecked((int)bitmap->Width)
+            || (long)rectangle.Y + rectangle.Height > unchecked((int)bitmap->Height))
+            return InvalidArgument;
+
+        const int valueOverflow = unchecked((int)0x80070216);
+        const uint bitsPerPixel = 32;
+        if ((uint)rectangle.Width > uint.MaxValue / bitsPerPixel) return valueOverflow;
+        uint rowBytes = (uint)rectangle.Width * (bitsPerPixel / 8);
+        if (stride < rowBytes) return InvalidArgument;
+        ulong requiredSize = (ulong)(uint)(rectangle.Height - 1) * stride + rowBytes;
+        if (requiredSize > uint.MaxValue) return valueOverflow;
+        if (requiredSize > size) return unchecked((int)0x88982F8C);
+        // The native DWORD-aligned stride calculation has a signed bit-count limit.
+        if ((uint)rectangle.Width > (int.MaxValue - 7) / bitsPerPixel) return valueOverflow;
+
+        for (int row = 0; row < rectangle.Height; row++)
+            NativeMemory.Clear(pixels + (nuint)row * stride, rowBytes);
+        return 0;
+    }
+
     private static void** CreateMilTable()
     {
         void** t = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(SoftwareBitmap), 15 * sizeof(nint));

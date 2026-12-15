@@ -1,6 +1,7 @@
 <Project>
   <PropertyGroup>
     <WpfGfxShapeLocalBuildPropsImported>true</WpfGfxShapeLocalBuildPropsImported>
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);artifacts/**</DefaultItemExcludesInProjectFolder>
     <WpfGfxShapeArtifactsRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)artifacts'))</WpfGfxShapeArtifactsRoot>
     <BaseIntermediateOutputPath>$(WpfGfxShapeArtifactsRoot)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
     <BaseOutputPath>$(WpfGfxShapeArtifactsRoot)bin\$(MSBuildProjectName)\</BaseOutputPath>

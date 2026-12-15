@@ -5,6 +5,25 @@ namespace WpfGfxShape.Tests;
 
 public sealed partial class MediaFoundationResourceTests
 {
+    [TestMethod]
+    public void WhenReaderClosesBeforeCompletingSeekThenItReusesTheSeekFlush()
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "Results", "seek-flush-close-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        WriteSourceReaderAvi(input);
+        var callback = new MediaFoundationReaderCallback();
+        Assert.AreEqual(0, MediaFoundationSourceReader.Create(input, out var reader, callback: callback));
+        using (reader!)
+        {
+            Assert.AreEqual(0, reader!.BeginRead());
+            Assert.AreEqual(0, reader.BeginFlush());
+        }
+
+        Assert.AreEqual((1, true, "Flush:reuse seek;hr=0x00000000"),
+            (callback.FlushCallbacks, callback.Drained, reader!.Cleanup.Single(entry => entry.StartsWith("Flush:", StringComparison.Ordinal))));
+    }
+
     /// <summary>Managed MF execution with reflection holding the existing identity gate; not NativeAOT interleaving.</summary>
     [DataTestMethod]
     [DataRow("latest")]

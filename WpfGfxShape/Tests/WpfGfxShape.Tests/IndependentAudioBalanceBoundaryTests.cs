@@ -161,7 +161,23 @@ public sealed class IndependentAudioBalanceBoundaryTests
         }
     }
 
-    private static unsafe void AssertNativeFailureArguments(double target, float left, float right)
+    [TestMethod]
+    public void WhenMonoSourceHasStereoStreamThenNeutralBalanceUsesBothStreamChannels()
+        => AssertNativeFailureArguments(0, 1f, 1f, sourceChannels: 1);
+
+    [TestMethod]
+    public unsafe void WhenMonoSourceHasStereoStreamThenNonzeroBalanceIsRejected()
+    {
+        nint* table = stackalloc nint[7];
+        table[6] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, float*, int>)&RecordFailure;
+        nint* instance = stackalloc nint[3];
+        instance[0] = (nint)table;
+        MethodInfo apply = typeof(WasapiSharedOutput).GetMethod("ApplyBalance", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        Assert.AreEqual(unchecked((int)0x80004001), (int)apply.Invoke(new WasapiSharedOutput(), [(nint)instance, 2u, 1u, 0.0049])!);
+    }
+
+    private static unsafe void AssertNativeFailureArguments(double target, float left, float right, uint sourceChannels = 2)
     {
         // A failing ABI recorder observes the production call; it never claims successful output.
         nint* table = stackalloc nint[7];
@@ -169,7 +185,7 @@ public sealed class IndependentAudioBalanceBoundaryTests
         nint* instance = stackalloc nint[3];
         instance[0] = (nint)table;
         MethodInfo apply = typeof(WasapiSharedOutput).GetMethod("ApplyBalance", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        Assert.AreEqual(unchecked((int)0x80004005), (int)apply.Invoke(new WasapiSharedOutput(), [(nint)instance, 2u, target])!);
+        Assert.AreEqual(unchecked((int)0x80004005), (int)apply.Invoke(new WasapiSharedOutput(), [(nint)instance, 2u, sourceChannels, target])!);
         Assert.AreEqual((left, right), (*(float*)&instance[1], *(float*)&instance[2]));
     }
 

@@ -30,7 +30,14 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : GeneratedPro
 {
     internal GeneratedMediaPlayerResource() : base(MilResourceType.MediaPlayer) { }
 
+    private static readonly object SurfaceResourcesGate = new();
+    private static readonly Dictionary<nint, GeneratedMediaPlayerResource> SurfaceResources = new();
+    // Channel handles are local to a channel; the provider ABI has no channel argument.
+    private static nint _nextSurfaceResourceToken;
+
+    private nint _surfaceResourceToken;
     private nint _systemMedia;
+    private nint _externalProvider;
     private readonly object _systemGate = new();
     private Av.SystemMediaSource? _systemSource;
     private Av.IndependentVideoFrameOwner? _independentFrames;
@@ -73,6 +80,61 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : GeneratedPro
     private bool _systemCompositionRegistered;
 
     private Action? _systemListener;
+
+    internal nint SurfaceResourceToken => _surfaceResourceToken;
+
+    internal static GeneratedMediaPlayerResource? ResolveSurfaceResource(nint token)
+    {
+        lock (SurfaceResourcesGate) return SurfaceResources.GetValueOrDefault(token);
+    }
+
+    private void PublishSurfaceResource()
+    {
+        if (_surfaceResourceToken != 0) return;
+        lock (SurfaceResourcesGate)
+        {
+            nint token = ++_nextSurfaceResourceToken;
+            SurfaceResources.Add(token, this);
+            _surfaceResourceToken = token;
+        }
+    }
+
+    internal int RegisterSurfaceResource(Av.SystemMediaSource source)
+    {
+        lock (_systemGate)
+        {
+            if (IsReleased || !ReferenceEquals(_systemSource, source)) return Direct3D9Factory.InvalidArgumentHResult;
+            try { SubscribeSurfaceResource(source); }
+            catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
+            return 0;
+        }
+    }
+
+    private void SubscribeSurfaceResource(Av.SystemMediaSource source)
+    {
+        if (_systemListener is not null) return;
+        Action? listener = null;
+        listener = () => OnSystemEvent(listener!);
+        source.Subscribe(listener, (changed, invalidateResources) => OnSystemComposition(listener, changed, invalidateResources));
+        _systemListener = listener;
+    }
+
+    internal int UnregisterSurfaceResource(Av.SystemMediaSource source)
+    {
+        lock (_systemGate)
+        {
+            if (!ReferenceEquals(_systemSource, source)) return Direct3D9Factory.InvalidArgumentHResult;
+            UnsubscribeSurfaceResource();
+            return 0;
+        }
+    }
+
+    private void UnsubscribeSurfaceResource()
+    {
+        if (_systemListener is not null) _systemSource?.Unsubscribe(_systemListener);
+        _systemListener = null;
+    }
+
     private void OnSystemEvent(Action listener)
     {
         lock (_systemGate)
@@ -82,6 +144,20 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : GeneratedPro
             _composition?.ScheduleCompositionPass();
         }
         NotifyFrameReady();
+    }
+
+    private bool OnSystemComposition(Action listener, bool changed, bool invalidateResources)
+    {
+        bool direct;
+        lock (_systemGate)
+        {
+            if (_systemListener != listener || _systemMedia == 0 || IsReleased) return false;
+            if (changed) Interlocked.Exchange(ref _systemFramePending, 1);
+            if (invalidateResources) ((Av.ICompositionVideoNotification)this).InvalidateLastCompositionSampleTime();
+            direct = ((Av.ICompositionVideoNotification)this).NewFrame();
+        }
+        if (invalidateResources) NotifyFrameReady();
+        return !direct;
     }
 
     internal int AcquireSystemFrame(out Av.SystemVideoSample? sample)
@@ -112,23 +188,30 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : GeneratedPro
 
     private void ReleaseSystemMedia()
     {
-        nint media;
+        nint media, provider;
         lock (_systemGate)
         {
-            if (_systemListener is not null) _systemSource?.Unsubscribe(_systemListener);
-            _systemListener = null;
+            UnsubscribeSurfaceResource();
+            if (_surfaceResourceToken != 0)
+            {
+                lock (SurfaceResourcesGate) SurfaceResources.Remove(_surfaceResourceToken);
+                _surfaceResourceToken = 0;
+            }
             _systemSource = null;
             if (_independentPlayer is not null) _independentPlayer.FrameReady -= OnIndependentFrame;
             _independentPlayer = null;
             _independentFrames = null;
             media = _systemMedia;
             _systemMedia = 0;
+            provider = _externalProvider;
+            _externalProvider = 0;
         }
         if (_systemCompositionRegistered)
         {
             _composition?.UnregisterVideo(this);
             _systemCompositionRegistered = false;
         }
+        Direct3D9Factory.Release(provider);
         Direct3D9Factory.Release(media);
     }
 
@@ -171,29 +254,45 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : GeneratedPro
                 if (query < 0) return query;
                 if (provider == 0) return Direct3D9Factory.NoInterfaceHResult;
             }
-            if (!_systemCompositionRegistered && _composition is not null)
-            {
-                int registration = _composition.RegisterVideo(this);
-                if (registration < 0) return registration;
-                _systemCompositionRegistered = true;
-            }
-            nint previous;
             lock (_systemGate)
             {
-                if (_systemListener is not null) _systemSource?.Unsubscribe(_systemListener);
-                previous = _systemMedia;
+                if (_systemMedia != 0)
+                    return ReferenceEquals(_systemSource, source) && _externalProvider == provider
+                        ? 0 : Direct3D9Factory.InvalidArgumentHResult;
+
+                bool registeredComposition = false;
+                if (!_systemCompositionRegistered && _composition is not null)
+                {
+                    int registration = _composition.RegisterVideo(this);
+                    if (registration < 0) return registration;
+                    _systemCompositionRegistered = registeredComposition = true;
+                }
+                if (source is not null)
+                {
+                    try
+                    {
+                        PublishSurfaceResource();
+                        SubscribeSurfaceResource(source);
+                    }
+                    catch (OutOfMemoryException)
+                    {
+                        if (registeredComposition)
+                        {
+                            _composition?.UnregisterVideo(this);
+                            _systemCompositionRegistered = false;
+                        }
+                        return unchecked((int)0x8007000E);
+                    }
+                }
                 if (_independentPlayer is not null) _independentPlayer.FrameReady -= OnIndependentFrame;
                 _independentPlayer = null;
                 _independentFrames = null;
                 _systemSource = source;
                 _systemMedia = media;
+                _externalProvider = provider;
                 media = 0;
-                Action? listener = null;
-                listener = () => OnSystemEvent(listener!);
-                _systemListener = listener;
-                source?.Subscribe(listener);
+                provider = 0;
             }
-            Direct3D9Factory.Release(previous);
             NotifyChanged();
             return 0;
         }

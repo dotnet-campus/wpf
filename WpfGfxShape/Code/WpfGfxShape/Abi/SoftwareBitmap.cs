@@ -143,7 +143,7 @@ internal static unsafe partial class SoftwareBitmap
         if (count == 0)
         {
             Direct3D9Factory.Release(value->Palette);
-            VirtualFree(value->Pixels, 0, 0x8000);
+            if (value->Pixels != null) VirtualFree(value->Pixels, 0, 0x8000);
             NativeMemory.Free(value);
         }
         return (uint)count;
@@ -294,8 +294,9 @@ internal static unsafe partial class SoftwareBitmap
             {
                 byte* destination = pixels + (nuint)row * stride;
                 NativeMemory.Clear(destination, rowBytes);
-                CopyBits(self->Pixels + ((nuint)(uint)rectangle.Y + row) * self->Stride,
-                    (ulong)(uint)rectangle.X * self->BitsPerPixel, destination, 0, (ulong)(uint)rectangle.Width * self->BitsPerPixel);
+                if (self->Pixels != null)
+                    CopyBits(self->Pixels + ((nuint)(uint)rectangle.Y + row) * self->Stride,
+                        (ulong)(uint)rectangle.X * self->BitsPerPixel, destination, 0, (ulong)(uint)rectangle.Width * self->BitsPerPixel);
             }
             return 0;
         }

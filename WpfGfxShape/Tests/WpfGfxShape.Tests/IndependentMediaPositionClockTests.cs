@@ -98,6 +98,47 @@ public sealed partial class MediaFoundationResourceTests
         }
     }
 
+    /// <summary>Checks the source boundary and explicit restart through the COM vtable.</summary>
+    [TestMethod]
+    public async Task WhenPlayingSourceIsReopenedThenOnlyDifferentUrlResetsPlaybackAsync()
+    {
+        string root = Path.Combine(AppContext.BaseDirectory, "Results", "reopen-playback-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        string replacement = Path.Combine(root, "replacement.avi");
+        WriteSourceReaderAvi(input);
+        WriteSourceReaderAvi(replacement);
+        TimeSpan timeout = TimeSpan.FromSeconds(15);
+        IndependentMediaIdentity media = IndependentMediaIdentity.Create();
+        try
+        {
+            OpenContinuousSeekMedia(media, input);
+            await media.Completion.WaitAsync(timeout);
+            Assert.AreEqual(0, IdentityRate(media.Pointer, 2));
+            Task playback = media.Completion;
+            OpenContinuousSeekMedia(media, input);
+            Assert.AreSame(playback, media.Completion);
+            await playback.WaitAsync(timeout);
+            Assert.AreEqual(IndependentMediaState.Ended, media.State);
+
+            OpenContinuousSeekMedia(media, replacement);
+            await media.Completion.WaitAsync(timeout);
+            Assert.AreEqual((IndependentMediaState.Opened, 0L, 0),
+                (media.State, QueryContinuousSeekPosition(media), media.Owner!.PublishedFrames));
+
+            Assert.AreEqual(0, IdentityRate(media.Pointer, 2));
+            await media.Completion.WaitAsync(timeout);
+            Assert.AreEqual((IndependentMediaState.Ended, media.Owner!.Duration100ns),
+                (media.State, (long?)QueryContinuousSeekPosition(media)));
+        }
+        finally
+        {
+            CloseContinuousSeekMedia(media);
+            await media.Completion.WaitAsync(timeout);
+            ReleaseContinuousSeekMedia(media);
+        }
+    }
+
     private static async Task WaitForPositionPropertyAsync(Func<bool> property)
     {
         Stopwatch timeout = Stopwatch.StartNew();

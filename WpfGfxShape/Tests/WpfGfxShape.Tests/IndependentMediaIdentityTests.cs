@@ -44,27 +44,42 @@ public sealed unsafe class IndependentMediaIdentityTests
     }
 
     [TestMethod]
-    public void WhenQueriedThenUnknownAndMediaHaveSameIdentityAndBalancedReferences()
+    public void WhenQueriedThenMediaAndProviderShareDistinctUnknownAndBalancedReferences()
     {
         IndependentMediaIdentity media = IndependentMediaIdentity.Create();
         nint self = media.Pointer;
         nint* v = *(nint**)self;
         Guid iid = new("00000000-0000-0000-c000-000000000046");
-        nint output = 0;
+        nint output = 0, unknown = 0, provider = 0;
         try
         {
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)v[0])(self, &iid, &output));
-            Assert.AreEqual(self, output);
-            Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(output));
+            unknown = output;
+            Assert.AreNotEqual((nint)0, unknown);
+            Assert.AreNotEqual(self, unknown);
+            Guid providerId = new("e6f1cc74-a0eb-4ebe-8241-089d1cb079d7");
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)v[0])(self, &providerId, &provider));
+            Assert.AreNotEqual((nint)0, provider);
+            Assert.AreNotEqual(self, provider);
+            Assert.AreNotEqual(unknown, provider);
+            nint* pv = *(nint**)provider;
+            nint* uv = *(nint**)unknown;
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)pv[0])(provider, &iid, &output));
+            Assert.AreEqual(unknown, output);
+            Assert.AreEqual(3u, ((delegate* unmanaged[Stdcall]<nint, uint>)uv[2])(output));
+            Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)pv[2])(provider));
             iid = new("00000141-a8f2-4877-ba0a-fd2b6645fb94");
-            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)v[0])(self, &iid, &output));
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)uv[0])(unknown, &iid, &output));
             Assert.AreEqual(self, output);
-            Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(output));
+            Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(output));
+            Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)uv[2])(unknown));
             Assert.AreEqual(2u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[1])(self));
             Assert.AreEqual(1u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(self));
         }
         finally { Assert.AreEqual(0u, ((delegate* unmanaged[Stdcall]<nint, uint>)v[2])(self)); }
         Assert.IsNull(IndependentMediaIdentity.Resolve(self));
+        Assert.IsNull(IndependentMediaIdentity.Resolve(provider));
+        Assert.IsNull(IndependentMediaIdentity.Resolve(unknown));
     }
 
     [TestMethod]

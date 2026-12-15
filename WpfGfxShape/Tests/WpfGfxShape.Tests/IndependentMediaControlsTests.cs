@@ -11,7 +11,7 @@ namespace WpfGfxShape.Tests;
 
 public sealed partial class MediaFoundationResourceTests
 {
-    /// <summary>Checks pre-open rate, audio metadata, UI requests and real MF failure through the production COM proxy.</summary>
+    /// <summary>Checks post-open rate, audio metadata, UI requests and real MF failure through the production COM proxy.</summary>
     [TestMethod]
     public async Task WhenWpfStatusCasesRunThenRealMetadataRequestsAndFailureArePreserved()
     {
@@ -37,11 +37,11 @@ public sealed partial class MediaFoundationResourceTests
             {
                 Assert.AreEqual(0, media.AttachEvents(proxy));
                 Assert.AreEqual(1u, ReleaseControlProxy(proxy));
-                Assert.AreEqual(0, IdentityRate(media.Pointer, rate));
                 Assert.AreEqual(0, IdentityUiRequest(media.Pointer));
-                calls.Add(new { operation = "preopen", rate, request = media.UiRequestGeneration, consumed = media.UiConsumedGeneration, frame = media.UiFrameGeneration });
+                calls.Add(new { operation = "preopen-ui-request", request = media.UiRequestGeneration, consumed = media.UiConsumedGeneration, frame = media.UiFrameGeneration });
                 Assert.AreEqual((1L, 0L, 0L), (media.UiRequestGeneration, media.UiConsumedGeneration, media.UiFrameGeneration));
                 Assert.AreEqual(0, IdentityOpen(media.Pointer, path));
+                Assert.AreEqual(0, IdentityRate(media.Pointer, rate));
                 if (missing || rate == 0) await media.Completion.WaitAsync(TimeSpan.FromSeconds(10));
                 if (missing)
                 {
@@ -89,12 +89,14 @@ public sealed partial class MediaFoundationResourceTests
                 Assert.AreEqual(0, close);
                 await media.Completion.WaitAsync(TimeSpan.FromSeconds(10));
                 long generation = media.UiRequestGeneration;
-                Assert.AreEqual(unchecked((int)0x80000013), IdentityUiRequest(media.Pointer));
-                Assert.AreEqual(generation, media.UiRequestGeneration);
+                long consumed = media.UiConsumedGeneration;
+                Assert.AreEqual(0, IdentityUiRequest(media.Pointer));
+                Assert.AreEqual(generation + 1, media.UiRequestGeneration);
                 int count = events.Kinds.Count;
                 await Task.Delay(200);
+                Assert.AreEqual(consumed, media.UiConsumedGeneration);
                 Assert.AreEqual(count, events.Kinds.Count);
-                calls.Add(new { operation = "closed-rejection", request = generation, consumed = media.UiConsumedGeneration, notificationCount = count, boundedWindowMilliseconds = 200 });
+                calls.Add(new { operation = "post-close-ui-request", request = media.UiRequestGeneration, consumed = media.UiConsumedGeneration, notificationCount = count, boundedWindowMilliseconds = 200 });
                 passed = true;
             }
             finally
@@ -225,6 +227,8 @@ public sealed partial class MediaFoundationResourceTests
             // Pause freezes the transport clock at control completion, not at the last decoded PTS.
             Assert.AreEqual(5000000L, position);
             Assert.AreEqual(owner.Position100ns, before.position);
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(10));
+            CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, count + 1)).ToArray(), events.Kinds.ToArray());
             long start = clock.Elapsed.Ticks;
             // A fixed wall-clock observation window, independent of image content.
             await Task.Delay(TimeSpan.FromMilliseconds(515));
@@ -264,7 +268,8 @@ public sealed partial class MediaFoundationResourceTests
             Assert.AreEqual((0, 0L, 0, (byte)0), closedLength);
             Assert.AreEqual((21, 39000000L, 2), (owner.PublishedFrames, owner.LastTimestamp, samples.Count));
             Assert.AreEqual(0, identity.Failure);
-            CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, owner.PublishedFrames)).Append(7u).ToArray(), events.Kinds.ToArray());
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(10));
+            CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, owner.PublishedFrames + 1)).Concat(new uint[] { 7, 13 }).ToArray(), events.Kinds.ToArray());
             Assert.AreEqual(0, events.CloseHr);
             Assert.AreEqual(unchecked((int)0x80000013), owner.Frames.Acquire(out _));
         }

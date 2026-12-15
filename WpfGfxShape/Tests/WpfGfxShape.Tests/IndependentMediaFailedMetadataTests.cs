@@ -113,7 +113,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
             media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             var before = (media.State, media.Failure, media.UiFrameGeneration, media.Completion);
             typeof(IndependentMediaIdentity).GetMethod("OnFailed", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner, unchecked((int)0x80004005)]);
-            typeof(IndependentMediaIdentity).GetMethod("OnFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner, 123L]);
+            typeof(IndependentMediaIdentity).GetMethod("OnFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
             typeof(IndependentMediaIdentity).GetMethod("OnEnded", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
             Assert.AreEqual((0, false, before),
                 (result, ReferenceEquals(owner, current), (media.State, media.Failure, media.UiFrameGeneration, media.Completion)));
@@ -211,6 +211,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
             Set(owner, "HasAudio", (bool?)audio);
             Set(owner, "Width", video ? 2u : 0u);
             Set(owner, "Height", video ? 1u : 0u);
+            PublishVideoMetadata(media, owner, video);
             string replacement = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "missing.mp4");
             object gate = typeof(IndependentMediaIdentity).GetField("_gate", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(media)!;
             lock (gate)
@@ -221,7 +222,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
                 Set(owner, "HasAudio", (bool?)!audio);
                 Set(owner, "Width", video ? 0u : 2u);
                 Set(owner, "Height", video ? 0u : 1u);
-                typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
+                PublishVideoMetadata(media, owner, !video);
                 var afterStale = QueryPresence(media);
                 Task operation = media.Completion;
                 int same;
@@ -258,7 +259,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
             Set(owner, "HasAudio", (bool?)audio);
             Set(owner, "Width", video ? 2u : 0u);
             Set(owner, "Height", video ? 1u : 0u);
-            typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
+            PublishVideoMetadata(media, owner, video);
             Assert.AreEqual((0, audio, 0, video), QueryPresence(media));
         }
         finally
@@ -285,7 +286,7 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
             Set(owner, "HasAudio", (bool?)true);
             Set(owner, "Width", 2u);
             Set(owner, "Height", 1u);
-            typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
+            PublishVideoMetadata(media, owner, video: true);
             int clear = ((delegate* unmanaged[Stdcall]<nint, char*, int>)table[3])(media.Pointer, null);
             media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             Assert.AreEqual(((0, false, 0, false), 0, (0, false, 0, false)), (first, clear, QueryPresence(media)));
@@ -296,6 +297,14 @@ public sealed unsafe class IndependentMediaFailedMetadataTests
             media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(media.Pointer);
         }
+    }
+
+    private static void PublishVideoMetadata(IndependentMediaIdentity media, IndependentVideoPlaybackOwner owner, bool video)
+    {
+        const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(IndependentVideoPlaybackOwner).GetField("_presenterDisplaySize", members)!
+            .SetValue(owner, video ? (2UL << 32) | 1UL : 0UL);
+        typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", members)!.Invoke(media, [owner]);
     }
 
     private static (int AudioResult, bool Audio, int VideoResult, bool Video) QueryPresence(IndependentMediaIdentity media)

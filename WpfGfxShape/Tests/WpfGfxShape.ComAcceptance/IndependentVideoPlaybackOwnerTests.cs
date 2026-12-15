@@ -90,7 +90,7 @@ public sealed class IndependentVideoPlaybackOwnerTests
     public async Task WhenComIdentityAndRegressionRunThenRealTransportAndStatesPass()
     {
         var identity = new Stage3Production::WpfGfxShape.Tests.IndependentMediaIdentityTests();
-        identity.WhenQueriedThenUnknownAndMediaHaveSameIdentityAndBalancedReferences();
+        identity.WhenQueriedThenMediaAndProviderShareDistinctUnknownAndBalancedReferences();
         identity.WhenUnsupportedInterfaceIsQueriedThenOutputIsCleared();
         identity.WhenOneInstanceClosesThenOtherRemainsIndependentAndUnsupportedIsPrecise();
         await new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests()
@@ -153,10 +153,10 @@ public sealed class IndependentVideoPlaybackOwnerTests
     public async Task WhenRateTargetGenerationsRunThenDeferredFailureAndCloseRemainIsolatedAsync()
     {
         var tests = new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests();
-        await tests.WhenUnsupportedTargetPrecedesOpenThenApplicationFailsAsync(double.PositiveInfinity);
-        await tests.WhenUnsupportedTargetPrecedesOpenThenApplicationFailsAsync(double.NegativeInfinity);
-        await tests.WhenUnsupportedTargetPrecedesOpenThenApplicationFailsAsync(double.NaN);
-        await tests.WhenUnsupportedTargetPrecedesOpenThenApplicationFailsAsync(-1);
+        await tests.WhenUnsupportedTargetPrecedesOpenThenUrlFailureIsPreservedAsync(double.PositiveInfinity);
+        await tests.WhenUnsupportedTargetPrecedesOpenThenUrlFailureIsPreservedAsync(double.NegativeInfinity);
+        await tests.WhenUnsupportedTargetPrecedesOpenThenUrlFailureIsPreservedAsync(double.NaN);
+        await tests.WhenUnsupportedTargetPrecedesOpenThenUrlFailureIsPreservedAsync(-1);
         await tests.WhenCloseCancelsUnsupportedTargetThenNewOpenUsesResetTargetAsync();
     }
 

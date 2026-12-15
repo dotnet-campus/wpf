@@ -239,7 +239,11 @@ public sealed partial class MediaFoundationResourceTests
             await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
             Assert.IsTrue(owner.ThreadExited);
             Assert.AreEqual(0, source.Acquire(out var closedSample));
-            Assert.IsNull(closedSample);
+            using (closedSample)
+            {
+                Assert.IsNotNull(closedSample);
+                Assert.AreEqual((-1L, "0000000000000000"), (closedSample.Timestamp, ReadClosedLease(closedSample)));
+            }
             source.Subscribe(listener);
             Assert.AreEqual(0, IdentityOpen(media, Path.Combine(root, Guid.NewGuid().ToString("N") + ".missing")));
             await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));

@@ -139,7 +139,12 @@ internal sealed unsafe partial class GeneratedMediaPlayerResource : IComposition
 
         if (_systemCompositionRegistered)
         {
-            frameReady = Interlocked.Exchange(ref _systemFramePending, 0) != 0;
+            lock (_systemGate)
+            {
+                bool pending = Interlocked.Exchange(ref _systemFramePending, 0) != 0;
+                frameReady = _systemSource is not null && _systemSource.TryBeginCloseComposition(out bool closeReady)
+                    ? closeReady : pending;
+            }
             return 0;
         }
 

@@ -182,6 +182,8 @@ public sealed unsafe partial class MediaExportsTests
     {
         private nint _factory, _proxy;
         private readonly bool _uninitialize;
+        private bool _disposed;
+        internal readonly TaskCompletionSource DescriptorReleased = new(TaskCreationOptions.RunContinuationsAsynchronously);
         internal readonly AutoResetEvent _notification = new(false);
         private GCHandle _eventRoot;
         internal bool WaitForNotification(TimeSpan timeout) => _notification.WaitOne(timeout);
@@ -195,10 +197,16 @@ public sealed unsafe partial class MediaExportsTests
         }
 
         internal Action? _callback;
+        internal Action<uint, string>? PacketCallback;
         internal Exception? CallbackError;
         internal readonly System.Collections.Concurrent.ConcurrentQueue<string> Events = new();
         internal Action? Callback { set => Volatile.Write(ref _callback, value); }
         internal SystemMedia(bool candidate = false)
+            : this(candidate ? LoadCandidate() : NativeLibrary.Load(AcceptancePaths.OriginalDll), 1)
+        {
+        }
+
+        internal SystemMedia(nint module, byte canOpenAnyMedia)
         {
             _ = typeof(System.Windows.Media.MediaPlayer).Assembly.Location;
             int apartment = CoInitializeEx(0, 2);
@@ -206,8 +214,6 @@ public sealed unsafe partial class MediaExportsTests
             _uninitialize = apartment >= 0;
             try
             {
-                string path = AcceptancePaths.OriginalDll;
-                nint module = candidate ? LoadCandidate() : NativeLibrary.Load(path);
                 var createFactory = (delegate* unmanaged[Stdcall]<nint*, uint, int>)NativeLibrary.GetExport(module, "MILCreateFactory");
                 var createProxy = (delegate* unmanaged[Stdcall]<Descriptor*, nint*, int>)NativeLibrary.GetExport(module, "MILCreateEventProxy");
                 var createMedia = (delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)NativeLibrary.GetExport(module, "MILFactoryCreateMediaPlayer");
@@ -221,7 +227,7 @@ public sealed unsafe partial class MediaExportsTests
                 _proxy = proxy;
                 if (result >= 0) _eventRoot = default;
                 Assert.AreEqual(0, result);
-                result = createMedia(_factory, _proxy, 1, &media);
+                result = createMedia(_factory, _proxy, canOpenAnyMedia, &media);
                 Media = media;
                 Assert.AreEqual(0, result);
                 Assert.AreNotEqual((nint)0, Media);
@@ -235,6 +241,8 @@ public sealed unsafe partial class MediaExportsTests
 
         public void Dispose()
         {
+            if (_disposed) return;
+            _disposed = true;
             nint media = Media;
             Media = 0;
             if (media != 0)
@@ -265,7 +273,13 @@ public sealed unsafe partial class MediaExportsTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static void DisposeDescriptor(Descriptor* descriptor)
     {
-        if (descriptor->Handle != 0) GCHandle.FromIntPtr((nint)descriptor->Handle).Free();
+        if (descriptor->Handle != 0)
+        {
+            GCHandle root = GCHandle.FromIntPtr((nint)descriptor->Handle);
+            var source = (SystemMedia)root.Target!;
+            root.Free();
+            source.DescriptorReleased.SetResult();
+        }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -274,8 +288,14 @@ public sealed unsafe partial class MediaExportsTests
         if (size >= 4 && descriptor->Handle != 0)
         {
             var source = (SystemMedia)GCHandle.FromIntPtr((nint)descriptor->Handle).Target!;
-            source.Events.Enqueue($"type={*(uint*)data}; failureHr=0x{(size >= 8 ? *(uint*)(data + 4) : 0):X8}; bytes={Convert.ToHexString(new ReadOnlySpan<byte>(data, checked((int)size)))}");
-            try { Volatile.Read(ref source._callback)?.Invoke(); }
+            uint kind = *(uint*)data;
+            string packet = $"type={kind}; failureHr=0x{(size >= 8 ? *(uint*)(data + 4) : 0):X8}; bytes={Convert.ToHexString(new ReadOnlySpan<byte>(data, checked((int)size)))}";
+            source.Events.Enqueue(packet);
+            try
+            {
+                Volatile.Read(ref source.PacketCallback)?.Invoke(kind, packet);
+                Volatile.Read(ref source._callback)?.Invoke();
+            }
             catch (Exception error) { source.CallbackError = error; }
             finally { source._notification.Set(); }
         }

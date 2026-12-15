@@ -113,9 +113,10 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
             if (owner is null) pending.Close();
         }
     }
-    internal static int ProbeAudioOnlyPcm(string path, out bool audioOnly)
+    internal static int ProbeAudioOnlyPcm(string path, out bool audioOnly, out bool sourceOpenFailed)
     {
         audioOnly = false;
+        sourceOpenFailed = false;
         var probe = new MediaFoundationAudioReader();
         nint type = 0;
         int hr = CoInitializeEx(0, 0);
@@ -129,7 +130,11 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
             nint reader = 0;
             hr = MFCreateSourceReaderFromURL(path, 0, &reader);
             probe._reader = reader;
-            if (hr < 0) return hr;
+            if (hr < 0)
+            {
+                sourceOpenFailed = true;
+                return hr;
+            }
             hr = ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5])(reader, 0xfffffffc, 0, &type);
             if (hr >= 0) return 0;
             if (hr != unchecked((int)0xc00d36b3)) return hr;

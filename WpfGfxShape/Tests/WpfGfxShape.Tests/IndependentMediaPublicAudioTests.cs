@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using WpfGfxShape.Core;
 using WpfGfxShape.Core.Av;
 
 namespace WpfGfxShape.Tests;
@@ -8,7 +9,9 @@ public sealed partial class MediaFoundationResourceTests
 {
     /// <summary>Exercises the public factory with real PCM and preserves actual device readiness failures.</summary>
     [TestMethod]
-    public async Task WhenPublicPcmOpensThenRealReadyControlsNotificationAndVideoCanRecover()
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task WhenPublicPcmOpensThenRealReadyControlsNotificationAndVideoCanRecover(bool refreshBlackSource)
     {
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -27,7 +30,7 @@ public sealed partial class MediaFoundationResourceTests
         IndependentMediaIdentity registration = IndependentMediaIdentity.Create();
         ControlEvents events = new(registration);
         nint proxy = CreateControlProxy(events);
-        nint media = CreatePublicAudioMedia(proxy);
+        nint media = CreatePublicMedia(proxy, 1);
         ReleaseControlProxy(proxy);
         IdentityRef(registration.Pointer, 2);
         IndependentMediaIdentity identity = IndependentMediaIdentity.Resolve(media)!;
@@ -36,6 +39,19 @@ public sealed partial class MediaFoundationResourceTests
         uint[] audioEvents = [];
         try
         {
+            if (refreshBlackSource)
+            {
+                Assert.AreEqual(0, IdentityOpen(media, video));
+                await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
+                Assert.AreEqual(IndependentMediaState.Opened, identity.State);
+                Assert.AreEqual(0, IdentityCall(media, 5));
+                await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
+                await FencePrerollEventsAsync(TimeSpan.FromSeconds(5));
+                events.Kinds.Clear();
+            }
+            Assert.AreEqual(0, identity.AcquireFrame(out var previousBlack));
+            using var retainedBlack = previousBlack;
+            Assert.IsNotNull(retainedBlack);
             object gate = typeof(IndependentMediaIdentity).GetField("_gate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(identity)!;
             lock (gate)
             {
@@ -55,25 +71,32 @@ public sealed partial class MediaFoundationResourceTests
             Assert.AreEqual(true, audio.InitiallyPaused);
             Assert.AreEqual(0UL, audio.SubmittedFrames);
             await (ready < 0 ? (Task)events.Failed.Task : events.Opened.Task).WaitAsync(TimeSpan.FromSeconds(5));
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(5));
             audioEvents = events.Kinds.ToArray();
-            CollectionAssert.AreEqual(new uint[] { ready < 0 ? 8u : 1u }, audioEvents);
+            CollectionAssert.AreEqual(ready < 0 ? new uint[] { 8 } : new uint[] { 1, 11 }, audioEvents);
             Assert.AreEqual(ready < 0 ? ready : 0, identity.Failure);
             Assert.AreEqual(ready < 0 ? IndependentMediaState.Failed : IndependentMediaState.Opened, identity.State);
             Assert.AreEqual((0, (byte)1, 0, (byte)0, 0u, 0u, 40000000L), PublicAudioMetadata(media));
-            // Failed initialization retains its native HRESULT. A ready mono stream instead
-            // admits Balance asynchronously; E_NOTIMPL is its execution result, not admission.
+            if (ready >= 0)
+                AssertPcmBlackSource(media, retainedBlack.Source, refreshBlackSource ? (2u, 1u) : (320u, 200u));
+            Assert.AreEqual(ready, PublicAudioBalance(media, 0));
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(5));
+            CollectionAssert.AreEqual(audioEvents, events.Kinds.ToArray(), "Centered balance does not add a notification.");
+            Assert.AreEqual(ready < 0 ? IndependentMediaState.Failed : IndependentMediaState.Opened, identity.State);
+            // A nonzero balance on a ready mono stream is admitted but fails at execution.
             object audioGate = typeof(IndependentAudioPlaybackOwner)
                 .GetField("_gate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(audio)!;
             lock (audioGate)
             {
-                Assert.AreEqual(ready, PublicAudioBalance(media));
+                Assert.AreEqual(ready, PublicAudioBalance(media, 0.5));
             }
             await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
             int controlFailure = ready < 0 ? ready : unchecked((int)0x80004001);
             Assert.AreEqual(controlFailure, await events.Failed.Task.WaitAsync(TimeSpan.FromSeconds(5)));
             Assert.AreEqual(IndependentMediaState.Failed, identity.State);
             Assert.AreEqual(controlFailure, identity.Failure);
-            Assert.AreEqual(controlFailure, PublicAudioBalance(media));
+            Assert.AreEqual(controlFailure, PublicAudioBalance(media, 0.5));
             Assert.AreEqual(0, IdentitySeek(media, 0));
             Assert.AreEqual(0, IdentitySeek(media, 0));
             Assert.AreEqual(controlFailure, IdentitySeek(media, 1));
@@ -90,6 +113,9 @@ public sealed partial class MediaFoundationResourceTests
             await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
             Assert.AreEqual(IndependentMediaState.Opened, identity.State);
             Assert.IsNotNull(identity.Owner);
+            Assert.AreEqual(0, identity.AcquireFrame(out var unopenedFrame));
+            using (unopenedFrame) Assert.IsNull(unopenedFrame);
+            Assert.AreEqual("0000000000000000", ReadClosedLease(retainedBlack));
             Assert.AreEqual(0, IdentityOpen(media, null!));
             await identity.Completion.WaitAsync(TimeSpan.FromSeconds(20));
             Assert.AreEqual(IndependentMediaState.Closed, identity.State);
@@ -116,6 +142,28 @@ public sealed partial class MediaFoundationResourceTests
             }, new JsonSerializerOptions { WriteIndented = true }));
         }
         Assert.IsTrue(events.Disposed);
+    }
+
+    private static unsafe void AssertPcmBlackSource(nint media, nint expected, (uint Width, uint Height) size)
+    {
+        var resource = new GeneratedMediaPlayerResource(new VideoComposition(() => { }));
+        try
+        {
+            Direct3D9Factory.AddRef(media);
+            Assert.AreEqual(0, resource.ProcessCommand(GeneratedProtocolPacketWriter.WriteMediaPlayer(1, (ulong)media, 0)));
+            Assert.AreEqual(0, resource.AcquireSystemFrame(out var frame));
+            using var resourceLease = frame;
+            Assert.IsNotNull(resourceLease);
+            Assert.AreEqual(0, SystemVideoSample.Acquire(media, false, true, out var sample, out bool ready));
+            using var providerLease = sample;
+            Assert.IsNotNull(providerLease);
+            Assert.AreEqual((expected, expected, -1L, false), (resourceLease.Source, providerLease.Source, resourceLease.Timestamp, ready));
+            uint width = 0, height = 0;
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)expected)[3])(expected, &width, &height));
+            Assert.AreEqual(size, (width, height));
+            Assert.AreEqual("0000000000000000", ReadClosedLease(resourceLease));
+        }
+        finally { resource.Release(); }
     }
 
     /// <summary>Checks origin retirement through the real ABI; reflected state assembly is not successful device output.</summary>
@@ -200,17 +248,17 @@ public sealed partial class MediaFoundationResourceTests
         }
     }
 
-    private static unsafe nint CreatePublicAudioMedia(nint proxy)
+    private static unsafe nint CreatePublicMedia(nint proxy, byte canOpenAnyMedia)
     {
         var method = typeof(WpfGfxShape.Abi.MediaExports).GetMethod("CreateMediaPlayer", BindingFlags.Static | BindingFlags.NonPublic)!;
         var create = (delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)method.MethodHandle.GetFunctionPointer();
         nint media = 0;
-        Assert.AreEqual(0, create(1, proxy, 1, &media));
+        Assert.AreEqual(0, create(1, proxy, canOpenAnyMedia, &media));
         return media;
     }
 
-    private static unsafe int PublicAudioBalance(nint media)
-        => ((delegate* unmanaged[Stdcall]<nint, double, int>)(*(nint**)media)[10])(media, 0);
+    private static unsafe int PublicAudioBalance(nint media, double value)
+        => ((delegate* unmanaged[Stdcall]<nint, double, int>)(*(nint**)media)[10])(media, value);
 
     private static unsafe (int, byte, int, byte, uint, uint, long) PublicAudioMetadata(nint media)
     {

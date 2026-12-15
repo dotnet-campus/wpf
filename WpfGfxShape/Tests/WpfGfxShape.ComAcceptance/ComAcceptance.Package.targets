@@ -60,6 +60,7 @@
       <AcceptancePublishedFile Include="@(ReferenceCopyLocalPaths->'$(PublishDir)%(DestinationSubDirectory)%(Filename)%(Extension)')" Exclude="$(PublishDir)WpfGfxShape.Tests.pdb;$(PublishDir)WpfGfxShape.ManagedAcceptance.pdb" />
       <AcceptancePublishedFile Include="$(PublishDir)Contracts\wgx_sdk_version.h;$(PublishDir)Contracts\wpfgfx.def;$(PublishDir)Native\wpfgfx_cor3.dll" />
       <AcceptancePublishedFile Include="@(ComAcceptanceReferenceInput->'$(PublishDir)ReferenceData/%(Filename)%(Extension)')" />
+      <AcceptancePublishedFile Include="$(PublishDir)inputs/original/wpfgfx_cor3.dll;$(PublishDir)inputs/purevideo.avi" Condition="'$(Configuration)' == 'MediaOpenMatrix'" />
       <AcceptancePublishedFile Include="$(PublishDir)inputs/Video.mp4" Condition="'$(Configuration)' == 'VideoMp4SandboxDiagnostic' or '$(Stage19UserMedia)' == 'true'" />
       <AcceptancePublishedFile Include="$(PublishDir)inputs/wpfgfx_cor3.pdb" Condition="'$(Configuration)' == 'CacheConsumerSymbolPreparation'" />
       <AcceptancePublishedFile Include="$(PublishDir)inputs/original-present.etl;$(PublishDir)inputs/controller.json" Condition="'$(Configuration)' == 'OriginalPresentOfflineTdhDiagnostic' or '$(Configuration)' == 'DxgKrnlOfflineTdhDiagnostic'" />

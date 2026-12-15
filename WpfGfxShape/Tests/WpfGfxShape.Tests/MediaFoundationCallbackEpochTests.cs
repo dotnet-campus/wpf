@@ -1,3 +1,6 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using WpfGfxShape.Core.Av;
 
 namespace WpfGfxShape.Tests;
@@ -72,6 +75,51 @@ public sealed unsafe class MediaFoundationCallbackEpochTests
             Assert.IsFalse(callback.FlushCompletion.IsCompleted);
         }
         finally { callback.ReleaseOwner(); }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenSeekFlushIsRejectedThenTheNextIndependentRequestCallsNative(bool submitAnotherSeek)
+    {
+        var callback = new MediaFoundationReaderCallback();
+        var reader = (MediaFoundationSourceReader)Activator.CreateInstance(typeof(MediaFoundationSourceReader),
+            BindingFlags.Instance | BindingFlags.NonPublic, null, [callback], null)!;
+        nint* table = stackalloc nint[11];
+        table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&ReleaseReader;
+        table[10] = (nint)(delegate* unmanaged[Stdcall]<nint, uint, int>)&FlushReader;
+        nint* instance = stackalloc nint[] { (nint)table, callback.Pointer, 0, 0 };
+        typeof(MediaFoundationSourceReader).GetField("_reader", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(reader, (nint)instance);
+
+        int rejected;
+        int? next = null;
+        bool completedOnRejection;
+        using (reader)
+        {
+            rejected = reader.BeginFlush();
+            completedOnRejection = reader.PendingFlush!.IsCompleted;
+            if (submitAnotherSeek) next = reader.BeginFlush();
+        }
+
+        Assert.AreEqual((unchecked((int)0xc00d36b2), false, submitAnotherSeek ? (int?)0 : null, 2, 1, 1),
+            (rejected, completedOnRejection, next, (int)instance[2], callback.FlushCallbacks, (int)instance[3]));
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static uint ReleaseReader(nint reader)
+    {
+        ((nint*)reader)[3]++;
+        return 0;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int FlushReader(nint reader, uint stream)
+    {
+        nint* instance = (nint*)reader;
+        if (++instance[2] == 1) return unchecked((int)0xc00d36b2);
+        nint callback = instance[1];
+        return ((delegate* unmanaged[Stdcall]<nint, uint, int>)(*(nint**)callback)[4])(callback, stream);
     }
 
     [TestMethod]

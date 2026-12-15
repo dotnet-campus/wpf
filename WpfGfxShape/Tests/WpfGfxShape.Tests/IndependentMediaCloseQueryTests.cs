@@ -54,11 +54,16 @@ public sealed unsafe class IndependentMediaCloseQueryTests
             Set(owner, "Width", video ? 2u : 0u);
             Set(owner, "Height", video ? 1u : 0u);
             Set(owner, "Duration100ns", (long?)10000000);
+            typeof(IndependentVideoPlaybackOwner).GetField("_presenterDisplaySize", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(owner, video ? (2UL << 32) | 1UL : 0UL);
+            typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(self));
             var immediate = (Read(self, table, 17), Read(self, table, 16));
             Set(owner, "HasAudio", (bool?)!audio);
             Set(owner, "Width", video ? 0u : 2u);
             Set(owner, "Height", video ? 0u : 1u);
+            typeof(IndependentVideoPlaybackOwner).GetField("_presenterDisplaySize", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .SetValue(owner, video ? 0UL : (2UL << 32) | 1UL);
             typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(media, [owner]);
             media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
             var expected = ((0, audio ? 1L : 0L), (0, video ? 1L : 0L));

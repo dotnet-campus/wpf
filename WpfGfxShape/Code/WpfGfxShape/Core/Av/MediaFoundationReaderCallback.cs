@@ -180,7 +180,6 @@ internal sealed unsafe class MediaFoundationReaderCallback
     {
         lock (_gate)
         {
-            if (_flushing) return;
             _flushing = true;
             _flushed = false;
             _flushCompletion = NewCompletion();

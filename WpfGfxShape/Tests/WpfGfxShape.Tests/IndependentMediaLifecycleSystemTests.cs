@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
+using WpfGfxShape.Core;
 using WpfGfxShape.Core.Av;
 
 namespace WpfGfxShape.Tests;
@@ -38,6 +39,7 @@ public sealed partial class MediaFoundationResourceTests
                 Assert.AreEqual(0, IdentityOpen(identity.Pointer, input));
                 await openedEvent.Task.WaitAsync(TimeSpan.FromSeconds(10));
                 await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+                Assert.AreEqual(0, IdentityUiRequest(identity.Pointer));
                 Assert.AreEqual(0, IdentityRate(identity.Pointer, 1));
                 await frameEvent.Task.WaitAsync(TimeSpan.FromSeconds(10));
                 IndependentVideoPlaybackOwner owner = identity.Owner!;
@@ -72,9 +74,10 @@ public sealed partial class MediaFoundationResourceTests
     private static unsafe string ReadClosedLease(SystemVideoSample lease)
     {
         nint source = lease.Source;
+        Direct3D9BitmapSourceRectangle rectangle = new(0, 0, 2, 1);
         byte[] pixels = new byte[8];
         fixed (byte* target = pixels)
-            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, nint, uint, uint, byte*, int>)(*(void***)source)[7])(source, 0, 8, 8, target));
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapSourceRectangle*, uint, uint, byte*, int>)(*(void***)source)[7])(source, &rectangle, 8, 8, target));
         return Convert.ToHexString(pixels);
     }
 
@@ -109,6 +112,7 @@ public sealed partial class MediaFoundationResourceTests
                 await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
                 Assert.AreEqual(0u, callbackResult);
                 Assert.AreEqual(unchecked((int)0x80070002), identity.Failure);
+                Assert.AreEqual(unchecked((int)0x80070002), await events.Failed.Task.WaitAsync(TimeSpan.FromSeconds(10)));
                 Assert.AreEqual(IndependentMediaState.Closed, identity.State);
                 Assert.IsTrue(callbackOwner!.ThreadExited);
                 Assert.AreEqual(release, events.Disposed);
@@ -132,6 +136,40 @@ public sealed partial class MediaFoundationResourceTests
                     nativeReferences = "Unknown"
                 }, new JsonSerializerOptions { WriteIndented = true }));
             }
+        }
+    }
+
+    /// <summary>Verifies that public event 8 maps only observed WMP codes and preserves the internal MF failure.</summary>
+    [TestMethod]
+    [DataRow((byte)0, "", unchecked((int)0x80070002), unchecked((int)0xC00D1197))]
+    [DataRow((byte)1, "", unchecked((int)0x80070002), unchecked((int)0xC00D1197))]
+    [DataRow((byte)0, "<>", unchecked((int)0x8007007B), unchecked((int)0xC00D1325))]
+    [DataRow((byte)1, "<>", unchecked((int)0x8007007B), unchecked((int)0xC00D1325))]
+    public async Task WhenPublicLocalOpenFailsThenOnlyNotificationUsesWmpErrorAsync(byte canOpen, string suffix, int mfError, int wmpError)
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Requires Windows Media Foundation.");
+        string path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}{suffix}.avi");
+        IndependentMediaIdentity registration = IndependentMediaIdentity.Create();
+        ControlEvents events = new(registration);
+        nint proxy = CreateControlProxy(events);
+        nint media = CreatePublicMedia(proxy, canOpen);
+        ReleaseControlProxy(proxy);
+        IdentityRef(registration.Pointer, 2);
+        IndependentMediaIdentity identity = IndependentMediaIdentity.Resolve(media)!;
+        try
+        {
+            Assert.AreEqual(0, IdentityOpen(media, path));
+            int notification = await events.Failed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(5));
+            CollectionAssert.AreEqual(new uint[] { 8 }, events.Kinds.ToArray());
+            Assert.AreEqual((IndependentMediaState.Failed, mfError, wmpError), (identity.State, identity.Failure, notification));
+        }
+        finally
+        {
+            IdentityCall(media, 5);
+            await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+            IdentityRef(media, 2);
         }
     }
 
@@ -168,9 +206,10 @@ public sealed partial class MediaFoundationResourceTests
             events.OnEvent = kind =>
             {
                 bool openedCase = mode.StartsWith("opened-", StringComparison.Ordinal);
-                if (openedCase) owner = identity.Owner;
                 if ((openedCase ? kind != 1 : kind != 13 || owner is null || owner.LastTimestamp < 5000000)
                     || Interlocked.Exchange(ref triggered, 1) != 0) return;
+                // Keep the owner being closed; queued notifications can arrive after it is detached.
+                if (openedCase) owner = identity.Owner;
                 order.Enqueue("callback-enter");
                 if (!openedCase)
                 {
@@ -207,6 +246,13 @@ public sealed partial class MediaFoundationResourceTests
                     await identity.Completion.WaitAsync(TimeSpan.FromSeconds(10));
                     owner = identity.Owner;
                     Assert.IsNotNull(owner);
+                    bool requested = false;
+                    owner.FrameReady += timestamp =>
+                    {
+                        if (timestamp < 5000000 || requested) return;
+                        requested = true;
+                        Assert.AreEqual(0, IdentityUiRequest(identity.Pointer));
+                    };
                     Assert.AreEqual(0, IdentityRate(identity.Pointer, 1));
                 }
                 await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));

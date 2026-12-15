@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using WpfGfxShape.Abi;
 
 namespace WpfGfxShape.Core.Av;
 
@@ -11,6 +12,9 @@ internal sealed class IndependentMediaIdentity
     private static readonly object RegistryGate = new();
     private static readonly Dictionary<nint, IndependentMediaIdentity> Registry = new();
     private static readonly nint Vtable = BuildVtable();
+    private static readonly nint ProviderVtable = BuildProviderVtable();
+    private static readonly nint UnknownVtable = BuildUnknownVtable();
+    private static readonly Guid ProviderId = new("e6f1cc74-a0eb-4ebe-8241-089d1cb079d7");
     private static readonly Guid MediaId = new("00000141-a8f2-4877-ba0a-fd2b6645fb94");
     private static readonly Guid UnknownId = new("00000000-0000-0000-c000-000000000046");
     private const int NotImplemented = unchecked((int)0x80004001);
@@ -25,7 +29,9 @@ internal sealed class IndependentMediaIdentity
     private string? _currentUrl;
     private string? _submittedPath;
     private bool _metadataCleared;
+    private ulong _naturalDisplaySize;
     private object _sourceGeneration = new();
+    private bool _prerollPending;
     private object _controlGeneration = new();
     private IndependentMediaState? _controlTarget;
     private bool _hasAudio;
@@ -93,9 +99,53 @@ internal sealed class IndependentMediaIdentity
     internal IndependentVideoPlaybackOwner? Owner { get { lock (_gate) return _owner; } }
     internal int Failure { get; private set; }
     internal nint Pointer { get; }
+    private nint ProviderPointer => Pointer + IntPtr.Size;
+    private nint UnknownPointer => Pointer + 2 * IntPtr.Size;
     internal SystemMediaSource Source { get; }
+    private object _surfaceGeneration = new();
+    private MediaSurfaceRenderer? _surfaceRenderer;
+
+    internal int AcquireSurfaceFrame(object generation, out SystemVideoSample? sample)
+    {
+        lock (_gate)
+        {
+            sample = null;
+            return ReferenceEquals(generation, _surfaceGeneration) && !_terminal ? AcquireFrame(out sample) : 0;
+        }
+    }
+
+    internal (uint Width, uint Height) GetSurfaceContentSize(object generation)
+    {
+        lock (_gate)
+        {
+            if (!ReferenceEquals(generation, _surfaceGeneration) || _terminal) return default;
+            ulong size = _owner?.PresenterDisplaySize ?? 0;
+            return ((uint)(size >> 32), (uint)size);
+        }
+    }
+
+    private void RetireSurfaceRenderer()
+    {
+        MediaSurfaceRenderer? renderer = _surfaceRenderer;
+        _surfaceRenderer = null;
+        if (renderer is not null) Direct3D9Factory.Release(renderer.Pointer);
+    }
 
     private readonly HashSet<string> _frameDiagnostics = new();
+    private nint _blackSource;
+    private bool _initialSource = true;
+    private bool _showCloseSource;
+    private bool _closeFrameReady;
+
+    internal bool TryBeginCloseComposition(out bool ready)
+    {
+        lock (_gate)
+        {
+            ready = _closeFrameReady;
+            _closeFrameReady = false;
+            return _showCloseSource;
+        }
+    }
 
     internal int AcquireFrame(out SystemVideoSample? sample)
     {
@@ -105,6 +155,13 @@ internal sealed class IndependentMediaIdentity
             int result;
             string phase;
             if (_terminal) { result = ClosedError; phase = "terminal"; }
+            else if (_showCloseSource || (_initialSource && !_closing && State == IndependentMediaState.Closed))
+            {
+                sample = new SystemVideoSample(_blackSource, -1);
+                Direct3D9Factory.AddRef(_blackSource);
+                result = 0;
+                phase = _showCloseSource ? "close-black-source" : "initial-black-source";
+            }
             else if (State == IndependentMediaState.Failed)
             {
                 // Failure is reported by MediaFailed; an absent frame is not a broken render target.
@@ -113,11 +170,17 @@ internal sealed class IndependentMediaIdentity
             }
             else if (_closing || State is IndependentMediaState.Closed or IndependentMediaState.Opening)
             {
-                // Native DrawVideo accepts no source; an unopened/closing player is not a broken lease.
+                // Absence during a source transition is not a broken lease.
                 result = 0;
                 phase = "lifecycle-absence";
             }
-            else if (_audioOwner is not null) { result = 0; phase = "audio-no-frame"; }
+            else if (_audioOwner is not null)
+            {
+                sample = new SystemVideoSample(_blackSource, -1);
+                Direct3D9Factory.AddRef(_blackSource);
+                result = 0;
+                phase = "audio-black-source";
+            }
             else if (_owner is null) { result = unchecked((int)0x8007139F); phase = "missing-owner"; }
             else { result = _owner.Frames.Acquire(out sample); phase = "owner-acquire"; }
             string? path = Environment.GetEnvironmentVariable("WPFGFX_DIAGNOSTIC_LOG");
@@ -134,16 +197,48 @@ internal sealed class IndependentMediaIdentity
     private unsafe IndependentMediaIdentity()
     {
         Source = new SystemMediaSource(this);
-        Pointer = (nint)NativeMemory.Alloc((nuint)sizeof(nint));
-        *(nint*)Pointer = Vtable;
+        Marshal.ThrowExceptionForHR(SoftwareBitmap.CreateBlackSource(320, 200, out _blackSource));
+        try
+        {
+            Pointer = (nint)NativeMemory.Alloc((nuint)(3 * sizeof(nint)));
+            *(nint*)Pointer = Vtable;
+            *(nint*)ProviderPointer = ProviderVtable;
+            *(nint*)UnknownPointer = UnknownVtable;
+        }
+        catch (OutOfMemoryException)
+        {
+            ReleaseBlackSource();
+            throw;
+        }
     }
 
     internal static unsafe IndependentMediaIdentity Create()
     {
         IndependentMediaIdentity value = new();
-        try { lock (RegistryGate) Registry.Add(value.Pointer, value); }
-        catch { NativeMemory.Free((void*)value.Pointer); throw; }
+        try
+        {
+            lock (RegistryGate)
+            {
+                Registry.EnsureCapacity(Registry.Count + 3);
+                Registry.Add(value.Pointer, value);
+                Registry.Add(value.ProviderPointer, value);
+                Registry.Add(value.UnknownPointer, value);
+            }
+        }
+        catch (OutOfMemoryException)
+        {
+            value.ReleaseBlackSource();
+            NativeMemory.Free((void*)value.Pointer);
+            throw;
+        }
         return value;
+    }
+
+    private void ReleaseBlackSource()
+    {
+        _showCloseSource = _closeFrameReady = false;
+        Direct3D9Factory.Release(_blackSource);
+        _blackSource = 0;
     }
 
     internal static IndependentMediaIdentity? Resolve(nint pointer)
@@ -185,8 +280,7 @@ internal sealed class IndependentMediaIdentity
                 else if (State != IndependentMediaState.Opening && retiredOwner is not null)
                 {
                     _hasAudio = retiredOwner?.HasAudio == true;
-                    _hasVideo = HasAvailableVideo() || State == IndependentMediaState.Failed &&
-                        retiredOwner is { Width: > 0, Height: > 0 };
+                    _hasVideo = HasCurrentVideo();
                 }
                 Task audioCleanup = RetireAudio();
                 _owner = owner;
@@ -195,12 +289,19 @@ internal sealed class IndependentMediaIdentity
                     Task.WhenAll(_operation, _exitEvents, _cleanup, audioCleanup), retiredEvents);
                 _closing = false;
                 _stopRequested = false;
+                _initialSource = false;
+                _showCloseSource = _closeFrameReady = false;
                 _pendingSeek = null;
                 _seekPosition = null;
-                _deferredRate = _targetPlaying.HasValue ? (_targetPlaying.Value ? _targetRate : 0) : null;
+                // OpenHelper replaces the action target and restores the preroll rate.
+                _targetPlaying = false;
+                _targetRate = 1;
+                _deferredRate = null;
                 // UI requests belong to the media identity, not the replacement source.
                 _submittedPath = path;
-                object generation = _sourceGeneration = new();
+                object generation = _sourceGeneration = _surfaceGeneration = new();
+                RetireSurfaceRenderer();
+                _prerollPending = false;
                 _controlGeneration = new();
                 _controlTarget = null;
                 sourceChanged = true;
@@ -226,7 +327,8 @@ internal sealed class IndependentMediaIdentity
     // Keep the event closure off the same-URL path.
     private void AttachPlaybackEvents(IndependentVideoPlaybackOwner owner)
     {
-        owner.FrameReady += timestamp => OnFrame(owner, timestamp);
+        owner.FrameReady += _ => OnFrame(owner);
+        owner.PauseCompositionRequested += changed => OnPauseComposition(owner, changed);
         owner.PlaybackEnded += () => OnEnded(owner);
         owner.PlaybackFailed += failure => OnFailed(owner, failure);
     }
@@ -243,15 +345,14 @@ internal sealed class IndependentMediaIdentity
         }
     }
 
+    // Metadata publication shares the caller's state lock.
     private void PublishMetadata(IndependentVideoPlaybackOwner owner)
     {
-        lock (_gate)
-        {
-            if (_closing || !ReferenceEquals(_owner, owner)) return;
-            _hasAudio = owner.HasAudio == true;
-            _hasVideo = owner is { Width: > 0, Height: > 0 };
-            _metadataCleared = false;
-        }
+        if (_closing || !ReferenceEquals(_owner, owner)) return;
+        _hasAudio = owner.HasAudio == true;
+        _naturalDisplaySize = owner.PresenterDisplaySize;
+        _hasVideo = _naturalDisplaySize != 0;
+        _metadataCleared = false;
     }
 
     private bool TryCommitOpen(IndependentVideoPlaybackOwner owner)
@@ -262,12 +363,38 @@ internal sealed class IndependentMediaIdentity
             State = IndependentMediaState.Opened;
             // Reader negotiation alone is not the playback state's metadata commit.
             PublishMetadata(owner);
+            _events?.RaiseEvent(1);
+            _prerollPending = true;
             return true;
         }
     }
 
+    // Called under _gate for the current owner, in the same state pass as the metadata refresh.
+    private int SubmitPrerollIfPending(IndependentVideoPlaybackOwner owner)
+    {
+        if (!_prerollPending) return 0;
+        // An unsuccessful replacement Open can clear the public cache without replacing this owner.
+        if (!_metadataCleared) PublishMetadata(owner);
+        return SubmitPreroll();
+    }
+
+    private int SubmitPreroll()
+    {
+        if (!_prerollPending) return 0;
+        int result = _events?.RaiseEvent(11) ?? 0;
+        if (result >= 0) _prerollPending = false;
+        else
+        {
+            // ErrorInTransition abandons the pending arc, not the prerolled source.
+            _deferredRate = null;
+            _events?.RaiseEvent(8, result);
+        }
+        return result;
+    }
+
     private async Task ObserveOpenAsync(IndependentVideoPlaybackOwner owner, string path)
     {
+        bool publicSourceOpenFailed = false;
         try
         {
             lock (_gate)
@@ -281,9 +408,10 @@ internal sealed class IndependentMediaIdentity
                 // Probe owns a separate COM/MF balance; never infer content from the URL.
                 var probe = await Task.Run(() =>
                 {
-                    int hr = MediaFoundationAudioReader.ProbeAudioOnlyPcm(path, out bool audio);
-                    return (Result: hr, Audio: audio);
+                    int hr = MediaFoundationAudioReader.ProbeAudioOnlyPcm(path, out bool audio, out bool sourceOpenFailed);
+                    return (Result: hr, Audio: audio, SourceOpenFailed: sourceOpenFailed);
                 }).ConfigureAwait(false);
+                publicSourceOpenFailed = probe.SourceOpenFailed;
                 Marshal.ThrowExceptionForHR(probe.Result);
                 if (probe.Audio)
                 {
@@ -306,7 +434,7 @@ internal sealed class IndependentMediaIdentity
                     return;
                 }
             }
-            await owner.OpenAsync(path).ConfigureAwait(false);
+            await owner.OpenAsync(path, enableH264VideoOnly: RequireVideoOnly).ConfigureAwait(false);
             if (RequireVideoOnly)
             {
                 if (owner.HasAudio is null)
@@ -314,7 +442,6 @@ internal sealed class IndependentMediaIdentity
                 if (owner.HasAudio == true)
                     Marshal.ThrowExceptionForHR(unchecked((int)0xc00d36b4));
             }
-            MediaEventProxy? events;
             while (true)
             {
                 await owner.PrerollAsync().ConfigureAwait(false);
@@ -330,15 +457,13 @@ internal sealed class IndependentMediaIdentity
                     {
                         if (!TryCommitOpen(owner)) return;
                         _seekPosition = null;
-                        events = _events;
+                        if (SubmitPrerollIfPending(owner) < 0) return;
                         break;
                     }
                 }
                 await owner.SeekAsync(pending.Value.Timestamp, pending.Value.Stop,
                     scrub && !pending.Value.Stop).ConfigureAwait(false);
             }
-            events?.RaiseEvent(1);
-            events?.RaiseEvent(11);
             Task control = Task.CompletedTask;
             lock (_gate)
             {
@@ -381,9 +506,27 @@ internal sealed class IndependentMediaIdentity
                 }
             }
             // Capture this epoch's proxy before dispatch: callbacks may close or release the identity.
-            events?.RaiseEvent(8, error.HResult);
+            events?.RaiseEvent(8, publicSourceOpenFailed ? GetPublicSourceOpenFailure(path, error.HResult) : error.HResult);
             if (cleanupError is not null) throw new AggregateException(error, cleanupError);
         }
+    }
+
+    private static int GetPublicSourceOpenFailure(string path, int failure)
+    {
+        // WMP MediaError forwards IWMPErrorItem::get_errorCode in AVMediaFailed. M01-0010
+        // observed these two local source-open results for both canOpenAnyMedia values.
+        int wmpFailure = failure switch
+        {
+            unchecked((int)0x80070002) => unchecked((int)0xC00D1197), // NS_E_WMP_CANNOT_FIND_FILE
+            unchecked((int)0x8007007B) => unchecked((int)0xC00D1325), // NS_E_CURL_INVALIDCHAR
+            _ => failure
+        };
+        if (wmpFailure == failure) return failure;
+
+        bool local = Uri.TryCreate(path, UriKind.Absolute, out Uri? uri)
+            ? uri.IsFile && !uri.IsUnc && uri.Host.Length == 0
+            : path is [ (>= 'A' and <= 'Z') or (>= 'a' and <= 'z'), ':', '\\' or '/', .. ];
+        return local ? wmpFailure : failure;
     }
 
     private Task RetireAudio()
@@ -399,63 +542,70 @@ internal sealed class IndependentMediaIdentity
     private async Task ObserveAudioOpenAsync(IndependentAudioPlaybackOwner audio, object generation)
     {
         int result = await AudioResultAsync(audio.Ready).ConfigureAwait(false);
-        if (audio.Metadata.IsCompletedSuccessfully)
+        long? duration = audio.Metadata.IsCompletedSuccessfully ? checked((long)(await audio.Metadata.ConfigureAwait(false)).Duration100ns) : null;
+        lock (_gate)
         {
-            var metadata = await audio.Metadata.ConfigureAwait(false);
-            lock (_gate)
-            {
-                if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio)) return;
-                _hasAudio = true;
-                _hasVideo = false;
-                _audioDuration = checked((long)metadata.Duration100ns);
-                _metadataCleared = false;
-            }
+            if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio)) return;
+            // Opened reports the source-open state; PCM metadata is committed by the preroll state pass.
+            if (result >= 0) _events?.RaiseEvent(1);
         }
         if (result >= 0) result = await AudioResultAsync(audio.SetVolumeAsync(TargetVolume)).ConfigureAwait(false);
         MediaEventProxy? events;
-        double? rate;
         while (result >= 0)
         {
             (long Timestamp, bool Stop) pending;
             lock (_gate)
             {
                 if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio)) return;
+                if (State == IndependentMediaState.Failed)
+                {
+                    result = Failure;
+                    break;
+                }
                 if (_pendingSeek is not { } target)
                 {
                     State = IndependentMediaState.Opened;
                     _seekPosition = null;
-                    break;
+                    PublishAudioMetadata(duration);
+                    _audioCompletion = ObserveAudioCompletionAsync(audio, generation);
+                    _prerollPending = true;
+                    if (SubmitPreroll() >= 0 && _deferredRate is double rate)
+                    {
+                        _deferredRate = null;
+                        BeginPlay(rate);
+                    }
+                    return;
                 }
                 pending = target;
                 _pendingSeek = null;
             }
-            result = ValidateSeek(pending.Timestamp, _audioDuration);
+            result = ValidateSeek(pending.Timestamp, duration);
             if (result >= 0 && (pending.Timestamp != 0 || pending.Stop || !_audioAtOrigin))
                 result = await SubmitAudioSeekAsync(audio, pending.Timestamp, pending.Stop).ConfigureAwait(false);
         }
         lock (_gate)
         {
             if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio)) return;
-            if (State == IndependentMediaState.Failed && result >= 0) result = Failure;
-            if (result < 0)
-            {
-                _pendingSeek = null;
-                _seekPosition = null;
-                State = IndependentMediaState.Failed;
-            }
-            Failure = result < 0 ? result : 0;
-            events = _events;
-            rate = _deferredRate;
+            PublishAudioMetadata(duration);
+            _pendingSeek = null;
+            _seekPosition = null;
             _deferredRate = null;
+            State = IndependentMediaState.Failed;
+            Failure = result;
+            events = _events;
         }
-        events?.RaiseEvent(result < 0 ? 8u : 1u, result < 0 ? result : 0);
-        if (result < 0) { await audio.CloseAsync(Timeout.InfiniteTimeSpan).ConfigureAwait(false); return; }
-        lock (_gate)
-        {
-            if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio)) return;
-            _audioCompletion = ObserveAudioCompletionAsync(audio, generation);
-            if (rate.HasValue) BeginPlay(rate.Value);
-        }
+        events?.RaiseEvent(8, result);
+        await audio.CloseAsync(Timeout.InfiniteTimeSpan).ConfigureAwait(false);
+    }
+
+    private void PublishAudioMetadata(long? duration)
+    {
+        if (!duration.HasValue) return;
+        _hasAudio = true;
+        _hasVideo = false;
+        _naturalDisplaySize = 0;
+        _audioDuration = duration;
+        _metadataCleared = false;
     }
 
     private async Task ObserveAudioCompletionAsync(IndependentAudioPlaybackOwner audio, object generation)
@@ -469,14 +619,16 @@ internal sealed class IndependentMediaIdentity
         MediaEventProxy? events;
         lock (_gate)
         {
-            if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio) || result >= 0) return;
-            events = State == IndependentMediaState.Failed ? null : _events;
-            Failure = result;
+            if (_closing || !ReferenceEquals(_sourceGeneration, generation) || !ReferenceEquals(_audioOwner, audio) || State == IndependentMediaState.Failed) return;
+            events = _events;
+            _controlGeneration = new();
+            _controlTarget = null;
             _pendingSeek = null;
             _seekPosition = null;
-            State = IndependentMediaState.Failed;
+            Failure = result;
+            State = result < 0 ? IndependentMediaState.Failed : IndependentMediaState.Ended;
         }
-        events?.RaiseEvent(8, result);
+        events?.RaiseEvent(result < 0 ? 8u : 7u, result);
     }
 
     private async Task ObserveAudioControlAsync(IndependentAudioPlaybackOwner audio, Task<int> command, IndependentMediaState? target)
@@ -530,6 +682,7 @@ internal sealed class IndependentMediaIdentity
                     _deferredRate = rate;
                     return 0;
                 }
+                if (SubmitPreroll() < 0) return 0;
                 _controlGeneration = new();
                 _controlTarget = rate == 0 ? IndependentMediaState.Paused : IndependentMediaState.Playing;
                 var audio = _audioOwner;
@@ -539,6 +692,7 @@ internal sealed class IndependentMediaIdentity
                     rate == 0 ? IndependentMediaState.Paused : IndependentMediaState.Playing));
                 return 0;
             }
+            if (_owner is { } video && SubmitPrerollIfPending(video) < 0) return 0;
             // WmpPlayer submits target updates independently of asynchronous decode failure.
             if (State is IndependentMediaState.Closed or IndependentMediaState.Opening or IndependentMediaState.Seeking or IndependentMediaState.Failed)
             {
@@ -595,27 +749,38 @@ internal sealed class IndependentMediaIdentity
         }
     }
 
-    private void OnFrame(IndependentVideoPlaybackOwner owner, long timestamp)
+    private void OnFrame(IndependentVideoPlaybackOwner owner)
+        => NotifyComposition(owner, changed: true, invalidateResources: true);
+
+    private void OnPauseComposition(IndependentVideoPlaybackOwner owner, bool changed)
+        => NotifyComposition(owner, changed, invalidateResources: false);
+
+    private void NotifyComposition(IndependentVideoPlaybackOwner owner, bool changed, bool invalidateResources)
     {
+        bool uiRequested;
         lock (_gate)
         {
             if (_closing || !ReferenceEquals(_owner, owner)) return;
-            UiFrameGeneration++;
-            if (_uiFrameRequested)
-            {
-                _uiFrameRequested = false;
-                UiConsumedGeneration = UiRequestGeneration;
-            }
+            if (changed) UiFrameGeneration++;
+            uiRequested = ConsumeUiFrameRequest();
         }
-        Source.NotifyFrame();
-        Notify(owner, 13);
+        if (Source.RequestComposition(changed, invalidateResources) || uiRequested)
+            Notify(owner, 13);
+    }
+
+    private bool ConsumeUiFrameRequest()
+    {
+        if (!_uiFrameRequested) return false;
+        _uiFrameRequested = false;
+        UiConsumedGeneration = UiRequestGeneration;
+        return true;
     }
 
     private int RequestUiFrame()
     {
         lock (_gate)
         {
-            if (_closing) return ClosedError;
+            if (_terminal) return ClosedError;
             // Like CompositionNotifier, reserve the next composition notification, not a replay of an old frame.
             UiRequestGeneration++;
             _uiFrameRequested = true;
@@ -782,6 +947,7 @@ internal sealed class IndependentMediaIdentity
             {
                 int audioBoundary = ValidateSeek(timestamp, State == IndependentMediaState.Opening ? null : _audioDuration);
                 if (audioBoundary < 0) return audioBoundary;
+                if (SubmitPreroll() < 0) return 0;
                 if (_audioAtOrigin && timestamp == 0 && !stop && _seekPosition is null) return 0;
                 if (State == IndependentMediaState.Failed) return Failure;
                 _seekPosition = timestamp;
@@ -802,6 +968,7 @@ internal sealed class IndependentMediaIdentity
             }
             int boundary = ValidateSeek(timestamp, State is IndependentMediaState.Closed or IndependentMediaState.Opening or IndependentMediaState.Failed ? null : _owner?.Duration100ns);
             if (boundary < 0) return boundary;
+            if (_owner is { } video && SubmitPrerollIfPending(video) < 0) return 0;
             // A failed open still accepts target intent; only a new Open may start another owner.
             if (State is IndependentMediaState.Closed or IndependentMediaState.Opening or IndependentMediaState.Failed)
             {
@@ -835,6 +1002,8 @@ internal sealed class IndependentMediaIdentity
     {
         MediaEventProxy? events = null;
         EventProxy? registration = null;
+        object? refreshGeneration = null;
+        bool uiRequested = false;
         lock (_gate)
         {
             _terminal |= terminal;
@@ -843,6 +1012,7 @@ internal sealed class IndependentMediaIdentity
             _deferredRate = null;
             if (terminal)
             {
+                if (_surfaceRenderer is { IsDummy: false }) RetireSurfaceRenderer();
                 registration = _registeredProxy;
                 _registeredProxy = null;
             }
@@ -853,33 +1023,89 @@ internal sealed class IndependentMediaIdentity
             }
             if (!_stopRequested)
             {
+                if (!terminal)
+                {
+                    _surfaceGeneration = new();
+                    RetireSurfaceRenderer();
+                }
                 _stopRequested = true;
                 _closing = true;
                 _controlGeneration = new();
                 _controlTarget = null;
                 _pendingSeek = null;
                 _seekPosition = null;
-                _uiFrameRequested = false;
                 _deferredRate = null;
                 events = _events;
-                _events = null;
                 IndependentVideoPlaybackOwner? owner = _owner;
+                ulong displaySize = owner?.PresenterDisplaySize ?? 0;
+                uint width = (uint)(displaySize >> 32), height = (uint)displaySize;
+                if (!_terminal && width != 0 && height != 0)
+                {
+                    refreshGeneration = _sourceGeneration;
+                    uiRequested = PrepareCloseSourceRefresh();
+                    int result = SoftwareBitmap.CreateBlackSource(width, height, out nint next);
+                    SettleCloseSourceRefresh(result, next, events);
+                }
+                _uiFrameRequested = false;
+                _events = null;
                 // Close clears source values, not the SharedState presence cache.
                 if (State != IndependentMediaState.Opening && owner is not null)
                 {
                     _hasAudio = owner.HasAudio == true;
-                    _hasVideo = HasAvailableVideo() || State == IndependentMediaState.Failed &&
-                        owner is { Width: > 0, Height: > 0 };
+                    _hasVideo = HasCurrentVideo();
                 }
                 _owner = null;
                 State = IndependentMediaState.Closed;
                 _operation = _cleanup = CompleteCloseAsync(owner, Task.WhenAll(_operation, _exitEvents, _cleanup, RetireAudio()), events);
             }
         }
-        // Releasing a client may reenter the player; never do that under the identity lock.
-        try { events?.Dispose(); }
-        finally { registration?.Release(); }
+        // Resource callbacks and client release may reenter; neither belongs under _gate.
+        try
+        {
+            if (refreshGeneration is not null)
+                NotifyCloseSourceRefresh(refreshGeneration, uiRequested, events);
+        }
+        finally
+        {
+            try { events?.Dispose(); }
+            finally { registration?.Release(); }
+        }
         return 0;
+    }
+
+    private bool PrepareCloseSourceRefresh()
+    {
+        _closeFrameReady = true;
+        return ConsumeUiFrameRequest();
+    }
+
+    private void SettleCloseSourceRefresh(int result, nint next, MediaEventProxy? events)
+    {
+        _showCloseSource = true;
+        if (result < 0)
+            _ = events?.RaiseEvent(8, unchecked((int)0x8007000E));
+        else
+        {
+            Direct3D9Factory.Release(_blackSource);
+            _blackSource = next;
+        }
+    }
+
+    private void NotifyCloseSourceRefresh(object generation, bool uiRequested, MediaEventProxy? events)
+    {
+        lock (_gate)
+        {
+            if (!_showCloseSource || !ReferenceEquals(_sourceGeneration, generation)) return;
+        }
+        bool needsUiFrame = Source.RequestComposition(changed: false);
+        if (needsUiFrame || uiRequested)
+        {
+            lock (_gate)
+            {
+                if (_showCloseSource && ReferenceEquals(_sourceGeneration, generation))
+                    _ = events?.RaiseEvent(13);
+            }
+        }
     }
 
     private int BeginProcessExit()
@@ -889,6 +1115,7 @@ internal sealed class IndependentMediaIdentity
         lock (_gate)
         {
             _terminal = _closing = true;
+            if (_surfaceRenderer is { IsDummy: false }) RetireSurfaceRenderer();
             _controlGeneration = new();
             _controlTarget = null;
             registration = _registeredProxy;
@@ -919,15 +1146,17 @@ internal sealed class IndependentMediaIdentity
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int Query(nint self, Guid* iid, nint* output)
     {
-        if (output == null) return PointerError;
+        if (output == null) return Direct3D9Factory.InvalidArgumentHResult;
         *output = 0;
         if (iid == null) return PointerError;
         lock (RegistryGate)
         {
             if (!Registry.TryGetValue(self, out IndependentMediaIdentity? value)) return ClosedError;
-            if (*iid != MediaId && *iid != UnknownId) return unchecked((int)0x80004002);
+            if (*iid == MediaId) *output = value.Pointer;
+            else if (*iid == ProviderId) *output = value.ProviderPointer;
+            else if (*iid == UnknownId) *output = value.UnknownPointer;
+            else return Direct3D9Factory.NoInterfaceHResult;
             value._references++;
-            *output = self;
             return 0;
         }
     }
@@ -946,9 +1175,16 @@ internal sealed class IndependentMediaIdentity
         {
             if (!Registry.TryGetValue(self, out value)) return 0;
             if (--value._references != 0) return value._references;
-            Registry.Remove(self);
+            Registry.Remove(value.Pointer);
+            Registry.Remove(value.ProviderPointer);
+            Registry.Remove(value.UnknownPointer);
         }
         value.BeginClose(true);
+        lock (value._gate)
+        {
+            value.RetireSurfaceRenderer();
+            value.ReleaseBlackSource();
+        }
         _ = value.FreeIdentityAsync();
         return 0;
     }
@@ -1016,6 +1252,7 @@ internal sealed class IndependentMediaIdentity
             if (_audioOwner is not null)
             {
                 if (State == IndependentMediaState.Failed) return Failure;
+                if (SubmitPreroll() < 0) return 0;
                 Task<int> command = balance ? _audioOwner.SetBalanceAsync(value) : _audioOwner.SetVolumeAsync(value);
                 if (command.IsCompletedSuccessfully && command.Result < 0) return command.Result;
                 // Target cache records admission; the observer reports native failure, never rewrites targets.
@@ -1023,6 +1260,7 @@ internal sealed class IndependentMediaIdentity
             }
             if (balance) _targetBalance = value;
             else _targetVolume = value;
+            if (_owner is { } video) SubmitPrerollIfPending(video);
             return 0;
         }
     }
@@ -1037,6 +1275,8 @@ internal sealed class IndependentMediaIdentity
             if (media.State is IndependentMediaState.Failed or IndependentMediaState.Seeking)
                 return unchecked((int)0x8007139F);
             media._scrubbingEnabled = value != 0;
+            if (media._owner is { } video) media.SubmitPrerollIfPending(video);
+            else if (media._audioOwner is not null) media.SubmitPreroll();
             return 0;
         }
     }
@@ -1069,9 +1309,12 @@ internal sealed class IndependentMediaIdentity
         *value = 0;
         return Resolve(self)?._closing == false ? NotImplemented : ClosedError;
     }
+    private static bool IsPlaybackState(IndependentMediaState state)
+        => state is IndependentMediaState.Opened or IndependentMediaState.Playing or IndependentMediaState.Paused
+            or IndependentMediaState.Stopped or IndependentMediaState.Seeking or IndependentMediaState.Ended;
+
     internal static bool HasAvailableVideo(IndependentMediaState state, uint width, uint height)
-        => width > 0 && height > 0 && state is IndependentMediaState.Opened or IndependentMediaState.Playing
-            or IndependentMediaState.Paused or IndependentMediaState.Stopped or IndependentMediaState.Seeking or IndependentMediaState.Ended;
+        => width > 0 && height > 0 && IsPlaybackState(state);
 
     internal static int ValidateSeek(long timestamp, long? duration)
         => timestamp < 0 ? unchecked((int)0x80070057)
@@ -1113,6 +1356,10 @@ internal sealed class IndependentMediaIdentity
 
     private bool HasAvailableVideo() => HasAvailableVideo(State, _owner?.Width ?? 0, _owner?.Height ?? 0);
 
+    private bool HasCurrentVideo() => State == IndependentMediaState.Failed
+        ? _owner is { Width: > 0, Height: > 0 }
+        : IsPlaybackState(State) && _hasVideo;
+
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int Video(nint self, byte* value)
     {
@@ -1123,9 +1370,8 @@ internal sealed class IndependentMediaIdentity
         lock (media._gate)
         {
             if (media._terminal) return ClosedError;
-            *value = (media.State is IndependentMediaState.Opening or IndependentMediaState.Closed ? media._hasVideo :
-                media.HasAvailableVideo() || media.State == IndependentMediaState.Failed &&
-                media._owner is { Width: > 0, Height: > 0 }) ? (byte)1 : (byte)0;
+            *value = (media.State is IndependentMediaState.Opening or IndependentMediaState.Closed
+                ? media._hasVideo : media.HasCurrentVideo()) ? (byte)1 : (byte)0;
             return 0;
         }
     }
@@ -1210,8 +1456,11 @@ internal sealed class IndependentMediaIdentity
         lock (media._gate)
         {
             if (media._terminal) return ClosedError;
-            if (!media._metadataCleared && (media.HasAvailableVideo() || media.State == IndependentMediaState.Failed) && media._owner is { } owner)
+            if (media._metadataCleared) return 0;
+            if (media.State == IndependentMediaState.Failed && media._owner is { } owner)
                 *value = width ? owner.Width : owner.Height;
+            else if (IsPlaybackState(media.State))
+                *value = width ? (uint)(media._naturalDisplaySize >> 32) : (uint)media._naturalDisplaySize;
             return 0;
         }
     }
@@ -1238,12 +1487,63 @@ internal sealed class IndependentMediaIdentity
         }
     }
 
-    private static unsafe nint BuildVtable()
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetSurfaceRenderer(nint self, nint* output)
     {
-        nint* table = (nint*)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(IndependentMediaIdentity), 24 * sizeof(nint));
+        if (output == null) return PointerError;
+        *output = 0;
+        if (Resolve(self) is not { } value) return ClosedError;
+        try
+        {
+            lock (value._gate)
+            {
+                var renderer = value._surfaceRenderer ??= value._terminal || value._initialSource || value._showCloseSource
+                    ? MediaSurfaceRenderer.CreateDummy(value._blackSource, value._showCloseSource && !value._terminal)
+                    : MediaSurfaceRenderer.Create(value, value._surfaceGeneration);
+                Direct3D9Factory.AddRef(renderer.Pointer);
+                *output = renderer.Pointer;
+                return 0;
+            }
+        }
+        catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int RegisterSurfaceResource(nint self, nint token)
+        => Resolve(self) is not { } value ? ClosedError :
+            GeneratedMediaPlayerResource.ResolveSurfaceResource(token) is { } resource
+                ? resource.RegisterSurfaceResource(value.Source) : Direct3D9Factory.InvalidArgumentHResult;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int UnregisterSurfaceResource(nint self, nint token)
+        => Resolve(self) is not { } value ? ClosedError :
+            GeneratedMediaPlayerResource.ResolveSurfaceResource(token) is { } resource
+                ? resource.UnregisterSurfaceResource(value.Source) : Direct3D9Factory.InvalidArgumentHResult;
+
+    private static unsafe nint BuildUnknownVtable()
+        => (nint)AllocateIdentityVtable(3);
+
+    private static unsafe nint* AllocateIdentityVtable(int slots)
+    {
+        nint* table = (nint*)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(IndependentMediaIdentity), slots * sizeof(nint));
         table[0] = (nint)(delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&Query;
         table[1] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&AddRef;
         table[2] = (nint)(delegate* unmanaged[Stdcall]<nint, uint>)&Release;
+        return table;
+    }
+
+    private static unsafe nint BuildProviderVtable()
+    {
+        nint* table = AllocateIdentityVtable(6);
+        table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, nint*, int>)&GetSurfaceRenderer;
+        table[4] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&RegisterSurfaceResource;
+        table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, nint, int>)&UnregisterSurfaceResource;
+        return (nint)table;
+    }
+
+    private static unsafe nint BuildVtable()
+    {
+        nint* table = AllocateIdentityVtable(24);
         table[3] = (nint)(delegate* unmanaged[Stdcall]<nint, char*, int>)&Open;
         table[4] = (nint)(delegate* unmanaged[Stdcall]<nint, int>)&Stop;
         table[5] = (nint)(delegate* unmanaged[Stdcall]<nint, int>)&Close;

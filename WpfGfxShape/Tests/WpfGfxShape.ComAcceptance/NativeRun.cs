@@ -19,6 +19,8 @@ internal static class NativeRun
             return StrictRenderSupervisor.ObserveAsync(args.Length == 2 ? args[1] : StrictRenderCase.Rectangle).GetAwaiter().GetResult();
         if (args.Length is 1 or 2 && args[0] == "--strict-render-supervisor")
             return StrictRenderSupervisor.RunAsync(args.Length == 2 ? args[1] : StrictRenderCase.Rectangle).GetAwaiter().GetResult();
+        if (args.Length > 0 && args[0] == "--m01-0002-process-exit")
+            return EventProxyProcessExit.Run(args[1..]);
         if (AcceptancePaths.Metadata("StrictRenderOnly") == "true") return 64;
         if (args.Length > 0 && args[0] == "--pcore")
             return NativeAcceptance.Pcore.Program.Run(args[1..]);

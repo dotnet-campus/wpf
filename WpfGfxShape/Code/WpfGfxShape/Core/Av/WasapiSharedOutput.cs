@@ -58,12 +58,12 @@ internal sealed unsafe class WasapiSharedOutput
             (float)Math.Clamp(1 + Math.Min(0, value), 0, 1));
     }
 
-    private int ApplyBalance(nint streamVolume, uint channels, double value)
+    private int ApplyBalance(nint streamVolume, uint streamChannels, uint sourceChannels, double value)
     {
-        if (channels == 1 && value != 0) return unchecked((int)0x80004001);
+        if ((sourceChannels == 1 || streamChannels == 1) && value != 0) return unchecked((int)0x80004001);
         var gains = BalanceGains(value);
         float* levels = stackalloc float[2] { gains.Left, gains.Right };
-        return Hr("IAudioStreamVolume.SetAllVolumes", ((delegate* unmanaged[Stdcall]<nint, uint, float*, int>)V(streamVolume)[6])(streamVolume, channels, levels));
+        return Hr("IAudioStreamVolume.SetAllVolumes", ((delegate* unmanaged[Stdcall]<nint, uint, float*, int>)V(streamVolume)[6])(streamVolume, streamChannels, levels));
     }
 
     private int RenderCore(byte[] pcm, MediaFoundationAudioReader? reader, AudioPcmFormat sourceFormat, CancellationToken cancellationToken, IndependentAudioPlaybackOwner? owner = null)
@@ -143,8 +143,10 @@ internal sealed unsafe class WasapiSharedOutput
                 if (hr < 0) return hr;
                 hr = Hr("IAudioStreamVolume.GetChannelCount", ((delegate* unmanaged[Stdcall]<nint, uint*, int>)V(streamVolume)[3])(streamVolume, &streamChannels));
                 if (hr < 0) return hr;
-                if (streamChannels != sourceFormat.Channels) return unchecked((int)0xc00d36b4);
-                hr = ApplyBalance(streamVolume, streamChannels, owner.InitialBalance);
+                Evidence.Add($"StreamVolumeChannels:{streamChannels};SourceChannels:{sourceFormat.Channels}");
+                // Shared conversion can expose a different volume layout from the submitted PCM.
+                if (streamChannels is not (1 or 2)) return unchecked((int)0xc00d36b4);
+                hr = ApplyBalance(streamVolume, streamChannels, sourceFormat.Channels, owner.InitialBalance);
                 if (hr < 0) return hr;
                 iid = new("87ce5498-68d6-44e5-9215-6da47ef883d8");
                 hr = Hr("GetService(ISimpleAudioVolume)", ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)V(client)[14])(client, &iid, &volume));
@@ -187,7 +189,7 @@ internal sealed unsafe class WasapiSharedOutput
                         // A dequeued command is always completed, even when the native call fails.
                         int commandHr;
                         if (command!.Kind == IndependentAudioPlaybackOwner.CommandKind.Balance)
-                            commandHr = ApplyBalance(streamVolume, streamChannels, command.Value);
+                            commandHr = ApplyBalance(streamVolume, streamChannels, sourceFormat.Channels, command.Value);
                         else if (command.Kind == IndependentAudioPlaybackOwner.CommandKind.Volume)
                             commandHr = Hr("ISimpleAudioVolume.SetMasterVolume", ((delegate* unmanaged[Stdcall]<nint, float, nint, int>)V(volume)[3])(volume, (float)command.Value, 0));
                         else if (command.Kind == IndependentAudioPlaybackOwner.CommandKind.Seek)

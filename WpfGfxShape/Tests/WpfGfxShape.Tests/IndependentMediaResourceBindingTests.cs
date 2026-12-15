@@ -63,6 +63,73 @@ public sealed unsafe class IndependentMediaResourceBindingTests
     }
 
     [TestMethod]
+    public void WhenProviderUnregistersBoundResourceThenProductionFrameSubscriptionStops()
+    {
+        var media = IndependentMediaIdentity.Create();
+        var other = IndependentMediaIdentity.Create();
+        int scheduled = 0;
+        bool scheduledUnderSubscriptionLock = false;
+        object subscriptionGate = null!;
+        var table = new GeneratedProtocolHandleTable(new VideoComposition(() =>
+        {
+            scheduledUnderSubscriptionLock = Monitor.IsEntered(subscriptionGate);
+            scheduled++;
+        }));
+        nint provider = 0;
+        try
+        {
+            Assert.AreEqual(0, table.Create(1, MilResourceType.MediaPlayer));
+            Assert.IsTrue(table.TryGetResource(1, out var entry));
+            var resource = (GeneratedMediaPlayerResource)entry!;
+            subscriptionGate = typeof(GeneratedMediaPlayerResource)
+                .GetField("_systemGate", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(resource)!;
+            byte[] packet = GeneratedProtocolPacketWriter.WriteMediaPlayer(1, (ulong)media.Pointer, 1);
+            Direct3D9Factory.AddRef(media.Pointer);
+            Assert.AreEqual(0, resource.ProcessCommand(packet));
+            nint token = resource.SurfaceResourceToken;
+            Assert.AreNotEqual((nint)0, token);
+            int previous = resource.ChangeCount;
+            Assert.IsFalse(media.Source.RequestComposition(changed: true, invalidateResources: true));
+            Assert.AreEqual((previous + 1, 1, true), (resource.ChangeCount, scheduled, scheduledUnderSubscriptionLock));
+
+            Guid iid = new("e6f1cc74-a0eb-4ebe-8241-089d1cb079d7");
+            nint* vt = *(nint**)media.Pointer;
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)vt[0])(media.Pointer, &iid, &provider));
+            Assert.AreNotEqual((nint)0, provider);
+            nint* pv = *(nint**)provider;
+            var register = (delegate* unmanaged[Stdcall]<nint, nint, int>)pv[4];
+            var unregister = (delegate* unmanaged[Stdcall]<nint, nint, int>)pv[5];
+            Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, register(provider, -1));
+            Assert.AreEqual(0, unregister(provider, token));
+            previous = resource.ChangeCount;
+            Assert.IsFalse(media.Source.RequestComposition(changed: true, invalidateResources: true));
+            media.Source.NotifyFrame();
+            Assert.AreEqual((previous, 1), (resource.ChangeCount, scheduled));
+
+            Assert.AreEqual(0, register(provider, token));
+            Direct3D9Factory.AddRef(media.Pointer);
+            Assert.AreEqual(0, resource.ProcessCommand(packet));
+            Direct3D9Factory.AddRef(other.Pointer);
+            Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, resource.ProcessCommand(
+                GeneratedProtocolPacketWriter.WriteMediaPlayer(1, (ulong)other.Pointer, 1)));
+            previous = resource.ChangeCount;
+            Assert.IsFalse(other.Source.RequestComposition(changed: true, invalidateResources: true));
+            Assert.IsFalse(media.Source.RequestComposition(changed: true, invalidateResources: true));
+            Assert.AreEqual((previous + 1, 2), (resource.ChangeCount, scheduled));
+
+            Assert.AreEqual(0, table.Delete(1, MilResourceType.MediaPlayer));
+            Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, unregister(provider, token));
+        }
+        finally
+        {
+            table.ReleaseAll();
+            Direct3D9Factory.Release(provider);
+            Direct3D9Factory.Release(other.Pointer);
+            Direct3D9Factory.Release(media.Pointer);
+        }
+    }
+
+    [TestMethod]
     public void WhenOpaqueIdentityIsResolvedThenItIsRejectedWithoutDereference()
         => Assert.IsNull(SystemMediaSource.Resolve(1));
 

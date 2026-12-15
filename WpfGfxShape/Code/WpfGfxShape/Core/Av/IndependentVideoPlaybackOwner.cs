@@ -25,9 +25,8 @@ internal sealed class IndependentVideoPlaybackOwner
     private TaskCompletionSource? _playCompletion;
     private Action<long>? _invalidated;
     private byte[]? _pending;
-    private long _pendingTimestamp, _discardBefore, _origin;
+    private long _pendingTimestamp, _discardBefore, _origin, _clockAnchor;
     private bool _pendingEnd, _anchored;
-    private readonly Stopwatch _clock = new();
     private double _rate = 1;
     internal long? Duration100ns { get; private set; }
     internal int DurationResult { get; private set; } = unchecked((int)0xc00d36e6);
@@ -37,13 +36,17 @@ internal sealed class IndependentVideoPlaybackOwner
     internal bool IsLocalSeekable { get; private set; }
     internal uint Width { get; private set; }
     internal uint Height { get; private set; }
+    private ulong _presenterDisplaySize;
+    internal ulong PresenterDisplaySize => Volatile.Read(ref _presenterDisplaySize);
     internal IndependentVideoFrameOwner Frames { get; } = new();
     internal event Action<long>? FrameReady;
+    internal event Action<bool>? PauseCompositionRequested;
     internal event Action? PlaybackEnded;
     internal event Action<int>? PlaybackFailed;
     internal bool Ended { get; private set; }
     internal int PublishedFrames { get; private set; }
     internal long LastTimestamp { get; private set; }
+    private long _publishedEpoch = -1;
     private readonly object _positionGate = new();
     private long _position, _positionAnchor;
     private bool _positionRunning;
@@ -66,13 +69,14 @@ internal sealed class IndependentVideoPlaybackOwner
     }
 
     // Only owner control completion changes this timeline; frame publication retains its own PTS.
-    private void SetPositionClock(bool running, long? position = null)
+    private long SetPositionClock(bool running, long? position = null)
     {
         lock (_positionGate)
         {
             _position = _closing ? 0 : position ?? ReadPosition();
             _positionAnchor = Stopwatch.GetTimestamp();
             _positionRunning = running && !_closing;
+            return _position;
         }
     }
 
@@ -105,17 +109,19 @@ internal sealed class IndependentVideoPlaybackOwner
         }
     }
 
-    internal Task OpenAsync(string path)
+    internal Task OpenAsync(string path, bool enableH264VideoOnly = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         return Enqueue(() =>
         {
             if (_prepared is not null) throw new InvalidOperationException();
             Marshal.ThrowExceptionForHR(MediaFoundationSourceReader.Create(path, out _prepared,
-                captureMetadata: CaptureMetadata, callback: new MediaFoundationReaderCallback()));
+                captureMetadata: CaptureMetadata, callback: new MediaFoundationReaderCallback(),
+                enableH264VideoOnly: enableH264VideoOnly));
             if (_prepared is null) throw new InvalidOperationException();
             Width = checked((uint)_prepared.DisplayWidth);
             Height = checked((uint)_prepared.DisplayHeight);
+            Volatile.Write(ref _presenterDisplaySize, _prepared.PresenterDisplaySize);
             Duration100ns = _prepared.Duration100ns;
             DurationResult = _prepared.DurationResult;
             Characteristics = _prepared.Characteristics;
@@ -155,6 +161,7 @@ internal sealed class IndependentVideoPlaybackOwner
                 if (_prepared is null) throw new InvalidOperationException();
                 Width = checked((uint)_prepared.DisplayWidth);
                 Height = checked((uint)_prepared.DisplayHeight);
+                Volatile.Write(ref _presenterDisplaySize, _prepared.PresenterDisplaySize);
                 Duration100ns = _prepared.Duration100ns;
                 DurationResult = _prepared.DurationResult;
                 Characteristics = _prepared.Characteristics;
@@ -177,8 +184,8 @@ internal sealed class IndependentVideoPlaybackOwner
             SetPositionClock(_positionRunning);
             if (_anchored)
             {
-                _origin += Math.Min(long.MaxValue - _origin, ScaleElapsed(_clock.Elapsed.Ticks));
-                _clock.Restart();
+                _origin += Math.Min(long.MaxValue - _origin, ScaleElapsed(Stopwatch.GetElapsedTime(_clockAnchor).Ticks));
+                _clockAnchor = Stopwatch.GetTimestamp();
             }
             _rate = rate;
         }
@@ -190,8 +197,25 @@ internal sealed class IndependentVideoPlaybackOwner
         if (rate is > 0) SetRate(rate.Value);
         if (_playing == playing) return;
         _playing = playing;
-        SetPositionClock(playing);
+        long position = SetPositionClock(playing);
         _anchored = false;
+        if (playing)
+        {
+            if (_pending is not null && IsPendingFramePublished)
+            {
+                // Previewing the sample did not make its playback deadline due.
+                _origin = position;
+                _clockAnchor = _positionAnchor;
+                _anchored = true;
+            }
+            return;
+        }
+
+        // In one epoch the pending sample follows the current frame. Across a flush,
+        // the retained frame is only a fallback, not a timed sample in the new queue.
+        bool changed = _pending is not null && (_publishedEpoch != Epoch || _pendingTimestamp <= position)
+            && PublishPendingFrame(_prepared, _pending);
+        if (!_closing) PauseCompositionRequested?.Invoke(changed);
     });
 
     internal async Task SeekAsync(long timestamp, bool stop = false, bool scrub = false)
@@ -245,7 +269,9 @@ internal sealed class IndependentVideoPlaybackOwner
             if (!_pendingRead.IsCompleted) return;
             _pendingRead.GetAwaiter().GetResult();
             _pendingRead = null;
-            Marshal.ThrowExceptionForHR(reader.CompleteRead(out _, out uint flags, out long timestamp, out byte[]? pixels));
+            int result = reader.CompleteRead(out _, out uint flags, out long timestamp, out byte[]? pixels);
+            Volatile.Write(ref _presenterDisplaySize, reader.PresenterDisplaySize);
+            Marshal.ThrowExceptionForHR(result);
             _pendingEnd = (flags & 2) != 0;
             if (pixels is not null && timestamp >= _discardBefore)
             {
@@ -273,18 +299,10 @@ internal sealed class IndependentVideoPlaybackOwner
         _preroll = null;
         if (_scrub)
         {
-            lock (_gate)
-            {
-                if (_closing) return;
-                Frames.Publish(_pending, reader.Width, reader.Height, reader.DisplayX, reader.DisplayY,
-                    reader.DisplayWidth, reader.DisplayHeight, _pendingTimestamp);
-                LastTimestamp = _pendingTimestamp;
-                PublishedFrames++;
-            }
+            if (!PublishPendingFrame(reader, _pending)) return;
             _pending = null;
             _scrub = false;
-            if (!_closing) FrameReady?.Invoke(LastTimestamp);
-            if (!_closing) _invalidated?.Invoke(LastTimestamp);
+            NotifyFrameReady();
             _seek?.TrySetResult();
             _seek = null;
         }
@@ -393,10 +411,10 @@ internal sealed class IndependentVideoPlaybackOwner
         if (!_anchored)
         {
             _origin = _pendingTimestamp;
-            _clock.Restart();
+            _clockAnchor = Stopwatch.GetTimestamp();
             _anchored = true;
         }
-        double remaining = (_pendingTimestamp - _origin) / _rate - _clock.Elapsed.Ticks;
+        double remaining = (_pendingTimestamp - _origin) / _rate - Stopwatch.GetElapsedTime(_clockAnchor).Ticks;
         if (remaining > 0)
         {
             // A queued command interrupts the PTS wait; no cross-thread reader calls are needed.
@@ -404,19 +422,34 @@ internal sealed class IndependentVideoPlaybackOwner
             if (_commands.TryTake(out Action? command, milliseconds)) command();
             return;
         }
+        // A frame selected on pause still goes through the normal timing and end-of-stream path.
+        bool published = PublishPendingFrame(reader, _pending);
+        _pending = null;
+        if (published) NotifyFrameReady();
+        if (_pendingEnd && !_closing) FinishPlayback();
+    }
+
+    private bool IsPendingFramePublished => _publishedEpoch == Epoch && LastTimestamp == _pendingTimestamp;
+
+    private bool PublishPendingFrame(MediaFoundationSourceReader reader, byte[] pixels)
+    {
         lock (_gate)
         {
-            if (_closing) return;
-            Frames.Publish(_pending, reader.Width, reader.Height, reader.DisplayX, reader.DisplayY,
+            if (_closing || IsPendingFramePublished) return false;
+            Frames.Publish(pixels, reader.Width, reader.Height, reader.DisplayX, reader.DisplayY,
                 reader.DisplayWidth, reader.DisplayHeight, _pendingTimestamp);
+            _publishedEpoch = Epoch;
             LastTimestamp = _pendingTimestamp;
             PublishedFrames++;
+            return true;
         }
-        _pending = null;
+    }
+
+    private void NotifyFrameReady()
+    {
         // Close completion is after this callback boundary, never a synchronous self-join.
         if (!_closing) FrameReady?.Invoke(LastTimestamp);
         if (!_closing) _invalidated?.Invoke(LastTimestamp);
-        if (_pendingEnd && !_closing) FinishPlayback();
     }
 
     private void FinishPlayback()

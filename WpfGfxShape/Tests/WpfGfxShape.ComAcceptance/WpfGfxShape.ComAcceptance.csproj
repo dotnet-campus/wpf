@@ -12,10 +12,23 @@
     <EnableMSTestRunner>true</EnableMSTestRunner>
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     <EnableMSTestV2CopyResources>false</EnableMSTestV2CopyResources>
+    <ComAcceptanceSandbox Condition="'$(Configuration)' == 'MediaOpenMatrix'">true</ComAcceptanceSandbox>
     <ComAcceptanceSandbox Condition="'$(ComAcceptanceSandbox)' == ''">false</ComAcceptanceSandbox>
     <RunSettingsFilePath>$(MSBuildThisFileDirectory)acceptance.runsettings</RunSettingsFilePath>
     <AotRuntimeIdentifier Condition="'$(AotRuntimeIdentifier)' == ''">win-x64</AotRuntimeIdentifier>
     <AotDllPath Condition="'$(AotDllPath)' == ''">$(MSBuildThisFileDirectory)../../artifacts/publish/WpfGfxShape/Release/$(AotRuntimeIdentifier)/wpfgfx_cor3.dll</AotDllPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'MediaOpenMatrix'">
+    <DefineConstants>$(DefineConstants);MEDIA_OPEN_MATRIX</DefineConstants>
+    <Optimize>true</Optimize>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <RuntimeFrameworkVersion>10.0.13</RuntimeFrameworkVersion>
+    <PublishAot>false</PublishAot>
+    <ComAcceptanceRequireReferenceData>false</ComAcceptanceRequireReferenceData>
+    <MediaOpenMatrixArtifacts>$(WpfGfxShapeArtifactsRoot)m01-0036/r4/</MediaOpenMatrixArtifacts>
+    <AotDllPath>$(MediaOpenMatrixArtifacts)results-x64/Native/wpfgfx_cor3.dll</AotDllPath>
+    <ComAcceptancePackageDirectory>$(WpfGfxShapeArtifactsRoot)m01-0010/package-x64/</ComAcceptancePackageDirectory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'OfficialWindowHangDiagnostic'">
     <DefineConstants>$(DefineConstants);OFFICIAL_WINDOW_HANG_DIAGNOSTIC</DefineConstants>
@@ -366,6 +379,20 @@
     <GetFileHash Files="$(PublishDir)Native/wpfgfx_cor3.dll" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="StrictCandidateHash" /></GetFileHash>
     <WriteLinesToFile File="$(PublishDir)aot.sha256" Lines="@(StrictCandidateHash->'%(FileHash)')" Overwrite="true" />
     <Error Condition="Exists('$(PublishDir)wpfgfx_cor3.dll')" Text="Unexpected root graphics module." />
+  </Target>
+  <ItemGroup Condition="'$(Configuration)' == 'MediaOpenMatrix'">
+    <None Include="$(MediaOpenMatrixArtifacts)results-x64/wpfgfx_cor3.dll" Link="inputs/original/wpfgfx_cor3.dll" CopyToPublishDirectory="Always" />
+    <None Include="$(MediaOpenMatrixArtifacts)close-original-x64/Results/Results/m01-0011/original/m01-0011-purevideo.avi" Link="inputs/purevideo.avi" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+  <Target Name="PinMediaOpenMatrixFrameworkVersions" BeforeTargets="ProcessFrameworkReferences" Condition="'$(Configuration)' == 'MediaOpenMatrix'">
+    <ItemGroup>
+      <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF" RuntimeFrameworkVersion="10.0.13" />
+    </ItemGroup>
+  </Target>
+  <Target Name="IsolateMediaOpenMatrixNativeInputs" AfterTargets="ComputeFilesToPublish" BeforeTargets="_HandleFileConflictsForPublish" Condition="'$(Configuration)' == 'MediaOpenMatrix'">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.RelativePath)' == 'wpfgfx_cor3.dll' and '%(ResolvedFileToPublish.NuGetPackageId)' != 'Microsoft.WindowsDesktop.App.Runtime.$(RuntimeIdentifier)'" />
+    </ItemGroup>
   </Target>
   <Import Project="ComAcceptance.Package.targets" />
 </Project>

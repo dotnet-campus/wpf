@@ -55,7 +55,9 @@ internal static partial class Program
         if (role == "compare") return CompareFiles();
         bool images = args.Length == 2 && args[1] == "images";
         if (role is not ("original" or "candidate")) return 64;
-        output = Path.Combine(WpfGfxShape.ComAcceptance.NativeRun.PathsRoot, "Results", role);
+        output = args.Length == 2 && args[1] == "purevideo-public-close"
+            ? Path.Combine(WpfGfxShape.ComAcceptance.NativeRun.PathsRoot, "Results", "m01-0011", role)
+            : Path.Combine(WpfGfxShape.ComAcceptance.NativeRun.PathsRoot, "Results", role);
         Directory.CreateDirectory(output);
         Environment.SetEnvironmentVariable("WPFGFX_DIAGNOSTIC_LOG", Path.Combine(output, "uce-diagnostic.log"));
         Evidence["schemaVersion"] = 1;
@@ -115,6 +117,7 @@ internal static partial class Program
             sceneStarted = true;
             if (args.Length == 2 && args[1] == "media-unsupported-audio-public") RenderUnsupportedAudioPublic();
             else if (args.Length == 2 && args[1] == "purevideo-public") RenderPureVideoPublic();
+            else if (args.Length == 2 && args[1] == "purevideo-public-close") RenderPureVideoPublicClose();
             else if (args.Length == 2 && args[1] == "cache-contract") RenderPublicCacheContract();
             else if (args.Length == 2 && args[1] == "shaderbounds") RenderShaderBounds();
             else if (args.Length == 2 && args[1] == "media") RenderMedia();

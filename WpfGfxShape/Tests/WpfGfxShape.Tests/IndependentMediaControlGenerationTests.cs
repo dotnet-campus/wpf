@@ -130,7 +130,7 @@ public sealed partial class MediaFoundationResourceTests
                 "stop" => IndependentMediaState.Stopped,
                 "ended" => IndependentMediaState.Ended,
                 "failed" or "error" => IndependentMediaState.Failed,
-                "reopen" => IndependentMediaState.Paused,
+                "reopen" => IndependentMediaState.Opened,
                 _ => IndependentMediaState.Closed
             };
             Assert.AreEqual(final, media.State);

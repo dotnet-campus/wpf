@@ -23,11 +23,46 @@ public sealed unsafe class GeneratedMediaPlayerResourceTests
     public void WhenProviderIsAcceptedThenResourceRetainsMediaUntilDeleted()
     {
         using MediaStub media = new();
+        using MediaStub provider = new();
+        media.State->Provider = provider.State;
         var (table, router, resource) = Context();
         int result = router.ProcessPacket(Packet(media, -1));
-        var retained = (media.State->References, media.State->Releases);
+        var retained = (media.State->References, provider.State->References);
         _ = table.Delete(1, MilResourceType.MediaPlayer);
-        Assert.AreEqual((0, (1, 1), 0, 2, true, 1), (result, retained, media.State->References, media.State->Releases, resource.NotifyUceDirect, resource.ChangeCount));
+        Assert.AreEqual((0, (1, 2), 0, 1, 1, 1, true, 1),
+            (result, retained, media.State->References, provider.State->References,
+                media.State->Releases, provider.State->Releases, resource.NotifyUceDirect, resource.ChangeCount));
+    }
+
+    [DataTestMethod]
+    [DataRow(true, 0, 1)]
+    [DataRow(false, Direct3D9Factory.InvalidArgumentHResult, 0)]
+    public void WhenMediaChangesThenUpdateUsesQueriedProviderIdentity(bool sameProvider, int expectedResult, int temporaryReleases)
+    {
+        using MediaStub firstMedia = new();
+        using MediaStub nextMedia = new();
+        using MediaStub firstProvider = new();
+        using MediaStub otherProvider = new();
+        firstMedia.State->Provider = firstProvider.State;
+        nextMedia.State->Provider = sameProvider ? firstProvider.State : otherProvider.State;
+        var (table, router, resource) = Context();
+        try
+        {
+            Assert.AreEqual(0, router.ProcessPacket(Packet(firstMedia)));
+
+            int result = router.ProcessPacket(Packet(nextMedia, 1));
+
+            Assert.AreEqual((expectedResult, 1, 0, 2, 1, temporaryReleases, 1 - temporaryReleases, true, 1),
+                (result, firstMedia.State->References, nextMedia.State->References, firstProvider.State->References,
+                    otherProvider.State->References, firstProvider.State->Releases, otherProvider.State->Releases,
+                    resource.NotifyUceDirect, resource.ChangeCount));
+        }
+        finally
+        {
+            table.ReleaseAll();
+        }
+        Assert.AreEqual((0, 1, 1 + temporaryReleases),
+            (firstMedia.State->References, firstProvider.State->References, firstProvider.State->Releases));
     }
 
     [TestMethod]
@@ -123,6 +158,7 @@ public sealed unsafe class GeneratedMediaPlayerResourceTests
         internal int Releases;
         internal int QueryResult;
         internal int NullOutput;
+        internal MediaState* Provider;
     }
 
     private sealed class MediaStub : IDisposable
@@ -144,7 +180,12 @@ public sealed unsafe class GeneratedMediaPlayerResourceTests
     {
         *output = 0;
         if (*id != new Guid("E6F1CC74-A0EB-4EBE-8241-089D1CB079D7")) return Direct3D9Factory.NoInterfaceHResult;
-        if (state->NullOutput == 0) { state->References++; *output = (nint)state; }
+        if (state->NullOutput == 0)
+        {
+            MediaState* provider = state->Provider == null ? state : state->Provider;
+            provider->References++;
+            *output = (nint)provider;
+        }
         return state->QueryResult;
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]

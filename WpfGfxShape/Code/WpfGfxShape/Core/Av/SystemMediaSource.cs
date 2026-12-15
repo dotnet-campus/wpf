@@ -5,7 +5,7 @@ internal sealed class SystemMediaSource
 {
     private readonly IndependentMediaIdentity _identity;
     private readonly object _gate = new();
-    private readonly HashSet<Action> _listeners = new();
+    private readonly Dictionary<Action, Func<bool, bool, bool>?> _listeners = new();
 
     internal SystemMediaSource(IndependentMediaIdentity identity) => _identity = identity;
 
@@ -29,14 +29,17 @@ internal sealed class SystemMediaSource
     }
 
     // Lookup only: an unknown opaque address must never be dereferenced here.
-    internal static SystemMediaSource? Resolve(nint media) => IndependentMediaIdentity.Resolve(media)?.Source;
+    internal static SystemMediaSource? Resolve(nint media)
+        => IndependentMediaIdentity.Resolve(media) is { } identity && identity.Pointer == media ? identity.Source : null;
 
     internal int Acquire(out SystemVideoSample? sample) => _identity.AcquireFrame(out sample);
 
-    internal void Subscribe(Action listener)
+    internal bool TryBeginCloseComposition(out bool ready) => _identity.TryBeginCloseComposition(out ready);
+
+    internal void Subscribe(Action listener, Func<bool, bool, bool>? requestComposition = null)
     {
         ArgumentNullException.ThrowIfNull(listener);
-        lock (_gate) _listeners.Add(listener);
+        lock (_gate) _listeners.TryAdd(listener, requestComposition);
     }
 
     internal void Unsubscribe(Action listener)
@@ -48,12 +51,27 @@ internal sealed class SystemMediaSource
     internal void NotifyFrame()
     {
         Action[] snapshot;
-        lock (_gate) snapshot = _listeners.ToArray();
+        lock (_gate) snapshot = _listeners.Keys.ToArray();
         foreach (Action listener in snapshot)
         {
             // Removal prevents new admission; a callback already admitted may finish.
-            lock (_gate) { if (!_listeners.Contains(listener)) continue; }
+            lock (_gate) { if (!_listeners.ContainsKey(listener)) continue; }
             listener();
         }
+    }
+
+    internal bool RequestComposition(bool changed, bool invalidateResources = false)
+    {
+        Action[] snapshot;
+        lock (_gate) snapshot = _listeners.Keys.ToArray();
+        bool needsUiFrame = false;
+        foreach (Action listener in snapshot)
+        {
+            Func<bool, bool, bool>? request;
+            lock (_gate) { if (!_listeners.TryGetValue(listener, out request)) continue; }
+            if (request is not null) needsUiFrame |= request(changed, invalidateResources);
+            else if (invalidateResources) listener();
+        }
+        return needsUiFrame;
     }
 }

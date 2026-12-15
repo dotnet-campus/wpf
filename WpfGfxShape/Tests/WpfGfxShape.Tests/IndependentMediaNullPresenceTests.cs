@@ -44,6 +44,7 @@ public sealed unsafe class IndependentMediaNullPresenceTests
         fixture.Media.Completion.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
         Set(owner, "Width", 2u);
         Set(owner, "Height", 1u);
+        Field(owner, "_presenterDisplaySize", (2UL << 32) | 1UL);
         typeof(IndependentMediaIdentity).GetMethod("PublishMetadata", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(fixture.Media, [owner]);
         fixture.Drain();
         oldCommit.WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();

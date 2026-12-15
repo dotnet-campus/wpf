@@ -42,9 +42,9 @@ public sealed partial class MediaFoundationResourceTests
         try
         {
             Assert.AreEqual(0, IdentityScrub(identity.Pointer, 1));
-            Assert.AreEqual(0, IdentityRate(identity.Pointer, 0));
-            Snapshot("preopen-scrub-rate0", 0);
+            Snapshot("preopen-scrub", 0);
             Assert.AreEqual(0, IdentityOpen(identity.Pointer, input));
+            Assert.AreEqual(0, IdentityRate(identity.Pointer, 0));
             await identity.Completion;
             await events.Opened.Task;
             owner = identity.Owner;
@@ -101,7 +101,8 @@ public sealed partial class MediaFoundationResourceTests
             Assert.AreEqual(0, IdentityScrub(identity.Pointer, 1) - unchecked((int)0x80000013));
             Snapshot("ended-callback-close", events.CloseHr);
             Assert.AreEqual(0, identity.Failure);
-            CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, owner.PublishedFrames)).Append(7u).ToArray(), events.Kinds.ToArray());
+            await FencePrerollEventsAsync(TimeSpan.FromSeconds(10));
+            CollectionAssert.AreEqual(new uint[] { 1, 11 }.Concat(Enumerable.Repeat(13u, owner.PublishedFrames)).Concat(new uint[] { 7, 13 }).ToArray(), events.Kinds.ToArray());
             passed = true;
         }
         finally

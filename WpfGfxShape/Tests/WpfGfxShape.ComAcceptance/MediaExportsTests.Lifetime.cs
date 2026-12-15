@@ -19,7 +19,8 @@ public sealed unsafe partial class MediaExportsTests
             Assert.AreNotEqual(media, provider);
             Assert.AreEqual(1u, source.ReleaseCallerReference());
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)provider)[0])(provider, &unknown, &identity));
-            Assert.AreEqual(media, identity);
+            Assert.AreNotEqual(media, identity);
+            Assert.AreNotEqual(provider, identity);
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, nint*, int>)(*(void***)provider)[3])(provider, &renderer));
             Release(renderer); renderer = 0;
             Release(identity); identity = 0;

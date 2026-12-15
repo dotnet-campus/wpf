@@ -215,6 +215,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     internal int DisplayY { get; private set; }
     internal int DisplayWidth { get; private set; }
     internal int DisplayHeight { get; private set; }
+    internal ulong PresenterDisplaySize { get; private set; }
     internal string DisplayAreaSource { get; private set; } = "FrameSize";
     internal List<string> Formats { get; } = [];
 
@@ -270,19 +271,22 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     private static readonly Guid Rgb32 = new("00000016-0000-0010-8000-00aa00389b71");
     private static readonly Guid Argb32 = new("00000015-0000-0010-8000-00aa00389b71");
     private static readonly Guid Rgb24 = new("00000014-0000-0010-8000-00aa00389b71");
+    private static readonly Guid H264 = new("34363248-0000-0010-8000-00aa00389b71");
     internal uint BufferLength { get; private set; }
     internal bool HasSample { get; private set; }
     internal List<string> Negotiation { get; } = [];
     internal Dictionary<string, string> SourceMetadata { get; } = [];
-    private bool _compressedVideo;
+    private bool _compressedVideo, _h264VideoOnly;
     private readonly MediaFoundationReaderCallback? _callback;
+    private int? _seekFlushResult;
     internal int? FlushResult { get; private set; }
     internal uint? CallbackFinalReferences { get; private set; }
     internal void RequestCancel() => _callback?.RequestClose();
     private MediaFoundationSourceReader(MediaFoundationReaderCallback? callback = null) { _callback = callback; }
 
     internal static int Create(string path, out MediaFoundationSourceReader? owner, bool enableCompressedVideo = false,
-        Action<MediaFoundationSourceReader>? captureMetadata = null, MediaFoundationReaderCallback? callback = null)
+        Action<MediaFoundationSourceReader>? captureMetadata = null, MediaFoundationReaderCallback? callback = null,
+        bool enableH264VideoOnly = false)
     {
         owner = null;
         if (!OperatingSystem.IsWindows()) return unchecked((int)0x80004001);
@@ -297,6 +301,8 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             hr = MFStartup(0x00020070, 0);
             if (hr < 0) return hr;
             pending._started = true;
+            // Video processing must be selected before creating the playback reader.
+            pending._h264VideoOnly = enableH264VideoOnly && !enableCompressedVideo && IsH264VideoOnly(path);
             hr = MFCreateAttributes(&attributes, 0);
             if (hr < 0) return hr;
             if (callback is not null)
@@ -305,7 +311,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
                 hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint, int>)Table(attributes)[27])(attributes, &asyncKey, callback.Pointer);
                 if (hr < 0) return hr;
             }
-            if (enableCompressedVideo)
+            if (enableCompressedVideo || pending._h264VideoOnly)
             {
                 Guid processing = new("fb394f3d-ccf1-42ee-bbb3-f9b845d5681d");
                 hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, uint, int>)Table(attributes)[21])(attributes, &processing, 1);
@@ -452,6 +458,25 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int PropVariantClear(SourceVariant* value);
 
+    private static bool IsH264VideoOnly(string path)
+    {
+        nint reader = 0, videoType = 0, audioType = 0;
+        try
+        {
+            if (MFCreateSourceReaderFromURL(path, 0, &reader) < 0) return false;
+            var getNativeType = (delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5];
+            if (getNativeType(reader, VideoStream, 0, &videoType) < 0) return false;
+            if (ValidateRgbType(videoType, out Guid subtype) != InvalidMediaType || subtype != H264) return false;
+            return getNativeType(reader, 0xfffffffd, 0, &audioType) == unchecked((int)0xc00d36b3);
+        }
+        finally
+        {
+            if (audioType != 0) MediaFoundationSample.Release(audioType);
+            if (videoType != 0) MediaFoundationSample.Release(videoType);
+            if (reader != 0) MediaFoundationSample.Release(reader);
+        }
+    }
+
     private int Configure()
     {
         nint type = 0;
@@ -472,7 +497,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             }
             hr = ValidateRgbType(type, out Guid subtype);
             Negotiation.Add($"native.Subtype:{subtype};validation:0x{hr:X8}");
-            if (hr == InvalidMediaType && _compressedVideo)
+            if (hr == InvalidMediaType && (_compressedVideo || (_h264VideoOnly && subtype == H264 && HasAudio == false)))
             {
                 SourceMetadata["nativeVideoSubtype"] = subtype.ToString();
                 MediaFoundationSample.Release(type); type = 0;
@@ -539,6 +564,13 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             if (hr < 0) return hr;
             hr = ReadDisplayArea(type, (int)width, (int)height);
             if (hr < 0) return hr;
+            key = new("c6376a1e-8d0a-4027-be45-6d9a0ad39bb6"); // MF_MT_PIXEL_ASPECT_RATIO
+            ulong aspect = 0;
+            int aspectResult = ((delegate* unmanaged[Stdcall]<nint, Guid*, ulong*, int>)Table(type)[8])(type, &key, &aspect);
+            uint numerator = (uint)(aspect >> 32), denominator = (uint)aspect;
+            uint displayWidth = aspectResult >= 0 && numerator != 0 && denominator != 0
+                ? unchecked(width * numerator) / denominator : width;
+            PresenterDisplaySize = ((ulong)displayWidth << 32) | height;
             Width = (int)width; Height = (int)height; Stride = stride; Subtype = subtype; FrameRate = rate;
             Formats.Add($"coded={Width}x{Height};stride={Stride};subtype={Subtype};display={DisplayX},{DisplayY},{DisplayWidth}x{DisplayHeight};source={DisplayAreaSource}");
             return 0;
@@ -567,8 +599,10 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     {
         CheckThread();
         ObjectDisposedException.ThrowIf(_reader == 0, this);
+        if (_seekFlushResult is int pending) return pending;
         _callback?.BeginFlush();
-        int hr = ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(_reader)[10])(_reader, 0xfffffffe);
+        int hr = FlushAllStreams();
+        if (_callback is not null && hr >= 0) _seekFlushResult = hr;
         Cleanup.Add($"BeginFlush:epoch={_callback?.Epoch};hr=0x{hr:X8}");
         return hr;
     }
@@ -577,6 +611,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     {
         CheckThread();
         _callback?.EndFlush();
+        _seekFlushResult = null;
         Cleanup.Add($"OnFlush+callbackDrain:epoch={_callback?.Epoch}");
         return SetPosition(timestamp);
     }
@@ -595,6 +630,9 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
         }
         return SetPosition(timestamp);
     }
+
+    private int FlushAllStreams()
+        => ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(_reader)[10])(_reader, 0xfffffffe);
 
     private int SetPosition(long timestamp)
     {
@@ -695,10 +733,21 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
         if (_reader != 0 && _callback is not null)
         {
             _callback.RequestClose();
-            _callback.BeginFlush();
             if (FlushResult is null)
-                FlushResult = ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(_reader)[10])(_reader, 0xfffffffe);
-            Cleanup.Add($"Flush:0x{FlushResult.Value:X8}");
+            {
+                // Until CompleteSeek consumes it, close owns the same flush and callback fence.
+                if (_seekFlushResult is int seekFlushResult)
+                {
+                    FlushResult = seekFlushResult;
+                    Cleanup.Add($"Flush:reuse seek;hr=0x{seekFlushResult:X8}");
+                }
+                else
+                {
+                    _callback.BeginFlush();
+                    FlushResult = FlushAllStreams();
+                    Cleanup.Add($"Flush:0x{FlushResult.Value:X8}");
+                }
+            }
             if (FlushResult < 0) return FlushResult.Value;
             if (!_callback.WaitDrain(TimeSpan.FromSeconds(10))) return unchecked((int)0x800705b4);
             Cleanup.Add("OnFlush+callbackDrain");

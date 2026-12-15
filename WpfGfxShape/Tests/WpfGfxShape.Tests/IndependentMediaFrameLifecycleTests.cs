@@ -7,19 +7,18 @@ namespace WpfGfxShape.Tests;
 [TestClass]
 public sealed class IndependentMediaFrameLifecycleTests
 {
-    [DataTestMethod]
-    [DataRow(IndependentMediaState.Closed)]
-    [DataRow(IndependentMediaState.Opening)]
-    [DataRow(IndependentMediaState.Closing)]
-    public void WhenPlayerHasNoLifecycleFrameThenAcquireReturnsNoContent(int state)
+    [TestMethod]
+    [DataRow((int)IndependentMediaState.Opening, false)]
+    [DataRow((int)IndependentMediaState.Closing, true)]
+    public void WhenPlayerIsInASourceTransitionThenAcquireReturnsNoContent(int state, bool closing)
     {
         IndependentMediaIdentity media = IndependentMediaIdentity.Create();
         try
         {
             SetState(media, (IndependentMediaState)state);
-            if ((IndependentMediaState)state == IndependentMediaState.Closing)
-                typeof(IndependentMediaIdentity).GetField("_closing", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, true);
+            typeof(IndependentMediaIdentity).GetField("_closing", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, closing);
             int result = media.Source.Acquire(out var sample);
+            using var lease = sample;
             Assert.AreEqual((0, false), (result, sample is not null));
         }
         finally { Direct3D9Factory.Release(media.Pointer); }
@@ -33,6 +32,26 @@ public sealed class IndependentMediaFrameLifecycleTests
         {
             SetState(media, IndependentMediaState.Playing);
             Assert.AreEqual(unchecked((int)0x8007139F), media.Source.Acquire(out _));
+        }
+        finally { Direct3D9Factory.Release(media.Pointer); }
+    }
+
+    [TestMethod]
+    [DataRow((int)IndependentMediaState.Opened)]
+    [DataRow((int)IndependentMediaState.Seeking)]
+    public void WhenVideoOwnerHasNotPublishedThenAcquireDoesNotSubstituteBlack(int state)
+    {
+        if (!OperatingSystem.IsWindows()) Assert.Inconclusive("Requires Windows media playback owner.");
+        IndependentMediaIdentity media = IndependentMediaIdentity.Create();
+        try
+        {
+            IndependentVideoPlaybackOwner owner = new();
+            typeof(IndependentMediaIdentity).GetField("_owner", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(media, owner);
+            SetState(media, (IndependentMediaState)state);
+
+            int result = media.Source.Acquire(out var sample);
+            using var lease = sample;
+            Assert.AreEqual((0, false), (result, sample is not null));
         }
         finally { Direct3D9Factory.Release(media.Pointer); }
     }
@@ -67,6 +86,19 @@ public sealed class IndependentMediaFrameLifecycleTests
             int acquire = media.Source.Acquire(out var sample);
             Assert.AreEqual((0, 0, false, failure, 1L, 0L, true),
                 (request, acquire, sample is not null, media.Failure, media.UiRequestGeneration, media.UiFrameGeneration, media.Owner is null));
+        }
+        finally { Direct3D9Factory.Release(media.Pointer); }
+    }
+
+    [TestMethod]
+    public unsafe void WhenSourceClosesThenSameMediaIdentityAcceptsUiRequest()
+    {
+        IndependentMediaIdentity media = IndependentMediaIdentity.Create();
+        try
+        {
+            nint* table = *(nint**)media.Pointer;
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(media.Pointer));
+            Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[21])(media.Pointer));
         }
         finally { Direct3D9Factory.Release(media.Pointer); }
     }
