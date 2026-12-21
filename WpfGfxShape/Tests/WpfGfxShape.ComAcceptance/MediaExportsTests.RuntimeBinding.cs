@@ -93,12 +93,19 @@ public sealed unsafe partial class MediaExportsTests
             Assert.AreEqual(unchecked((int)0x80004003), createMedia(factory, proxy, canOpen, null));
             foreach (int invalid in new[] { 0, 1, 2, 3 })
             {
-                nint output = 0;
+                nint sentinel = -1;
+                nint output = sentinel;
                 hr = createMedia(invalid == 0 ? 0 : factory, invalid == 1 ? 0 : invalid == 3 ? factory : proxy,
                     invalid == 2 ? (byte)2 : canOpen, &output);
-                player = output;
+                if (hr >= 0 && output != sentinel) player = output;
                 record($"factory.Negative.{invalid}", hr, output);
-                Assert.AreEqual((invalid == 3 ? unchecked((int)0x80004002) : unchecked((int)0x80070057), (nint)0), (hr, output));
+                var expected = invalid switch
+                {
+                    0 => (unchecked((int)0x80070057), sentinel),
+                    3 => (unchecked((int)0x80004002), sentinel),
+                    _ => (unchecked((int)0x80070057), (nint)0),
+                };
+                Assert.AreEqual(expected, (hr, output));
             }
             uint proxyAdded = addRef(proxy);
             uint proxyRemaining = release(proxy);
@@ -111,10 +118,12 @@ public sealed unsafe partial class MediaExportsTests
             record("factory.Rollback.Release", factoryRemaining);
             Assert.AreEqual((2u, 1u), (factoryAdded, factoryRemaining));
             string[] after = FactoryContractModules();
-            CollectionAssert.AreEqual(new[] { path }, after);
-            Assert.IsTrue(before.All(modulePath => string.Equals(modulePath, path, StringComparison.OrdinalIgnoreCase)));
-            Assert.AreEqual(expectedSha, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(after.Single()))));
-            record("independentModule.NoSecondOfficial", 0);
+            string[] expectedModules = before.Append(path).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Order(StringComparer.OrdinalIgnoreCase).ToArray();
+            CollectionAssert.AreEqual(expectedModules, after);
+            string loadedCandidate = after.Single(modulePath => string.Equals(modulePath, path, StringComparison.OrdinalIgnoreCase));
+            Assert.AreEqual(expectedSha, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(loadedCandidate))));
+            record("independentModule.NoNewOfficial", 0);
         }
         finally
         {

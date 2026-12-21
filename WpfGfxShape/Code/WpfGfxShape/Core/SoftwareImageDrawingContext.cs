@@ -18,7 +18,9 @@ internal readonly record struct SoftwareImageDrawingContext(
     MilColorF BorderColor = default,
     GeneratedImageTransform? EffectToDevice = null,
     GeneratedGlyphAlpha? GlyphAlpha = null,
-    SoftwareImageWorkingFormat WorkingFormat = SoftwareImageWorkingFormat.Native);
+    SoftwareImageWorkingFormat WorkingFormat = SoftwareImageWorkingFormat.Native,
+    GradientTexture? Gradient = null,
+    bool GradientSolid = false);
 
 internal enum SoftwareImageWorkingFormat
 {

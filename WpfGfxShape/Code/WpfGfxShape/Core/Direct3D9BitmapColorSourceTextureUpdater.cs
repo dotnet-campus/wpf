@@ -39,7 +39,7 @@ internal sealed unsafe class Direct3D9BitmapColorSourceTextureUpdater
         _getDirtyRectangles = getDirtyRectangles;
     }
 
-    internal int Update()
+    internal int Update(nint transformedSource = 0)
     {
         bool dirtyRectanglesAreValid = _getDirtyRectangles(
             out IReadOnlyList<Direct3D9BitmapRealizationRectangle> dirtyRectangles,
@@ -60,7 +60,7 @@ internal sealed unsafe class Direct3D9BitmapColorSourceTextureUpdater
         fixed (Direct3D9BitmapRealizationRectangle* rectanglePointer = rectangleBuffer)
         {
             return _texturePopulator.Populate(
-                _realizationState.BitmapSource,
+                transformedSource != 0 ? transformedSource : _realizationState.BitmapSource,
                 checked((uint) rectangleBuffer.Length),
                 rectangleBuffer.Length == 0 ? 0 : (nint) rectanglePointer,
                 newestUniquenessToken,

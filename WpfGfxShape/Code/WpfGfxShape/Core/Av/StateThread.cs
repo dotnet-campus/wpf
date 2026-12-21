@@ -85,7 +85,7 @@ internal sealed class StateThread
         }
     }
 
-    internal void Release()
+    internal void Release(bool waitForExit = true)
     {
         bool join = false;
         lock (_lock)
@@ -99,7 +99,7 @@ internal sealed class StateThread
             }
         }
         // A callback may release its final owner. Never join the current thread.
-        if (join && Thread.CurrentThread != _thread)
+        if (join && waitForExit && Thread.CurrentThread != _thread)
         {
             _thread.Join();
             _initialized.Dispose();

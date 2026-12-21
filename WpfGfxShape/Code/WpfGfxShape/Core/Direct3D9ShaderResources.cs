@@ -80,6 +80,14 @@ internal static class Direct3D9ShaderDescriptors
         "VS",
         "vs_3_0");
 
+    internal static readonly Direct3D9ShaderDescriptor RadialGradientCentered = new(
+        902, Direct3D9ShaderKind.Pixel, 0xFFFF0200u, "RadialGradientCentered",
+        "WpfGfxShape.Resources.Direct3D9RadialGradient.fx", "Centered", "ps_2_0");
+
+    internal static readonly Direct3D9ShaderDescriptor RadialGradientFocal = new(
+        903, Direct3D9ShaderKind.Pixel, 0xFFFF0200u, "RadialGradientFocal",
+        "WpfGfxShape.Resources.Direct3D9RadialGradient.fx", "Focal", "ps_2_0");
+
     internal static bool TryGetTextPixelShader(uint resourceId, out Direct3D9ShaderDescriptor? descriptor)
     {
         if (resourceId is < 100 or > 115)

@@ -224,34 +224,44 @@ internal static unsafe partial class BitmapRenderTargetExports
         int hr = GetInternalClip(self, context, out var clip);
         if (hr < 0) return hr;
         nint creator = (nint)(&self->CreatorTable);
-        return DrawSoftwarePath(clip, fill, stroke,
-            realizer =>
+        if (clip.Right <= clip.Left || clip.Bottom <= clip.Top) return 0;
+        hr = fill != 0 || primitive.FillContext.Gradient is not null ? Fill(fill) : 0;
+        return hr < 0 || (stroke == 0 && primitive.StrokeContext.Gradient is null) ? hr : Stroke(stroke);
+
+        int Fill(nint realizer)
+        {
+            var coverage = primitive.FillCoverage;
+            if (coverage is null && shape != 0)
             {
-                var coverage = primitive.FillCoverage;
-                if (coverage is null && shape != 0)
-                {
-                    int result = NativeShapeReader.Capture(shape,
-                        ToImageTransform(((NativeContextPrefix*)context)->WorldToDevice), out coverage, clip);
-                    JpBrushTrace.Record("Path.FillShape", result, $"shape={shape};clip={clip}");
-                    if (result < 0) return result;
-                }
-                return ConsumeSoftwareRealization(primitive.Renderer, realizer, brushContext, context, creator,
-                    0, Matrix4x4.Identity, CreateSoftwareRenderState(primitive.FillContext), clip,
-                    coverage, primitive.FillContext with { AliasedClip = clip });
-            },
-            realizer =>
+                int result = NativeShapeReader.Capture(shape,
+                    ToImageTransform(((NativeContextPrefix*)context)->WorldToDevice), out coverage, clip);
+                JpBrushTrace.Record("Path.FillShape", result, $"shape={shape};clip={clip}");
+                if (result < 0) return result;
+            }
+            return Draw(realizer, coverage, primitive.FillContext);
+        }
+
+        int Stroke(nint realizer)
+        {
+            var coverage = primitive.StrokeCoverage;
+            if (shape != 0 && pen != 0)
             {
-                var coverage = primitive.StrokeCoverage;
-                if (shape != 0 && pen != 0)
-                {
-                    int result = NativeStrokeReader.Widen(shape, pen, ((NativeContextPrefix*)context)->WorldToDevice,
-                        out coverage, out _, clip: clip, managedShape: true);
-                    if (result < 0) return result;
-                }
-                return ConsumeSoftwareRealization(primitive.Renderer, realizer, brushContext, context, creator,
-                    0, Matrix4x4.Identity, CreateSoftwareRenderState(primitive.StrokeContext), clip,
-                    coverage, primitive.StrokeContext with { AliasedClip = clip });
-            });
+                int result = NativeStrokeReader.Widen(shape, pen, ((NativeContextPrefix*)context)->WorldToDevice,
+                    out coverage, out _, clip: clip, managedShape: true);
+                if (result < 0) return result;
+            }
+            return Draw(realizer, coverage, primitive.StrokeContext);
+        }
+
+        int Draw(nint realizer, SoftwareImageCoverage? coverage, SoftwareImageDrawingContext drawing)
+        {
+            if (drawing.Gradient is { } gradient)
+                return primitive.Renderer.DrawGradient(gradient, coverage, drawing with { AliasedClip = clip });
+            if (drawing.GradientSolid && !primitive.Renderer.SupportsGradient) return NotImplemented;
+            return ConsumeSoftwareRealization(primitive.Renderer, realizer, brushContext, context, creator,
+                0, Matrix4x4.Identity, CreateSoftwareRenderState(drawing), clip,
+                coverage, drawing with { AliasedClip = clip });
+        }
     }
 
     private static GeneratedImageTransform ToImageTransform(Matrix4x4 matrix) =>

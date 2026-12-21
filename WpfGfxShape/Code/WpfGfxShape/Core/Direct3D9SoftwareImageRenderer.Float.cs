@@ -24,6 +24,8 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 if (hr < 0) return hr;
                 input = wic;
             }
+            hr = GetWicSourceFormat(input, out Guid format);
+            if (hr < 0) return hr;
             uint width, height;
             hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)input)[3])(input, &width, &height);
             if (hr < 0) return hr;
@@ -34,17 +36,18 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 uint fh = PrefilterSize(height, (float)(rectangle.Height / height * Math.Sqrt(transform.ScaleY * transform.ScaleY + transform.M21 * transform.M21)));
                 if (fw != width || fh != height)
                 {
+                    RecordSoftwareCacheInstallation(source);
                     hr = BitmapFormatConverter.CreateScaler(input, fw, fh, out scaler);
                     if (hr < 0) return hr;
                     input = scaler; width = fw; height = fh;
+                    hr = GetWicSourceFormat(scaler, out format);
+                    if (hr < 0) return hr;
                 }
             }
-            Guid format;
-            hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)input)[4])(input, &format);
-            if (hr < 0) return hr;
             Guid floatingFormat = new("6fddc324-4e03-4bfe-b185-3d77768dc91a");
             if (format != floatingFormat)
             {
+                if (scaler == 0) RecordSoftwareCacheInstallation(source);
                 hr = BitmapFormatConverter.Create(input, floatingFormat, out converter);
                 if (hr < 0) return hr;
                 input = converter;

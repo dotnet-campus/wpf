@@ -9,15 +9,15 @@ internal static class StrictAudioInput
 {
     internal static string PathName => Path.Combine(AppContext.BaseDirectory, "Inputs", "audio-initialize-close", "content.bin");
 
-    internal static byte[] Bytes()
+    internal static byte[] Bytes(int dataLength = 64000)
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
         {
-            writer.Write("RIFF"u8); writer.Write(64036); writer.Write("WAVEfmt "u8);
+            writer.Write("RIFF"u8); writer.Write(36 + dataLength); writer.Write("WAVEfmt "u8);
             writer.Write(16); writer.Write((ushort)1); writer.Write((ushort)1);
             writer.Write(8000); writer.Write(16000); writer.Write((ushort)2); writer.Write((ushort)16);
-            writer.Write("data"u8); writer.Write(64000); writer.Write(new byte[64000]);
+            writer.Write("data"u8); writer.Write(dataLength); writer.Write(new byte[dataLength]);
         }
         return stream.ToArray();
     }

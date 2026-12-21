@@ -278,6 +278,52 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
     internal Dictionary<string, string> SourceMetadata { get; } = [];
     private bool _compressedVideo, _probedH264VideoOnly;
     private readonly MediaFoundationReaderCallback? _callback;
+    internal bool IsBuffering => _callback?.IsBuffering == true;
+
+    internal int GetNetworkProgress(bool download, out double progress) => GetNetworkProgress(_reader, download, out progress);
+
+    internal static int GetNetworkProgress(nint reader, bool download, out double progress)
+    {
+        progress = 0;
+        Guid service = new("3cb1f275-0505-4c5d-ae71-0a556344efa1");
+        Guid propertyStore = new("886d8eeb-8cf2-4446-8d02-cdba1dbdcf99");
+        nint store = 0;
+        int hr = ((delegate* unmanaged[Stdcall]<nint, uint, Guid*, Guid*, nint*, int>)Table(reader)[11])
+            (reader, uint.MaxValue, &service, &propertyStore, &store);
+        SourceVariant value = default;
+        try
+        {
+            if (IsNetworkStatisticUnavailable(hr)) return 0;
+            if (hr < 0) return hr;
+            if (store == 0) return 0;
+            NetworkProperty key = new() { Format = new("3cb1f274-0505-4c5d-ae71-0a556344efa1"), Id = download ? 28u : 17u };
+            hr = ((delegate* unmanaged[Stdcall]<nint, NetworkProperty*, SourceVariant*, int>)Table(store)[5])(store, &key, &value);
+            if (IsNetworkStatisticUnavailable(hr) || (hr >= 0 && value.Type == 0)) return 0;
+            return DecodeNetworkProgress(hr, value.Type, (uint)value.Unsigned, out progress);
+        }
+        finally
+        {
+            PropVariantClear(&value);
+            if (store != 0) MediaFoundationSample.Release(store);
+        }
+    }
+
+    internal static bool IsNetworkStatisticUnavailable(int hr) => hr is unchecked((int)0x80004002)
+        or unchecked((int)0x80004001) or unchecked((int)0xc00d36ba) or unchecked((int)0xc00d36d5)
+        or unchecked((int)0xc00d36e6);
+
+    internal static int DecodeNetworkProgress(int hr, ushort type, uint percent, out double progress)
+    {
+        progress = 0;
+        if (hr < 0) return hr;
+        // A Boolean or an empty statistic cannot represent intermediate progress.
+        if (type is not (3 or 19) || percent > 100) return unchecked((int)0xc00d36e6);
+        progress = percent / 100.0;
+        return 0;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NetworkProperty { internal Guid Format; internal uint Id; }
     private int? _seekFlushResult;
     internal int? FlushResult { get; private set; }
     internal uint? CallbackFinalReferences { get; private set; }
@@ -286,7 +332,7 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
 
     internal static int Create(string path, out MediaFoundationSourceReader? owner, bool enableCompressedVideo = false,
         Action<MediaFoundationSourceReader>? captureMetadata = null, MediaFoundationReaderCallback? callback = null,
-        bool enableH264VideoOnly = false)
+        bool enableH264VideoOnly = false, Action? sourceOpened = null)
     {
         owner = null;
         if (!OperatingSystem.IsWindows()) return unchecked((int)0x80004001);
@@ -324,6 +370,8 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
             hr = MFCreateSourceReaderFromURL(path, attributes, &reader);
             pending._reader = reader;
             if (hr < 0) return hr;
+            if (callback is not null && sourceOpened is not null) callback.CommitBufferingSource(sourceOpened);
+            else sourceOpened?.Invoke();
             // Inspect the source's native audio type before deselecting audio for video decoding.
             nint audioType = 0;
             int audioResult = ((delegate* unmanaged[Stdcall]<nint, uint, uint, nint*, int>)Table(reader)[5])
@@ -473,6 +521,18 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
         finally { if (audioType != 0) MediaFoundationSample.Release(audioType); }
     }
 
+    internal bool UsesWholeSecondPublicLength { get; private set; }
+
+    private bool HasPresentationMimeType(string mimeType)
+    {
+        Guid key = new("6c990d37-bb8e-477a-8598-0d5d96fcd88a");
+        SourceVariant value = default;
+        int hr = ((delegate* unmanaged[Stdcall]<nint, uint, Guid*, SourceVariant*, int>)Table(_reader)[12])(_reader, uint.MaxValue, &key, &value);
+        bool matches = hr >= 0 && value.Type == 31 &&
+            string.Equals(Marshal.PtrToStringUni(value.Pointer), mimeType, StringComparison.OrdinalIgnoreCase);
+        return PropVariantClear(&value) >= 0 && matches;
+    }
+
     private int Configure()
     {
         nint type = 0;
@@ -492,6 +552,9 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
                 DisplayHeight = (int)(uint)nativeSize;
             }
             hr = ValidateRgbType(type, out Guid subtype);
+            UsesWholeSecondPublicLength = HasAudio == false &&
+                ((_probedH264VideoOnly && subtype == H264 && HasPresentationMimeType("video/mp4")) ||
+                 (subtype == Rgb24 && HasPresentationMimeType("video/avi")));
             Negotiation.Add($"native.Subtype:{subtype};validation:0x{hr:X8}");
             if (hr == InvalidMediaType && (_compressedVideo || (_probedH264VideoOnly && subtype == H264 && HasAudio == false)))
             {
@@ -744,9 +807,9 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
                     Cleanup.Add($"Flush:0x{FlushResult.Value:X8}");
                 }
             }
-            if (FlushResult < 0) return FlushResult.Value;
-            if (!_callback.WaitDrain(TimeSpan.FromSeconds(10))) return unchecked((int)0x800705b4);
-            Cleanup.Add("OnFlush+callbackDrain");
+            if (FlushResult < 0) _closeResult = FlushResult.Value;
+            else if (!_callback.WaitDrain(TimeSpan.FromSeconds(10))) _closeResult = unchecked((int)0x800705b4);
+            else Cleanup.Add("OnFlush+callbackDrain");
         }
         if (_reader != 0)
         {
@@ -755,13 +818,16 @@ internal sealed unsafe class MediaFoundationSourceReader : IDisposable
         }
         if (_callback is not null && CallbackFinalReferences is null)
         {
+            // Release the reader even without a flush fence. Each in-flight callback owns a reference.
             CallbackFinalReferences = _callback.ReleaseOwner();
             Cleanup.Add($"callback.Release:{CallbackFinalReferences}");
         }
         if (_started)
         {
-            _started = false; ShutdownCount++; _closeResult = MFShutdown();
-            Cleanup.Add($"MFShutdown:0x{_closeResult:X8}");
+            _started = false; ShutdownCount++;
+            int shutdown = MFShutdown();
+            if (_closeResult >= 0) _closeResult = shutdown;
+            Cleanup.Add($"MFShutdown:0x{shutdown:X8}");
         }
         if (_com) { _com = false; CoUninitialize(); UninitializeCount++; Cleanup.Add("CoUninitialize"); }
         return _closeResult;

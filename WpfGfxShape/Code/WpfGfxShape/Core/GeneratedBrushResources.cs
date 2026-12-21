@@ -150,18 +150,79 @@ internal abstract class GeneratedGradientBrushResource : GeneratedBrushResource
 {
     protected GeneratedGradientBrushResource(MilResourceType type) : base(type) { }
     internal MilGradientStop[] Stops { get; private set; } = [];
-    protected int CommitGradient(GeneratedProtocolResource?[] dependencies, ReadOnlySpan<byte> payload, Action commit)
+    private GeneratedProtocolResource?[] _slots = [];
+    private GradientBrushValues _values = default(GradientBrushValues) with
+    {
+        Transform = GeneratedImageTransform.Identity,
+        RelativeTransform = GeneratedImageTransform.Identity
+    };
+    private RealizedGradientStop[] _realizedStops = [];
+
+    internal int CaptureValue(out GeneratedGradientBrushResource? snapshot)
+    {
+        snapshot = null;
+        if (!GeneratedImageTransform.TryResolve(Slot(1), out var transform)
+            || !GeneratedImageTransform.TryResolve(Slot(2), out var relative))
+            return Direct3D9Factory.NonInvertibleMatrixHResult;
+
+        bool radial = ResourceType == MilResourceType.RadialGradientBrush;
+        var values = _values with
+        {
+            Opacity = Current(0, _values.Opacity),
+            Start = Current(3, _values.Start),
+            End = radial ? _values.End : Current(4, _values.End),
+            RadiusX = radial ? Current(4, _values.RadiusX) : _values.RadiusX,
+            RadiusY = Current(5, _values.RadiusY),
+            Origin = Current(6, _values.Origin),
+            Transform = _slots.Length == 0 ? _values.Transform : transform,
+            RelativeTransform = _slots.Length == 0 ? _values.RelativeTransform : relative
+        };
+        var sourceStops = (MilGradientStop[])Stops.Clone();
+        var realizedStops = new RealizedGradientStop[sourceStops.Length];
+        for (int i = 0; i < sourceStops.Length; i++)
+            realizedStops[i] = new((float)sourceStops[i].Position, sourceStops[i].Color);
+
+        float opacity = values.Opacity >= 0 ? (float)Math.Min(values.Opacity, 1) : 0;
+        for (int i = 0; i < realizedStops.Length; i++)
+        {
+            var stop = realizedStops[i];
+            realizedStops[i] = stop with { Color = stop.Color with { Alpha = stop.Color.Alpha * opacity } };
+        }
+
+        snapshot = radial ? new GeneratedRadialGradientBrushResource() : new GeneratedLinearGradientBrushResource();
+        snapshot._values = values;
+        snapshot.Stops = sourceStops;
+        snapshot._realizedStops = realizedStops;
+        return 0;
+    }
+
+    internal GradientBrushValues SnapshotValues => _values;
+    internal ReadOnlySpan<RealizedGradientStop> RealizedStops => _realizedStops;
+
+    private GeneratedProtocolResource? Slot(int index) => index < _slots.Length ? _slots[index] : null;
+    private T Current<T>(int index, T value) where T : unmanaged
+        => Slot(index) is GeneratedValueResource<T> animation ? animation.Value : value;
+
+    protected int CommitGradient(GeneratedProtocolResource?[] dependencies, ReadOnlySpan<byte> payload,
+        GradientBrushValues values)
     {
         if (payload.Length % Marshal.SizeOf<MilGradientStop>() != 0) return Direct3D9Factory.UceMalformedPacketHResult;
         MilGradientStop[] stops = MemoryMarshal.Cast<byte, MilGradientStop>(payload).ToArray();
-        return CommitDependencies(dependencies, () => { Stops = stops; commit(); });
+        return CommitDependencies(dependencies, () =>
+        {
+            Stops = stops;
+            _slots = dependencies;
+            _values = values;
+        });
     }
 }
 
 internal sealed class GeneratedLinearGradientBrushResource : GeneratedGradientBrushResource
 {
     internal GeneratedLinearGradientBrushResource() : base(MilResourceType.LinearGradientBrush) { }
-    internal (double Opacity, MilPoint2D Start, MilPoint2D End, MilColorInterpolationMode ColorMode, MilBrushMappingMode MappingMode, MilGradientSpreadMethod Spread) Value { get; private set; }
+    internal (double Opacity, MilPoint2D Start, MilPoint2D End, MilColorInterpolationMode ColorMode, MilBrushMappingMode MappingMode, MilGradientSpreadMethod Spread) Value
+        => (SnapshotValues.Opacity, SnapshotValues.Start, SnapshotValues.End, SnapshotValues.ColorMode,
+            SnapshotValues.MappingMode, SnapshotValues.Spread);
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value)
     {
         if (value.Length < 76) return Direct3D9Factory.UceMalformedPacketHResult;
@@ -169,7 +230,7 @@ internal sealed class GeneratedLinearGradientBrushResource : GeneratedGradientBr
         if (!Valid(colorMode) || !Valid(mapping) || !Valid(spread) || size != payload.Length
             || !ResolveCommon(table, value, out GeneratedProtocolResource?[] dependencies)) return Direct3D9Factory.UceMalformedPacketHResult;
         double opacity = MemoryMarshal.Read<double>(value); MilPoint2D start = MemoryMarshal.Read<MilPoint2D>(value[8..]); MilPoint2D end = MemoryMarshal.Read<MilPoint2D>(value[24..]);
-        return CommitGradient(dependencies, payload, () => Value = (opacity, start, end, colorMode, mapping, spread));
+        return CommitGradient(dependencies, payload, new(opacity, start, end, default, 0, 0, colorMode, mapping, spread));
     }
     private bool ResolveCommon(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value, out GeneratedProtocolResource?[] dependencies)
     {
@@ -191,7 +252,9 @@ internal sealed class GeneratedRadialGradientBrushResource : GeneratedGradientBr
         if (!Valid(colorMode) || !Valid(mapping) || !Valid(spread) || size != payload.Length
             || !TryResolve(table, MemoryMarshal.Read<uint>(value[56..]), MilResourceType.DoubleResource, out dependencies[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[60..]), IsTransform, out dependencies[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[64..]), IsTransform, out dependencies[2])
             || !TryResolve(table, MemoryMarshal.Read<uint>(value[84..]), MilResourceType.PointResource, out dependencies[3]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[88..]), MilResourceType.DoubleResource, out dependencies[4]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[92..]), MilResourceType.DoubleResource, out dependencies[5]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[96..]), MilResourceType.PointResource, out dependencies[6])) return Direct3D9Factory.UceMalformedPacketHResult;
-        return CommitGradient(dependencies, payload, static () => { });
+        return CommitGradient(dependencies, payload, new(MemoryMarshal.Read<double>(value),
+            MemoryMarshal.Read<MilPoint2D>(value[8..]), default, MemoryMarshal.Read<MilPoint2D>(value[40..]),
+            MemoryMarshal.Read<double>(value[24..]), MemoryMarshal.Read<double>(value[32..]), colorMode, mapping, spread));
     }
 }
 

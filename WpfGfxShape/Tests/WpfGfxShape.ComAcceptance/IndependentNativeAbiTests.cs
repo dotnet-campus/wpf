@@ -157,7 +157,7 @@ public sealed unsafe class IndependentNativeAbiTests
             output = -1;
             int rejectedClient = media(factory, factory, 1, &output);
             Record("factory.rejectedClient", rejectedClient, output);
-            Assert.AreEqual((unchecked((int)0x80004002), (nint)0), (rejectedClient, output));
+            Assert.AreEqual((unchecked((int)0x80004002), (nint)(-1)), (rejectedClient, output));
             Assert.AreEqual(2L, Record("factory.AddRef.afterRejectedClient", AddRef(factory)));
             Assert.AreEqual(1L, Record("factory.Release.afterRejectedClient", Release(factory)));
             Assert.AreEqual(2L, Record("proxy.AddRef.afterRejectedClient", AddRef(proxy)));

@@ -15,7 +15,9 @@ internal sealed class Direct3D9ProductionVertexDraw
         _device = device;
     }
 
-    internal unsafe int Draw(Direct3D9BuilderDrawBatch batch)
+    internal int Draw(Direct3D9BuilderDrawBatch batch) => Draw(batch, null);
+
+    internal unsafe int Draw(Direct3D9BuilderDrawBatch batch, Action? onSubmit)
     {
         ReadOnlySpan<Direct3D9ExpandedVertex> vertices = batch.Vertices.Span;
         if (vertices.IsEmpty)
@@ -41,6 +43,7 @@ internal sealed class Direct3D9ProductionVertexDraw
 
                 fixed (ushort* indexData = indices)
                 {
+                    onSubmit?.Invoke();
                     return _device.DrawIndexedTriangleListUp(
                         checked((uint) vertices.Length),
                         checked((uint) indices.Length / 3),
@@ -69,6 +72,7 @@ internal sealed class Direct3D9ProductionVertexDraw
                 Direct3D9BuilderPrimitiveKind.LineList => Primitivetype.Linelist,
                 _ => throw new InvalidOperationException("Unsupported production primitive kind."),
             };
+            onSubmit?.Invoke();
             result = _device.DrawPrimitiveUp(
                 primitiveType,
                 primitiveCount,

@@ -21,7 +21,7 @@ internal static unsafe class WicBitmapAdapter
         internal void** WicTable;
         internal nint Source;
         internal int References;
-        internal uint Token;
+        internal BitmapDirtyHistory DirtyHistory;
     }
 
     private static class Tables
@@ -45,11 +45,23 @@ internal static unsafe class WicBitmapAdapter
             void** wic = Tables.Wic;
             Instance* value = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
             value->Table = mil; value->WicTable = wic; value->Source = owned; value->References = 1;
+            value->DirtyHistory.Initialize();
             owned = 0; bitmap = (nint)value;
             return 0;
         }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
         finally { Direct3D9Factory.Release(owned); }
+    }
+
+    internal static ref BitmapDirtyHistory GetDirtyHistory(nint bitmap) => ref ((Instance*)bitmap)->DirtyHistory;
+
+    internal static bool IsOwnMilBitmap(nint bitmap) => *(void***)bitmap == Tables.Mil;
+
+    internal static bool TryActivateDirtyHistory(nint bitmap)
+    {
+        if (!IsOwnMilBitmap(bitmap)) return false;
+        ((Instance*)bitmap)->DirtyHistory.Activate();
+        return true;
     }
 
     private static Instance* Owner(nint self) => *(void***)self == Tables.Wic ? (Instance*)(self - sizeof(nint)) : (Instance*)self;
@@ -69,7 +81,7 @@ internal static unsafe class WicBitmapAdapter
         t[9] = (delegate* unmanaged[Stdcall]<nint, nint, int>)&SetPalette;
         t[10] = (delegate* unmanaged[Stdcall]<nint, double, double, int>)&SetResolution;
         t[11] = (delegate* unmanaged[Stdcall]<nint, MilRectL*, int>)&Dirty;
-        t[12] = (delegate* unmanaged[Stdcall]<nint, nint*, uint*, uint*, byte>)&DirtyRects;
+        t[12] = (delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapRealizationRectangle**, uint*, uint*, byte>)&DirtyRects;
         t[13] = (delegate* unmanaged[Stdcall]<nint, int>)&SourceState;
         t[14] = (delegate* unmanaged[Stdcall]<nint, uint*, void>)&Token;
         return t;
@@ -94,7 +106,13 @@ internal static unsafe class WicBitmapAdapter
     {
         Instance* owner = Owner(self);
         int count = Interlocked.Decrement(ref owner->References);
-        if (count == 0) { Direct3D9Factory.Release(owner->Source); NativeMemory.Free(owner); }
+        if (count == 0)
+        {
+            if (owner->Table == Tables.Mil) Direct3D9NaturalBitmapCache.RetireBitmap((nint)owner);
+            Direct3D9Factory.Release(owner->Source);
+            owner->DirtyHistory.Free();
+            NativeMemory.Free(owner);
+        }
         return (uint)count;
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -163,7 +181,7 @@ internal static unsafe class WicBitmapAdapter
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int SetPalette(nint self, nint palette)
     {
-        Instance* owner = Owner(self); owner->Token++;
+        Instance* owner = Owner(self); owner->DirtyHistory.AdvanceToken();
         return ((delegate* unmanaged[Stdcall]<nint, nint, int>)(*(void***)owner->Source)[9])(owner->Source, palette);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -172,7 +190,7 @@ internal static unsafe class WicBitmapAdapter
         Instance* owner = Owner(self);
         double oldX, oldY;
         int result = ((delegate* unmanaged[Stdcall]<nint, double*, double*, int>)(*(void***)owner->Source)[5])(owner->Source, &oldX, &oldY);
-        if (result >= 0 && (x != oldX || y != oldY)) owner->Token++;
+        if (result >= 0 && (x != oldX || y != oldY)) owner->DirtyHistory.AdvanceToken();
         return ((delegate* unmanaged[Stdcall]<nint, double, double, int>)(*(void***)owner->Source)[10])(owner->Source, x, y);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -181,23 +199,15 @@ internal static unsafe class WicBitmapAdapter
         Instance* owner = Owner(self);
         uint w, h;
         int result = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)owner->Source)[3])(owner->Source, &w, &h);
-        if (result < 0) return result;
-        if (rect != null && (rect->Left < 0 || rect->Top < 0 || rect->Right <= rect->Left || rect->Bottom <= rect->Top || rect->Right > w || rect->Bottom > h)) return InvalidArgument;
-        return 0;
+        return result < 0 ? owner->DirtyHistory.FailAdd(result) : owner->DirtyHistory.Add(rect, w, h);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static byte DirtyRects(nint self, nint* rects, uint* count, uint* token)
-    {
-        if (rects == null || count == null || token == null) return 0;
-        uint current = Owner(self)->Token;
-        byte valid = *token == current ? (byte)1 : (byte)0;
-        *rects = 0; *count = 0; *token = current;
-        return valid;
-    }
+    private static byte DirtyRects(nint self, Direct3D9BitmapRealizationRectangle** rects, uint* count, uint* token) =>
+        Owner(self)->DirtyHistory.Query(rects, count, token);
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int SourceState(nint self) => 0;
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static void Token(nint self, uint* token) { if (token != null) *token = Owner(self)->Token; }
+    private static void Token(nint self, uint* token) { if (token != null) *token = Owner(self)->DirtyHistory.Token; }
 
     private static void** CreateLockTable()
     {

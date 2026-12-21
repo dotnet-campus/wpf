@@ -14,6 +14,7 @@ internal sealed class Direct3D9PipelineOperationSender
     private readonly Func<int> _processClip;
     private readonly Func<Direct3D9ConstantColorSource, int>? _setConstant;
     private readonly Func<Direct3D9BitmapPipelineColorSource, int>? _setTexture;
+    private readonly Func<Direct3D9PipelineColorSource, int>? _setBorrowedTexture;
 
     internal Direct3D9PipelineOperationSender(
         Func<int> processEffects,
@@ -21,7 +22,8 @@ internal sealed class Direct3D9PipelineOperationSender
         Func<int> sendLighting,
         Func<int> processClip,
         Func<Direct3D9ConstantColorSource, int>? setConstant = null,
-        Func<Direct3D9BitmapPipelineColorSource, int>? setTexture = null)
+        Func<Direct3D9BitmapPipelineColorSource, int>? setTexture = null,
+        Func<Direct3D9PipelineColorSource, int>? setBorrowedTexture = null)
     {
         ArgumentNullException.ThrowIfNull(processEffects);
         ArgumentNullException.ThrowIfNull(sendGeometryModifiers);
@@ -34,6 +36,13 @@ internal sealed class Direct3D9PipelineOperationSender
         _processClip = processClip;
         _setConstant = setConstant;
         _setTexture = setTexture;
+        _setBorrowedTexture = setBorrowedTexture;
+    }
+
+    internal int SetBorrowedTexture(Direct3D9PipelineColorSource colorSource)
+    {
+        ArgumentNullException.ThrowIfNull(colorSource);
+        return _setBorrowedTexture?.Invoke(colorSource) ?? Direct3D9Factory.InvalidCallHResult;
     }
 
     internal int SetConstant(Direct3D9ConstantColorSource colorSource)

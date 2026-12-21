@@ -23,6 +23,24 @@ internal sealed unsafe class MediaFoundationReaderCallback
     private int _status;
     private uint _stream, _flags;
     private long _timestamp;
+    internal const int BufferingStarted = 122, BufferingStopped = 123;
+    private bool _buffering;
+    private readonly object _bufferingEventGate = new();
+    private bool _bufferingSourceCommitted = true;
+
+    internal void DeferBufferingUntilSourceCommit() => _bufferingSourceCommitted = false;
+
+    internal void CommitBufferingSource(Action commit)
+    {
+        lock (_bufferingEventGate)
+        {
+            commit();
+            _bufferingSourceCommitted = true;
+            if (IsBuffering) BufferingChanged?.Invoke(true);
+        }
+    }
+    internal Action<bool>? BufferingChanged { get; set; }
+    internal bool IsBuffering { get { lock (_gate) return !_closing && _buffering; } }
     internal Action? ReadCallbackAdmitted { get; set; }
     internal int SamplesRetained { get; private set; }
     internal int SamplesReleased { get; private set; }
@@ -81,8 +99,12 @@ internal sealed unsafe class MediaFoundationReaderCallback
         return (uint)remaining;
     }
 
-    private void Enter() { lock (_gate) { _active++; } }
-    private void Leave()
+    private void Enter(Identity* self)
+    {
+        Interlocked.Increment(ref self->References);
+        lock (_gate) _active++;
+    }
+    private void Leave(Identity* self)
     {
         lock (_gate)
         {
@@ -90,13 +112,14 @@ internal sealed unsafe class MediaFoundationReaderCallback
             if (_flushed && _active == 0) _flushCompletion.TrySetResult();
             _changed.Set();
         }
+        MediaFoundationSample.Release((nint)self);
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int OnReadSample(Identity* self, int status, uint stream, uint flags, long timestamp, nint sample)
     {
         var target = Target(self);
-        target.Enter();
+        target.Enter(self);
         try
         {
             // The native argument is borrowed. Hold precisely one reference across this callback.
@@ -128,28 +151,50 @@ internal sealed unsafe class MediaFoundationReaderCallback
             return 0;
         }
         catch { return unchecked((int)0x80004005); }
-        finally { target.Leave(); }
+        finally { target.Leave(self); }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int OnFlush(Identity* self, uint stream)
     {
         var target = Target(self);
-        target.Enter();
+        target.Enter(self);
         try { lock (target._gate) { target.FlushCallbacks++; target._flushed = true; } return 0; }
-        finally { target.Leave(); }
+        finally { target.Leave(self); }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int OnEvent(Identity* self, uint stream, nint mediaEvent)
     {
         var target = Target(self);
-        target.Enter();
-        try { return 0; }
-        finally { target.Leave(); }
+        target.Enter(self);
+        try
+        {
+            if (mediaEvent == 0) return 0;
+            void** table = *(void***)mediaEvent;
+            int type = 0, status = 0;
+            // IMFMediaEvent inherits the 33 slots of IMFAttributes (including IUnknown).
+            if (((delegate* unmanaged[Stdcall]<nint, int*, int>)table[33])(mediaEvent, &type) >= 0 &&
+                type is BufferingStarted or BufferingStopped &&
+                ((delegate* unmanaged[Stdcall]<nint, int*, int>)table[35])(mediaEvent, &status) >= 0 && status >= 0)
+            {
+                bool buffering = type == BufferingStarted;
+                lock (target._bufferingEventGate)
+                {
+                    lock (target._gate)
+                    {
+                        if (target._closing || target._buffering == buffering) return 0;
+                        target._buffering = buffering;
+                    }
+                    if (target._bufferingSourceCommitted) target.BufferingChanged?.Invoke(buffering);
+                }
+            }
+            return 0;
+        }
+        finally { target.Leave(self); }
     }
 
-    internal int RequestRead(nint reader)
+    internal int RequestRead(nint reader, uint stream = 0xfffffffc)
     {
         lock (_gate)
         {
@@ -160,7 +205,7 @@ internal sealed unsafe class MediaFoundationReaderCallback
         }
         // MF may dispatch a callback before ReadSample returns: never hold the gate across COM.
         int result = ((delegate* unmanaged[Stdcall]<nint, uint, uint, uint*, uint*, long*, nint*, int>)MediaFoundationSample.Table(reader)[9])
-            (reader, 0xfffffffc, 0, null, null, null, null);
+            (reader, stream, 0, null, null, null, null);
         lock (_gate)
         {
             if (result < 0)
@@ -192,11 +237,20 @@ internal sealed unsafe class MediaFoundationReaderCallback
 
     internal void EndFlush()
     {
+        if (!TryEndFlush()) throw new InvalidOperationException();
+    }
+
+    internal bool TryEndFlush() => CompleteFlush() == 0;
+
+    internal int CompleteFlush()
+    {
         lock (_gate)
         {
-            if (_closing || !_flushed || _active != 0) throw new InvalidOperationException();
+            if (_closing) return unchecked((int)0x800704c7);
+            if (!_flushed || _active != 0) return 1;
             _flushing = false;
             Epoch++;
+            return 0;
         }
     }
 
@@ -231,14 +285,16 @@ internal sealed unsafe class MediaFoundationReaderCallback
         }
     }
 
-    internal bool WaitDrain(TimeSpan timeout)
+    internal bool WaitDrain(TimeSpan timeout) => WaitForCallbacks(timeout, requireFlush: true);
+
+    internal bool WaitForCallbacks(TimeSpan timeout, bool requireFlush = false)
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         for (;;)
         {
             lock (_gate)
             {
-                if (_flushed && _active == 0) return true;
+                if ((!requireFlush || _flushed) && _active == 0) return true;
                 _changed.Reset();
             }
             var remaining = timeout - clock.Elapsed;

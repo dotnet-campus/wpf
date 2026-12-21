@@ -8,14 +8,32 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     private SoftwareImageCoverage? _coverage;
     private GeneratedImageTransform _deviceToSource;
     private byte[] _affinePixels = [];
+    private int _affineOutputX, _affineOutputY;
 
-    internal int DrawTransformed(nint source, MilRectD rectangle, SoftwareImageDrawingContext context, bool isMilSource)
+    internal sealed class AffineSampling(GeneratedImageTransform worldToDevice) : IDisposable
+    {
+        internal GeneratedImageTransform WorldToDevice { get; } = worldToDevice;
+        internal GeneratedImageTransform DeviceToSource;
+        internal byte[] Pixels = [];
+        internal uint Width, Height;
+        internal bool Opaque;
+        internal nint Source;
+
+        public void Dispose()
+        {
+            Direct3D9Factory.Release(Source);
+            Source = 0;
+        }
+    }
+
+    internal int DrawTransformed(nint source, MilRectD rectangle, SoftwareImageDrawingContext context, bool isMilSource,
+        AffineSampling? sampling = null, int outputX = 0, int outputY = 0)
     {
         if (_realizeBitmap is not null) return Direct3D9Factory.WgxInvalidCallHResult;
         if (rectangle.Width <= 0 || rectangle.Height <= 0) return 0;
         if (context.SourceCoverage is { } sourceCoverage && (sourceCoverage.Width <= 0 || sourceCoverage.Height <= 0)) return 0;
         _context = context;
-        _realizeBitmap = () => RealizeTransformed(source, rectangle, context.WorldToDevice, isMilSource);
+        _realizeBitmap = () => RealizeTransformed(source, rectangle, context.WorldToDevice, isMilSource, sampling, outputX, outputY);
         try
         {
             return _surface.DrawPath(context.AliasedClip ?? new(0, 0, checked((int)_width), checked((int)_height)),
@@ -44,7 +62,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
             NormalizeSample(point.Y, _sourceHeight, _context.WrapMode is MilBitmapWrapMode.FlipY or MilBitmapWrapMode.FlipXY));
     }
 
-    private int RealizeTransformed(nint source, MilRectD rectangle, GeneratedImageTransform transform, bool isMilSource)
+    private int RealizeTransformed(nint source, MilRectD rectangle, GeneratedImageTransform transform, bool isMilSource, AffineSampling? sampling, int outputX, int outputY)
     {
         if (_floating && _context.WorkingFormat == SoftwareImageWorkingFormat.Native)
             return RealizeFloat(source, rectangle, transform, isMilSource);
@@ -56,52 +74,85 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         if (!TryCreateDrawCoverage(rectangle, transform, out var coverage))
             return Direct3D9Factory.NotImplementedHResult;
         if (!transform.TryInvert(out _)) return 0;
-        uint width, height;
-        int result = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)source)[3])(source, &width, &height);
-        if (result < 0) return result;
-        if (width == 0 || height == 0) return 0;
+        if (sampling is { Source: not 0 })
+        {
+            _opaque = sampling.Opaque;
+            _affinePixels = sampling.Pixels;
+            try { return DrawPrepared(sampling.Source, sampling.Width, sampling.Height); }
+            finally { _coverage = null; _affinePixels = []; _source = 0; }
+        }
         nint wic = 0, scaler = 0, converter = 0;
         try
         {
             nint input = source;
+            int result;
             if (isMilSource)
             {
                 result = MilBitmapSourceAdapter.Create(source, out wic);
                 if (result < 0) return result;
                 input = wic;
             }
+            result = GetWicSourceFormat(input, out Guid format);
+            if (result < 0) return result;
+            uint width, height;
+            result = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)source)[3])(source, &width, &height);
+            if (result < 0) return result;
+            if (width == 0 || height == 0) return 0;
             double sx = rectangle.Width / width, sy = rectangle.Height / height;
             uint filteredWidth = PrefilterSize(width, (float)(sx * Math.Sqrt(transform.ScaleX * transform.ScaleX + transform.M12 * transform.M12)));
             uint filteredHeight = PrefilterSize(height, (float)(sy * Math.Sqrt(transform.M21 * transform.M21 + transform.ScaleY * transform.ScaleY)));
             if ((_context.PrefilterEnabled ?? (ScalingMode is not (1 or 3))) && (filteredWidth != width || filteredHeight != height))
             {
+                RecordSoftwareCacheInstallation(source);
                 result = BitmapFormatConverter.CreateScaler(input, filteredWidth, filteredHeight, out scaler);
                 if (result < 0) return result;
                 input = scaler; width = filteredWidth; height = filteredHeight;
+                result = GetWicSourceFormat(scaler, out format);
+                if (result < 0) return result;
             }
-            Guid format;
-            result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)input)[4])(input, &format);
-            if (result < 0) return result;
             _opaque = format == new Guid("6fddc324-4e03-4bfe-b185-3d77768dc90e");
             if (!_opaque && format != new Guid("6fddc324-4e03-4bfe-b185-3d77768dc910"))
             {
+                if (scaler == 0) RecordSoftwareCacheInstallation(source);
                 result = BitmapFormatConverter.Create(input, new("6fddc324-4e03-4bfe-b185-3d77768dc910"), out converter);
                 if (result < 0) return result;
                 input = converter;
             }
-            var sourceToDevice = transform.Prepend(new(rectangle.Width / width, rectangle.Height / height, rectangle.X, rectangle.Y));
+            var sourceToDevice = (sampling?.WorldToDevice ?? transform).Prepend(new(rectangle.Width / width, rectangle.Height / height, rectangle.X, rectangle.Y));
             if (!sourceToDevice.TryInvert(out _deviceToSource)) return 0;
             _affinePixels = new byte[checked((int)width * (int)height * 4)];
             fixed (byte* pixels = _affinePixels)
                 result = ((delegate* unmanaged[Stdcall]<nint, nint, uint, uint, byte*, int>)(*(void***)input)[7])(input, 0, checked(width * 4), (uint)_affinePixels.Length, pixels);
             if (result < 0) return result;
-            _sourceWidth = width; _sourceHeight = height; _source = input; _coverage = coverage;
-            return FillBitmapPath();
+            if (sampling is not null)
+            {
+                Direct3D9Factory.AddRef(input);
+                sampling.Source = input;
+                sampling.Width = width;
+                sampling.Height = height;
+                sampling.Opaque = _opaque;
+                sampling.Pixels = _affinePixels;
+                sampling.DeviceToSource = _deviceToSource;
+            }
+            return DrawPrepared(input, width, height);
         }
         finally
         {
             _coverage = null; _affinePixels = []; _source = 0;
             Direct3D9Factory.Release(converter); Direct3D9Factory.Release(scaler); Direct3D9Factory.Release(wic);
+        }
+
+        int DrawPrepared(nint input, uint width, uint height)
+        {
+            if (sampling is not null)
+            {
+                _deviceToSource = sampling.DeviceToSource;
+                _affineOutputX = outputX;
+                _affineOutputY = outputY;
+            }
+            _sourceWidth = width; _sourceHeight = height; _source = input; _coverage = coverage;
+            try { return FillBitmapPath(); }
+            finally { _affineOutputX = _affineOutputY = 0; }
         }
     }
 
@@ -126,8 +177,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         long m22 = (long)MathF.Round((float)_deviceToSource.ScaleY * 65536);
         long dx = (long)MathF.Round(((float)_deviceToSource.X + ((float)_deviceToSource.ScaleX + (float)_deviceToSource.M21) * 0.5f - 0.5f) * 65536);
         long dy = (long)MathF.Round(((float)_deviceToSource.Y + ((float)_deviceToSource.M12 + (float)_deviceToSource.ScaleY) * 0.5f - 0.5f) * 65536);
-        long u = x * m11 + y * m21 + dx;
-        long v = x * m12 + y * m22 + dy;
+        long deviceX = (long)x + _affineOutputX, deviceY = (long)y + _affineOutputY;
+        long u = deviceX * m11 + deviceY * m21 + dx;
+        long v = deviceX * m12 + deviceY * m22 + dy;
         for (uint i = 0; i < count; i++, offset += _floating ? 16 : 4, u += m11, v += m12)
         {
             int coverage = _context.Antialias ? _coverage!.GetCoverage(x + (int)i, y)
@@ -136,13 +188,13 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 coverage = (coverage * (_context.Antialias ? mask.GetCoverage(x + (int)i, y)
                     : mask.GetAliasedCoverage(x + (int)i, y)) + 32) >> 6;
             if (coverage == 0) continue;
-            var point = SamplePoint(x + i + 0.5, y + 0.5);
             var texels = Direct3D9SoftwareBilinearSpan.Select64BitFallbackTexels(u, v, _sourceWidth, _sourceHeight, _context.WrapMode);
             uint sample = Direct3D9SoftwareBilinearSpan.InterpolateBilinearArgb(
                 ReadAffinePixel(texels.X1, texels.Y1), ReadAffinePixel(texels.X2, texels.Y1),
                 ReadAffinePixel(texels.X1, texels.Y2), ReadAffinePixel(texels.X2, texels.Y2), texels.XFraction, texels.YFraction);
             if (ScalingMode == 3)
             {
+                var point = SamplePoint(deviceX + i + 0.5, deviceY + 0.5);
                 var nearest = Direct3D9SoftwareBilinearSpan.Select64BitFallbackTexels(
                     (long)Math.Floor(point.X) * 65536, (long)Math.Floor(point.Y) * 65536, _sourceWidth, _sourceHeight, _context.WrapMode);
                 sample = ReadAffinePixel(nearest.X1, nearest.Y1);

@@ -395,5 +395,12 @@ internal static unsafe partial class BitmapRenderTargetExports
         return ((delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)(*(void***)factory)[6])(factory, bitmap, output);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static int CreateMedia(Instance* self, nint proxy, byte any, nint* output) => NotImplemented;
+    private static int CreateMedia(Instance* self, nint proxy, byte any, nint* output)
+    {
+        if (output == null) return unchecked((int)0x80004003);
+        if (proxy == 0 || any > 1) return InvalidArgument;
+        try { return Core.Av.SystemMediaSource.Create(proxy, any, output, requireVideoOnly: true); }
+        catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
+        catch { return unchecked((int)0x8000FFFF); }
+    }
 }

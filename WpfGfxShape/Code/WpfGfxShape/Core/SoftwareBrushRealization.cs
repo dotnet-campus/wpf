@@ -14,6 +14,37 @@ internal sealed unsafe class SoftwareBrushRealization : IDisposable
         if (image is null) _immediate = WpfGfxShape.Abi.NativeImmediateSolidRealization.Create(color);
     }
 
+    private readonly GradientTexture? _gradient;
+    private bool _gradientSolid;
+
+    private SoftwareBrushRealization(GradientTexture gradient) => _gradient = gradient;
+
+    internal static int CaptureGradient(GeneratedGradientBrushResource resource, GeneratedImageTransform transform,
+        MilRectD bounds, out SoftwareBrushRealization? realization)
+    {
+        realization = null;
+        int hr = resource.CaptureValue(out var snapshot);
+        if (hr < 0) return hr;
+        if (snapshot is null) return Direct3D9Factory.InternalErrorHResult;
+        try
+        {
+            var stops = snapshot.RealizedStops;
+            if (stops.IsEmpty) return 0;
+            if (stops.Length == 1)
+            {
+                hr = CreateImmediate(stops[0].Color, out realization);
+                if (realization is not null) realization._gradientSolid = true;
+                return hr;
+            }
+            var texture = GradientTexture.Create(stops, snapshot.SnapshotValues,
+                snapshot.ResourceType == MilResourceType.RadialGradientBrush, bounds, transform);
+            if (texture is null) return Direct3D9Factory.InternalErrorHResult;
+            realization = new(texture);
+            return 0;
+        }
+        finally { snapshot.Release(); }
+    }
+
     internal static int Capture(GeneratedProtocolResource? resource, GeneratedImageTransform transform,
         uint scalingMode, MilRectD bounds, out SoftwareBrushRealization? realization, Direct3D9SurfaceRect? deviceClip = null,
         bool? shaderFloating = null, double dpiX = 96, double dpiY = 96)
@@ -109,7 +140,12 @@ internal sealed unsafe class SoftwareBrushRealization : IDisposable
                     BitmapScalingMode = _image.CanRealizeDirectly ? _image.ScalingMode : 3,
                     PrefilterEnabled = _image.CanRealizeDirectly ? null : false };
             }
-            else realizer = _immediate;
+            else if (_gradient is not null) context = context with { Gradient = _gradient };
+            else
+            {
+                if (_gradientSolid) context = context with { GradientSolid = true };
+                realizer = _immediate;
+            }
             initialized = true;
             return 0;
         }

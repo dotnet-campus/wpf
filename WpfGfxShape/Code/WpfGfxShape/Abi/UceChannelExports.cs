@@ -22,6 +22,7 @@ internal static unsafe partial class UceChannelExports
         internal readonly int Thread = Environment.CurrentManagedThreadId;
     }
     private static readonly object Gate = new();
+    internal static bool HoldsChannelLock => Monitor.IsEntered(Gate);
     private static readonly Dictionary<nint, Connection> Connections = [];
     private static readonly Dictionary<nint, Channel> Channels = [];
     private static nint _nextIdentity;
@@ -98,7 +99,7 @@ internal static unsafe partial class UceChannelExports
                     {
                         if (partition.Failure < 0) return partition.Failure;
                         // Native synchronous composition does not enter CSlaveHWndRenderTarget::Present.
-                        int result = partition.Targets.Render(signalPresent: false);
+                        int result = PartitionManagerExports.RenderSynchronously(partition.Targets);
                         if (result < 0)
                         {
                             PartitionScheduler.RecordCommandFailure(0, [], result);

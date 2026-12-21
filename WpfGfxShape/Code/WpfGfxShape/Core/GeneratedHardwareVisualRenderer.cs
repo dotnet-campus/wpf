@@ -26,7 +26,7 @@ internal static class GeneratedHardwareVisualRenderer
 
     internal static int Visit(FrozenVisualTree visual, Direct3D9Device device,
         Direct3D9SurfaceRenderTarget target, GeneratedImageTransform parent,
-        Direct3D9SurfaceRect? inheritedClip, int depth)
+        Direct3D9SurfaceRect? inheritedClip, int depth, uint inheritedBitmapScaling = 0)
     {
         if (depth > 256 || visual.Alpha != 1 || visual.AlphaMask is not null)
             return Direct3D9Factory.NotImplementedHResult;
@@ -55,15 +55,15 @@ internal static class GeneratedHardwareVisualRenderer
                 return target.DrawBitmap(() => GeneratedHardwareShaderEffect.Render(invocation, device, target,
                     clip, scope, contentBounds, input));
         }
-        return DrawContents(visual, device, target, transform, clip, depth);
+        return DrawContents(visual, device, target, transform, clip, depth, visual.BitmapScalingMode ?? inheritedBitmapScaling);
     }
 
     private static int DrawContents(FrozenVisualTree visual, Direct3D9Device device,
         Direct3D9SurfaceRenderTarget target, GeneratedImageTransform transform,
-        Direct3D9SurfaceRect? clip, int depth)
+        Direct3D9SurfaceRect? clip, int depth, uint bitmapScaling)
     {
         int drawResult = Draw(visual.Instructions, device, target, transform, clip,
-            visual.BitmapScalingMode ?? 0, visual.CompositingMode ?? MilCompositingMode.SourceOver, visual);
+            visual.BitmapScalingMode ?? 0, visual.CompositingMode ?? MilCompositingMode.SourceOver, visual, bitmapScaling);
         if (drawResult < 0)
         {
             PartitionScheduler.RecordCommandFailure(0,
@@ -72,7 +72,7 @@ internal static class GeneratedHardwareVisualRenderer
         }
         foreach (var child in visual.Children)
         {
-            int hr = Visit(child, device, target, transform, clip, depth + 1);
+            int hr = Visit(child, device, target, transform, clip, depth + 1, bitmapScaling);
             if (hr < 0) return hr;
         }
         return 0;
@@ -81,7 +81,7 @@ internal static class GeneratedHardwareVisualRenderer
     internal static int Draw(IReadOnlyList<GeneratedRenderDataInstruction> instructions,
         Direct3D9Device device, Direct3D9SurfaceRenderTarget target,
         GeneratedImageTransform transform, Direct3D9SurfaceRect? clip, uint scaling,
-        MilCompositingMode compositing, FrozenVisualTree? frozen = null)
+        MilCompositingMode compositing, FrozenVisualTree? frozen = null, uint? bitmapScaling = null)
     {
         var stack = new Stack<(GeneratedImageTransform Transform, Direct3D9SurfaceRect? Clip)>();
         foreach (var instruction in instructions)
@@ -102,6 +102,12 @@ internal static class GeneratedHardwareVisualRenderer
             {
                 if (!stack.TryPop(out var previous)) return Direct3D9Factory.UceMalformedPacketHResult;
                 (transform, clip) = previous; continue;
+            }
+            if (GeneratedHardwareGradientGeometry.HasGradient(instruction))
+            {
+                int gradientResult = GeneratedHardwareGradientGeometry.Draw(instruction, device, target, transform, clip, compositing);
+                if (gradientResult < 0) return gradientResult;
+                continue;
             }
             if (instruction.Kind is GeneratedRenderDataKind.DrawRectangle or GeneratedRenderDataKind.DrawRectangleAnimate
                 or GeneratedRenderDataKind.DrawRoundedRectangle or GeneratedRenderDataKind.DrawRoundedRectangleAnimate)
@@ -127,7 +133,8 @@ internal static class GeneratedHardwareVisualRenderer
                 return Direct3D9Factory.NotImplementedHResult;
             if (instruction.ResourceSlots[0] is GeneratedBitmapSourceResource or GeneratedDoubleBufferedBitmapResource)
             {
-                int bitmapResult = DrawWic(instruction, frozen, device, target, transform, clip, scaling, compositing);
+                int bitmapResult = DrawWic(instruction, frozen, device, target, transform, clip,
+                    instruction.ResourceSlots[0] is GeneratedBitmapSourceResource ? bitmapScaling ?? scaling : scaling, compositing);
                 if (bitmapResult < 0) return bitmapResult;
                 continue;
             }
@@ -213,14 +220,15 @@ internal static class GeneratedHardwareVisualRenderer
         var resource = instruction.ResourceSlots[0]!;
         FrozenBrush? local = null;
         var captured = frozen?.ImageBrush(resource);
-        nint bitmap = 0, wic = 0, converted = 0;
+        nint bitmap = 0, wic = 0;
         try
         {
             int hr;
             if (videoSource != 0)
             {
                 // A video lease exposes MIL pixel formats, not WIC format GUIDs.
-                hr = WpfGfxShape.Abi.MilBitmapSourceAdapter.Create(videoSource, out wic);
+                hr = WpfGfxShape.Abi.MilBitmapSourceAdapter.Create(videoSource, out nint wicSource);
+                wic = wicSource;
             }
             else
             {
@@ -233,12 +241,15 @@ internal static class GeneratedHardwareVisualRenderer
                 if (captured is null || !captured.HasContent) return 0;
                 bitmap = captured.AcquireSource();
                 Guid sourceId = new("00000120-a8f2-4877-ba0a-fd2b6645fb94");
-                hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(bitmap, &sourceId, &wic);
+                nint wicSource = 0;
+                hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(bitmap, &sourceId, &wicSource);
+                wic = wicSource;
             }
             if (hr < 0) return hr;
-            uint width, height;
-            hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)wic)[3])(wic, &width, &height);
+            uint sourceWidth, sourceHeight;
+            hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)wic)[3])(wic, &sourceWidth, &sourceHeight);
             if (hr < 0) return hr;
+            uint width = sourceWidth, height = sourceHeight;
             if (width == 0 || height == 0) return 0;
             MilRectD rectangle = MemoryMarshal.Read<MilRectD>(instruction.Data.Span);
             if (instruction.Kind is GeneratedRenderDataKind.DrawImageAnimate or GeneratedRenderDataKind.DrawVideoAnimate
@@ -248,39 +259,185 @@ internal static class GeneratedHardwareVisualRenderer
             if (!transform.TryInvert(out var inverse)) return Direct3D9Factory.NonInvertibleMatrixHResult;
             if (compositing is not (MilCompositingMode.SourceOver or MilCompositingMode.SourceCopy))
                 return Direct3D9Factory.NotImplementedHResult;
-            bool floating = target.GetDirect3DTextureFormat() == Format.A32B32G32R32f;
-            Guid format = new(floating ? "6fddc324-4e03-4bfe-b185-3d77768dc91a" : "6fddc324-4e03-4bfe-b185-3d77768dc910");
-            hr = WpfGfxShape.Abi.BitmapFormatConverter.Create(wic, format, out converted);
-            if (hr < 0) return hr;
-            var description = new SurfaceDesc { Width = width, Height = height,
-                Format = floating ? Format.A32B32G32R32f : Format.A8R8G8B8 };
-            hr = Direct3D9InteropColorSource.TryCreateFromBitmap(device.Device, description, converted, out var uploaded);
+            Format targetFormat = target.GetDirect3DTextureFormat();
+            bool floating = targetFormat == Format.A32B32G32R32f;
+            var uv = new System.Numerics.Matrix3x2(
+                (float)(inverse.ScaleX / rectangle.Width), (float)(inverse.M12 / rectangle.Width),
+                (float)(inverse.M21 / rectangle.Height), (float)(inverse.ScaleY / rectangle.Height),
+                (float)((inverse.X - rectangle.X) / rectangle.Width),
+                (float)((inverse.Y - rectangle.Y) / rectangle.Height));
+            bool ordinaryBitmap = videoSource == 0 && resource is GeneratedBitmapSourceResource;
+            uint nearestMode = ordinaryBitmap ? (uint)MilBitmapScalingMode.NearestNeighbor : 1u;
+            var interpolation = scaling == nearestMode ? MilBitmapInterpolationMode.NearestNeighbor : MilBitmapInterpolationMode.Linear;
+            if (ordinaryBitmap && (targetFormat is Format.A8R8G8B8 or Format.X8R8G8B8 or Format.A32B32G32R32f)
+                && Direct3D9NaturalBitmapCache.CanCache(bitmap))
+            {
+                Direct3D9InteropColorSource? fallback = null;
+                IDisposable? temporary = null;
+                Direct3D9PipelineColorSource? natural = null;
+                bool probed = false, needsSoftwareTiles = false;
+                Direct3D9PathBrushContext? brushContext = null;
+                var bitmapToDevice = transform.Prepend(new(rectangle.Width / width, rectangle.Height / height, rectangle.X, rectangle.Y));
+                var bitmapMatrix = new System.Numerics.Matrix3x2((float)bitmapToDevice.ScaleX, (float)bitmapToDevice.M12,
+                    (float)bitmapToDevice.M21, (float)bitmapToDevice.ScaleY, (float)bitmapToDevice.X, (float)bitmapToDevice.Y);
+                var state = new Direct3D9BitmapColorSourceDeviceState(device,
+                    () => fallback is null ? null : (IDirect3DBaseTexture9*)fallback.Texture,
+                    interpolation, Textureaddress.Clamp, Textureaddress.Clamp, false, null, uv);
+                var deferred = state.CreatePipelineColorSource(() =>
+                {
+                    if (natural is not null) return natural.Realize();
+                    if (fallback is not null) return 0;
+                    return UploadBitmap(out fallback);
+                });
+                try
+                {
+                    return DrawBitmapSource(deferred with
+                    {
+                        SendBuilderVertexMapping = (builder, location) =>
+                        {
+                            if (!probed)
+                            {
+                                var bounds = new Direct3D9DelayedBounds();
+                                if (brushContext is not { } context) return Direct3D9Factory.InvalidCallHResult;
+                                var render = context.RenderingBounds;
+                                bounds.SetBoundsRectAndInverseTransform(new(render.Left + 0.5f, render.Top + 0.5f,
+                                    render.Right - 0.5f, render.Bottom - 0.5f), bitmapMatrix);
+                                int result = TryGetNaturalBitmapProperties(device, bitmap, rectangle, transform, width, height,
+                                    scaling, interpolation, out var properties, bounds, context.CanFallback);
+                                if (result < 0)
+                                {
+                                    needsSoftwareTiles = result == Direct3D9Factory.NotImplementedHResult;
+                                    return result;
+                                }
+                                if (properties.Width != 0)
+                                {
+                                    properties = Direct3D9NaturalBitmapCache.GetContainingProperties(device, bitmap, properties);
+                                    var coordinates = uv;
+                                    if (properties.OnlyContainsSubRectangleOfSource)
+                                    {
+                                        result = Direct3D9BitmapColorSourceTransform.Calculate(bitmapMatrix,
+                                            properties.LayoutU.Length, properties.LayoutV.Length, width, height,
+                                            properties.Width, properties.Height, properties.SourceContained,
+                                            properties.LayoutU.TexelLayout, properties.LayoutV.TexelLayout, out coordinates);
+                                        if (result < 0) return result;
+                                    }
+                                    natural = Direct3D9NaturalBitmapCache.CreateDrawSource(device, bitmap, properties, coordinates, value => temporary = value);
+                                }
+                                probed = true;
+                            }
+                            return (natural ?? deferred).SendBuilderVertexMapping!(builder, location);
+                        },
+                        SendDeviceStates = (stage, sampler) => natural is not null
+                            ? natural.SendDeviceStates!(stage, sampler) : deferred.SendDeviceStates!(stage, sampler)
+                    }, context => brushContext = context, (_, _, _, reason) => needsSoftwareTiles
+                        ? target.DrawHighQualityBitmapSoftwareTiles(bitmap, rectangle, transform, clip)
+                        : reason);
+                }
+                finally
+                {
+                    fallback?.Dispose();
+                    temporary?.Dispose();
+                }
+            }
+
+            hr = UploadBitmap(out var uploaded);
             if (hr < 0) return hr;
             using (uploaded)
             {
                 if (uploaded is null) return Direct3D9Factory.InvalidCallHResult;
-                var uv = new System.Numerics.Matrix3x2(
-                    (float)(inverse.ScaleX / rectangle.Width), (float)(inverse.M12 / rectangle.Height),
-                    (float)(inverse.M21 / rectangle.Width), (float)(inverse.ScaleY / rectangle.Height),
-                    (float)((inverse.X - rectangle.X) / rectangle.Width),
-                    (float)((inverse.Y - rectangle.Y) / rectangle.Height));
-                var source = uploaded.CreatePipelineColorSource(device, uv,
-                    scaling == 1 ? MilBitmapInterpolationMode.NearestNeighbor : MilBitmapInterpolationMode.Linear,
-                    Textureaddress.Clamp, Textureaddress.Clamp);
+                return DrawBitmapSource(uploaded.CreatePipelineColorSource(device, uv, interpolation,
+                    Textureaddress.Clamp, Textureaddress.Clamp));
+            }
+
+            int UploadBitmap(out Direct3D9InteropColorSource? source)
+            {
+                source = null;
+                nint input = 0;
+                try
+                {
+                    Guid format = new(floating ? "6fddc324-4e03-4bfe-b185-3d77768dc91a" : "6fddc324-4e03-4bfe-b185-3d77768dc910");
+                    int result = WpfGfxShape.Abi.BitmapFormatConverter.Create(wic, format, out input);
+                    if (result < 0) return result;
+                    var description = new SurfaceDesc { Width = width, Height = height,
+                        Format = floating ? Format.A32B32G32R32f : Format.A8R8G8B8 };
+                    return Direct3D9InteropColorSource.TryCreateFromBitmap(device.Device, description, input, out source);
+                }
+                finally { Direct3D9Factory.Release(input); }
+            }
+
+            int DrawBitmapSource(Direct3D9PipelineColorSource source, Action<Direct3D9PathBrushContext>? setBounds = null,
+                Direct3D9SoftwareFillBitmapPath? softwareFill = null)
+            {
                 using var operations = new GeneratedHardwareBitmapOperations(device, target, source,
                     transform.Prepend(new(rectangle.Width / width, rectangle.Height / height, rectangle.X, rectangle.Y)),
-                    clip ?? new(0, 0, int.MaxValue, int.MaxValue), compositing);
+                    clip ?? new(0, 0, int.MaxValue, int.MaxValue), compositing, setBitmapBounds: setBounds, softwareFill: softwareFill);
                 return target.ProductionDrawBitmap(new(System.Numerics.Matrix4x4.Identity,
                     new Direct3D9PointAndSizeRect(0, 0, checked((int)width), checked((int)height))),
-                    operations.BitmapSource, 0, operations.Operations);
+                    operations.BitmapSource, 0, operations.Operations, useEffectiveTargetClip: ordinaryBitmap);
             }
         }
         finally
         {
-            Direct3D9Factory.Release(converted);
             Direct3D9Factory.Release(wic);
             Direct3D9Factory.Release(bitmap);
             local?.Dispose();
         }
+    }
+
+    internal static unsafe int TryGetNaturalBitmapProperties(Direct3D9Device device, nint bitmap,
+        MilRectD rectangle, GeneratedImageTransform transform, uint width, uint height, uint scaling,
+        MilBitmapInterpolationMode interpolation, out Direct3D9BitmapRealizationProperties properties,
+        Direct3D9DelayedBounds? samplingBounds = null, bool canFallback = true)
+    {
+        properties = default;
+        MilPixelFormat format;
+        var getFormat = (delegate* unmanaged[Stdcall]<nint, MilPixelFormat*, int>)(*(void***)bitmap)[4];
+        int result = getFormat(bitmap, &format);
+        if (result < 0) return result;
+        result = device.GetSupportedTextureFormat(format, MilPixelFormat.Pbgra32Bpp, false, out var chosen);
+        if (result < 0 || chosen is not (MilPixelFormat.Bgr32Bpp or MilPixelFormat.Pbgra32Bpp)) return 0;
+
+        uint filteredWidth = width, filteredHeight = height;
+        if (scaling == (uint)MilBitmapScalingMode.HighQuality)
+        {
+            var bitmapToDevice = transform.Prepend(new(rectangle.Width / width, rectangle.Height / height, rectangle.X, rectangle.Y));
+            float m11 = (float)bitmapToDevice.ScaleX, m12 = (float)bitmapToDevice.M12;
+            float m21 = (float)bitmapToDevice.M21, m22 = (float)bitmapToDevice.ScaleY;
+            float sx = MathF.Sqrt(m11 * m11 + m12 * m12), sy = MathF.Sqrt(m21 * m21 + m22 * m22);
+            if (!float.IsFinite(sx) || !float.IsFinite(sy)) return 0;
+            filteredWidth = Direct3D9SoftwareImageRenderer.ComputePrefilterSize(width, sx, MathF.Sqrt(2));
+            filteredHeight = Direct3D9SoftwareImageRenderer.ComputePrefilterSize(height, sy, MathF.Sqrt(2));
+        }
+
+        properties = new(interpolation, Direct3D9TextureMipMapLevel.One, MilBitmapWrapMode.Extend,
+            chosen, IsMinimumRealizationRectComputed: false, width, height, filteredWidth, filteredHeight)
+        {
+            RequiresFormatConversion = format != chosen,
+            SourceContained = new(0, 0, filteredWidth, filteredHeight),
+            LayoutU = new(filteredWidth, Direct3D9TexelLayout.Natural, Textureaddress.Clamp),
+            LayoutV = new(filteredHeight, Direct3D9TexelLayout.Natural, Textureaddress.Clamp)
+        };
+        uint maxWidth = device.MaximumTextureWidth, maxHeight = device.MaximumTextureHeight;
+        if (filteredWidth > maxWidth || filteredHeight > maxHeight)
+        {
+            if (maxWidth == 0 || maxHeight == 0 || samplingBounds is null) { properties = default; return 0; }
+            var minimum = new Direct3D9BitmapMinimumRealizationBounds(samplingBounds);
+            result = Direct3D9BitmapRealizationParameterComputer.ComputeMinimumTextureBounds(maxWidth, maxHeight, 0,
+                scaling == (uint)MilBitmapScalingMode.HighQuality, canFallback, minimum.Compute, ref properties);
+            if (result < 0) return result;
+        }
+        var contained = properties.SourceContained;
+        if (!device.SupportsUnconditionalNonPowerOfTwoTextures && !device.SupportsConditionalNonPowerOfTwoTextures
+            && !(System.Numerics.BitOperations.IsPow2(contained.Width) && System.Numerics.BitOperations.IsPow2(contained.Height)))
+        {
+            properties = default;
+            return 0;
+        }
+        properties = properties with
+        {
+            LayoutU = new(contained.Width, Direct3D9TexelLayout.Natural, Textureaddress.Clamp),
+            LayoutV = new(contained.Height, Direct3D9TexelLayout.Natural, Textureaddress.Clamp)
+        };
+        return 0;
     }
 }

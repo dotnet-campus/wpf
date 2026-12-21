@@ -93,7 +93,7 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
         uint width,
         uint height,
         out Direct3D9LockableTextureData lockData,
-        bool useAuxiliary = false)
+        bool useAuxiliary = false, bool releaseOnDirtyFailure = false)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         if (_isMainLocked || _isAuxiliaryLocked)
@@ -102,7 +102,7 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
         }
 
         lockData = default;
-        int result = LockOne(_mainTexture, width, height, out LockedRect lockedRect);
+        int result = LockOne(_mainTexture, width, height, out LockedRect lockedRect, releaseOnDirtyFailure);
         if (result < 0)
         {
             return result;
@@ -123,7 +123,7 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
             throw new InvalidOperationException("An auxiliary texture is required for vector alpha.");
         }
 
-        result = LockOne(_auxiliaryTexture, width, height, out lockedRect);
+        result = LockOne(_auxiliaryTexture, width, height, out lockedRect, releaseOnDirtyFailure);
         if (result < 0)
         {
             return result;
@@ -143,7 +143,7 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
         Direct3D9Texture texture,
         uint width,
         uint height,
-        out LockedRect lockedRect)
+        out LockedRect lockedRect, bool releaseOnDirtyFailure)
     {
         Direct3D9SurfaceRect rectangle = new(0, 0, checked((int) width), checked((int) height));
         int result = texture.LockRect(out lockedRect, rectangle, (uint) D3D9.LockNoDirtyUpdate);
@@ -155,7 +155,13 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
         result = texture.AddDirtyRect(rectangle);
         if (result < 0)
         {
+            if (releaseOnDirtyFailure) _ = texture.UnlockRect();
             return result;
+        }
+        if (releaseOnDirtyFailure && (lockedRect.PBits is null || lockedRect.Pitch < (long)width * sizeof(uint)))
+        {
+            _ = texture.UnlockRect();
+            return Direct3D9Factory.InternalErrorHResult;
         }
 
         byte* scanline = (byte*) lockedRect.PBits;
@@ -177,16 +183,24 @@ internal sealed unsafe class Direct3D9LockableTexturePairLock : IDisposable
         }
 
         _isDisposed = true;
+        _ = Unlock();
+    }
+
+    internal int Unlock()
+    {
+        int result = 0;
         if (_isMainLocked)
         {
-            _ = _mainTexture.UnlockRect();
             _isMainLocked = false;
+            result = _mainTexture.UnlockRect();
         }
 
         if (_isAuxiliaryLocked)
         {
-            _ = _auxiliaryTexture!.UnlockRect();
             _isAuxiliaryLocked = false;
+            int auxiliaryResult = _auxiliaryTexture!.UnlockRect();
+            if (result >= 0) result = auxiliaryResult;
         }
+        return result;
     }
 }

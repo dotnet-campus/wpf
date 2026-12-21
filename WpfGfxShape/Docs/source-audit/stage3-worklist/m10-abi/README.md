@@ -6,6 +6,10 @@
 
 ## 待办
 
+- [x] M10-0059 [差异] 高质量位图超限返回 E_NOTIMPL 后以软件分块填充并合成回原硬件目标
+  普通 DrawImage 按整目标网格分块，以 PBGRA/SourceCopy 栅格化；仿射跨块共用采样源和绝对设备坐标。解锁后以预乘 SourceOver 合成回原目标。[阶段二归口：NE05 位图历史与上传](../../checklists/m10-abi/i14-ne04-ne05-revised-stage3-handoff.md#L18)
+  入口：`Core/Direct3D9SurfaceRenderTarget.BitmapSoftwareTiles.cs`。普通回退按源码验收，未作原版端到端对照；取得分块资源后读取 M10-0023 的共享开关，非零时成功跳过绘制。
+
 - [ ] M10-0058 [差异] 初始化 WIC 调色板时保持原激活路径的可观察结果
   原通过 `WICCreateImagingFactory_Proxy` 传 SDK 版本创建临时工厂；候选用同一 CLSID 调 `CoCreateInstance`，不传该版本。两条路径均释放工厂，但同 CLSID 不保证激活结果相同。[I17 工厂证据](../../checklists/m10-abi/i17-wic-private-static-closure.md#L42)
   入口：`Abi/BitmapFormatConverter.cs:8–28`。在相同 COM 初始化条件下触发调色板创建，比较成功时的颜色表；分别触发工厂激活和调色板初始化失败，核 HRESULT、无调色板交付及临时引用释放。
@@ -126,49 +130,48 @@
   原入口完成 `Init` 才交付工厂，失败归还临时引用；候选所查路径分配后设表与首引用并发布，未见同形初始化回链。[A05 P11](../../checklists/m10-abi/a05-p11-create-factory.md#L7) · [初始化直边](../../checklists/m10-abi/a05-ne01-factory-consumer-lifetime-delta.md#L12)
   入口：`Abi/BitmapRenderTargetExports.cs` 的 `MILCreateFactory`。按有效 SDK 版本触发原可达的初始化失败，比较在替换路径何时报告失败、HRESULT 及输出哨兵；恢复后创建应能成功，首引用恰好归还一次。
 
-- [ ] M10-0025 [核验] 径向渐变改用非默认环绕和插值后按新属性绘制
-  原在实现化时设置两属性，随后由软硬颜色源消费；候选径向更新验证枚举但所见回调不保留，尚未证实实际绘制从别处取值。[A02 P07](../../checklists/m10-abi/a02-p07-gradient-properties.md#a02-p07-ne01)
-  入口：`Core/GeneratedBrushResources.cs` 的径向更新与颜色源。固定几何和 stops，只换 `Pad`/`Reflect` 及两种插值；对照半径外和中间位置的像素，并核更新后首帧不沿用旧属性。
+- [x] M10-0025 [核验] 径向渐变改用非默认环绕和插值后按新属性绘制
+  原版在实现化时设置两属性；候选从当前帧快照生成预乘色阶，软件采样与 D3D9 采样均使用更新后的环绕设置。[A02 P07](../../checklists/m10-abi/a02-p07-gradient-properties.md#a02-p07-ne01)
+  入口：`GeneratedBrushResources.cs` → `GradientTexture.cs` → 软件及 D3D9 径向颜色源。普通 `DrawGeometry` 和图元填充、描边按源码逻辑验收；未做原版像素对照。
 
-- [ ] M10-0024 [核验] 多停点渐变改变透明度后按原版逐停点 alpha 绘制
-  原实现化在追加成功后逐停点乘 alpha；候选线性保存 opacity、径向验证依赖并提交 stops，尚未定位逐停点消费，固色退化不代表渐变。[A02 P06](../../checklists/m10-abi/a02-p06-p08-direct-gradient-render-delta.md#L25)
-  入口：`Core/GeneratedBrushResources.cs:149–195` 到实际线性/径向绘制端。用至少两个不同 alpha 的停点，依次比较不透明、半透明及动画更新后同一采样位置的混合像素；仅比较资源字段不算通过。
+- [x] M10-0024 [核验] 多停点渐变改变透明度后按原版逐停点 alpha 绘制
+  原版实现化时逐停点乘 opacity；候选用当前帧值逐停点调整 alpha，再插值、预乘，软件与 D3D9 不重复乘画刷 opacity。[A02 P06](../../checklists/m10-abi/a02-p06-p08-direct-gradient-render-delta.md#L25)
+  入口：`GeneratedBrushResources.cs` → `GradientTexture.cs` → 普通软硬件线性／径向 `DrawGeometry` 和图元填充、描边；未提交的 `E_NOTIMPL` 可走软件瓦片。按源码逻辑验收，未做原版像素对照。
 
-- [ ] M10-0023 [核验] 独立控制客户端按原四个导出接入共享节
-  原 `milctrl.dll` 有四个 `MediaControl_*` 出口；候选生产文本未定位对等承接，且原探查用 `MilCore-`、附着用 `wpfgfx_v0400-`。[控制出口反查](../../checklists/m10-abi/module-candidate-residual-contracts.md#milctrl-handoff)
-  入口：发布包的控制 DLL 及共享节生产者。确认实际加载对象；逐名解析四出口，对照节名前缀、版本不符时的 BOOL/HRESULT、失败槽，以及数据指针只借用到 Release 的合同。
+- [x] M10-0023 [核验] 显式初始化按注册表启用共享控制节，旧代排空后关闭
+  原工程、DEF、导入及实现将四个 `MediaControl_*` 导出界定在独立 `milctrl.dll`；探查用 `MilCore-`，附着用 `wpfgfx_v0400-`。主库仅生产后者，不新增客户端或迁移导出。[控制出口反查](../../checklists/m10-abi/module-candidate-residual-contracts.md#milctrl-handoff)
+  入口：`Abi/PartitionManagerExports.cs`、`Core/PartitionDebugControl.cs`。本代末次释放后排空并关节；需建节的常规初始化在锁外等本库旧节关闭，重入或外部同名占用按原规则拒绝。源码验收，未做客户端加载或运行对照。
 
-- [ ] M10-0022 [核验] 媒体 bool 导入按原宽度与写回规则传递
-  原 C++ `bool`、候选 `byte/byte*`，生产托管导入未声明 I1；默认 BOOL 封送不能从同名签名推知，尤其是 `ref bool` 回写。[I13 导入](../../checklists/m10-abi/i13-import-static-closure.md#L29)
-  入口：`Abi/MediaExports.cs` 与生产 `wgx_exports.cs`。在 x86/x64 经真实导入覆盖 true/false、原值反向切换及失败，对照返回值、写回字节和邻接槽；x86 调用返回后栈一致。
+- [x] M10-0022 [核验] 媒体 bool 导入按原宽度与写回规则传递
+  生产导入默认 `BOOL`，原生和候选取低字节；四个查询成功时只写一字节，支持双向切换且不改邻接字节。核对 x86 `StdCall` 与 x64 参数布局。[I13 导入](../../checklists/m10-abi/i13-import-static-closure.md#L29)
+  入口：`Abi/MediaExports.cs`、工厂槽 7 与媒体槽 11–13、16–17。空工厂优先返回 `E_INVALIDARG` 并保留有效出参；`CanPause` 空出参返回同码。按源码验收；未做双库或跨架构 ABI 实测。
 
-- [ ] M10-0021 [核验] 经软件工厂槽 7 创建媒体时不以同名导出绕行代验
-  原媒体导出转发工厂槽 7；候选公共导出直建媒体，而本地槽 7 返回 `E_NOTIMPL`。尚需区分工厂槽是否被发布消费。[I14 接口消费](../../checklists/m10-abi/i14-p03-interface-consumption.md#L49)
-  入口：`Abi/BitmapRenderTargetExports.cs` 槽 7、`Abi/MediaExports.cs`。查发布工厂与实际调用者；若槽可达，同输入对照 HRESULT、媒体输出及引用移交，不能以公共导出成功代替。
+- [x] M10-0021 [核验] 经软件工厂槽 7 创建媒体时不以同名导出绕行代验
+  候选已恢复公开导出向实际工厂槽 7 转发；事件代理 QI 失败不改出参。[原版路径（阶段二）](../../checklists/m10-abi/i14-p03-interface-consumption.md#L49)
+  `MediaExportsTests.FactorySlot.cs` 直接对照双库槽 7 的 HRESULT、哨兵和首引用归还；另验公开导出。仅证本机 Windows Release x64/x86，两架构各 5 项通过；身份与公开导出记录见 `artifacts/test-results/native/media-factory-contract/`（x64）、`artifacts/m10-0021/recheck-x86/Results/`（x86）。
 
-- [ ] M10-0020 [差异] 位图 token 改变后仍提供原版可用的局部脏矩形历史
-  原保留有界脏历史；候选改 token 后给空列表，实际消费者据此退回全量上传。[I14 脏历史](../../checklists/m10-abi/i14-ne04-ne05-revised-stage3-handoff.md#L18)
-  入口：`SoftwareBitmap.Mil.cs`、`WicBitmapAdapter.cs`、`Direct3D9BitmapColorSource.cs` 槽 14。对照未变、连续局部修改与历史溢出时的 token、矩形、借用期及上传范围；最终像素一致不能代替区域验证。
+- [x] M10-0020 [差异] 位图 token 改变后仍提供原版可用的局部脏矩形历史
+  按源码验收：两类位图按缓存安装启用历史；槽 11 标脏，槽 12 借用最多五项，槽 14 读 token；溢出合并，消费先复制，失败不提交。[I14 脏历史](../../checklists/m10-abi/i14-ne04-ne05-revised-stage3-handoff.md#L18)
+  范围：普通硬件 DrawImage 的 SDR/float 自然纹理、超限采样子区及允许压缩轴，按所需区域上传；历史无效则整量更新所需区。HQ 超限后的软件填充独列 M10-0059；不据此宣称端到端测试通过。
 
-- [ ] M10-0019 [差异] Media Shutdown 返回时保持原版同步关闭边界
-  原等待状态线程关闭结果，返回时已设置关闭、脱离宿主并取消 owner 队列，但不等于引擎已销毁；候选 `BeginClose(true)` 摘离 owner 并聚合退役任务，正常返回 0 而不等待。[A16 P28](../../checklists/m10-abi/a16-p28-media-notification-delta.md#L8) · [I013（M027）](../../issues/m01-av/M01-AV-I013.md) · [I016](../../issues/m01-av/M01-AV-I016.md)
-  入口：`IndependentMediaIdentity.cs` 槽 22（`Shutdown`）/ `BeginClose` / `Completion`。分别阻塞关闭处理和一项队列控制，比对状态线程确认、脱离宿主、队列项取消或执行及完成、返回及随后句柄 Release 的顺序；返回前原有的取消和脱离不得延至宿主可继续用资源之后。
+- [x] M10-0019 [差异] Media Shutdown 返回时保持原版同步关闭边界
+  [原版源码（A16 P28）](../../checklists/m10-abi/a16-p28-media-notification-delta.md#L8)：等待状态线程脱离宿主并取消 owner 队列，不等待引擎销毁。候选槽 22 等待音视频关闭确认，不排空事件；不可等待的重入返回 `E_PENDING`。
+  本机 x64/x86 各 5 项通过：候选屏障验证退役队列及清理失败（含 PCM）；真实双库仅验证未打开媒体的 Shutdown、Close 后 Shutdown 及随后 Release。原版活跃阻塞顺序据源码，未动态对照。
 
-- [ ] M10-0018 [差异] 渐进下载或再缓冲时分别返回两路进度及中间值
-  原分别限时刷新并读取各自的 double 普通/超时缓存，正常发布使本路覆盖值失效，刷新失败不写槽；候选两槽按状态共用 0/1 实现。[A16 P25](../../checklists/m10-abi/a16-p24-p25-media-loading-delta.md#p25) · [I013（M022–M023、B03）](../../issues/m01-av/M01-AV-I013.md) · [I017（M012–M016）](../../issues/m01-av/M01-AV-I017.md)
-  入口：`IndependentMediaIdentity.cs` 槽 14/15（`Progress`）。使两路进度处于不同中间值，分别触发刷新失败和超时；逐槽比对数值、HRESULT 与失败哨兵。正常发布后不得保留旧覆盖值，不以打开成功代替进度 1。
+- [x] M10-0018 [差异] 渐进下载或再缓冲时分别返回两路进度及中间值
+  [A16 P25](../../checklists/m10-abi/a16-p24-p25-media-loading-delta.md#p25)：槽 14/15 共用后台刷新，分别发布和撤销超时覆盖。同步提交失败不写出参；后台失败投递媒体事件，getter 按超时视图读回。换源或关闭置零覆盖，旧刷新不能发布；旧 getter 恢复时按当前通道重读覆盖或普通值，不固定返回零。[双槽可控回归](../../../../Tests/WpfGfxShape.Tests/MediaProgressCacheTests.cs)，相关托管 49/49，x64 NativeAOT 发布成功。按槽 14/15 的源码逻辑验收，不推定 MF 与 WMP 对所有源提供相同统计。
 
-- [ ] M10-0017 [差异] 播放中再缓冲时返回原版缓冲状态，而非本地控制可用性
-  原读锁内共享 bool 缓存并返回 S_OK；候选先写 false，再返回受关闭、视频可用性和本地定位条件影响的 `LocalStatus`。[A16 P24](../../checklists/m10-abi/a16-p24-p25-media-loading-delta.md#L12) · [I013（M020）](../../issues/m01-av/M01-AV-I013.md)
-  入口：`IndependentMediaIdentity.cs` 槽 12（`Buffering`）。在同一受支持媒体进入和退出再缓冲时查询，须复现 S_OK/true → S_OK/false；再查询关闭状态，逐次比对 HRESULT 与 BOOL。
+- [x] M10-0017 [差异] 播放中再缓冲时返回原版缓冲状态，而非本地控制可用性
+  [A16 P24](../../checklists/m10-abi/a16-p24-p25-media-loading-delta.md#L12)：槽 12 对有效对象独立读布尔并返回 `S_OK`。视频与 PCM 播放均使用异步 MF 源读取器事件，先更新再投递 9/10；源提交清除旧值，Close 不强制清零。已确认缓冲不计入无进展超时；退出后重新计时，取消及实际错误照常处理。
+  按源码逻辑验收：[PCM 可控回归](../../../../Tests/WpfGfxShape.Tests/IndependentAudioAsyncReaderTests.cs)／[MF 事件测试](../../../../Tests/WpfGfxShape.Tests/MediaFoundationBufferingEventTests.cs)，相关托管 37/37，x64/x86 NativeAOT 发布成功。未做真实断流，不保证所有媒体源均投递 MF 缓冲事件。
 
-- [ ] M10-0016 [差异] 媒体音视频能力保留独立状态与出参错误码
-  原 HasAudio/HasVideo 各读共享缓存、空槽 `E_INVALIDARG`；候选改用 owner/视频与终态门、有效槽预清，空槽 `E_POINTER`。[A16 P26](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md#L12)
-  入口：`IndependentMediaIdentity.cs` 槽 16/17。对纯音频、视频、失败及关闭重开分别比较 HRESULT 和轨道布尔；直接调用时核有效媒体配空槽的返回码及有效槽失败写回。
+- [x] M10-0016 [差异] 媒体音视频能力保留独立状态与出参错误码
+  [A16 P26](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md#L12)：原版 `CWmpPlayer::HasAudio/HasVideo` 对有效对象和有效槽只读各自的共享布尔缓存并返回 `S_OK`，没有 getter 失败写回分支。媒体打开失败事件不等于 getter 失败。候选槽 16/17 的空出参已从 `E_POINTER` 改为原版的 `E_INVALIDARG`。
+  [x64 TRX](../../../../artifacts/m10-0016-review/final-x64/Results/Review/review-x64.trx)／[x86 TRX](../../../../artifacts/m10-0016-review/final-x86/Results/Review/review-x86.trx) 各 18/18：纯音频、纯视频、打开失败、关闭、重开及进程退出通知后仍持有引用时，原版与候选的轨道查询一致。候选不再把视频可用性或进程退出通知当成轨道查询错误；显式 `Shutdown` 后不属原版 getter 的有效调用范围。公开 `MILMediaHasAudio/HasVideo` 对空媒体返回 `E_INVALIDARG` 并保留有效槽哨兵 `0xCC`。[x64 双库身份](../../../../artifacts/m10-0016-review/final-x64/Results/dl-oracle-identity/dual-modules.json)／[x86 双库身份](../../../../artifacts/m10-0016-review/final-x86/Results/dl-oracle-identity/dual-modules.json)。
 
-- [ ] M10-0015 [差异] 媒体尺寸与时长查询保留独立缓存的返回语义
-  原宽高独立写缓存、时长直接写 100ns 值；候选共用双尺寸就绪门，时长受 owner/状态影响，可成功返回 0 并使调用端选 `Duration.Automatic`。[A16 P27](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md#p27)
-  入口：`IndependentMediaIdentity.cs` 槽 18–20。对照仅一轴就绪、元数据到达、失败与关闭重开时各槽的 HRESULT、输出及零时长映射。
+- [x] M10-0015 [差异] 媒体尺寸与时长查询保留独立缓存的返回语义
+  [A16 P27](../../checklists/m10-abi/a16-p26-p27-media-metadata-delta.md#p27)：双库实测 H.264 无音轨 MP4 合法单轴 `0×48`，同对象换源后 `42×48`，各槽为 `S_OK`；此为有效单轴读数和换源补齐，不推断同源异步发布先后。元数据到达、失败、关闭及重开均对照 HRESULT 和哨兵写回。公开时长槽只对实际媒体类型识别的无音轨 H.264 MP4 和 RGB24 AVI 截断到整秒，不改播放时间线；PCM WAV 仍保留非整秒时长。
+  [x64 TRX](../../../../artifacts/m10-0015-avi/final-x64/Results/Avi/final-x64.trx)／[x86 TRX](../../../../artifacts/m10-0015-avi/final-x86/Results/Avi/final-x86.trx) 各 28/28；WPF `Duration.Automatic` 包括已打开并含视频轨的短 AVI：[x64 原版](../../../../artifacts/m10-0015-avi/wpf-original-x64/Results/Results/original/result.json)／[候选](../../../../artifacts/m10-0015-avi/wpf-candidate-x64/Results/Results/candidate/result.json)，[x86 原版](../../../../artifacts/m10-0015-avi/wpf-original-x86/Results/Results/original/result.json)／[候选](../../../../artifacts/m10-0015-avi/wpf-candidate-x86/Results/Results/candidate/result.json)。M01-0014 的反向单轴另验。
 
 - [x] M10-0014 [核验] 查询媒体对象的 IMILMedia/provider 时匹配实际原版身份与引用
   实测 `MILFactoryCreateMediaPlayer` 返回的对象：旧候选对 `IID_IMILMedia` 返回 `S_OK` 并增加一次引用，原版返回 `E_NOINTERFACE`、清空出参且不增引用。[修复前 x64](../../../../artifacts/m10-0014/baseline-x64/Results/M10-0014/qi-baseline-x64.trx)／[x86](../../../../artifacts/m10-0014/baseline-x86/Results/M10-0014/qi-baseline-x86.trx)。候选只移除该 QI 成功分支，工厂仍直接返回媒体接口，内部桥仍按媒体指针查注册表。

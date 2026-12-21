@@ -24,6 +24,62 @@ public sealed partial class MediaFoundationResourceTests
             (callback.FlushCallbacks, callback.Drained, reader!.Cleanup.Single(entry => entry.StartsWith("Flush:", StringComparison.Ordinal))));
     }
 
+    [TestMethod]
+    [DataRow(unchecked((int)0x80004005), unchecked((int)0x80004005))]
+    [DataRow(0, unchecked((int)0x800705b4))]
+    public void WhenVideoFlushDoesNotDrainThenCloseDetachesReaderAndPreservesFailure(int flushResult, int expected)
+    {
+        string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        WriteSourceReaderAvi(input);
+        var callback = new MediaFoundationReaderCallback();
+        Assert.AreEqual(0, MediaFoundationSourceReader.Create(input, out var reader, callback: callback));
+        Assert.IsNotNull(reader);
+        typeof(MediaFoundationSourceReader).GetProperty(nameof(MediaFoundationSourceReader.FlushResult), BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(reader, flushResult);
+
+        int result = reader.Close();
+
+        Assert.AreEqual((expected, 0u, 0u, 1, 1),
+            (result, reader.ReaderFinalReferences, reader.CallbackFinalReferences, reader.ShutdownCount, reader.UninitializeCount));
+        Assert.AreEqual(expected, reader.Close());
+    }
+
+    [TestMethod]
+    public async Task WhenVideoFlushFailsThenShutdownReportsFailureAfterReaderRelease()
+    {
+        string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        string input = Path.Combine(root, "source.avi");
+        WriteSourceReaderAvi(input);
+        var media = IndependentMediaIdentity.Create();
+        var owner = new IndependentVideoPlaybackOwner();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(IndependentMediaIdentity).GetField("_owner", flags)!.SetValue(media, owner);
+        const int failure = unchecked((int)0x80004005);
+        try
+        {
+            await owner.OpenAsync(input).WaitAsync(TimeSpan.FromSeconds(10));
+            await owner.EnqueueTransients(() =>
+            {
+                var reader = (MediaFoundationSourceReader?)typeof(IndependentVideoPlaybackOwner).GetField("_prepared", flags)!.GetValue(owner);
+                Assert.IsNotNull(reader);
+                typeof(MediaFoundationSourceReader).GetProperty(nameof(MediaFoundationSourceReader.FlushResult), flags)!
+                    .SetValue(reader, failure);
+            }).WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.AreEqual(failure, IdentityCall(media.Pointer, 22));
+            Assert.AreEqual((0u, 1, 1), (owner.ClosedReader!.ReaderFinalReferences,
+                owner.ClosedReader.ShutdownCount, owner.ClosedReader.UninitializeCount));
+            Assert.AreEqual(failure, IdentityCall(media.Pointer, 22));
+        }
+        finally
+        {
+            Assert.AreEqual(0u, IdentityRef(media.Pointer, 2));
+        }
+    }
+
     /// <summary>Managed MF execution with reflection holding the existing identity gate; not NativeAOT interleaving.</summary>
     [DataTestMethod]
     [DataRow("latest")]

@@ -22,7 +22,8 @@ internal static unsafe partial class SoftwareBitmap
         internal void** Vtable;
         internal void** MilVtable;
         internal int References;
-        internal uint Width, Height, Stride, Size, BitsPerPixel, Uniqueness;
+        internal uint Width, Height, Stride, Size, BitsPerPixel;
+        internal BitmapDirtyHistory DirtyHistory;
         internal nint Palette;
         internal Guid Format;
         internal double DpiX, DpiY;
@@ -91,7 +92,7 @@ internal static unsafe partial class SoftwareBitmap
             bitmap->Size = (uint)size;
             bitmap->BitsPerPixel = (uint)bits;
             bitmap->MilVtable = MilTables.Bitmap;
-            bitmap->Uniqueness = 1;
+            bitmap->DirtyHistory.Initialize();
             if (indexed)
             {
                 int paletteResult = BitmapFormatConverter.ClonePalette(palette, out nint copy);
@@ -142,8 +143,10 @@ internal static unsafe partial class SoftwareBitmap
         int count = Interlocked.Decrement(ref value->References);
         if (count == 0)
         {
+            Direct3D9NaturalBitmapCache.RetireBitmap((nint)(&value->MilVtable));
             Direct3D9Factory.Release(value->Palette);
             if (value->Pixels != null) VirtualFree(value->Pixels, 0, 0x8000);
+            value->DirtyHistory.Free();
             NativeMemory.Free(value);
         }
         return (uint)count;
@@ -231,13 +234,13 @@ internal static unsafe partial class SoftwareBitmap
         nint previous = self->Palette;
         self->Palette = copy;
         Direct3D9Factory.Release(previous);
-        if (result >= 0) self->Uniqueness++;
+        if (result >= 0) self->DirtyHistory.AdvanceToken();
         return result;
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int SetResolution(Bitmap* self, double x, double y)
     {
-        if (self->DpiX != (float)x || self->DpiY != (float)y) self->Uniqueness++;
+        if (self->DpiX != (float)x || self->DpiY != (float)y) self->DirtyHistory.AdvanceToken();
         self->DpiX = (float)x; self->DpiY = (float)y; return 0;
     }
 
@@ -338,9 +341,14 @@ internal static unsafe partial class SoftwareBitmap
                             (ulong)(uint)rectangle.X * self->BitsPerPixel, value->Temporary + (nuint)row * value->Stride, 0,
                             (ulong)(uint)rectangle.Width * self->BitsPerPixel);
             }
-            if ((flags & 2) != 0) self->Uniqueness++;
             value->Rectangle = rectangle; value->Flags = flags;
             Retain((nint)self);
+            if ((flags & 2) != 0)
+            {
+                var dirty = new MilRectL(rectangle.X, rectangle.Y, rectangle.X + rectangle.Width, rectangle.Y + rectangle.Height);
+                int result = self->DirtyHistory.Add(&dirty, self->Width, self->Height);
+                if (result < 0) return result;
+            }
             *output = (nint)value;
             value = null;
             return 0;
@@ -350,8 +358,16 @@ internal static unsafe partial class SoftwareBitmap
         {
             if (*output == 0)
             {
-                if (value != null) NativeMemory.Free(value->Temporary);
-                NativeMemory.Free(value); ExitLock(self, flags);
+                if (value != null && value->Flags != 0)
+                {
+                    ReleaseLockCore(value);
+                }
+                else
+                {
+                    if (value != null) NativeMemory.Free(value->Temporary);
+                    NativeMemory.Free(value);
+                    ExitLock(self, flags);
+                }
             }
         }
     }
@@ -372,7 +388,9 @@ internal static unsafe partial class SoftwareBitmap
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static uint AddRefLock(BitmapLock* self) => (uint)Interlocked.Increment(ref self->References);
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static uint ReleaseLock(BitmapLock* self)
+    private static uint ReleaseLock(BitmapLock* self) => ReleaseLockCore(self);
+
+    private static uint ReleaseLockCore(BitmapLock* self)
     {
         int count = Interlocked.Decrement(ref self->References);
         if (count == 0)

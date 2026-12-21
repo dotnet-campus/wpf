@@ -123,6 +123,33 @@ public sealed class GeneratedBrushResourceTests
     }
 
     [TestMethod]
+    public void WhenGradientOpacityAnimatesThenEachSnapshotUsesUnchangedSourceStops()
+    {
+        (GeneratedProtocolHandleTable table, GeneratedProtocolRouter router) = CreateContext();
+        MilGradientStop[] stops = [new(0, new(0.25f, 1, 0, 0)), new(1, new(0.75f, 0, 0, 1))];
+        Assert.AreEqual(0, router.ProcessPackets([
+            Create(1, MilResourceType.DoubleResource), Create(2, MilResourceType.RadialGradientBrush),
+            GeneratedProtocolPacketWriter.WriteDoubleResource(1, 1),
+            GeneratedProtocolPacketWriter.WriteRadialGradientBrush(2, 0.75, default, 1, 1, default, stops, opacityAnimation: 1)
+        ]));
+        var brush = Get<GeneratedRadialGradientBrushResource>(table, 2);
+
+        Assert.AreEqual(0, brush.CaptureValue(out var first));
+        Assert.AreEqual(0, router.ProcessPacket(GeneratedProtocolPacketWriter.WriteDoubleResource(1, 0.5)));
+        Assert.AreEqual(0, brush.CaptureValue(out var second));
+        Assert.AreEqual(0, router.ProcessPacket(GeneratedProtocolPacketWriter.WriteDoubleResource(1, 0.25)));
+        Assert.AreEqual(0, brush.CaptureValue(out var third));
+
+        Assert.IsNotNull(first);
+        Assert.IsNotNull(second);
+        Assert.IsNotNull(third);
+        Assert.AreEqual((stops[0], stops[1], 0.25f, 0.75f, 0.125f, 0.375f, 0.0625f, 0.1875f),
+            (brush.Stops[0], brush.Stops[1], first.RealizedStops[0].Color.Alpha, first.RealizedStops[1].Color.Alpha,
+                second.RealizedStops[0].Color.Alpha, second.RealizedStops[1].Color.Alpha,
+                third.RealizedStops[0].Color.Alpha, third.RealizedStops[1].Color.Alpha));
+    }
+
+    [TestMethod]
     public void WhenBrushIsDuplicatedAndLastHandleDeletedThenDependenciesReleaseDeterministically()
     {
         GeneratedProtocolHandleTable source = new(); GeneratedProtocolHandleTable target = new(); GeneratedProtocolChannelRegistry channels = new(); _ = channels.TryAdd(1, source); _ = channels.TryAdd(2, target); GeneratedProtocolRouter router = new GeneratedProtocolProductionContext(1, channels).CreateRouter();

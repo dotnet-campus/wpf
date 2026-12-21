@@ -39,6 +39,48 @@ internal sealed unsafe class WasapiSharedOutput
         return RenderCore(new byte[65536], reader, reader.Format, cancellationToken, owner);
     }
 
+    internal static int ReadPendingSeekSample(TaskCompletionSource<int> completion, Func<int> read)
+    {
+        try { return read(); }
+        catch (COMException error)
+        {
+            completion.TrySetResult(error.HResult);
+            return error.HResult;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception error) when (error is IOException or ArgumentException or InvalidOperationException or OutOfMemoryException)
+        {
+            completion.TrySetException(error);
+            throw;
+        }
+    }
+
+    internal static bool HasProgressTimedOut(Stopwatch deadline, ref bool wasBuffering, bool buffering, bool needsProgress,
+        int timeoutMilliseconds = 15000)
+    {
+        if (buffering || wasBuffering)
+        {
+            deadline.Restart();
+            wasBuffering = buffering;
+            return false;
+        }
+        return needsProgress && deadline.ElapsedMilliseconds >= timeoutMilliseconds;
+    }
+
+    internal static (int Offset, int Buffered, long? Anchor) TrimSeekSample(long target, long pts, int bytes,
+        AudioPcmFormat format, bool ended)
+    {
+        uint skip = pts >= target ? 0 : (uint)UInt128.Min(
+            ((UInt128)((Int128)target - pts) * format.SampleRate + 9999999) / 10000000,
+            (uint)bytes / format.BlockAlign);
+        int offset = checked((int)(skip * format.BlockAlign));
+        int buffered = bytes - offset;
+        long? anchor = buffered != 0
+            ? (long)Int128.Clamp((Int128)pts + (Int128)skip * 10000000 / format.SampleRate, 0, long.MaxValue)
+            : ended ? target : null;
+        return (offset, buffered, anchor);
+    }
+
     internal static uint WritableFrames(uint capacity, uint padding, int bytes, AudioPcmFormat format)
     {
         if (!format.IsSupported || padding > capacity || bytes < 0 || bytes % format.BlockAlign != 0)
@@ -79,6 +121,7 @@ internal sealed unsafe class WasapiSharedOutput
         uint streamChannels = 0;
         nint mix = 0, closest = 0, id = 0;
         bool com = false, initialized = false, started = false;
+        IndependentAudioPlaybackOwner.Command? deferredSeek = null;
         using EventWaitHandle ready = new(false, EventResetMode.AutoReset);
         Stopwatch deadline = Stopwatch.StartNew();
         try
@@ -173,28 +216,49 @@ internal sealed unsafe class WasapiSharedOutput
             owner?.NotifyOutputReady();
             deadline.Restart();
             uint previousPadding = 0;
+            long? trimAfterSeek = null;
+            bool resumeAfterFlush = false, wasBuffering = false;
+            var flushDeadline = new Stopwatch();
             WaitHandle[] runningWait = owner is null
                 ? [cancellationToken.WaitHandle, ready]
                 : [cancellationToken.WaitHandle, owner.CommandsReady, ready];
             WaitHandle[] pausedWait = owner is null
                 ? [cancellationToken.WaitHandle]
                 : [cancellationToken.WaitHandle, owner.CommandsReady];
-            while (!started || deadline.Elapsed < TimeSpan.FromSeconds(15))
+            while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                bool isBuffering = reader?.IsBuffering == true;
+                if (HasProgressTimedOut(deadline, ref wasBuffering, isBuffering, started || trimAfterSeek.HasValue)) break;
                 if (owner is not null)
                 {
-                    while (owner.TryTakeCommand(out IndependentAudioPlaybackOwner.Command? command))
+                    bool retrySeek = deferredSeek is not null && !trimAfterSeek.HasValue;
+                    IndependentAudioPlaybackOwner.Command? command = deferredSeek;
+                    while (retrySeek || owner.TryTakeCommand(out command))
                     {
                         // A dequeued command is always completed, even when the native call fails.
                         int commandHr;
-                        if (command!.Kind == IndependentAudioPlaybackOwner.CommandKind.Balance)
+                        if (command!.Refresh is { } refresh)
+                        {
+                            try { refresh(reader); command.Completion.TrySetResult(0); }
+                            catch (Exception error) { command.Completion.TrySetException(error); }
+                            continue;
+                        }
+                        if (command.Kind == IndependentAudioPlaybackOwner.CommandKind.Balance)
                             commandHr = ApplyBalance(streamVolume, streamChannels, sourceFormat.Channels, command.Value);
                         else if (command.Kind == IndependentAudioPlaybackOwner.CommandKind.Volume)
                             commandHr = Hr("ISimpleAudioVolume.SetMasterVolume", ((delegate* unmanaged[Stdcall]<nint, float, nint, int>)V(volume)[3])(volume, (float)command.Value, 0));
                         else if (command.Kind == IndependentAudioPlaybackOwner.CommandKind.Seek)
                         {
                             commandHr = unchecked((int)0x800704c7);
+                            if (deferredSeek is not null && !ReferenceEquals(deferredSeek, command))
+                            {
+                                deferredSeek.Completion.TrySetResult(unchecked((int)0x800704c7));
+                                deferredSeek = null;
+                                started = resumeAfterFlush;
+                                trimAfterSeek = null;
+                                retrySeek = false;
+                            }
                             try
                             {
                                 long target = command.Timestamp100ns;
@@ -203,20 +267,46 @@ internal sealed unsafe class WasapiSharedOutput
                                 else
                                 {
                                     target = (long)Math.Min((ulong)target, Math.Min(duration, (ulong)long.MaxValue));
-                                    bool resumeAfterSeek = started;
-                                    commandHr = Call(client, 11, "Seek.Stop");
-                                    if (commandHr >= 0)
+                                    bool resumeAfterSeek = retrySeek ? resumeAfterFlush : started;
+                                    commandHr = 0;
+                                    if (!retrySeek)
                                     {
-                                        started = false;
-                                        commandHr = Call(client, 12, "Seek.Reset");
+                                        flushDeadline.Restart();
+                                        commandHr = Call(client, 11, "Seek.Stop");
+                                        if (commandHr >= 0)
+                                        {
+                                            started = false;
+                                            commandHr = Call(client, 12, "Seek.Reset");
+                                        }
                                     }
                                     // Commands run outside GetBuffer/ReleaseBuffer; no native buffer is outstanding.
                                     offset = buffered = 0;
                                     ended = false;
                                     previousPadding = FinalPadding = 0;
-                                    if (commandHr >= 0) commandHr = reader.Seek(target);
+                                    if (commandHr >= 0) commandHr = reader.Seek(target, wait: !reader.IsAsync);
+                                    if (reader.IsAsync && commandHr == MediaFoundationAudioReader.SamplePending)
+                                    {
+                                        if (flushDeadline.Elapsed < TimeSpan.FromSeconds(10))
+                                        {
+                                            deferredSeek = command;
+                                            resumeAfterFlush = resumeAfterSeek;
+                                            retrySeek = false;
+                                            continue;
+                                        }
+                                        commandHr = unchecked((int)0x800705b4);
+                                    }
+                                    deferredSeek = null;
+                                    retrySeek = false;
+                                    if (reader.IsAsync && commandHr >= 0)
+                                    {
+                                        trimAfterSeek = target;
+                                        deferredSeek = command;
+                                        resumeAfterFlush = resumeAfterSeek;
+                                        deadline.Restart();
+                                        continue;
+                                    }
                                     long anchor = target;
-                                    while (commandHr >= 0 && buffered == 0 && !ended)
+                                    while (!reader.IsAsync && commandHr >= 0 && buffered == 0 && !ended)
                                     {
                                         cancellationToken.ThrowIfCancellationRequested();
                                         commandHr = reader.Read(pcm, out buffered, out long pts, out _, out _);
@@ -255,11 +345,21 @@ internal sealed unsafe class WasapiSharedOutput
                                 command.Completion.TrySetException(error);
                                 throw;
                             }
-                            finally { command.Completion.TrySetResult(commandHr); }
+                            finally
+                            {
+                                if (!ReferenceEquals(deferredSeek, command)) command.Completion.TrySetResult(commandHr);
+                                retrySeek = false;
+                            }
                         }
                         else
                         {
                             bool resume = command.Kind == IndependentAudioPlaybackOwner.CommandKind.Resume;
+                            if (deferredSeek is not null)
+                            {
+                                resumeAfterFlush = resume;
+                                command.Completion.TrySetResult(0);
+                                continue;
+                            }
                             commandHr = Call(client, resume ? 10 : 11, resume ? "Resume.Start" : "Pause.Stop");
                             if (commandHr >= 0)
                             {
@@ -275,9 +375,52 @@ internal sealed unsafe class WasapiSharedOutput
                         cancellationToken.ThrowIfCancellationRequested();
                     }
                 }
+                if (trimAfterSeek is long pendingTarget)
+                {
+                    MediaFoundationAudioReader seekReader = reader!;
+                    long seekPts = 0;
+                    hr = ReadPendingSeekSample(deferredSeek!.Completion,
+                        () => seekReader.Read(pcm, out buffered, out seekPts, out _, out _, wait: false));
+                    if (hr >= 0 && hr != MediaFoundationAudioReader.SamplePending && seekReader.Format != sourceFormat)
+                        hr = unchecked((int)0xc00d36b4);
+                    if (hr < 0)
+                    {
+                        deferredSeek!.Completion.TrySetResult(hr);
+                        return hr;
+                    }
+                    long? anchor = null;
+                    if (hr != MediaFoundationAudioReader.SamplePending)
+                    {
+                        ended = seekReader.Ended;
+                        var sample = TrimSeekSample(pendingTarget, seekPts, buffered, sourceFormat, ended);
+                        (offset, buffered, anchor) = sample;
+                    }
+                    if (anchor is null)
+                    {
+                        WaitHandle.WaitAny(pausedWait, 10);
+                        continue;
+                    }
+                    hr = Hr("IAudioClock.GetPosition(seek)", ((delegate* unmanaged[Stdcall]<nint, ulong*, ulong*, int>)V(clock)[4])(clock, &position, &qpc));
+                    if (hr >= 0)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        owner!.ResetPosition(anchor.Value, position, sourceFormat.SampleRate);
+                        FirstClock = LastClock = position;
+                        if (resumeAfterFlush)
+                        {
+                            hr = Call(client, 10, "Seek.Start");
+                            started = hr >= 0;
+                        }
+                    }
+                    deferredSeek!.Completion.TrySetResult(hr);
+                    deferredSeek = null;
+                    trimAfterSeek = null;
+                    if (hr < 0) return hr;
+                    deadline.Restart();
+                }
                 if (!started)
                 {
-                    WaitHandle.WaitAny(pausedWait);
+                    WaitHandle.WaitAny(pausedWait, deferredSeek is null ? Timeout.Infinite : 10);
                     continue;
                 }
                 int remaining = (int)Math.Max(1, 15000 - deadline.ElapsedMilliseconds);
@@ -298,11 +441,13 @@ internal sealed unsafe class WasapiSharedOutput
                 Evidence.Add($"Clock:position={position};qpc100ns={qpc};frequency={frequency}");
                 if (buffered == 0 && !ended && padding < capacity)
                 {
-                    hr = reader!.Read(pcm, out buffered, out _, out _, out _);
+                    hr = reader!.Read(pcm, out buffered, out _, out _, out _, wait: !reader.IsAsync);
                     if (hr < 0) return hr;
+                    if (reader.IsAsync && hr == MediaFoundationAudioReader.SamplePending) continue;
                     if (reader.Format != sourceFormat) return unchecked((int)0xc00d36b4);
                     offset = 0;
                     ended = reader.Ended;
+
                 }
                 if (ended && buffered == 0 && padding == 0)
                 {
@@ -328,10 +473,12 @@ internal sealed unsafe class WasapiSharedOutput
                 deadline.Restart();
             }
             Status = "DeadlineExceeded";
+            deferredSeek?.Completion.TrySetResult(unchecked((int)0x800705b4));
             return unchecked((int)0x800705b4);
         }
         finally
         {
+            deferredSeek?.Completion.TrySetResult(unchecked((int)0x800704c7));
             if (started) Call(client, 11, "Stop");
             if (initialized) Call(client, 12, "Reset");
             Release("streamVolume", streamVolume);

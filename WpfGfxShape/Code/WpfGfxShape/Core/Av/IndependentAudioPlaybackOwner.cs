@@ -10,6 +10,7 @@ internal sealed class IndependentAudioPlaybackOwner
     private readonly AutoResetEvent _commandsReady = new(false);
     private readonly Queue<Command> _commands = new();
     private readonly TaskCompletionSource<int> _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource _closeAcknowledged = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<int> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource<AudioMetadata> _metadata = new(TaskCreationOptions.RunContinuationsAsynchronously);
     internal sealed record AudioMetadata(AudioPcmFormat Format, ulong Duration100ns);
@@ -21,6 +22,8 @@ internal sealed class IndependentAudioPlaybackOwner
     private int _result;
     private Exception? _failure;
     internal Task<int> Completion => _completion.Task;
+    internal Task CloseAcknowledged => _closeAcknowledged.Task;
+    internal Thread WorkerThread { get; }
     internal IReadOnlyList<string> Evidence { get; private set; } = Array.Empty<string>();
     internal ulong SubmittedFrames { get; private set; }
     private long _position100ns;
@@ -68,8 +71,9 @@ internal sealed class IndependentAudioPlaybackOwner
         return Enqueue(CommandKind.Seek, 0, timestamp100ns);
     }
 
-    internal enum CommandKind { Pause, Resume, Volume, Balance, Seek }
-    internal sealed record Command(CommandKind Kind, double Value, long Timestamp100ns)
+    internal enum CommandKind { Pause, Resume, Volume, Balance, Seek, RefreshTransients }
+    internal sealed record Command(CommandKind Kind, double Value, long Timestamp100ns,
+        Action<MediaFoundationAudioReader?>? Refresh = null)
     {
         internal TaskCompletionSource<int> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
@@ -80,7 +84,8 @@ internal sealed class IndependentAudioPlaybackOwner
             _ready.TrySetResult(_closing ? unchecked((int)0x800704c7) : 0);
     }
 
-    internal IndependentAudioPlaybackOwner(string path, bool initiallyPaused = false, double initialBalance = 0)
+    internal IndependentAudioPlaybackOwner(string path, bool initiallyPaused = false, double initialBalance = 0, Action? sourceOpened = null, Action<bool>? bufferingChanged = null,
+        Func<MediaFoundationAudioReader, int>? closeReader = null)
     {
         if (!double.IsFinite(initialBalance) || initialBalance < -1 || initialBalance > 1)
             throw new ArgumentOutOfRangeException(nameof(initialBalance));
@@ -88,9 +93,9 @@ internal sealed class IndependentAudioPlaybackOwner
         InitiallyPaused = initiallyPaused;
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
-        Thread thread = new(() => Run(path)) { IsBackground = true, Name = nameof(IndependentAudioPlaybackOwner) };
-        thread.SetApartmentState(ApartmentState.MTA);
-        thread.Start();
+        WorkerThread = new(() => Run(path, sourceOpened, bufferingChanged, closeReader)) { IsBackground = true, Name = nameof(IndependentAudioPlaybackOwner) };
+        WorkerThread.SetApartmentState(ApartmentState.MTA);
+        WorkerThread.Start();
     }
 
     // Completion acknowledges the native operation, never just queue admission.
@@ -124,6 +129,25 @@ internal sealed class IndependentAudioPlaybackOwner
         }
     }
 
+    internal Task EnqueueTransients(Action<MediaFoundationAudioReader?> refresh)
+    {
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_exited || _closing, this);
+            var command = new Command(CommandKind.RefreshTransients, 0, 0, refresh);
+            _commands.Enqueue(command);
+            _commandsReady.Set();
+            return ObserveCommandAsync(command.Completion.Task);
+        }
+    }
+
+    private static async Task ObserveCommandAsync(Task<int> completion)
+    {
+        int hr = await completion.ConfigureAwait(false);
+        if (hr == unchecked((int)0x800704c7)) throw new OperationCanceledException();
+        Marshal.ThrowExceptionForHR(hr);
+    }
+
     internal bool TryTakeCommand(out Command? command)
     {
         lock (_gate) return _commands.TryDequeue(out command);
@@ -145,7 +169,8 @@ internal sealed class IndependentAudioPlaybackOwner
         return await Completion.WaitAsync(timeout).ConfigureAwait(false);
     }
 
-    private void Run(string path)
+    private void Run(string path, Action? sourceOpened, Action<bool>? bufferingChanged,
+        Func<MediaFoundationAudioReader, int>? closeReader)
     {
         MediaFoundationAudioReader? reader = null;
         WasapiSharedOutput output = new();
@@ -154,7 +179,8 @@ internal sealed class IndependentAudioPlaybackOwner
         try
         {
             _cancel.Token.ThrowIfCancellationRequested();
-            result = MediaFoundationAudioReader.Create(path, out reader, requireAudioOnlyPcm: true);
+            result = MediaFoundationAudioReader.Create(path, out reader, requireAudioOnlyPcm: true, sourceOpened: sourceOpened,
+                bufferingChanged: bufferingChanged, cancellationToken: _cancel.Token);
             if (result >= 0 && reader is not null)
             {
                 if (reader.Duration100ns is not ulong duration)
@@ -177,7 +203,7 @@ internal sealed class IndependentAudioPlaybackOwner
         }
         finally
         {
-            int close = reader?.Close() ?? 0;
+            int close = reader is null ? 0 : closeReader?.Invoke(reader) ?? reader.Close();
             if (result >= 0 && close < 0) result = close;
             List<string> evidence = (reader?.Evidence ?? []).Concat(output.Evidence).ToList();
             SubmittedFrames = output.SubmittedFrames;
@@ -204,6 +230,10 @@ internal sealed class IndependentAudioPlaybackOwner
                     if (failure is null) command.Completion.SetResult(pendingResult);
                     else command.Completion.SetException(failure);
                 }
+                if (close < 0)
+                    _closeAcknowledged.SetException(Marshal.GetExceptionForHR(close, new IntPtr(-1)) ?? new InvalidOperationException());
+                else
+                    _closeAcknowledged.SetResult();
                 Evidence = evidence.ToArray();
                 _commandsReady.Dispose();
                 _cancel.Dispose();

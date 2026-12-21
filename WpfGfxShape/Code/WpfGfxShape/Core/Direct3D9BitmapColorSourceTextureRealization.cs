@@ -58,6 +58,8 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
 
     internal bool IsRenderTarget { get; private init; }
 
+    private Direct3D9BitmapRealizationProperties? TransformedSourceProperties { get; init; }
+
     internal static int TryCreate(
         Direct3D9Device device,
         nint bitmap,
@@ -70,7 +72,9 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
         Direct3D9DelayedBounds realizationBounds,
         Matrix3x2 bitmapToXSpace,
         Direct3D9BitmapReusableRealizationContext? reusableContext,
-        out Direct3D9BitmapColorSourceTextureRealization? realization)
+        out Direct3D9BitmapColorSourceTextureRealization? realization,
+        bool retainReferencedSurface = true,
+        bool transformSource = false)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(realizationBounds);
@@ -126,7 +130,8 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
 
             surfaceSource = new Direct3D9BitmapSystemMemorySurfaceSource(
                 device,
-                requirements.Description.Format);
+                requirements.Description.Format,
+                retainReferencedSurface);
             Direct3D9BitmapTexturePopulationPreparer populationPreparer = new(
                 bitmapSource,
                 bitmapSourceIsBitmap,
@@ -145,12 +150,13 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
                 properties.LayoutU.TexelLayout,
                 properties.LayoutV.TexelLayout,
                 properties.SourceContained);
+            Direct3D9Texture realizedTexture = texture;
             Direct3D9BitmapTexturePopulator populator = new(
                 populationPreparer,
                 levelZeroPusher.Push,
                 reusableContext?.Sources,
                 reusableContext?.Population,
-                () => texture.UpdateMipmapLevels(device),
+                () => realizedTexture.UpdateMipmapLevels(device),
                 state.Commit,
                 Direct3D9Factory.Release);
             Direct3D9BitmapColorSourceTextureUpdater updater = new(state, populator);
@@ -163,12 +169,14 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
             {
                 State = state,
                 Texture = texture,
-                IsRenderTarget = createAsRenderTarget
+                IsRenderTarget = createAsRenderTarget,
+                TransformedSourceProperties = transformSource ? properties : null
             };
             surfaceSource = null;
             texture = null;
             ownsReusableContext = false;
             return Direct3D9Factory.SuccessHResult;
+
         }
         catch (OutOfMemoryException)
         {
@@ -188,7 +196,12 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
     internal int Update()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        return _updater.Update();
+        if (TransformedSourceProperties is not { } properties) return _updater.Update();
+
+        int result = Direct3D9BitmapTransformedSource.Create(State.Bitmap, properties, out nint transformed);
+        if (result < 0) return result;
+        try { return _updater.Update(transformed); }
+        finally { Direct3D9Factory.Release(transformed); }
     }
 
     internal void ReleaseRealizationSources()

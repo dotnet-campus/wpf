@@ -14,14 +14,17 @@ internal sealed unsafe class GeneratedHardwareBitmapOperations : IDisposable
     private readonly IReadOnlyList<MilPoint2D>? _triangles;
     private readonly uint _diffuse;
     private readonly bool _solid;
+    private readonly Action<Direct3D9PathBrushContext>? _setBitmapBounds;
 
     internal GeneratedHardwareBitmapOperations(Direct3D9Device device, Direct3D9SurfaceRenderTarget target,
         Direct3D9PipelineColorSource source, GeneratedImageTransform transform,
         Direct3D9SurfaceRect clip, MilCompositingMode compositing,
-        IReadOnlyList<MilPoint2D>? triangles = null, uint diffuse = uint.MaxValue, bool solid = false)
+        IReadOnlyList<MilPoint2D>? triangles = null, uint diffuse = uint.MaxValue, bool solid = false,
+        Action<Direct3D9PathBrushContext>? setBitmapBounds = null, Direct3D9SoftwareFillBitmapPath? softwareFill = null)
     {
         _device = device; _source = source; _transform = transform; _compositing = compositing;
         _triangles = triangles; _diffuse = diffuse; _solid = solid;
+        _setBitmapBounds = setBitmapBounds;
         _handle = GCHandle.Alloc(this);
         nint token = GCHandle.ToIntPtr(_handle);
         var state = new Direct3D9ContextState(Matrix4x4.Identity, Matrix4x4.Identity,
@@ -39,7 +42,7 @@ internal sealed unsafe class GeneratedHardwareBitmapOperations : IDisposable
             () => target.EnsureState(state),
             static (nint shape, Matrix4x4? matrix, MilRectF bounds, out Direct3D9SafeClippedShape clipped) =>
             { clipped = new(shape, matrix, bounds, false); return 0; },
-            static (_, _, _, reason) => reason,
+            softwareFill ?? (static (_, _, _, reason) => reason),
             static (Direct3D9PathClipperState input, out Direct3D9PathClipperState output) =>
             { output = input; return 0; },
             static (Direct3D9PathClipperState input, nint _, Matrix4x4 _, out Direct3D9PathClipperState output) =>
@@ -106,6 +109,7 @@ internal sealed unsafe class GeneratedHardwareBitmapOperations : IDisposable
 
     private int CreateBrush(nint brush, Direct3D9PathBrushContext context, out Direct3D9PathHardwareBrush? hardwareBrush)
     {
+        _setBitmapBounds?.Invoke(context);
         hardwareBrush = new(
             static (MilCompositingMode _, Direct3D9PathHardwareBrush _, nint _, Direct3D9PathBrushContext _, out Direct3D9PathPipelineDescription? description) =>
             { description = null; return Direct3D9Factory.NotImplementedHResult; },
@@ -125,29 +129,27 @@ internal sealed unsafe class GeneratedHardwareBitmapOperations : IDisposable
         return 0;
     }
 
-    private int SendState()
+    private int SendState() => SendPremultipliedState(_device, _source, _compositing, _solid);
+
+    internal static int SendPremultipliedState(Direct3D9Device device, Direct3D9PipelineColorSource source,
+        MilCompositingMode compositing, bool solid)
     {
-        int hr = _solid ? _device.SetTexture(0, null)
-            : _source.SendDeviceStates?.Invoke(0, 0) ?? Direct3D9Factory.NotImplementedHResult;
-        if (hr >= 0) hr = _device.SetVertexShader(null);
-        if (hr >= 0) hr = _device.SetPixelShader(null);
-        if (hr >= 0) hr = _device.SetRenderState((Renderstatetype)27, _compositing == MilCompositingMode.SourceOver ? 1u : 0u);
-        if (hr >= 0) hr = _device.SetRenderState((Renderstatetype)19, 2);
-        if (hr >= 0) hr = _device.SetRenderState((Renderstatetype)20, 6);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Colorop, 4);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Colorarg1, 2);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Colorarg2, 0);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Alphaop, 4);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Alphaarg1, 2);
-        if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Alphaarg2, 0);
-        if (_solid)
-        {
-            if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Colorop, 2);
-            if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Alphaop, 2);
-            if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Colorarg1, 0);
-            if (hr >= 0) hr = _device.SetTextureStageState(0, Texturestagestatetype.Alphaarg1, 0);
-        }
-        if (hr >= 0) hr = _device.DisableTextureStage(1);
+        int hr = solid ? device.SetTexture(0, null)
+            : source.SendDeviceStates?.Invoke(0, 0) ?? Direct3D9Factory.NotImplementedHResult;
+        if (hr >= 0) hr = device.SetVertexShader(null);
+        if (hr >= 0) hr = device.SetPixelShader(null);
+        if (hr >= 0) hr = device.SetRenderState((Renderstatetype)27, compositing == MilCompositingMode.SourceOver ? 1u : 0u);
+        if (hr >= 0) hr = device.SetRenderState((Renderstatetype)19, 2);
+        if (hr >= 0) hr = device.SetRenderState((Renderstatetype)20, 6);
+        uint operation = solid ? 2u : 4u;
+        uint argument = solid ? 0u : 2u;
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Colorop, operation);
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Colorarg1, argument);
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Colorarg2, 0);
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Alphaop, operation);
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Alphaarg1, argument);
+        if (hr >= 0) hr = device.SetTextureStageState(0, Texturestagestatetype.Alphaarg2, 0);
+        if (hr >= 0) hr = device.DisableTextureStage(1);
         return hr;
     }
 

@@ -332,9 +332,6 @@ internal sealed class Direct3D9VertexBufferBuilder
             return Direct3D9Factory.SuccessHResult;
         }
 
-        CommitPendingVertices(_pendingTriangleStripVertices, _triangleStripVertices);
-        CommitPendingVertices(_pendingLineListVertices, _lineListVertices);
-
         if (_outsideBounds.HasValue)
         {
             int outsideResult = PrepareStratum(_outsideBounds.Value.Bottom, _outsideBounds.Value.Bottom);
@@ -352,6 +349,10 @@ internal sealed class Direct3D9VertexBufferBuilder
         {
             return result;
         }
+
+        // Complex scans already expanded these vertices, including diffuse coverage.
+        CommitPendingVertices(_pendingTriangleStripVertices, _triangleStripVertices);
+        CommitPendingVertices(_pendingLineListVertices, _lineListVertices);
 
         result = PackWaffleCoordinates(_triangleListVertices, 3);
         if (result >= 0) result = PackWaffleCoordinates(_triangleStripVertices, 6);

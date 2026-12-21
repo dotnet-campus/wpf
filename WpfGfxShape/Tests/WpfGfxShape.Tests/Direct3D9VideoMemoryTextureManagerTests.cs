@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Silk.NET.Direct3D9;
+using WpfGfxShape.Abi;
 using WpfGfxShape.Core;
 
 namespace WpfGfxShape.Tests;
@@ -9,7 +10,7 @@ namespace WpfGfxShape.Tests;
 [TestClass]
 [DoNotParallelize]
 [SupportedOSPlatform("windows5.1.2600")]
-public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
+public sealed unsafe partial class Direct3D9VideoMemoryTextureManagerTests
 {
     private static nint _surfaceToReturn;
     private static nint _videoMemorySurface;
@@ -34,6 +35,11 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
     private static nint _updateDestination;
     private static Direct3D9SurfaceRect _lockRectangle;
     private static uint _lockFlags;
+    private List<(Direct3D9SurfaceRect Rectangle, Direct3D9Point Point)> _bitmapUpdates = [];
+    private static List<(Direct3D9SurfaceRect Rectangle, Direct3D9Point Point)>? _captureBitmapUpdates;
+    private static int _failAtUpdate;
+    private static nint _stagingPixels;
+    private static (uint Width, uint Height, Format Format) _createdBitmapTexture;
 
     [TestInitialize]
     public void Initialize()
@@ -61,6 +67,9 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
         _updateDestination = 0;
         _lockRectangle = default;
         _lockFlags = 0;
+        _captureBitmapUpdates = null;
+        _failAtUpdate = 0;
+        _bitmapUpdates = [];
     }
 
     [TestMethod]
@@ -277,6 +286,154 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
         Assert.ThrowsExactly<ObjectDisposedException>(manager.PrepareForNewRealization);
     }
 
+    [TestMethod]
+    public void WhenNaturalBitmapChangesThenDeviceUploadsOnlyDirtyEdgesAndRetriesAnIncompleteUpload()
+    {
+        using FakeDeviceObject deviceObject = new();
+        using FakeSurfaceObject staging = new(isVideoMemory: false);
+        using FakeSurfaceObject destination = new(isVideoMemory: true);
+        using FakeTextureObject texture = new();
+        _surfaceToReturn = (nint)staging.Surface;
+        _videoMemorySurface = (nint)destination.Surface;
+        _textureToReturn = (nint)texture.Texture;
+        _captureBitmapUpdates = _bitmapUpdates;
+        using Direct3D9Device device = CreateDevice(deviceObject.Device);
+        nint bitmap = CreateNaturalMilBitmap();
+        try
+        {
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(0, 0, 16, 8), new(0, 0)));
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates();
+
+            MarkDirty(bitmap, new(1, 1, 3, 3));
+            MarkDirty(bitmap, new(4, 2, 6, 5));
+            MarkDirty(bitmap, new(7, 3, 9, 7));
+            _failAtUpdate = 2;
+            Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(1, 1, 3, 3), new(1, 1)), (new(4, 2, 6, 5), new(4, 2)));
+            _failAtUpdate = 0;
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(1, 1, 3, 3), new(1, 1)), (new(4, 2, 6, 5), new(4, 2)), (new(7, 3, 9, 7), new(7, 3)));
+
+            for (int i = 0; i < 6; i++) MarkDirty(bitmap, new(i * 2, 2, i * 2 + 1, 4));
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(0, 2, 11, 4), new(0, 2)));
+            MarkDirty(bitmap, new(0, 0, 16, 8));
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(0, 0, 16, 8), new(0, 0)));
+
+            Assert.IsTrue(device.ResourceManager.FreeSomeVideoMemory(Direct3D9Factory.OutOfVideoMemoryHResult, false));
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            AssertUpdates((new(0, 0, 16, 8), new(0, 0)));
+        }
+        finally { Direct3D9Factory.Release(bitmap); }
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenNaturalBitmapOrDeviceIsReleasedFirstThenCacheDoesNotKeepBitmapAlive(bool deviceFirst)
+    {
+        using FakeDeviceObject deviceObject = new();
+        using FakeSurfaceObject staging = new(isVideoMemory: false);
+        using FakeSurfaceObject destination = new(isVideoMemory: true);
+        using FakeTextureObject texture = new();
+        _surfaceToReturn = (nint)staging.Surface;
+        _videoMemorySurface = (nint)destination.Surface;
+        _textureToReturn = (nint)texture.Texture;
+        using Direct3D9Device device = CreateDevice(deviceObject.Device);
+        nint bitmap = CreateNaturalMilBitmap();
+        try
+        {
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap));
+            if (deviceFirst) device.Dispose();
+            var release = (delegate* unmanaged[Stdcall]<nint, uint>)(*(void***)bitmap)[2];
+            uint remaining = release(bitmap);
+            bitmap = 0;
+            Assert.AreEqual(0u, remaining);
+            if (!deviceFirst)
+            {
+                using Direct3D9DeviceEntryGuard entry = new(device);
+                Assert.AreEqual(0, device.ResourceCount);
+            }
+            Assert.AreEqual(1, _textureReleaseCount - _textureAddRefCount);
+        }
+        finally { Direct3D9Factory.Release(bitmap); }
+    }
+
+    [TestMethod]
+    public void WhenNaturalBitmapCacheInstallationFailsThenTemporaryUploadDoesNotActivateHistory()
+    {
+        using FakeDeviceObject deviceObject = new();
+        using FakeSurfaceObject staging = new(isVideoMemory: false);
+        using FakeSurfaceObject destination = new(isVideoMemory: true);
+        using FakeTextureObject texture = new();
+        _surfaceToReturn = (nint)staging.Surface;
+        _videoMemorySurface = (nint)destination.Surface;
+        _textureToReturn = (nint)texture.Texture;
+        _captureBitmapUpdates = _bitmapUpdates;
+        using Direct3D9Device device = CreateDevice(deviceObject.Device);
+        nint bitmap = CreateNaturalMilBitmap();
+        try
+        {
+            Assert.AreEqual(0, RealizeNaturalBitmap(device, bitmap, static () => false));
+            AssertUpdates((new(0, 0, 16, 8), new(0, 0)));
+            Assert.AreEqual(0, device.ResourceCount);
+            uint token = Direct3D9Bitmap.GetUniquenessToken(bitmap);
+            MarkDirty(bitmap, new(1, 1, 4, 4));
+            bool valid = Direct3D9Bitmap.GetDirtyRectangles(bitmap, token, out var rectangles, out uint latest);
+            Assert.AreEqual((false, 0, token + 1), (valid, rectangles.Count, latest));
+        }
+        finally { Direct3D9Factory.Release(bitmap); }
+    }
+
+    private void AssertUpdates(params (Direct3D9SurfaceRect, Direct3D9Point)[] expected)
+    {
+        CollectionAssert.AreEqual(expected, _bitmapUpdates.ToArray());
+        _bitmapUpdates.Clear();
+    }
+
+    private static nint CreateNaturalMilBitmap(int format = 0x10)
+    {
+        Assert.AreEqual(0, SoftwareBitmap.Create(16, 8, 96, 96, new($"6fddc324-4e03-4bfe-b185-3d77768dc9{format:x2}"), out nint wic));
+        try
+        {
+            nint bitmap = 0;
+            Guid id = new("c46d6fde-0e59-4cfd-89b1-c935906dfbd9");
+            var query = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)wic)[0];
+            Assert.AreEqual(0, query(wic, &id, &bitmap));
+            return bitmap;
+        }
+        finally { Direct3D9Factory.Release(wic); }
+    }
+
+    private static int RealizeNaturalBitmap(Direct3D9Device device, nint bitmap, Func<bool>? beforeInstall = null)
+    {
+        var properties = new Direct3D9BitmapRealizationProperties(MilBitmapInterpolationMode.Linear,
+            Direct3D9TextureMipMapLevel.One, MilBitmapWrapMode.Extend, MilPixelFormat.Pbgra32Bpp, false, 16, 8, 16, 8)
+        {
+            SourceContained = new(0, 0, 16, 8),
+            LayoutU = new(16, Direct3D9TexelLayout.Natural, Textureaddress.Clamp),
+            LayoutV = new(8, Direct3D9TexelLayout.Natural, Textureaddress.Clamp)
+        };
+        using Direct3D9DeviceEntryGuard entry = new(device);
+        using Direct3D9UseContextGuard use = new(device);
+        IDisposable? temporary = null;
+        try
+        {
+            return Direct3D9NaturalBitmapCache.CreateDrawSource(device, bitmap, properties, System.Numerics.Matrix3x2.Identity,
+                value => temporary = value, beforeInstall).Realize();
+        }
+        finally { temporary?.Dispose(); }
+    }
+
+    private static void MarkDirty(nint bitmap, MilRectL rectangle)
+    {
+        var add = (delegate* unmanaged[Stdcall]<nint, MilRectL*, int>)(*(void***)bitmap)[11];
+        Assert.AreEqual(0, add(bitmap, &rectangle));
+    }
+
     private static Direct3D9BitmapTextureRequirements CreateRequirements(uint width, uint height, uint levels = 1) =>
         new(
             new SurfaceDesc(
@@ -311,6 +468,7 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
         void** sharedHandle)
     {
         _createTextureCallCount++;
+        _createdBitmapTexture = (width, height, format);
         *texture = (IDirect3DTexture9*) _textureToReturn;
         return Direct3D9Factory.SuccessHResult;
     }
@@ -326,6 +484,11 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
         _updateSurfaceCallCount++;
         _updateSource = (nint) source;
         _updateDestination = (nint) destination;
+        if (_captureBitmapUpdates is { } updates && sourceRectangle != null && destinationPoint != null)
+        {
+            updates.Add((*sourceRectangle, *destinationPoint));
+            if (updates.Count == _failAtUpdate) return Direct3D9Factory.GenericFailureHResult;
+        }
         return _updateSurfaceResult;
     }
 
@@ -380,7 +543,7 @@ public sealed unsafe class Direct3D9VideoMemoryTextureManagerTests
         _lockRectangle = *rectangle;
         _lockFlags = flags;
         lockedRect->Pitch = 64;
-        lockedRect->PBits = (void*) 42;
+        lockedRect->PBits = (void*)(_stagingPixels != 0 ? _stagingPixels : 42);
         return Direct3D9Factory.SuccessHResult;
     }
 

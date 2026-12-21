@@ -15,27 +15,29 @@ internal sealed unsafe class Direct3D9BitmapSystemMemorySurfaceSource : IDisposa
 {
     private readonly Direct3D9CreateBitmapSystemMemorySurface _createSurface;
     private readonly Format _format;
+    private readonly bool _retainReferencedSurface;
     private IDirect3DSurface9* _cachedSurface;
     private void* _referencedSystemBits;
     private bool _isDisposed;
 
-    internal Direct3D9BitmapSystemMemorySurfaceSource(Direct3D9Device device, Format format)
+    internal Direct3D9BitmapSystemMemorySurfaceSource(Direct3D9Device device, Format format, bool retainReferencedSurface = true)
         : this(
             (uint width, uint height, Format surfaceFormat, void* pixels, out Direct3D9SystemMemoryUpdateSurface? surface) =>
                 device.TryCreateSystemMemoryUpdateSurface(width, height, surfaceFormat, pixels, out surface),
-            format)
+            format, retainReferencedSurface)
     {
         ArgumentNullException.ThrowIfNull(device);
     }
 
     internal Direct3D9BitmapSystemMemorySurfaceSource(
         Direct3D9CreateBitmapSystemMemorySurface createSurface,
-        Format format)
+        Format format, bool retainReferencedSurface = true)
     {
         ArgumentNullException.ThrowIfNull(createSurface);
 
         _createSurface = createSurface;
         _format = format;
+        _retainReferencedSurface = retainReferencedSurface;
     }
 
     internal bool TryAdoptCachedSurfaceFrom(Direct3D9BitmapSystemMemorySurfaceSource reusableSource)
@@ -98,7 +100,7 @@ internal sealed unsafe class Direct3D9BitmapSystemMemorySurfaceSource : IDisposa
             throw new InvalidOperationException("Direct3D system-memory update surface creation returned a null surface.");
         }
 
-        if (currentBits is not null)
+        if (_retainReferencedSurface && currentBits is not null)
         {
             IDirect3DSurface9* newCachedSurface = createdSurface.Surface;
             Direct3D9Factory.AddRef((nint) newCachedSurface);

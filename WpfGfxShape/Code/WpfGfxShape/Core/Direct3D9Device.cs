@@ -277,6 +277,19 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     private const uint HardwareIndexBufferCapacity = 20001 * 3 * sizeof(ushort);
 
     private readonly Direct3D9ResourceManager _resourceManager;
+    private Direct3D9BitmapSoftwareTiles? _bitmapSoftwareTiles;
+
+    internal int GetBitmapSoftwareTiles(out Direct3D9BitmapSoftwareTiles? tiles)
+    {
+        if (_bitmapSoftwareTiles is { IsValid: true })
+        {
+            tiles = _bitmapSoftwareTiles;
+            return 0;
+        }
+        int result = Direct3D9BitmapSoftwareTiles.TryCreate(this, out tiles);
+        if (result >= 0) _bitmapSoftwareTiles = tiles;
+        return result;
+    }
     private readonly Dictionary<Format, Direct3D9TargetFormatTestStatus> _targetFormatTestStatuses = new()
     {
         [Format.X8R8G8B8] = new(),
@@ -1310,6 +1323,16 @@ internal sealed unsafe class Direct3D9Device : IDisposable
 
         _entryCount++;
         _entryThreadId = PInvoke.GetCurrentThreadId();
+        bool entered = false;
+        try
+        {
+            if (_entryCount == 1) _resourceManager.DestroyRetiredBitmapCaches();
+            entered = true;
+        }
+        finally
+        {
+            if (!entered) LeaveDeviceEntry();
+        }
     }
 
     internal void Leave()

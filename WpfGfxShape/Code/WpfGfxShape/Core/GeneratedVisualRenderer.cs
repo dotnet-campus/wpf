@@ -539,12 +539,14 @@ internal static unsafe class GeneratedVisualRenderer
         if (localBounds.Width <= 0 || localBounds.Height <= 0) return 0;
         draws.EnsureCapacity(draws.Count + 1);
         SoftwareBrushRealization? realization;
-        int result = frozen?.ImageBrush(brush) is { } imageBrush
-            ? SoftwareBrushRealization.CaptureFrozen(imageBrush, transform, scalingMode, localBounds, out realization, clip)
-            : frozen?.CacheRequest(brush) is { } request
-                ? SoftwareBrushRealization.CaptureFrozen(request, transform, scalingMode, localBounds, out realization, clip)
-                : SoftwareBrushRealization.Capture(brush, transform, scalingMode, localBounds, out realization, clip);
-        if (result < 0) return result;
+        int result = brush is GeneratedGradientBrushResource gradient
+            ? SoftwareBrushRealization.CaptureGradient(gradient, transform, localBounds, out realization)
+            : frozen?.ImageBrush(brush) is { } imageBrush
+                ? SoftwareBrushRealization.CaptureFrozen(imageBrush, transform, scalingMode, localBounds, out realization, clip)
+                : frozen?.CacheRequest(brush) is { } request
+                    ? SoftwareBrushRealization.CaptureFrozen(request, transform, scalingMode, localBounds, out realization, clip)
+                    : SoftwareBrushRealization.Capture(brush, transform, scalingMode, localBounds, out realization, clip);
+        if (result < 0 || realization is null) return result;
         MilRectD bounds = transform.Apply(localBounds);
         if (appendStroke)
         {
@@ -826,6 +828,7 @@ internal static unsafe class GeneratedVisualRenderer
                             int fillResult = CaptureGeometryBrush(draws, fillBrush, current, currentClip, scalingMode, compositing, fillCoverage, fillBounds, frozen: frozen);
                             if (fillResult < 0) return fillResult;
                         }
+                        bool capturedFill = draws.Count > firstDraw;
                         SoftwareImageCoverage? strokeCoverage = null;
                         if ((!hasNativeStroke && !GeneratedStrokeGeometry.TryCreate(geometry, strokePen, current, out strokeCoverage, out _))
                             || !nativeStroke!.TryGetBounds(localSpace: true, out var strokeLocalBounds))
@@ -835,7 +838,7 @@ internal static unsafe class GeneratedVisualRenderer
                         if (draws.Count > firstDraw && hasNativeStroke)
                         {
                             var draw = draws[^1];
-                            draws[^1] = draw.StrokeBrush is null
+                            draws[^1] = !capturedFill
                                 ? draw with { NativeStroke = nativeStroke, StrokeBrush = draw.Brush,
                                     Brush = null, StrokeMask = null, Mask = null }
                                 : draw with { NativeStroke = nativeStroke, StrokeMask = null,
@@ -849,7 +852,8 @@ internal static unsafe class GeneratedVisualRenderer
                     if (!hasNativeFill)
                         return Direct3D9Factory.NotImplementedHResult;
                     SoftwareImageCoverage? coverage = null;
-                    if (fill is not GeneratedTileBrushResource and not GeneratedSolidColorBrushResource and not GeneratedBitmapCacheBrushResource
+                    if (fill is not GeneratedTileBrushResource and not GeneratedSolidColorBrushResource
+                        and not GeneratedBitmapCacheBrushResource and not GeneratedGradientBrushResource
                         || !GeneratedGeometryBounds.TryGet(geometry, GeneratedImageTransform.Identity, out var localBounds, current)
                         || !GeneratedGeometryBounds.TryGet(geometry, current, out var deviceBounds)
                         || (!hasNativeFill && !GeneratedImageClip.TryCreateMask(geometry, current, out coverage)))

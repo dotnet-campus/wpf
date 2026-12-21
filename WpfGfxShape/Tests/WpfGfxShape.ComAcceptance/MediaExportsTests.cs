@@ -9,11 +9,11 @@ namespace WpfGfxShape.ComAcceptance;
 [DoNotParallelize]
 public sealed unsafe partial class MediaExportsTests
 {
-    private static nint LoadCandidate()
-    {
-        string path = AcceptancePaths.AotDll;
-        return NativeLibrary.Load(path);
-    }
+    // Keep both modules mapped until the test process exits; Native AOT cannot be unloaded.
+    private static readonly Lazy<nint> CandidateModule = new(() => NativeLibrary.Load(AcceptancePaths.AotDll));
+    private static readonly Lazy<nint> OriginalModule = new(() => NativeLibrary.Load(AcceptancePaths.OriginalDll));
+
+    private static nint LoadCandidate() => CandidateModule.Value;
 
     [TestMethod]
     [DataRow("MILMediaStop")]
@@ -136,6 +136,36 @@ public sealed unsafe partial class MediaExportsTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenUnopenedMediaShutsDownThenBothLibrariesAllowFinalRelease(bool closeFirst)
+    {
+        nint original = OriginalModule.Value;
+        nint candidate = LoadCandidate();
+        Assert.AreNotEqual(original, candidate);
+        using var originalFile = File.OpenRead(AcceptancePaths.OriginalDll);
+        string originalHash = AcceptancePaths.ValidateIdentity(originalFile, null);
+        string candidateHash = AcceptancePaths.ValidateIdentity();
+        Assert.AreNotEqual(originalHash, candidateHash);
+        TestContext.WriteLine($"{RuntimeInformation.ProcessArchitecture}; original={originalHash}; candidate={candidateHash}");
+        Assert.AreEqual((0, 0u), ShutdownAndRelease(original, closeFirst));
+        Assert.AreEqual((0, 0u), ShutdownAndRelease(candidate, closeFirst));
+    }
+
+    private static (int Result, uint Remaining) ShutdownAndRelease(nint module, bool closeFirst)
+    {
+        using var source = new SystemMedia(module, 1);
+        if (closeFirst)
+        {
+            var close = (delegate* unmanaged[Stdcall]<nint, int>)NativeLibrary.GetExport(module, "MILMediaClose");
+            Assert.AreEqual(0, close(source.Media));
+        }
+        var shutdown = (delegate* unmanaged[Stdcall]<nint, int>)NativeLibrary.GetExport(module, "MILMediaShutdown");
+        int result = shutdown(source.Media);
+        return (result, source.ReleaseCallerReference());
+    }
+
+    [TestMethod]
     public void WhenCandidateShutdownIsRepeatedThenNativeTeardownIsSubmittedOnce()
     {
         using var source = new SystemMedia(candidate: true);
@@ -202,11 +232,11 @@ public sealed unsafe partial class MediaExportsTests
         internal readonly System.Collections.Concurrent.ConcurrentQueue<string> Events = new();
         internal Action? Callback { set => Volatile.Write(ref _callback, value); }
         internal SystemMedia(bool candidate = false)
-            : this(candidate ? LoadCandidate() : NativeLibrary.Load(AcceptancePaths.OriginalDll), 1)
+            : this(candidate ? LoadCandidate() : OriginalModule.Value, 1)
         {
         }
 
-        internal SystemMedia(nint module, byte canOpenAnyMedia)
+        internal SystemMedia(nint module, byte canOpenAnyMedia, bool useFactorySlot = false)
         {
             _ = typeof(System.Windows.Media.MediaPlayer).Assembly.Location;
             int apartment = CoInitializeEx(0, 2);
@@ -227,7 +257,10 @@ public sealed unsafe partial class MediaExportsTests
                 _proxy = proxy;
                 if (result >= 0) _eventRoot = default;
                 Assert.AreEqual(0, result);
-                result = createMedia(_factory, _proxy, canOpenAnyMedia, &media);
+                var create = useFactorySlot
+                    ? (delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)(*(void***)_factory)[7]
+                    : createMedia;
+                result = create(_factory, _proxy, canOpenAnyMedia, &media);
                 Media = media;
                 Assert.AreEqual(0, result);
                 Assert.AreNotEqual((nint)0, Media);

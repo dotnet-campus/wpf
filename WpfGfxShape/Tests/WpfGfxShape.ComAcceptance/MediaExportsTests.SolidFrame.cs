@@ -253,7 +253,7 @@ public sealed unsafe partial class MediaExportsTests
         Assert.AreEqual((0u, 0u, 0L), (width, height, length));
     }
 
-    private static void WriteSolidVideo(string path, uint color = 0xffff0000)
+    internal static void WriteSolidVideo(string path, uint color = 0xffff0000, int frameCount = 100)
     {
         using var stream = File.Create(path);
         using var writer = new BinaryWriter(stream, Encoding.ASCII);
@@ -271,18 +271,18 @@ public sealed unsafe partial class MediaExportsTests
         }
         long riff = Begin("RIFF", "AVI "), header = Begin("LIST", "hdrl"), main = Begin("avih");
         writer.Write(100000); writer.Write(80); writer.Write(0); writer.Write(0);
-        writer.Write(100); writer.Write(0); writer.Write(1); writer.Write(8); writer.Write(2); writer.Write(1);
+        writer.Write(frameCount); writer.Write(0); writer.Write(1); writer.Write(8); writer.Write(2); writer.Write(1);
         writer.Write(new byte[16]); End(main);
         long list = Begin("LIST", "strl"), info = Begin("strh");
         writer.Write(Encoding.ASCII.GetBytes("vidsDIB ")); writer.Write(0); writer.Write(0);
-        writer.Write(0); writer.Write(1); writer.Write(10); writer.Write(0); writer.Write(100);
+        writer.Write(0); writer.Write(1); writer.Write(10); writer.Write(0); writer.Write(frameCount);
         writer.Write(8); writer.Write(-1); writer.Write(0);
         writer.Write((short)0); writer.Write((short)0); writer.Write((short)2); writer.Write((short)1); End(info);
         long format = Begin("strf");
         writer.Write(40); writer.Write(2); writer.Write(1); writer.Write((short)1); writer.Write((short)24);
         writer.Write(0); writer.Write(8); writer.Write(new byte[16]); End(format); End(list); End(header);
         long frames = Begin("LIST", "movi");
-        for (int frame = 0; frame < 100; frame++)
+        for (int frame = 0; frame < frameCount; frame++)
         {
             long chunk = Begin("00db");
             writer.Write(new byte[] { (byte)color, (byte)(color >> 8), (byte)(color >> 16), (byte)color, (byte)(color >> 8), (byte)(color >> 16), 0, 0 });

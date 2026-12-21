@@ -125,6 +125,15 @@ internal sealed class Direct3D9ResourceManager
         _isClosed = true;
     }
 
+    internal void DestroyRetiredBitmapCaches()
+    {
+        if (_isDestroyingResource) return;
+
+        // Release can remove other resources from the list, so restart after each destruction.
+        while (_resources.Find(static resource => resource is Direct3D9NaturalBitmapCache { IsRetired: true }) is { } retired)
+            DestroyResource(retired);
+    }
+
     internal void RegisterResource(Direct3D9Resource resource)
     {
         ArgumentNullException.ThrowIfNull(resource);

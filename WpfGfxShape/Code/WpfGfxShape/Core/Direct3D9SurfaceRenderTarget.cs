@@ -456,7 +456,7 @@ internal readonly record struct Direct3D9ContextState(
     Direct3D9SurfaceRect? AliasedClip = null);
 
 [SupportedOSPlatform("windows5.1.2600")]
-internal sealed unsafe class Direct3D9SurfaceRenderTarget : IDisposable
+internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
 {
     private const uint UpdateLayeredWindowColorKey = 0x00000001;
     private const uint UpdateLayeredWindowAlpha = 0x00000002;
@@ -987,7 +987,8 @@ internal sealed unsafe class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9BitmapDrawState drawState,
         nint bitmapSource,
         nint effects,
-        Direct3D9ProductionBitmapDrawOperations operations)
+        Direct3D9ProductionBitmapDrawOperations operations,
+        bool useEffectiveTargetClip = false)
     {
         ArgumentNullException.ThrowIfNull(operations);
         return DrawBitmap(
@@ -1010,7 +1011,7 @@ internal sealed unsafe class Direct3D9SurfaceRenderTarget : IDisposable
                     worldToDevice,
                     currentEffects,
                     operations.AntiAliasMode,
-                    operations.CurrentClip,
+                    useEffectiveTargetClip ? GetEffectiveBitmapClip(operations.CurrentClip) : operations.CurrentClip,
                     operations.ApplyGuidelines,
                     operations.ApplyBrushClip,
                     operations.GetBoundsInDeviceSpace,
@@ -4639,6 +4640,9 @@ internal sealed unsafe class Direct3D9SurfaceRenderTarget : IDisposable
         _resetPerPrimitiveResourceUsage?.Invoke();
         return contextState.In3D ? Ensure3DState(contextState) : Ensure2DState();
     }
+
+    private Direct3D9SurfaceRect GetEffectiveBitmapClip(Direct3D9SurfaceRect clip) =>
+        TryIntersect(_bounds, clip, out var effective) ? effective : default;
 
     internal int EnsureClip(Direct3D9ContextState contextState)
     {

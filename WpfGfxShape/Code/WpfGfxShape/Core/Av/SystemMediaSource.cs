@@ -9,23 +9,38 @@ internal sealed class SystemMediaSource
 
     internal SystemMediaSource(IndependentMediaIdentity identity) => _identity = identity;
 
-    internal static int Create(nint client, byte canOpen, out nint output, bool requireVideoOnly = false)
+    internal static unsafe int Create(nint client, byte canOpen, out nint output, bool requireVideoOnly = false)
     {
-        output = 0;
+        nint value = 0;
+        int result = Create(client, canOpen, &value, requireVideoOnly);
+        output = value;
+        return result;
+    }
+
+    internal static unsafe int Create(nint client, byte canOpen, nint* output, bool requireVideoOnly)
+    {
         if (client == 0 || canOpen > 1) return unchecked((int)0x80070057);
-        IndependentMediaIdentity identity = IndependentMediaIdentity.Create();
-        identity.RequireVideoOnly = requireVideoOnly;
+        int result = EventProxy.CreateCom(client, out EventProxy? proxy, out bool acquired);
+        // The original factory leaves the caller's slot alone until proxy QI succeeds.
+        if (acquired) *output = 0;
+        if (result < 0 || proxy is null) return result;
         try
         {
-            int result = identity.AttachEvents(client);
-            if (result < 0) return result;
-            output = identity.Pointer;
-            return 0;
+            IndependentMediaIdentity identity = IndependentMediaIdentity.Create();
+            try
+            {
+                identity.RequireVideoOnly = requireVideoOnly;
+                result = identity.AttachEvents(proxy);
+                if (result < 0) return result;
+                *output = identity.Pointer;
+                return 0;
+            }
+            finally
+            {
+                if (*output == 0) Direct3D9Factory.Release(identity.Pointer);
+            }
         }
-        finally
-        {
-            if (output == 0) Direct3D9Factory.Release(identity.Pointer);
-        }
+        finally { proxy.Release(); }
     }
 
     // Lookup only: an unknown opaque address must never be dereferenced here.

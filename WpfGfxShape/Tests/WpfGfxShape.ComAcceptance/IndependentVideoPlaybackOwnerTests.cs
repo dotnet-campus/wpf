@@ -49,8 +49,8 @@ public sealed class IndependentVideoPlaybackOwnerTests
         var negative = new Stage3Production::WpfGfxShape.Tests.MediaCreationUnavailableTests();
         negative.WhenValidCreationIsRequestedThenIndependentIdentityCanCloseAndRelease(0);
         negative.WhenValidCreationIsRequestedThenIndependentIdentityCanCloseAndRelease(1);
-        negative.WhenFactoryIsNullThenReturnsInvalidArgumentAndClearsOutput();
-        negative.WhenOutputIsNullThenReturnsPointerError();
+        negative.WhenFactoryIsNullThenReturnsInvalidArgumentAndPreservesOutput();
+        negative.WhenFactoryAndOutputAreNullThenReturnsInvalidArgument();
         var tests = new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests();
         await tests.WhenPublicVideoOnlyPolicySeesAudioThenRealOpenFailsBeforePrerollAsync();
         await tests.WhenInternalBridgePlaysThenResourceNotificationsAndDrawVideoAreReal();
@@ -67,6 +67,19 @@ public sealed class IndependentVideoPlaybackOwnerTests
         var tests = new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests();
         await tests.WhenClosedSourceReopensThenSameProxyReceivesOpenedAndFrames();
         await WhenLifecycleClosesThenCallbacksAndMtaCleanupComplete();
+    }
+
+    [TestMethod]
+    public async Task WhenShutdownAcknowledgmentIsRequiredThenRetiredOwnersAndFailuresAreObserved()
+    {
+        var tests = new Stage3Production::WpfGfxShape.Tests.MediaShutdownAcknowledgmentTests();
+        await tests.WhenVideoControlIsPendingThenShutdownWaitsForSettlement("replace");
+        await tests.WhenVideoWorkerReentersShutdownThenItDoesNotWaitForItself(true);
+        await tests.WhenAudioInitializationIsBlockedThenShutdownSettlesTheAdmittedControl(0);
+        await tests.WhenAudioInitializationIsBlockedThenShutdownSettlesTheAdmittedControl(unchecked((int)0x80004005));
+        var reader = new Stage3Production::WpfGfxShape.Tests.MediaFoundationResourceTests();
+        reader.WhenVideoFlushDoesNotDrainThenCloseDetachesReaderAndPreservesFailure(0, unchecked((int)0x800705b4));
+        await reader.WhenVideoFlushFailsThenShutdownReportsFailureAfterReaderRelease();
     }
 
     /// <summary>Runs fixed-handshake close and final-release cases against the real MF owner.</summary>

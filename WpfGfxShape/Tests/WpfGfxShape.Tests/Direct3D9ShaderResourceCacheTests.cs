@@ -30,6 +30,19 @@ public sealed unsafe class Direct3D9ShaderResourceCacheTests
     }
 
     [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void WhenRadialSourceIsLoadedThenItCompilesAsPixelShader20(bool focal)
+    {
+        Direct3D9ShaderBytecodeLoader loader = new();
+        var descriptor = focal ? Direct3D9ShaderDescriptors.RadialGradientFocal : Direct3D9ShaderDescriptors.RadialGradientCentered;
+
+        int result = loader.TryLoad(descriptor, out Direct3D9ShaderBytecode? bytecode);
+
+        Assert.AreEqual((0, 0xFFFF0200u), (result, bytecode is null ? 0u : bytecode.Instructions[0]));
+    }
+
+    [TestMethod]
     public void WhenCompiledBytecodeIsTruncatedThenItIsRejected()
     {
         Direct3D9ShaderBytecodeLoader loader = new(

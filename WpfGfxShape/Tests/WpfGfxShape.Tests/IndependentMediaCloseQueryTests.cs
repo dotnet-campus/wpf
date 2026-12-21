@@ -27,7 +27,7 @@ public sealed unsafe class IndependentMediaCloseQueryTests
             var completed = Read(self, table, slot);
             Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int>)table[5])(self));
             Assert.AreEqual(((0, 0L), (0, 0L), (0, 0L)), (immediate, completed, Read(self, table, slot)));
-            Assert.AreEqual(unchecked((int)0x80004003),
+            Assert.AreEqual(slot is 16 or 17 ? unchecked((int)0x80070057) : unchecked((int)0x80004003),
                 ((delegate* unmanaged[Stdcall]<nint, void*, int>)table[slot])(self, null));
         }
         finally { ((delegate* unmanaged[Stdcall]<nint, uint>)table[2])(self); }

@@ -50,15 +50,19 @@ internal sealed unsafe class EventProxy
         }
     }
 
-    internal static int CreateCom(nint client, out EventProxy? proxy)
+    internal static int CreateCom(nint client, out EventProxy? proxy) => CreateCom(client, out proxy, out _);
+
+    internal static int CreateCom(nint client, out EventProxy? proxy, out bool acquired)
     {
         proxy = null;
+        acquired = false;
         if (client == 0) return unchecked((int)0x80070057);
         Guid iid = new("342efd8b-669a-4d16-b163-d75f5ffd1a10");
         nint retained = 0;
         int result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(nint**)client)[0])(client, &iid, &retained);
         if (result < 0) return result;
         if (retained == 0) return unchecked((int)0x80004002);
+        acquired = true;
         try
         {
             EventProxyDescriptor descriptor = new() { Dispose = &ReleaseCom, RaiseEvent = &RaiseCom, Handle = (nuint)retained };

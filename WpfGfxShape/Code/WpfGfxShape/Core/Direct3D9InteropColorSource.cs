@@ -83,6 +83,15 @@ internal sealed unsafe partial class Direct3D9InteropColorSource : IDisposable
 
     internal static int TryCreateFromBitmap(IDirect3DDevice9* device, SurfaceDesc description,
         nint bitmap, out Direct3D9InteropColorSource? source)
+        => TryUpload(device, description, bitmap, default, out source);
+
+    internal static int TryCreateFromTexels(IDirect3DDevice9* device, ReadOnlySpan<uint> texels,
+        out Direct3D9InteropColorSource? source)
+        => TryUpload(device, new SurfaceDesc { Width = (uint)texels.Length, Height = 1, Format = Format.A8R8G8B8 },
+            0, texels, out source);
+
+    private static int TryUpload(IDirect3DDevice9* device, SurfaceDesc description, nint bitmap,
+        ReadOnlySpan<uint> texels, out Direct3D9InteropColorSource? source)
     {
         source = null;
         var candidate = new Direct3D9InteropColorSource(device, description) { _frontIdentity = bitmap };
@@ -106,8 +115,15 @@ internal sealed unsafe partial class Direct3D9InteropColorSource : IDisposable
             TraceUpload("LockRect.Systemmem", hr, device, texture, staging, description);
             if (hr < 0) return hr;
             locked = true;
-            hr = ((delegate* unmanaged[Stdcall]<nint, void*, uint, uint, byte*, int>)(*(void***)bitmap)[7])(
-                bitmap, null, checked((uint)pixels.Pitch), checked((uint)pixels.Pitch * description.Height), (byte*)pixels.PBits);
+            if (bitmap != 0)
+            {
+                hr = ((delegate* unmanaged[Stdcall]<nint, void*, uint, uint, byte*, int>)(*(void***)bitmap)[7])(
+                    bitmap, null, checked((uint)pixels.Pitch), checked((uint)pixels.Pitch * description.Height), (byte*)pixels.PBits);
+            }
+            else
+            {
+                texels.CopyTo(new Span<uint>(pixels.PBits, pixels.Pitch / sizeof(uint)));
+            }
             int unlock = Unlock(staging);
             locked = false;
             if (hr < 0) return hr;

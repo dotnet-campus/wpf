@@ -85,6 +85,25 @@ public sealed class Direct3D9ProductionPipelineTests
     }
 
     [TestMethod]
+    [DataRow(0, 2, (int)Direct3D9BuilderPrimitiveKind.TriangleStrip)]
+    [DataRow(1, 0, (int)Direct3D9BuilderPrimitiveKind.LineList)]
+    public void WhenComplexScanIsFlushedThenFractionalCoverageIsRetained(int row, int vertex, int kind)
+    {
+        Direct3D9ExpandedVertexConverter.Create(Direct3D9VertexFormatAttribute.Xy,
+            Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
+            Direct3D9VertexFormatAttribute.Diffuse, out var converter);
+        Direct3D9BuilderDrawBatch batch = default;
+        var builder = new Direct3D9VertexBufferBuilder(converter!, value => { batch = value; return 0; });
+        builder.FinalizeMappings();
+        builder.BeginBuilding();
+        builder.AddComplexScan(row, [new(0, 32), new(3, 0), new(int.MaxValue, 0)], 0, []);
+
+        int result = builder.FlushReset();
+
+        Assert.AreEqual((0, kind, 0x80808080u), (result, (int)batch.Kind, batch.Vertices.Span[vertex].Diffuse));
+    }
+
+    [TestMethod]
     public void WhenMappingFailsThenBuilderAndOwnedResourcesAreReleased()
     {
         List<string> calls = [];

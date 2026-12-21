@@ -32,6 +32,10 @@ internal sealed class PartitionScheduler : IDisposable
     private readonly TaskCompletionSource<int> _initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _stopping;
     private int _initializationResult;
+    [ThreadStatic] private static PartitionScheduler? _current;
+    private volatile PartitionDebugControl? _debugControl;
+    internal static PartitionScheduler? Current => _current;
+    internal PartitionDebugControl? DebugControl { get => _debugControl; set => _debugControl = value; }
     internal bool IsCurrentThread => Thread.CurrentThread == _thread;
 
     internal PartitionScheduler()
@@ -117,6 +121,7 @@ internal sealed class PartitionScheduler : IDisposable
         int initialized = CoInitializeEx(0, 0);
         _initialized.SetResult(initialized);
         if (initialized < 0) return;
+        _current = this;
         try
         {
             while (true)
@@ -198,10 +203,21 @@ internal sealed class PartitionScheduler : IDisposable
                 }
             }
         }
-        finally { CoUninitialize(); }
+        finally
+        {
+            try { CoUninitialize(); }
+            finally
+            {
+                // The queue has drained, including partition cleanup, even on self-stop.
+                _debugControl?.Close();
+                _current = null;
+            }
+        }
     }
 
-    public void Dispose()
+    public void Dispose() => Stop(waitForExit: true);
+
+    internal void Stop(bool waitForExit)
     {
         lock (_gate)
         {
@@ -209,7 +225,7 @@ internal sealed class PartitionScheduler : IDisposable
             Monitor.PulseAll(_gate);
         }
         // Closing from external COM callbacks must not join the composition thread itself.
-        if (!IsCurrentThread) _thread.Join();
+        if (waitForExit && !IsCurrentThread) _thread.Join();
     }
 
     [DllImport("ole32.dll", ExactSpelling = true)]

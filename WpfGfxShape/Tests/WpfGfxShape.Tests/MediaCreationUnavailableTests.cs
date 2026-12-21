@@ -42,16 +42,16 @@ public sealed unsafe class MediaCreationUnavailableTests
     }
 
     [TestMethod]
-    public void WhenFactoryIsNullThenReturnsInvalidArgumentAndClearsOutput()
+    public void WhenFactoryIsNullThenReturnsInvalidArgumentAndPreservesOutput()
     {
         nint output = -1;
         int result = FactoryExport()(0, 0, 1, &output);
-        Assert.AreEqual((unchecked((int)0x80070057), (nint)0), (result, output));
+        Assert.AreEqual((unchecked((int)0x80070057), (nint)(-1)), (result, output));
     }
 
     [TestMethod]
-    public void WhenOutputIsNullThenReturnsPointerError()
-        => Assert.AreEqual(unchecked((int)0x80004003), FactoryExport()(0, 0, 1, null));
+    public void WhenFactoryAndOutputAreNullThenReturnsInvalidArgument()
+        => Assert.AreEqual(unchecked((int)0x80070057), FactoryExport()(0, 0, 1, null));
 
     [DataTestMethod]
     [DataRow((byte)0)]

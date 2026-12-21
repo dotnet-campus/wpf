@@ -209,6 +209,27 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         MilAntiAliasMode.None,
         new Direct3D9SurfaceRect(0, 0, 8, 8));
 
+    [TestMethod]
+    [DataRow(0, false)]
+    [DataRow(1, false)]
+    [DataRow(2, true)]
+    public unsafe void WhenOrdinaryBitmapIsClippedThenOnlyVisiblePixelsReachPipelineRealization(int scenario, bool realizes)
+    {
+        using FakeVideoBitmapSource bitmapSource = new();
+        using Direct3D9Device device = CreateClearDevice([]);
+        using Direct3D9SurfaceRenderTarget target = new(device, MultisampleType.MultisampleNone, initialBounds: new(0, 0, 4, 4));
+        List<string> calls = [];
+        var operations = CreateProductionBitmapOperations(calls, bitmapSource.Pointer, Matrix4x4.Identity) with
+        {
+            CurrentClip = scenario == 0 ? new(0, 0, 0, 0) : new(0, 0, 8, 8)
+        };
+        Direct3D9PointAndSizeRect source = new(scenario == 1 ? 4 : 3, 0, 3, 1);
+
+        Assert.AreEqual(0, target.ProductionDrawBitmap(new(Matrix4x4.Identity, source), bitmapSource.Pointer, 0,
+            operations, useEffectiveTargetClip: true));
+        Assert.AreEqual(realizes, calls.Contains("RealizeColor"));
+    }
+
     private static Direct3D9ProductionPipelineInitializer CreateProductionBitmapInitializer(List<string> calls)
     {
         Direct3D9VertexPipelineOwner owner = new(

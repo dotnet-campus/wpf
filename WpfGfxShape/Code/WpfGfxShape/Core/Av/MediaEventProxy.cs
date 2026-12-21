@@ -74,7 +74,9 @@ internal sealed class MediaEventProxy : IDisposable
     internal void Shutdown() => _proxy!.Shutdown();
 
     /// <summary>Releases this owner's references; queued items retain their own proxy reference.</summary>
-    public void Dispose()
+    public void Dispose() => Dispose(waitForEventThread: true);
+
+    internal void Dispose(bool waitForEventThread)
     {
         EventProxy? proxy;
         StateThread? thread;
@@ -89,7 +91,7 @@ internal sealed class MediaEventProxy : IDisposable
         try { proxy.Release(); }
         finally
         {
-            try { thread?.Release(); }
+            try { thread?.Release(waitForEventThread); }
             finally
             {
                 lock (_lock)

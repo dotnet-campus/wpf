@@ -129,6 +129,8 @@ internal readonly record struct Direct3D9BitmapRealizationProperties(
     uint Width,
     uint Height)
 {
+    internal bool RequiresFormatConversion { get; init; }
+
     internal bool OnlyContainsSubRectangleOfSource { get; init; }
 
     internal Direct3D9BitmapRealizationRectangle SourceContained { get; init; }
@@ -1461,6 +1463,11 @@ internal static unsafe class Direct3D9Bitmap
         {
             return false;
         }
+
+        if (WpfGfxShape.Abi.SoftwareBitmap.IsOwnMilBitmap(bitmap))
+            return WpfGfxShape.Abi.SoftwareBitmap.GetDirtyHistory(bitmap).ReadSnapshot(cachedUniquenessToken, out dirtyRectangles, out newestUniquenessToken);
+        if (WpfGfxShape.Abi.WicBitmapAdapter.IsOwnMilBitmap(bitmap))
+            return WpfGfxShape.Abi.WicBitmapAdapter.GetDirtyHistory(bitmap).ReadSnapshot(cachedUniquenessToken, out dirtyRectangles, out newestUniquenessToken);
 
         void*** instance = (void***) bitmap;
         void** vtable = *instance;

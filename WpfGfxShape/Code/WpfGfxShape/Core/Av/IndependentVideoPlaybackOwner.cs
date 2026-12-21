@@ -15,13 +15,35 @@ internal sealed class IndependentVideoPlaybackOwner
     private readonly Task _completion;
     internal MediaFoundationSourceReader? ClosedReader { get; private set; }
     internal bool ThreadExited => !_thread.IsAlive;
+    internal Thread WorkerThread => _thread;
+    private readonly TaskCompletionSource _closeAcknowledged = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    internal Task CloseAcknowledged => _closeAcknowledged.Task;
     private bool _playing;
     private Task? _pendingRead, _flush;
     private TaskCompletionSource? _preroll, _seek;
     private long _seekTarget;
     private bool _scrub;
     private readonly Stopwatch _flushClock = new();
-    private MediaFoundationSourceReader? _prepared;
+    private volatile MediaFoundationSourceReader? _prepared;
+    internal event Action<bool>? BufferingChanged;
+    internal event Action? SourceOpened;
+
+    internal Task EnqueueTransients(Action refresh) => Enqueue(refresh);
+
+    internal (int Hr, double Value) ReadNetworkProgress(bool download)
+    {
+        if (_prepared is not { } reader) return (unchecked((int)0x80000013), 0);
+        int hr = reader.GetNetworkProgress(download, out double value);
+        return (hr, value);
+    }
+
+    private MediaFoundationReaderCallback CreateReaderCallback()
+    {
+        var callback = new MediaFoundationReaderCallback();
+        callback.DeferBufferingUntilSourceCommit();
+        callback.BufferingChanged = buffering => BufferingChanged?.Invoke(buffering);
+        return callback;
+    }
     private TaskCompletionSource? _playCompletion;
     private Action<long>? _invalidated;
     private byte[]? _pending;
@@ -109,6 +131,8 @@ internal sealed class IndependentVideoPlaybackOwner
         }
     }
 
+    internal bool UsesWholeSecondPublicLength { get; private set; }
+
     // enableH264VideoOnly is the source probe's H.264-without-audio result, not the public path flag.
     internal Task OpenAsync(string path, bool enableH264VideoOnly = false)
     {
@@ -117,9 +141,10 @@ internal sealed class IndependentVideoPlaybackOwner
         {
             if (_prepared is not null) throw new InvalidOperationException();
             Marshal.ThrowExceptionForHR(MediaFoundationSourceReader.Create(path, out _prepared,
-                captureMetadata: CaptureMetadata, callback: new MediaFoundationReaderCallback(),
-                enableH264VideoOnly: enableH264VideoOnly));
+                captureMetadata: CaptureMetadata, callback: CreateReaderCallback(),
+                enableH264VideoOnly: enableH264VideoOnly, sourceOpened: () => SourceOpened?.Invoke()));
             if (_prepared is null) throw new InvalidOperationException();
+            UsesWholeSecondPublicLength = _prepared.UsesWholeSecondPublicLength;
             Width = checked((uint)_prepared.DisplayWidth);
             Height = checked((uint)_prepared.DisplayHeight);
             Volatile.Write(ref _presenterDisplaySize, _prepared.PresenterDisplaySize);
@@ -158,7 +183,7 @@ internal sealed class IndependentVideoPlaybackOwner
             if (_prepared is null)
             {
                 Marshal.ThrowExceptionForHR(MediaFoundationSourceReader.Create(path, out _prepared,
-                    callback: new MediaFoundationReaderCallback()));
+                    callback: CreateReaderCallback(), sourceOpened: () => SourceOpened?.Invoke()));
                 if (_prepared is null) throw new InvalidOperationException();
                 Width = checked((uint)_prepared.DisplayWidth);
                 Height = checked((uint)_prepared.DisplayHeight);
@@ -397,6 +422,8 @@ internal sealed class IndependentVideoPlaybackOwner
             _playCompletion?.TrySetCanceled();
             _preroll?.TrySetCanceled();
             _seek?.TrySetCanceled();
+            if (errors.Count == 0) _closeAcknowledged.TrySetResult();
+            else _closeAcknowledged.TrySetException(errors[0]);
             try { _commands.Dispose(); }
             catch (Exception error) { errors.Add(error); }
             try { _commandReady.Dispose(); }

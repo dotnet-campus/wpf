@@ -12,6 +12,14 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
     private nint _reader;
     private bool _com, _started, _closed;
     private int _closeResult;
+    private MediaFoundationReaderCallback? _callback;
+    private CancellationTokenRegistration _closeRegistration;
+    private int? _pendingFlush;
+    private bool _readPending;
+    internal bool IsAsync => _callback is not null;
+    internal bool IsBuffering => _callback?.IsBuffering == true;
+    internal MediaFoundationReaderCallback? Callback => _callback;
+    internal const int SamplePending = 1;
     internal List<string> Evidence { get; } = [];
     internal AudioPcmFormat Format { get; private set; }
     internal bool Ended { get; private set; }
@@ -24,6 +32,8 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
     private static readonly Guid Float = new("00000003-0000-0010-8000-00aa00389b71");
     private MediaFoundationAudioReader() { }
     private static nint* Table(nint p) => *(nint**)p;
+    internal int GetNetworkProgress(bool download, out double progress)
+        => MediaFoundationSourceReader.GetNetworkProgress(_reader, download, out progress);
     private int Record(string operation, int hr)
     {
         if (Evidence.Count > 256) Evidence.RemoveRange(0, Evidence.Count - 256);
@@ -34,7 +44,8 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
     {
         if (value != 0) Evidence.Add($"{name}.Release:{((delegate* unmanaged[Stdcall]<nint, uint>)Table(value)[2])(value)}");
     }
-    internal static int Create(string path, out MediaFoundationAudioReader? owner, bool requireAudioOnlyPcm = false)
+    internal static int Create(string path, out MediaFoundationAudioReader? owner, bool requireAudioOnlyPcm = false, Action? sourceOpened = null,
+        Action<bool>? bufferingChanged = null, CancellationToken cancellationToken = default)
     {
         owner = null;
         if (!OperatingSystem.IsWindows()) return unchecked((int)0x80004001);
@@ -43,15 +54,30 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
         int hr = pending.Record("CoInitializeEx(MTA)", CoInitializeEx(0, 0));
         if (hr < 0) return hr;
         pending._com = true;
-        nint reader = 0, type = 0;
+        nint reader = 0, type = 0, attributes = 0;
         try
         {
             hr = pending.Record("MFStartup", MFStartup(0x20070, 0));
             if (hr < 0) return hr;
             pending._started = true;
-            hr = pending.Record("MFCreateSourceReaderFromURL", MFCreateSourceReaderFromURL(path, 0, &reader));
+            if (bufferingChanged is not null)
+            {
+                var callback = pending._callback = new MediaFoundationReaderCallback();
+                callback.DeferBufferingUntilSourceCommit();
+                callback.BufferingChanged = bufferingChanged;
+                pending._closeRegistration = cancellationToken.Register(callback.RequestClose);
+                hr = MFCreateAttributes(&attributes, 1);
+                if (hr < 0) return hr;
+                Guid callbackKey = new("1e3dbeac-bb43-4c35-b507-cd644464c965");
+                hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint, int>)Table(attributes)[27])
+                    (attributes, &callbackKey, callback.Pointer);
+                if (hr < 0) return hr;
+            }
+            hr = pending.Record("MFCreateSourceReaderFromURL", MFCreateSourceReaderFromURL(path, attributes, &reader));
             pending._reader = reader;
             if (hr < 0) return hr;
+            if (pending._callback is { } active) active.CommitBufferingSource(sourceOpened ?? (() => { }));
+            else sourceOpened?.Invoke();
             if (requireAudioOnlyPcm)
             {
                 nint videoType = 0;
@@ -93,11 +119,14 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
             if (hr < 0) return hr;
             if (!compressed && pending.Format != nativeFormat) return InvalidType;
             pending.Evidence.Add(compressed ? "OutputPath:DecodedPCM" : "OutputPath:NativePCM");
-            // No ReadSample request is pending. Flush would discard samples, not seek.
-            Guid timeFormat = Guid.Empty;
-            Variant origin = new() { Type = 20, Value = 0 };
-            hr = pending.Record("SetCurrentPosition(0)", ((delegate* unmanaged[Stdcall]<nint, Guid*, Variant*, int>)Table(reader)[8])(reader, &timeFormat, &origin));
-            if (hr < 0) return hr;
+            // A fresh async reader starts at the source origin; do not require network seeking to open it.
+            if (pending._callback is null)
+            {
+                Guid timeFormat = Guid.Empty;
+                Variant origin = new() { Type = 20, Value = 0 };
+                hr = pending.Record("SetCurrentPosition(0)", ((delegate* unmanaged[Stdcall]<nint, Guid*, Variant*, int>)Table(reader)[8])(reader, &timeFormat, &origin));
+                if (hr < 0) return hr;
+            }
             Variant duration = default;
             key = new("6c990d33-bb8e-477a-8598-0d5d96fcd88a");
             hr = pending.Record("Duration", ((delegate* unmanaged[Stdcall]<nint, uint, Guid*, Variant*, int>)Table(reader)[12])(reader, 0xffffffff, &key, &duration));
@@ -110,6 +139,7 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
         finally
         {
             pending.Release("requestedType", type);
+            pending.Release("attributes", attributes);
             if (owner is null) pending.Close();
         }
     }
@@ -193,7 +223,7 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
         }
         finally { Release("currentType", type); }
     }
-    internal int Read(Span<byte> destination, out int length, out long timestamp100ns, out long duration100ns, out uint flags)
+    internal int Read(Span<byte> destination, out int length, out long timestamp100ns, out long duration100ns, out uint flags, bool wait = true)
     {
         CheckThread();
         length = 0; timestamp100ns = duration100ns = 0; flags = 0;
@@ -205,7 +235,24 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
         bool locked = false;
         try
         {
-            int hr = Record("ReadSample", ((delegate* unmanaged[Stdcall]<nint, uint, uint, uint*, uint*, long*, nint*, int>)Table(_reader)[9])(_reader, AudioStream, 0, &actual, &status, &pts, &sample));
+            int hr;
+            if (_callback is { } callback)
+            {
+                if (callback.Closing) return unchecked((int)0x800704c7);
+                if (!_readPending)
+                {
+                    hr = callback.RequestRead(_reader, AudioStream);
+                    if (hr < 0) return hr;
+                    _readPending = true;
+                }
+                if (!wait && !callback.ReadCompletion.IsCompleted) return SamplePending;
+                hr = callback.WaitSample(out actual, out status, out pts, out sample);
+                _readPending = false;
+            }
+            else
+                hr = ((delegate* unmanaged[Stdcall]<nint, uint, uint, uint*, uint*, long*, nint*, int>)Table(_reader)[9])
+                    (_reader, AudioStream, 0, &actual, &status, &pts, &sample);
+            Record("ReadSample", hr);
             flags = status; timestamp100ns = pts;
             Evidence.Add($"Sample:stream={actual};flags={status};pts={pts}");
             if (hr < 0) return hr;
@@ -236,13 +283,30 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
             Marshal.ThrowExceptionForHR(unlock);
         }
     }
-    internal int Seek(long timestamp100ns)
+    internal int Seek(long timestamp100ns, bool wait = true)
     {
         CheckThread();
         if (_closed) return unchecked((int)0x80000013);
         if (timestamp100ns < 0 || Duration100ns is ulong duration && (ulong)timestamp100ns > duration)
             return unchecked((int)0x80070057);
-        // Synchronous ReadSample has returned and released its sample before this call.
+        if (_callback is { } callback)
+        {
+            if (callback.Closing) return unchecked((int)0x800704c7);
+            _pendingFlush ??= Flush(callback);
+            if (_pendingFlush < 0) return _pendingFlush.Value;
+            _readPending = false;
+            var deadline = System.Diagnostics.Stopwatch.StartNew();
+            while (true)
+            {
+                int completion = callback.CompleteFlush();
+                if (completion == 0) break;
+                if (!wait || completion < 0) return completion;
+                var remaining = TimeSpan.FromSeconds(10) - deadline.Elapsed;
+                if (remaining <= TimeSpan.Zero || !callback.WaitDrain(remaining))
+                    return callback.Closing ? unchecked((int)0x800704c7) : unchecked((int)0x800705b4);
+            }
+            _pendingFlush = null;
+        }
         Guid timeFormat = Guid.Empty;
         Variant position = new() { Type = 20, Value = (ulong)timestamp100ns };
         int hr = Record($"SetCurrentPosition({timestamp100ns})", ((delegate* unmanaged[Stdcall]<nint, Guid*, Variant*, int>)Table(_reader)[8])(_reader, &timeFormat, &position));
@@ -259,11 +323,45 @@ internal sealed unsafe class MediaFoundationAudioReader : IDisposable
         CheckThread();
         if (_closed) return _closeResult;
         _closed = true;
+        if (_callback is { } callback)
+        {
+            callback.RequestClose();
+            if (_reader != 0)
+            {
+                _pendingFlush ??= Flush(callback);
+                if (_pendingFlush < 0) _closeResult = _pendingFlush.Value;
+                else if (!callback.WaitDrain(TimeSpan.FromSeconds(10))) _closeResult = unchecked((int)0x800705b4);
+            }
+        }
+        _closeRegistration.Dispose();
+        // Stop callback admission first. Even when Flush fails, retiring the reader releases its
+        // registration; any late invocation still owns a native callback reference and sees closing.
         Release("reader", _reader); _reader = 0;
-        if (_started) { _closeResult = Record("MFShutdown", MFShutdown()); _started = false; }
+        if (_callback is { } ownedCallback)
+        {
+            bool drained = ownedCallback.WaitForCallbacks(TimeSpan.FromSeconds(10));
+            Evidence.Add($"callback.AfterReaderRelease:{(drained ? "Inactive" : "DrainTimeout")}");
+            if (!drained && _closeResult >= 0) _closeResult = unchecked((int)0x800705b4);
+            Evidence.Add($"callback.Release:{ownedCallback.ReleaseOwner()}");
+        }
+        if (_started)
+        {
+            int shutdown = Record("MFShutdown", MFShutdown());
+            if (_closeResult >= 0) _closeResult = shutdown;
+            _started = false;
+        }
         if (_com) { CoUninitialize(); Evidence.Add("CoUninitialize:void"); _com = false; }
         return _closeResult;
     }
+    private int Flush(MediaFoundationReaderCallback callback)
+    {
+        callback.BeginFlush();
+        return Record("Flush", ((delegate* unmanaged[Stdcall]<nint, uint, int>)Table(_reader)[10])(_reader, 0xfffffffe));
+    }
+
+    [DllImport("mfplat.dll", ExactSpelling = true)]
+    private static extern int MFCreateAttributes(nint* attributes, uint size);
+
     public void Dispose() => Marshal.ThrowExceptionForHR(Close());
     // PROPVARIANT has a pointer-bearing union: 24 bytes on x64, 16 on x86.
     [StructLayout(LayoutKind.Explicit)]

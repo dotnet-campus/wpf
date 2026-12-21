@@ -252,9 +252,16 @@ public sealed partial class MediaFoundationResourceTests
     {
         var method = typeof(WpfGfxShape.Abi.MediaExports).GetMethod("CreateMediaPlayer", BindingFlags.Static | BindingFlags.NonPublic)!;
         var create = (delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)method.MethodHandle.GetFunctionPointer();
-        nint media = 0;
-        Assert.AreEqual(0, create(1, proxy, canOpenAnyMedia, &media));
-        return media;
+        var createFactory = (delegate* unmanaged[Stdcall]<nint*, uint, int>)typeof(WpfGfxShape.Abi.BitmapRenderTargetExports)
+            .GetMethod("CreateFactory", BindingFlags.Static | BindingFlags.NonPublic)!.MethodHandle.GetFunctionPointer();
+        nint factory = 0, media = 0;
+        Assert.AreEqual(0, createFactory(&factory, 0x200184C0));
+        try
+        {
+            Assert.AreEqual(0, create(factory, proxy, canOpenAnyMedia, &media));
+            return media;
+        }
+        finally { IdentityRef(factory, 2); }
     }
 
     private static unsafe int PublicAudioBalance(nint media, double value)

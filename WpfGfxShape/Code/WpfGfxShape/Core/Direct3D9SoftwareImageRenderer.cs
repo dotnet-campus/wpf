@@ -143,8 +143,25 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
 
     internal int Draw(nint source, MilRectD rectangle, double offsetX, double offsetY, bool isMilSource, bool prefiltered = false)
     {
+        bool opaque, needsConversion;
+        int hr;
+        if (isMilSource)
+        {
+            MilPixelFormat format;
+            hr = ((delegate* unmanaged[Stdcall]<nint, MilPixelFormat*, int>)(*(void***)source)[4])(source, &format);
+            if (hr < 0) return hr;
+            opaque = format == MilPixelFormat.Bgr32Bpp;
+            needsConversion = !opaque && format != MilPixelFormat.Pbgra32Bpp;
+        }
+        else
+        {
+            hr = GetWicSourceFormat(source, out Guid format);
+            if (hr < 0) return hr;
+            opaque = format == new Guid("6fddc324-4e03-4bfe-b185-3d77768dc90e");
+            needsConversion = !opaque && format != new Guid("6fddc324-4e03-4bfe-b185-3d77768dc910");
+        }
         uint width, height;
-        int hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)source)[3])(source, &width, &height);
+        hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)source)[3])(source, &width, &height);
         if (hr < 0) return hr;
         double x = rectangle.X + offsetX, y = rectangle.Y + offsetY;
         // Fractional bounds still require coverage rasterization.
@@ -161,7 +178,10 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
             uint filteredWidth = PrefilterSize(width, (float)rectangle.Width / width);
             uint filteredHeight = PrefilterSize(height, (float)rectangle.Height / height);
             if (filteredWidth != width || filteredHeight != height)
+            {
+                RecordSoftwareCacheInstallation(source);
                 return DrawPrefiltered(source, rectangle, offsetX, offsetY, isMilSource, filteredWidth, filteredHeight);
+            }
         }
         _drawWidth = (int)rectangle.Width;
         _drawHeight = (int)rectangle.Height;
@@ -170,24 +190,12 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _vIncrement = (long)MathF.Round(scaleY * 65536);
         _uOrigin = (long)MathF.Round((scaleX * 0.5f - 0.5f) * 65536);
         _vOrigin = (long)MathF.Round((scaleY * 0.5f - 0.5f) * 65536);
-        if (isMilSource)
+        if (needsConversion)
         {
-            MilPixelFormat format;
-            hr = ((delegate* unmanaged[Stdcall]<nint, MilPixelFormat*, int>)(*(void***)source)[4])(source, &format);
-            if (hr < 0) return hr;
-            _opaque = format == MilPixelFormat.Bgr32Bpp;
-            if (!_opaque && format != MilPixelFormat.Pbgra32Bpp)
-                return DrawConverted(source, rectangle, offsetX, offsetY, true, prefiltered);
+            RecordSoftwareCacheInstallation(source);
+            return DrawConverted(source, rectangle, offsetX, offsetY, isMilSource, prefiltered);
         }
-        else
-        {
-            Guid format;
-            hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)source)[4])(source, &format);
-            if (hr < 0) return hr;
-            _opaque = format == new Guid("6fddc324-4e03-4bfe-b185-3d77768dc90e");
-            if (!_opaque && format != new Guid("6fddc324-4e03-4bfe-b185-3d77768dc910"))
-                return DrawConverted(source, rectangle, offsetX, offsetY, false, prefiltered);
-        }
+        _opaque = opaque;
         _source = source;
         _sourceWidth = width;
         _sourceHeight = height;
@@ -196,6 +204,30 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _nextRow = new byte[_sourceRow.Length];
         try { return FillBitmapPath(); }
         finally { _source = 0; _sourceRow = []; _nextRow = []; }
+    }
+
+    private static int GetWicSourceFormat(nint source, out Guid format)
+    {
+        Guid value;
+        int result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)source)[4])(source, &value);
+        format = result >= 0 ? value : default;
+        return result;
+    }
+
+    private void RecordSoftwareCacheInstallation(nint source)
+    {
+        if (_drawClip.Right <= _drawClip.Left || _drawClip.Bottom <= _drawClip.Top) return;
+
+        Guid id = new("c46d6fde-0e59-4cfd-89b1-c935906dfbd9");
+        nint bitmap = 0;
+        var query = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)source)[0];
+        if (query(source, &id, &bitmap) < 0 || bitmap == 0) return;
+        try
+        {
+            if (SoftwareBitmap.IsOwnMilBitmap(bitmap)) SoftwareBitmap.GetDirtyHistory(bitmap).InstallSoftwareSlot();
+            else if (WicBitmapAdapter.IsOwnMilBitmap(bitmap)) WicBitmapAdapter.GetDirtyHistory(bitmap).InstallSoftwareSlot();
+        }
+        finally { Direct3D9Factory.Release(bitmap); }
     }
 
     private uint PrefilterSize(uint original, float scale)
@@ -344,6 +376,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
     private void BlendSpan(byte[] destination, int offset, uint count, int x, int y)
     {
         _context.Effects?.GenerateSpan(x, y, count);
+        if (_context.Gradient is { } gradient) { BlendGradientSpan(gradient, destination, offset, count, x, y); return; }
         if (_floating && _context.WorkingFormat == SoftwareImageWorkingFormat.Native)
         { BlendFloatSpan(destination, offset, count, x, y); return; }
         if (_coverage is not null) { BlendAffineSpan(destination, offset, count, x, y); return; }

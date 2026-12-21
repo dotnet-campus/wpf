@@ -25,6 +25,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="WpfGfxShape.Tests" />
+    <EmbeddedResource Include="Core\Direct3D9RadialGradient.fx"
+                      LogicalName="WpfGfxShape.Resources.Direct3D9RadialGradient.fx" />
     <EmbeddedResource Include="..\..\..\src\Microsoft.DotNet.Wpf\src\WpfGfx\core\hw\Shaders.rc"
                       LogicalName="WpfGfxShape.Resources.TextPixelShaders.rc" />
     <EmbeddedResource Include="..\..\..\src\Microsoft.DotNet.Wpf\src\WpfGfx\core\hw\ShaderAssemblies\Source\ShaderEffectsVS.fx"

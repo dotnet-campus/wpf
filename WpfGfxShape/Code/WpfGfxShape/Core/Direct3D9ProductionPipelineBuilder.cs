@@ -81,6 +81,7 @@ internal static class Direct3D9ProductionPipelineBuilder
             () => context.SendFixedFunctionLighting?.Invoke(itemBuilder) ?? Direct3D9Factory.SuccessHResult,
             () => context.ProcessFixedFunctionClip?.Invoke(itemBuilder) ?? Direct3D9Factory.SuccessHResult,
             itemBuilder.SetConstant,
+            itemBuilder.SetTexture,
             itemBuilder.SetTexture);
 
         int result = sender.SendPipelineOperations(context.PrimaryColorSource);

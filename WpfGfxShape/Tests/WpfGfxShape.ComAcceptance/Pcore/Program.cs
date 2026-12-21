@@ -117,6 +117,7 @@ internal static partial class Program
             sceneStarted = true;
             if (args.Length == 2 && args[1] == "media-unsupported-audio-public") RenderUnsupportedAudioPublic();
             else if (args.Length == 2 && args[1] == "purevideo-public") RenderPureVideoPublic();
+            else if (args.Length == 2 && args[1] == "media-natural-duration") ObserveMediaNaturalDuration();
             else if (args.Length == 2 && args[1] == "purevideo-public-close") RenderPureVideoPublicClose();
             else if (args.Length == 2 && args[1] == "cache-contract") RenderPublicCacheContract();
             else if (args.Length == 2 && args[1] == "shaderbounds") RenderShaderBounds();

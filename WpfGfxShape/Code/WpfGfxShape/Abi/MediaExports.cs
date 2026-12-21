@@ -11,15 +11,15 @@ internal static unsafe class MediaExports
     [UnmanagedCallersOnly(EntryPoint = "MILFactoryCreateMediaPlayer", CallConvs = [typeof(CallConvStdcall)])]
     private static int CreateMediaPlayer(nint factory, nint eventProxy, byte canOpenAnyMedia, nint* output)
     {
-        if (output == null) return unchecked((int)0x80004003);
-        *output = 0;
         if (factory == 0) return InvalidArgument;
-        try
+        if (output == null) return unchecked((int)0x80004003);
+        if (eventProxy == 0 || canOpenAnyMedia > 1)
         {
-            return Core.Av.SystemMediaSource.Create(eventProxy, canOpenAnyMedia, out *output, requireVideoOnly: true);
+            *output = 0;
+            return InvalidArgument;
         }
-        catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
-        catch { return unchecked((int)0x8000FFFF); }
+        return ((delegate* unmanaged[Stdcall]<nint, nint, byte, nint*, int>)(*(void***)factory)[7])(
+            factory, eventProxy, canOpenAnyMedia, output);
     }
 
     [UnmanagedCallersOnly(EntryPoint = "MILMediaOpen", CallConvs = [typeof(CallConvStdcall)])]

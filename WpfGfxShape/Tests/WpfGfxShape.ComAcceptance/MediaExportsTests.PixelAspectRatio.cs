@@ -17,6 +17,7 @@ public sealed unsafe partial class MediaExportsTests
         ParObservation original = ObservePar(candidate: false, fixture)[0];
         ParObservation candidate = ObservePar(candidate: true, fixture)[0];
         CompareParQueries(original, candidate, new(64 * numerator / denominator, 48, 1));
+        CompareParLength(original, candidate);
     }
 
     /// <summary>Reopens a normal-ratio MP4 on the same public player after a zero-width preroll.</summary>
@@ -30,6 +31,8 @@ public sealed unsafe partial class MediaExportsTests
         ParObservation[] candidate = ObservePar(candidate: true, narrow, normal);
         CompareParQueries(original[0], candidate[0], new(0, 48, 1));
         CompareParQueries(original[1], candidate[1], new(42, 48, 1));
+        CompareParLength(original[0], candidate[0]);
+        CompareParLength(original[1], candidate[1]);
     }
 
     /// <summary>Verifies that closing a zero-width presentation returns the existing black source without a refresh.</summary>
@@ -42,6 +45,9 @@ public sealed unsafe partial class MediaExportsTests
         CompareParQueries(original, candidate, new(0, 48, 1));
         Assert.AreEqual(new SurfaceSample(123, 0, 320, 200, 0x0e, 0, 0), original.ClosedSample);
         Assert.AreEqual(original.ClosedSample, candidate.ClosedSample);
+        Assert.AreEqual(new ParMetadata(0, 0, 0, 0, 0, 0), original.ClosedMetadata);
+        Assert.AreEqual(original.ClosedMetadata, candidate.ClosedMetadata);
+        CompareParLength(original, candidate);
     }
 
     private static string NewParRoot() => Path.Combine(AcceptancePaths.Results, $"m01-0014-{Guid.NewGuid():N}");
@@ -78,12 +84,18 @@ public sealed unsafe partial class MediaExportsTests
         Assert.AreEqual(0, result.OpenHr, detail);
         Assert.IsNotNull(result.Preroll, detail);
         Assert.IsFalse(result.Events.Any(e => e.StartsWith("type=8;", StringComparison.Ordinal)), detail);
-        Assert.AreEqual((0, 0, 0), (result.WidthHr, result.HeightHr, result.VideoHr), detail);
+        Assert.AreEqual((0, 0, 0, 0), (result.WidthHr, result.HeightHr, result.VideoHr, result.LengthHr), detail);
     }
 
-    private static ParObservation[] ObservePar(bool candidate, params string[] fixtures) => ObservePar(candidate, false, fixtures);
+    private static void CompareParLength(ParObservation original, ParObservation candidate)
+    {
+        Assert.IsTrue(original.LengthTicks > 0, "Original preroll must publish a nonzero duration.");
+        Assert.AreEqual(original.LengthTicks, candidate.LengthTicks, "Preroll media length in 100 ns ticks.");
+    }
 
-    private static ParObservation[] ObservePar(bool candidate, bool closeAfterPreroll, params string[] fixtures)
+    private ParObservation[] ObservePar(bool candidate, params string[] fixtures) => ObservePar(candidate, false, fixtures);
+
+    private ParObservation[] ObservePar(bool candidate, bool closeAfterPreroll, params string[] fixtures)
     {
         string path = candidate ? AcceptancePaths.AotDll : AcceptancePaths.OriginalDll;
         using FileStream binary = File.OpenRead(path);
@@ -96,6 +108,7 @@ public sealed unsafe partial class MediaExportsTests
             var width = (delegate* unmanaged[Stdcall]<nint, uint*, int>)NativeLibrary.GetExport(module, "MILMediaGetNaturalWidth");
             var height = (delegate* unmanaged[Stdcall]<nint, uint*, int>)NativeLibrary.GetExport(module, "MILMediaGetNaturalHeight");
             var video = (delegate* unmanaged[Stdcall]<nint, byte*, int>)NativeLibrary.GetExport(module, "MILMediaHasVideo");
+            var length = (delegate* unmanaged[Stdcall]<nint, long*, int>)NativeLibrary.GetExport(module, "MILMediaGetMediaLength");
             var close = (delegate* unmanaged[Stdcall]<nint, int>)NativeLibrary.GetExport(module, "MILMediaClose");
             return fixtures.Select(ObserveOpen).ToArray();
 
@@ -118,22 +131,30 @@ public sealed unsafe partial class MediaExportsTests
 
                 uint w = uint.MaxValue, h = uint.MaxValue;
                 byte hasVideo = byte.MaxValue;
-                int? widthHr = null, heightHr = null, videoHr = null;
+                int? widthHr = null, heightHr = null, videoHr = null, lengthHr = null;
+                long ticks = long.MinValue;
                 if (preroll is not null)
                 {
                     widthHr = width(source.Media, &w);
                     heightHr = height(source.Media, &h);
                     videoHr = video(source.Media, &hasVideo);
+                    lengthHr = length(source.Media, &ticks);
                 }
                 var result = new ParObservation(path, sha256, openHr, preroll, source.Events.Skip(previousEvents).ToArray(),
-                    widthHr, heightHr, videoHr, new(w, h, hasVideo), preroll is null ? null : ReadParRectangles(source.Media));
+                    widthHr, heightHr, videoHr, lengthHr, ticks, new(w, h, hasVideo), preroll is null ? null : ReadParRectangles(source.Media));
                 if (closeAfterPreroll && preroll is not null)
                 {
                     Assert.AreEqual(0, close(source.Media));
-                    result = result with { ClosedSample = ReadClosedParSurface(source.Media) };
+                    w = h = uint.MaxValue;
+                    ticks = long.MinValue;
+                    var closed = new ParMetadata(width(source.Media, &w), w, height(source.Media, &h), h,
+                        length(source.Media, &ticks), ticks);
+                    result = result with { ClosedMetadata = closed, ClosedSample = ReadClosedParSurface(source.Media) };
                 }
                 string role = candidate ? "candidate" : "original";
-                File.WriteAllText(Path.Combine(Path.GetDirectoryName(fixture)!, $"{role}.json"), JsonSerializer.Serialize(result));
+                string evidence = JsonSerializer.Serialize(result);
+                File.WriteAllText(Path.Combine(Path.GetDirectoryName(fixture)!, $"{role}.json"), evidence);
+                TestContext.WriteLine($"{role}: {fixture}; {evidence}");
                 return result;
             }
         }
@@ -145,7 +166,10 @@ public sealed unsafe partial class MediaExportsTests
     }
 
     private sealed record ParObservation(string Dll, string Sha256, int OpenHr, string? Preroll, string[] Events,
-        int? WidthHr, int? HeightHr, int? VideoHr, ParDimensions Dimensions, ParRectangles? Rectangles, SurfaceSample? ClosedSample = null);
+        int? WidthHr, int? HeightHr, int? VideoHr, int? LengthHr, long LengthTicks, ParDimensions Dimensions,
+        ParRectangles? Rectangles, SurfaceSample? ClosedSample = null, ParMetadata? ClosedMetadata = null);
+
+    private sealed record ParMetadata(int WidthHr, uint Width, int HeightHr, uint Height, int LengthHr, long LengthTicks);
 
     private sealed record ParRectangles(int X, int Y, int Width, int Height, float FloatX, float FloatY, float FloatWidth, float FloatHeight);
 
@@ -207,7 +231,8 @@ public sealed unsafe partial class MediaExportsTests
         private static readonly Guid InterlaceMode = new("e2724bb8-e676-4806-b4b2-a8d6efb44ccd");
         private static readonly Guid AverageBitrate = new("20332624-fb0d-4d9e-bd0d-cbf6786c102e");
 
-        internal static (VideoFormat Format, Guid VideoSubtype, int AudioStreamHr) WriteAndRead(string path, VideoFormat format)
+        internal static (VideoFormat Format, Guid VideoSubtype, int AudioStreamHr) WriteAndRead(string path, VideoFormat format,
+            int frameCount = 12, long lastFrameDuration = 1_000_000)
         {
             int apartment = CoInitializeEx(0, 0);
             if (apartment != unchecked((int)0x80010106)) Check(apartment, "CoInitializeEx");
@@ -216,7 +241,7 @@ public sealed unsafe partial class MediaExportsTests
                 Check(MFStartup(0x00020070, 0), "MFStartup");
                 try
                 {
-                    Write(path, format);
+                    Write(path, format, frameCount, lastFrameDuration);
                     return Read(path);
                 }
                 finally { Check(MFShutdown(), "MFShutdown"); }
@@ -224,7 +249,7 @@ public sealed unsafe partial class MediaExportsTests
             finally { if (apartment >= 0) CoUninitialize(); }
         }
 
-        private static void Write(string path, VideoFormat format)
+        private static void Write(string path, VideoFormat format, int frameCount, long lastFrameDuration)
         {
             nint writer = 0, output = 0, input = 0;
             try
@@ -239,7 +264,9 @@ public sealed unsafe partial class MediaExportsTests
                 SetFormat(input, format, FourCc(0x3231564E)); // NV12
                 Check(((delegate* unmanaged[Stdcall]<nint, uint, nint, nint, int>)Slot(writer, 4))(writer, stream, input, 0), "Set NV12 input");
                 Check(((delegate* unmanaged[Stdcall]<nint, int>)Slot(writer, 5))(writer), "Begin writing");
-                for (int i = 0; i < 12; i++) WriteFrame(writer, stream, checked((int)(format.Width * format.Height)), i);
+                for (int i = 0; i < frameCount; i++)
+                    WriteFrame(writer, stream, checked((int)(format.Width * format.Height)), i, i * 1_000_000L,
+                        i == frameCount - 1 ? lastFrameDuration : 1_000_000L);
                 Check(((delegate* unmanaged[Stdcall]<nint, int>)Slot(writer, 11))(writer), "Finalize MP4");
             }
             finally
@@ -250,7 +277,7 @@ public sealed unsafe partial class MediaExportsTests
             }
         }
 
-        private static void WriteFrame(nint writer, uint stream, int pixels, int frame)
+        private static void WriteFrame(nint writer, uint stream, int pixels, int frame, long timestamp, long duration)
         {
             nint buffer = 0, sample = 0;
             try
@@ -265,8 +292,7 @@ public sealed unsafe partial class MediaExportsTests
                 Check(((delegate* unmanaged[Stdcall]<nint, int, int>)Slot(buffer, 6))(buffer, size), "Set frame length");
                 Check(MFCreateSample(out sample), "Create sample");
                 Check(((delegate* unmanaged[Stdcall]<nint, nint, int>)Slot(sample, 42))(sample, buffer), "Attach frame buffer");
-                const long duration = 1_000_000;
-                Check(((delegate* unmanaged[Stdcall]<nint, long, int>)Slot(sample, 36))(sample, frame * duration), "Set sample time");
+                Check(((delegate* unmanaged[Stdcall]<nint, long, int>)Slot(sample, 36))(sample, timestamp), "Set sample time");
                 Check(((delegate* unmanaged[Stdcall]<nint, long, int>)Slot(sample, 38))(sample, duration), "Set sample duration");
                 Check(((delegate* unmanaged[Stdcall]<nint, uint, nint, int>)Slot(writer, 6))(writer, stream, sample), "Write sample");
             }

@@ -169,6 +169,15 @@ internal sealed class FrozenVisualTree : IDisposable
             _resources.Add(resource, clone);
             return 0;
         }
+        if (resource is GeneratedGradientBrushResource gradient)
+        {
+            int hr = gradient.CaptureValue(out var clone);
+            if (hr < 0) return hr;
+            if (clone is null) return Direct3D9Factory.InternalErrorHResult;
+            _owners.Add(clone);
+            _resources.Add(resource, clone);
+            return 0;
+        }
         GeneratedProtocolResource? value = resource switch
         {
             GeneratedValueResource<double> animation => animation.CaptureValue(),

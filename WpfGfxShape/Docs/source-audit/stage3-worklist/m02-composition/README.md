@@ -14,9 +14,9 @@
   原版将双精度偏移转为单精度，仅在状态改变时传播失效；候选保留双精度并通知。[证据](../../reviews/m02-composition/q15-b01-transport.md#q15-b13)
   候选：`Core/GeneratedVisualTargetResources.cs:152–165`。先重复写入相同偏移，再写入折合为相同单精度的不同值；须成功，坐标保持原值、不新增失效；真实偏移改变时正常失效。
 
-- [ ] M02-0027 [差异] 径向渐变只更新中心、原点或半径时刷新绘制参数
-  原版更新中心、渐变原点和双半径；候选所核提交回调仅提交色标和依赖，不保存这组径向参数。[证据](../../reviews/m02-composition/q15-dispatch-volume-3.md#q15-b58)
-  候选：`Core/GeneratedBrushResources.cs:183–197`。保持色标不变，分别只改中心、原点、X 半径或 Y 半径；须成功，绘制采用新参数，渐变输出与原版一致。
+- [x] M02-0027 [差异] 径向渐变只更新中心、原点或半径时刷新绘制参数
+  原版更新中心、渐变原点和双半径；候选将四项值纳入当帧快照，即使色标不变也用新参数生成径向映射及焦点。[证据](../../reviews/m02-composition/q15-dispatch-volume-3.md#q15-b58)
+  入口：`GeneratedBrushResources.cs` → `GradientTexture.cs` → 普通软件及 D3D9 同心／偏心 `DrawGeometry` 和图元填充、描边。按源码逻辑验收，未做原版像素对照。
 
 - [ ] M02-0026 [差异] 已绑定的线性渐变收到非整色标时按原版解绑并通知
   原版进入处理器便解绑，色标校验失败时仍通知；候选在校验通过前不提交，保留旧状态。[证据](../../reviews/m02-composition/q15-dispatch-volume-3.md#q15-b57)

@@ -18,6 +18,17 @@ internal static unsafe partial class SoftwareBitmap
         internal static readonly void** Lock = CreateMilLockTable();
     }
 
+    internal static ref BitmapDirtyHistory GetDirtyHistory(nint bitmap) => ref FromMil(bitmap)->DirtyHistory;
+
+    internal static bool IsOwnMilBitmap(nint bitmap) => *(void***)bitmap == MilTables.Bitmap;
+
+    internal static bool TryActivateDirtyHistory(nint bitmap)
+    {
+        if (!IsOwnMilBitmap(bitmap)) return false;
+        FromMil(bitmap)->DirtyHistory.Activate();
+        return true;
+    }
+
     private static class BlackSourceTable
     {
         internal static readonly void** Value = CreateBlackSourceTable();
@@ -129,7 +140,7 @@ internal static unsafe partial class SoftwareBitmap
         t[9] = (delegate* unmanaged[Stdcall]<nint, nint, int>)&MilSetPalette;
         t[10] = (delegate* unmanaged[Stdcall]<nint, double, double, int>)&MilSetResolution;
         t[11] = (delegate* unmanaged[Stdcall]<nint, MilRectL*, int>)&MilDirty;
-        t[12] = (delegate* unmanaged[Stdcall]<nint, MilRectL**, uint*, uint*, byte>)&MilDirtyRects;
+        t[12] = (delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapRealizationRectangle**, uint*, uint*, byte>)&MilDirtyRects;
         t[13] = (delegate* unmanaged[Stdcall]<nint, int>)&MilSourceState;
         t[14] = (delegate* unmanaged[Stdcall]<nint, uint*, void>)&MilToken;
         return t;
@@ -186,24 +197,15 @@ internal static unsafe partial class SoftwareBitmap
     private static int MilDirty(nint self, MilRectL* r)
     {
         Bitmap* b = FromMil(self);
-        b->Uniqueness++;
-        if (r != null && (r->Left < 0 || r->Top < 0 || r->Right <= r->Left || r->Bottom <= r->Top || r->Right > b->Width || r->Bottom > b->Height)) return InvalidArgument;
-        return 0;
+        return b->DirtyHistory.Add(r, b->Width, b->Height);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static byte MilDirtyRects(nint self, MilRectL** rectangles, uint* count, uint* uniqueness)
-    {
-        if (rectangles == null || count == null || uniqueness == null) return 0;
-        // This bitmap has no native resource-cache entries; changed tokens require a full update.
-        uint current = FromMil(self)->Uniqueness;
-        byte valid = *uniqueness == current ? (byte)1 : (byte)0;
-        *rectangles = null; *count = 0; *uniqueness = current;
-        return valid;
-    }
+    private static byte MilDirtyRects(nint self, Direct3D9BitmapRealizationRectangle** rectangles, uint* count, uint* uniqueness) =>
+        FromMil(self)->DirtyHistory.Query(rectangles, count, uniqueness);
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int MilSourceState(nint self) => 0;
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
-    private static void MilToken(nint self, uint* token) { if (token != null) *token = FromMil(self)->Uniqueness; }
+    private static void MilToken(nint self, uint* token) { if (token != null) *token = FromMil(self)->DirtyHistory.Token; }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int MilLockQuery(nint self, Guid* id, nint* output) => ((delegate* unmanaged[Stdcall]<BitmapLock*, Guid*, nint*, int>)&QueryLock)(FromMilLock(self), id, output);
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
