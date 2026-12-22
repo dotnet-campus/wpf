@@ -44,10 +44,11 @@ internal static unsafe partial class SoftwareBitmap
         internal uint Flags;
     }
 
-    private static class Tables
+    private static nint _bitmapTable;
+
+    private static class LockTable
     {
-        internal static readonly void** Bitmap = CreateBitmapTable();
-        internal static readonly void** Lock = CreateLockTable();
+        internal static readonly void** Address = CreateLockTable();
     }
 
     [LibraryImport("kernel32.dll", SetLastError = true)]
@@ -78,7 +79,7 @@ internal static unsafe partial class SoftwareBitmap
         Bitmap* bitmap = null;
         try
         {
-            void** table = Tables.Bitmap;
+            void** table = NativeVtableCache.GetOrCreate(ref _bitmapTable, &CreateBitmapTable);
             bitmap = (Bitmap*)NativeMemory.AllocZeroed((nuint)sizeof(Bitmap));
             bitmap->Pixels = (byte*)VirtualAlloc(null, (nuint)allocation, 0x3000, 2);
             if (bitmap->Pixels == null) return LastError();
@@ -91,7 +92,7 @@ internal static unsafe partial class SoftwareBitmap
             bitmap->Stride = (uint)stride;
             bitmap->Size = (uint)size;
             bitmap->BitsPerPixel = (uint)bits;
-            bitmap->MilVtable = MilTables.Bitmap;
+            bitmap->MilVtable = NativeVtableCache.GetOrCreate(ref _milBitmapTable, &CreateMilTable);
             bitmap->DirtyHistory.Initialize();
             if (indexed)
             {
@@ -317,14 +318,14 @@ internal static unsafe partial class SoftwareBitmap
         BitmapLock* value = null;
         try
         {
-            void** table = Tables.Lock;
+            void** table = LockTable.Address;
             value = (BitmapLock*)NativeMemory.AllocZeroed((nuint)sizeof(BitmapLock));
             if ((flags & 2) != 0)
             {
                 uint previous;
                 if (VirtualProtect(self->Pixels, self->Size, 4, &previous) == 0) return LastError();
             }
-            value->Vtable = table; value->MilVtable = MilTables.Lock; value->References = 1; value->Owner = self;
+            value->Vtable = table; value->MilVtable = MilLockTable.Address; value->References = 1; value->Owner = self;
             uint rowBytes = (uint)(((ulong)(uint)rectangle.Width * self->BitsPerPixel + 7) / 8);
             value->Stride = self->Stride;
             value->Size = (uint)(rectangle.Height - 1) * self->Stride + rowBytes;

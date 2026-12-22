@@ -13,6 +13,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
     private readonly Direct3D9SoftwareRenderTargetSurface _surface;
     private byte[] _pixels = [];
     private readonly bool _floating;
+    private readonly bool _bgr24;
+    private readonly byte[]? _bgr24Scan;
+    private bool WritingOpaqueBgr => _bgr24 && _layers.Count == 0;
     private int BytesPerPixel => _floating ? 16 : 4;
     internal Direct3D9SurfaceRect TargetBounds => new(0, 0, checked((int)_width), checked((int)_height));
     private SoftwareImageDrawingContext _context;
@@ -120,9 +123,12 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
     private Func<int>? _realizeBitmap;
     private Direct3D9SurfaceRect _drawClip;
 
-    internal Direct3D9SoftwareImageRenderer(byte* destination, uint size, uint stride, uint width, uint height, bool floating = false)
+    internal Direct3D9SoftwareImageRenderer(byte* destination, uint size, uint stride, uint width, uint height,
+        bool floating = false, bool bgr24 = false, byte[]? bgr24Scan = null)
     {
         _floating = floating;
+        _bgr24 = bgr24;
+        _bgr24Scan = bgr24Scan;
         _destination = destination;
         _destinationStride = stride;
         _destinationSize = size;
@@ -135,10 +141,11 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
             scanPipelineCallbacks: new(
                 _ => 0,
                 _ => Direct3D9Factory.NotImplementedHResult,
-                BlendSpan,
+                RunScan,
                 _ => { },
                 () => { }),
-            lockedBounds: () => _layers.TryPeek(out var layer) ? layer.Bounds : TargetBounds);
+            lockedBounds: () => _layers.TryPeek(out var layer) ? layer.Bounds : TargetBounds,
+            usesScanlineBuffer: bgr24 ? () => WritingOpaqueBgr : null);
     }
 
     internal int Draw(nint source, MilRectD rectangle, double offsetX, double offsetY, bool isMilSource, bool prefiltered = false)
@@ -300,12 +307,19 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
             pixels = _pixels = layer.Pixels;
             return 0;
         }
-        ulong required = _height == 0 ? 0 : (ulong)(_height - 1) * _destinationStride + (uint)stride;
-        if (_destination == null || _destinationStride < stride || required > _destinationSize)
+        int rowBytes = _bgr24 ? checked((int)_width * 3) : stride;
+        ulong required = _height == 0 ? 0 : (ulong)(_height - 1) * _destinationStride + (uint)rowBytes;
+        if (_destination == null || _destinationStride < rowBytes || required > _destinationSize)
             return Direct3D9Factory.InvalidArgumentHResult;
+        if (_bgr24)
+        {
+            pixels = _bgr24Scan ?? GC.AllocateUninitializedArray<byte>(stride);
+            return 0;
+        }
         _pixels = new byte[checked(stride * (int)_height)];
         for (uint y = 0; y < _height; y++)
-            new ReadOnlySpan<byte>(_destination + (nuint)y * _destinationStride, stride).CopyTo(_pixels.AsSpan(checked((int)y * stride), stride));
+            new ReadOnlySpan<byte>(_destination + (nuint)y * _destinationStride, stride)
+                .CopyTo(_pixels.AsSpan(checked((int)y * stride), stride));
         pixels = _pixels;
         return 0;
     }
@@ -320,7 +334,8 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         }
         int stride = checked((int)_width * BytesPerPixel);
         for (uint y = 0; y < _height; y++)
-            _pixels.AsSpan(checked((int)y * stride), stride).CopyTo(new Span<byte>(_destination + (nuint)y * _destinationStride, stride));
+            _pixels.AsSpan(checked((int)y * stride), stride)
+                .CopyTo(new Span<byte>(_destination + (nuint)y * _destinationStride, stride));
         _pixels = [];
     }
 
@@ -373,6 +388,38 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         return 0;
     }
 
+    private void RunScan(byte[] destination, int offset, uint count, int x, int y)
+    {
+        if (!WritingOpaqueBgr)
+        {
+            BlendSpan(destination, offset, count, x, y);
+            return;
+        }
+
+        byte* start = _destination + (nuint)y * _destinationStride + (nuint)x * 3;
+        byte* pixel = start;
+        int end = checked(offset + (int)count * 4);
+        for (int i = offset; i < end; i += 4, pixel += 3)
+        {
+            destination[i] = pixel[0];
+            destination[i + 1] = pixel[1];
+            destination[i + 2] = pixel[2];
+            destination[i + 3] = 255;
+        }
+
+        BlendSpan(destination, offset, count, x, y);
+
+        pixel = start;
+        for (int i = offset; i < end; i += 4, pixel += 3)
+        {
+            if (pixel[0] == destination[i] && pixel[1] == destination[i + 1] && pixel[2] == destination[i + 2])
+                continue;
+            pixel[0] = destination[i];
+            pixel[1] = destination[i + 1];
+            pixel[2] = destination[i + 2];
+        }
+    }
+
     private void BlendSpan(byte[] destination, int offset, uint count, int x, int y)
     {
         _context.Effects?.GenerateSpan(x, y, count);
@@ -388,14 +435,36 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
                 ReadPixel(_sourceRow, selection.X1), ReadPixel(_sourceRow, selection.X2),
                 ReadPixel(_nextRow, selection.X1), ReadPixel(_nextRow, selection.X2), selection.XFraction, _yFraction);
             if (_context.Effects is { } effects) sample = effects.Apply(sample, x + (int)pixel, y);
-            int alpha = (byte)(sample >> 24);
-            for (int component = 0; component < 4; component++)
+            BlendBytePixel(destination, offset, sample);
+        }
+    }
+
+    private void BlendBytePixel(byte[] destination, int offset, uint sample, int coverage = 64)
+    {
+        bool copy = CompositingMode == MilCompositingMode.SourceCopy;
+        if (WritingOpaqueBgr)
+        {
+            if (coverage != 64)
             {
-                int value = (byte)(sample >> (component * 8));
-                destination[offset + component] = CompositingMode == MilCompositingMode.SourceCopy
-                    ? (byte)value
-                    : (byte)Math.Min(255, value + (destination[offset + component] * (255 - alpha) + 127) / 255);
+                uint covered = 0;
+                for (int channel = 0; channel < 4; channel++)
+                    covered |= (uint)(((byte)(sample >> (channel * 8)) * coverage + 32) >> 6) << (channel * 8);
+                sample = covered;
             }
+            if (!copy && sample >> 24 == 0) return;
+            var pixel = destination.AsSpan(offset, 4);
+            uint result = copy ? Direct3D9SoftwareScanPipeline.CopyPbgra32ToOpaqueBgr(sample)
+                : Direct3D9SoftwareScanPipeline.BlendPbgra32OverOpaqueBgr(sample, MemoryMarshal.Read<uint>(pixel));
+            MemoryMarshal.Write(pixel, in result);
+            return;
+        }
+
+        int alpha = ((byte)(sample >> 24) * coverage + 32) >> 6;
+        for (int channel = 0; channel < 4; channel++)
+        {
+            int value = ((byte)(sample >> (channel * 8)) * coverage + 32) >> 6;
+            destination[offset + channel] = copy ? (byte)value
+                : (byte)Math.Min(255, value + (destination[offset + channel] * (255 - alpha) + 127) / 255);
         }
     }
 

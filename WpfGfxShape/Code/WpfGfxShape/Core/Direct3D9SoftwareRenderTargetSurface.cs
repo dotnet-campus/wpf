@@ -118,6 +118,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
     private readonly Direct3D9SoftwareScanPipeline _scanPipeline;
     private readonly Direct3D9SoftwareIntermediateRenderTargetCreator _intermediateRenderTargetCreator;
     private Direct3D9Software3DSurface? _software3DSurface;
+    private readonly Func<bool>? _usesScanlineBuffer;
     private byte[]? _targetPixels;
     private int _targetStride;
     private bool _in3D;
@@ -154,7 +155,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         Direct3D9AcquireCurrentDisplaySet? acquireCurrentDisplaySet = null,
         Action<Direct3D9DisplaySet>? releaseDisplaySet = null,
         Direct3D9SoftwareScanPipelineCallbacks? scanPipelineCallbacks = null,
-        Func<Direct3D9SurfaceRect>? lockedBounds = null)
+        Func<Direct3D9SurfaceRect>? lockedBounds = null,
+        Func<bool>? usesScanlineBuffer = null)
     {
         ArgumentNullException.ThrowIfNull(lockTarget);
         ArgumentNullException.ThrowIfNull(unlockTarget);
@@ -172,6 +174,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
         _deviceTransform = CreateDeviceTransform(_state);
         _lockedBounds = lockedBounds;
+        _usesScanlineBuffer = usesScanlineBuffer;
         _lockTarget = lockTarget;
         _unlockTarget = unlockTarget;
         _stagedLockTarget = stagedLockTarget;
@@ -336,7 +339,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
             var bounds = _lockedBounds?.Invoke() ?? new Direct3D9SurfaceRect(0, 0, (int)_state.Width, (int)_state.Height);
             if (y < bounds.Top || y >= bounds.Bottom || xMin < bounds.Left || xMax > bounds.Right)
                 return Direct3D9Factory.InvalidArgumentHResult;
-            int destinationOffset = checked(((y - bounds.Top) * _targetStride) + ((xMin - bounds.Left) * checked((int) _state.BytesPerPixel)));
+            int row = _usesScanlineBuffer?.Invoke() == true ? 0 : y - bounds.Top;
+            int destinationOffset = checked((row * _targetStride) + ((xMin - bounds.Left) * checked((int) _state.BytesPerPixel)));
             int byteCount = checked((xMax - xMin) * checked((int) _state.BytesPerPixel));
             if (destinationOffset < 0 || destinationOffset > _targetPixels.Length - byteCount)
             {
@@ -1206,6 +1210,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
             var bounds = _lockedBounds?.Invoke() ?? new Direct3D9SurfaceRect(0, 0, (int)state.Width, (int)state.Height);
             int rowBytes = checked((bounds.Right - bounds.Left) * (int)state.BytesPerPixel);
             int height = checked(bounds.Bottom - bounds.Top);
+            if (_usesScanlineBuffer?.Invoke() == true) height = Math.Min(height, 1);
             int requiredSize = height == 0
                 ? 0
                 : checked((height - 1) * targetStride + rowBytes);

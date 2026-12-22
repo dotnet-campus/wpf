@@ -76,6 +76,54 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
         operation(destination, destinationOffset, pixelCount, x, y);
     }
 
+    internal static uint PremultiplyArgb32(uint pixel)
+    {
+        uint alpha = pixel >> 24;
+        uint blue = ((byte)pixel * alpha + 127) / 255;
+        uint green = ((byte)(pixel >> 8) * alpha + 127) / 255;
+        uint red = ((byte)(pixel >> 16) * alpha + 127) / 255;
+        return (alpha << 24) | (red << 16) | (green << 8) | blue;
+    }
+
+    internal static unsafe void CopyPbgra32ConstantToBgr24(byte* destination, int pixelCount, uint pixel)
+    {
+        pixel = CopyPbgra32ToOpaqueBgr(pixel);
+        for (int i = 0; i < pixelCount; i++, destination += 3)
+        {
+            destination[0] = (byte)pixel;
+            destination[1] = (byte)(pixel >> 8);
+            destination[2] = (byte)(pixel >> 16);
+        }
+    }
+
+    internal static uint CopyPbgra32ToOpaqueBgr(uint pixel)
+    {
+        uint alpha = pixel >> 24;
+        if (alpha == 0) return 0xff000000u;
+        if (alpha == 255) return pixel;
+
+        // Match AlphaDivide_32bppPARGB's truncated 16.16 reciprocal before dropping alpha.
+        uint reciprocal = 0xff0000u / alpha;
+        uint blue = Math.Min(255u, ((byte)pixel * reciprocal) >> 16);
+        uint green = Math.Min(255u, ((byte)(pixel >> 8) * reciprocal) >> 16);
+        uint red = Math.Min(255u, ((byte)(pixel >> 16) * reciprocal) >> 16);
+        return 0xff000000u | (red << 16) | (green << 8) | blue;
+    }
+
+    internal static uint BlendPbgra32OverOpaqueBgr(uint source, uint destination)
+    {
+        uint alpha = source >> 24;
+        if (alpha == 0) return destination;
+        if (alpha == 255) return source;
+
+        uint inverse = 255 - alpha;
+        uint blue = ((byte)destination * inverse + 127) / 255;
+        uint green = ((byte)(destination >> 8) * inverse + 127) / 255;
+        uint red = ((byte)(destination >> 16) * inverse + 127) / 255;
+        // The native BGR24 scan adds packed RGB after rounding the destination channels.
+        return 0xff000000u | (source + ((red << 16) | (green << 8) | blue));
+    }
+
     internal void SetAntialiasedFiller(object? filler)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);

@@ -115,14 +115,16 @@ internal static unsafe partial class BitmapRenderTargetExports
             result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)bitmap)[4])(bitmap, &format);
             if (result < 0) return result;
             int code = SoftwareBitmap.FormatCode(format);
-            if (code is not (16 or 26)) return NotImplemented;
+            bool bgr24 = code == (int)MilPixelFormat.Bgr24Bpp;
+            if (!bgr24 && code is not (16 or 26)) return NotImplemented;
             result = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)bitmap)[3])(bitmap, &width, &height);
             if (result < 0) return result;
             result = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)(*(void***)surfaceLock)[4])(surfaceLock, &stride);
             if (result < 0) return result;
             result = ((delegate* unmanaged[Stdcall]<nint, uint*, byte**, int>)(*(void***)surfaceLock)[5])(surfaceLock, &size, &pixels);
             if (result < 0) return result;
-            using var renderer = new Direct3D9SoftwareImageRenderer(pixels, size, stride, width, height, code == 26);
+            var scan = bgr24 ? GetBgr24Scan(target) : null;
+            using var renderer = new Direct3D9SoftwareImageRenderer(pixels, size, stride, width, height, code == 26, bgr24, scan);
             return DrawSoftwarePath(clip, fill, pen == 0 ? 0 : stroke,
                 realizer => FillInternalShape(self, renderer, context, brushContext,
                     shape, realizer, native.WorldToDevice, state, clip),

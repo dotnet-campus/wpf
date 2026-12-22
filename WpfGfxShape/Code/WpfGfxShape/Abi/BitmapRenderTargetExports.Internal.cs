@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using WpfGfxShape.Core;
 
 namespace WpfGfxShape.Abi;
 
@@ -201,8 +202,13 @@ internal static unsafe partial class BitmapRenderTargetExports
         int result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)source)[4])(source, &format);
         if (result < 0) return result;
         uint code = (uint)SoftwareBitmap.FormatCode(format);
-        // Both supported target formats are already premultiplied blending formats.
-        if (code is not (16 or 26)) return WpfGfxShape.Core.Direct3D9Factory.UnsupportedPixelFormatHResult;
+        if (code == (uint)MilPixelFormat.Bgr24Bpp)
+        {
+            // A blending intermediate needs alpha; other intermediates match the target format.
+            if ((usage & (ulong)Direct3D9IntermediateRenderTargetUsageFlags.ForBlending) != 0)
+                code = (uint)MilPixelFormat.Pbgra32Bpp;
+        }
+        else if (code is not (16 or 26)) return Direct3D9Factory.UnsupportedPixelFormatHResult;
         return CreateBitmapTarget(width, height, code, 96, 96, output);
     }
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]

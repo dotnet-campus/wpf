@@ -245,7 +245,11 @@ public sealed unsafe partial class BitmapRenderTargetTests
             Assert.AreEqual(0, api.Create(&factory, 0x200184C0));
             Assert.AreEqual(0, api.CreateTarget(factory, 2, 1, 16, 96, 96, 1, &original));
             Assert.AreEqual(0, api.GetBitmap(original, &bitmap));
-            Assert.AreEqual(unchecked((int)0x80070057), create(missing == 0 ? 0 : factory, missing == 1 ? 0 : bitmap, missing == 2 ? null : &target));
+            nint sentinel = 0x12345678;
+            nint output = sentinel;
+            int result = create(missing == 0 ? 0 : factory, missing == 1 ? 0 : bitmap, missing == 2 ? null : &output);
+            if (result >= 0 && output != sentinel) target = output;
+            Assert.AreEqual((unchecked((int)0x80070057), sentinel), (result, output));
         }
         finally { Release(target); Release(bitmap); Release(original); Release(factory); }
     }

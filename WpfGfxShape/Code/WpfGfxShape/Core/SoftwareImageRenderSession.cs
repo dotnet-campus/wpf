@@ -46,8 +46,9 @@ internal sealed unsafe class SoftwareImageRenderSession : IDisposable
         hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)_bitmap)[4])(_bitmap, &format);
         if (hr < 0) return hr;
         bool floating = format == new Guid("6fddc324-4e03-4bfe-b185-3d77768dc91a");
+        bool bgr24 = format == new Guid("6fddc324-4e03-4bfe-b185-3d77768dc90c");
         Floating = floating;
-        if (!floating && format != new Guid("6fddc324-4e03-4bfe-b185-3d77768dc910")) return Direct3D9Factory.NotImplementedHResult;
+        if (!floating && !bgr24 && format != new Guid("6fddc324-4e03-4bfe-b185-3d77768dc910")) return Direct3D9Factory.NotImplementedHResult;
         uint w, h;
         hr = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)(*(void***)_bitmap)[3])(_bitmap, &w, &h);
         if (hr < 0) return hr;
@@ -63,15 +64,17 @@ internal sealed unsafe class SoftwareImageRenderSession : IDisposable
         if (hr < 0) return hr;
         _width = Math.Min(w, width);
         _height = Math.Min(h, height);
-        ulong rowBytes = (ulong)_width * (floating ? 16u : 4u);
+        ulong workingRowBytes = (ulong)_width * (floating ? 16u : 4u);
+        ulong rowBytes = bgr24 ? (ulong)_width * 3 : workingRowBytes;
         ulong required = _height == 0 ? 0 : (ulong)(_height - 1) * stride + rowBytes;
         if ((_width != 0 && _height != 0 && pixels == null)
             || _width > int.MaxValue || _height > int.MaxValue
-            || rowBytes > int.MaxValue || (ulong)_width * _height * (floating ? 16u : 4u) > int.MaxValue
+            || workingRowBytes > int.MaxValue || (!bgr24 && workingRowBytes * _height > int.MaxValue)
             || stride < rowBytes || required > size)
             return Direct3D9Factory.InvalidArgumentHResult;
         JpBrushTrace.Record("Session.Initialize.buffer", hr, $"target={target};bitmap={_bitmap};lock={_bitmapLock};pixels={(nint)pixels};size={size};stride={stride};actual={w}x{h};requested={width}x{height};format={format}");
-        _renderer = new(pixels, size, stride, _width, _height, floating);
+        var scan = bgr24 ? Abi.BitmapRenderTargetExports.GetBgr24Scan(_targetBitmap) : null;
+        _renderer = new(pixels, size, stride, _width, _height, floating, bgr24, scan);
         return 0;
     }
 

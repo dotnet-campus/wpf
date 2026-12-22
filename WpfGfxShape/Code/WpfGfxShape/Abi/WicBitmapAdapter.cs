@@ -24,12 +24,16 @@ internal static unsafe class WicBitmapAdapter
         internal BitmapDirtyHistory DirtyHistory;
     }
 
-    private static class Tables
+    private static nint _milTable;
+    private static nint _wicTable;
+
+    private static class LockTable
     {
-        internal static readonly void** Mil = CreateTable(false);
-        internal static readonly void** Wic = CreateTable(true);
-        internal static readonly void** Lock = CreateLockTable();
+        internal static readonly void** Address = CreateLockTable();
     }
+
+    private static void** CreateMilTable() => CreateTable(false);
+    private static void** CreateWicTable() => CreateTable(true);
 
     internal static int Create(nint source, out nint bitmap)
     {
@@ -41,11 +45,7 @@ internal static unsafe class WicBitmapAdapter
             int result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)source)[0])(source, &iid, &owned);
             if (result < 0) return result;
             if (owned == 0) return NoInterface;
-            void** mil = Tables.Mil;
-            void** wic = Tables.Wic;
-            Instance* value = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
-            value->Table = mil; value->WicTable = wic; value->Source = owned; value->References = 1;
-            value->DirtyHistory.Initialize();
+            Instance* value = Allocate(owned);
             owned = 0; bitmap = (nint)value;
             return 0;
         }
@@ -53,9 +53,30 @@ internal static unsafe class WicBitmapAdapter
         finally { Direct3D9Factory.Release(owned); }
     }
 
+    internal static nint WrapWicBitmap(nint source)
+    {
+        Instance* value = Allocate(source);
+        Direct3D9Factory.AddRef(source);
+        return (nint)(&value->WicTable);
+    }
+
+    private static Instance* Allocate(nint source)
+    {
+        void** mil = NativeVtableCache.GetOrCreate(ref _milTable, &CreateMilTable);
+        void** wic = NativeVtableCache.GetOrCreate(ref _wicTable, &CreateWicTable);
+        Instance* value = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
+        value->Table = mil; value->WicTable = wic; value->Source = source; value->References = 1;
+        value->DirtyHistory.Initialize();
+        return value;
+    }
+
     internal static ref BitmapDirtyHistory GetDirtyHistory(nint bitmap) => ref ((Instance*)bitmap)->DirtyHistory;
 
-    internal static bool IsOwnMilBitmap(nint bitmap) => *(void***)bitmap == Tables.Mil;
+    internal static bool IsOwnMilBitmap(nint bitmap)
+    {
+        nint table = Volatile.Read(ref _milTable);
+        return table != 0 && *(nint*)bitmap == table;
+    }
 
     internal static bool TryActivateDirtyHistory(nint bitmap)
     {
@@ -64,7 +85,7 @@ internal static unsafe class WicBitmapAdapter
         return true;
     }
 
-    private static Instance* Owner(nint self) => *(void***)self == Tables.Wic ? (Instance*)(self - sizeof(nint)) : (Instance*)self;
+    private static Instance* Owner(nint self) => *(nint*)self == Volatile.Read(ref _wicTable) ? (Instance*)(self - sizeof(nint)) : (Instance*)self;
 
     private static void** CreateTable(bool wic)
     {
@@ -108,7 +129,7 @@ internal static unsafe class WicBitmapAdapter
         int count = Interlocked.Decrement(ref owner->References);
         if (count == 0)
         {
-            if (owner->Table == Tables.Mil) Direct3D9NaturalBitmapCache.RetireBitmap((nint)owner);
+            if (IsOwnMilBitmap((nint)owner)) Direct3D9NaturalBitmapCache.RetireBitmap((nint)owner);
             Direct3D9Factory.Release(owner->Source);
             owner->DirtyHistory.Free();
             NativeMemory.Free(owner);
@@ -168,8 +189,8 @@ internal static unsafe class WicBitmapAdapter
         {
             int result = ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)(*(void***)source)[8])(source, rect, flags, &locked);
             if (result < 0) return result;
-            if (*(void***)self == Tables.Wic) { *output = locked; locked = 0; return result; }
-            void** table = Tables.Lock;
+            if (*(nint*)self == Volatile.Read(ref _wicTable)) { *output = locked; locked = 0; return result; }
+            void** table = LockTable.Address;
             Instance* value = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
             value->Table = table; value->Source = locked; value->References = 1;
             *output = (nint)value; locked = 0;

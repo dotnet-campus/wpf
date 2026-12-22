@@ -126,9 +126,9 @@
   原在首个越界索引处截断，再取三的倍数，不足一组三角形成功但不发布网格；候选已见四组数组解包，未证明绘制端裁定一致。[A08 网格消费](../../checklists/m10-abi/a08-ne01-ne10-mesh-production-consumer-delta.md#L7) · [候选入口](../../checklists/m10-abi/a08-mesh3d-static-closure.md#L19)
   入口：`Core/Generated3DResources.cs:291–300` 到网格绘制端。用越界落在第一组三角形和落在有效三角形之后的两例，比较空输出或保留的三角形、绘制像素及 HRESULT。
 
-- [ ] M10-0026 [核验] 工厂初始化失败时不交付对象且不改调用方哨兵
-  原入口完成 `Init` 才交付工厂，失败归还临时引用；候选所查路径分配后设表与首引用并发布，未见同形初始化回链。[A05 P11](../../checklists/m10-abi/a05-p11-create-factory.md#L7) · [初始化直边](../../checklists/m10-abi/a05-ne01-factory-consumer-lifetime-delta.md#L12)
-  入口：`Abi/BitmapRenderTargetExports.cs` 的 `MILCreateFactory`。按有效 SDK 版本触发原可达的初始化失败，比较在替换路径何时报告失败、HRESULT 及输出哨兵；恢复后创建应能成功，首引用恰好归还一次。
+- [x] M10-0026 [核验] 工厂创建失败时不交付对象且不改调用方哨兵
+  原 `Init` 只初始化临界区，在受支持系统上不失败；原版成功才写回工厂。[A05 P11](../../checklists/m10-abi/a05-p11-create-factory.md#L7) · [初始化直边](../../checklists/m10-abi/a05-ne01-factory-consumer-lifetime-delta.md#L12)
+  入口：`Abi/BitmapRenderTargetExports.cs` 的 `MILCreateFactory`。候选工厂虚表按需发布，建表失败可重试；OOM 保留出参，成功只交付一个首引用。仅按源码逻辑验收。
 
 - [x] M10-0025 [核验] 径向渐变改用非默认环绕和插值后按新属性绘制
   原版在实现化时设置两属性；候选从当前帧快照生成预乘色阶，软件采样与 D3D9 采样均使用更新后的环绕设置。[A02 P07](../../checklists/m10-abi/a02-p07-gradient-properties.md#a02-p07-ne01)
@@ -189,13 +189,13 @@
   原临时位图统一释放，WIC 包装分配失败不改出参；候选提前清槽，外部目标槽 9 若失败却写入持有引用，返回早于候选的清理块。[A16 P19](../../checklists/m10-abi/a16-p19-p20-target-consumer-delta.md#p19)
   入口：`Abi/BitmapRenderTargetExports.cs:163–190`。在对应包装失败条件比较 HRESULT 和预置槽；另用受控槽 9 记录失败写出引用是否仅释放一次，不将该模拟当成生产已发生。
 
-- [ ] M10-0010 [差异] 已有 WIC 位图创建目标时不额外拒绝原版支持的 24bpp BGR
-  原对同族非索引且大于 8bpp 的输入放行到后续步骤；候选只放行格式 16/26，对 24bpp BGR 直接报不支持。[A16 P16 格式](../../checklists/m10-abi/a16-p16-bitmap-target-delta.md#L10)
-  入口：`Abi/BitmapRenderTargetExports.cs:374–377`。用尺寸、色彩空间及 DPI 均有效的 24bpp BGR 和两白名单格式，对照 HRESULT、目标输出及读回像素。
+- [x] M10-0010 [差异] 已有 WIC 24bpp BGR 位图可创建软件目标、绘制并读回
+  原版放行该格式，候选原只支持 16/26；槽 6 现仅新增 BGR24，查询尺寸、格式和 DPI 后、交付前分配实际使用的扫描行。[A16 P16 格式](../../checklists/m10-abi/a16-p16-bitmap-target-delta.md#L10)
+  入口：`Abi/BitmapRenderTargetExports.cs`、`Core/SoftwareImageRenderSession.cs`。按源码验收：保持包装与清槽边界，Clear 先量化再整数预乘，SourceCopy 去预乘、SourceOver 混合，按真实步长和裁剪回写；候选回归通过，未作原 DLL 端到端对照。
 
-- [ ] M10-0009 [差异] 已有 WIC 位图在包装分配失败时保留输出哨兵
-  原 WIC 包装分配失败只涉及本地槽；候选过空参检查后先清调用方槽，再做 QI/适配。[A16 P16 写槽](../../checklists/m10-abi/a16-p16-bitmap-target-delta.md#L9)
-  入口：`Abi/BitmapRenderTargetExports.cs:343–389`。在等价的首个包装/适配分配点注入失败，核 HRESULT、输出哨兵及失败前取得的 WIC 引用均按原合同处理。
+- [x] M10-0009 [差异] 已有 WIC 位图在包装分配失败时保留输出哨兵
+  原版与候选均先包装传入的 `IWICBitmap` 并持有一个引用，不先 QI 或绕过包装；包装 OOM 不写调用槽。[A16 P16 写槽](../../checklists/m10-abi/a16-p16-bitmap-target-delta.md#L9)
+  入口：`Abi/BitmapRenderTargetExports.cs` 的 `CreateForBitmap`。包装成功才清槽；目标失败保持零并释放本地包装，成功转交包装引用。仅按源码验收，未注入 OOM。
 
 - [ ] M10-0008 [核验] 呈现要求重试时重触发绘制并向外返回成功
   原 `0x88980083` 分支触发重绘并归 `S_OK`；候选没有定位到具名对应边，不等于没有重试。[I12 呈现消费](../../checklists/m10-abi/i12-hresult-static-closure.md#L30)

@@ -12,15 +12,20 @@ internal static unsafe partial class SoftwareBitmap
     private static Bitmap* FromMil(nint self) => (Bitmap*)(self - sizeof(nint));
     private static BitmapLock* FromMilLock(nint self) => (BitmapLock*)(self - sizeof(nint));
 
-    private static class MilTables
+    private static nint _milBitmapTable;
+
+    private static class MilLockTable
     {
-        internal static readonly void** Bitmap = CreateMilTable();
-        internal static readonly void** Lock = CreateMilLockTable();
+        internal static readonly void** Address = CreateMilLockTable();
     }
 
     internal static ref BitmapDirtyHistory GetDirtyHistory(nint bitmap) => ref FromMil(bitmap)->DirtyHistory;
 
-    internal static bool IsOwnMilBitmap(nint bitmap) => *(void***)bitmap == MilTables.Bitmap;
+    internal static bool IsOwnMilBitmap(nint bitmap)
+    {
+        nint table = Volatile.Read(ref _milBitmapTable);
+        return table != 0 && *(nint*)bitmap == table;
+    }
 
     internal static bool TryActivateDirtyHistory(nint bitmap)
     {
@@ -60,7 +65,11 @@ internal static unsafe partial class SoftwareBitmap
     private static void** CreateBlackSourceTable()
     {
         void** table = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(SoftwareBitmap), 8 * sizeof(nint));
-        for (int i = 1; i < 6; i++) table[i] = MilTables.Bitmap[i];
+        table[1] = (delegate* unmanaged[Stdcall]<nint, uint>)&MilAddRef;
+        table[2] = (delegate* unmanaged[Stdcall]<nint, uint>)&MilRelease;
+        table[3] = (delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)&MilSize;
+        table[4] = (delegate* unmanaged[Stdcall]<nint, int*, int>)&MilFormat;
+        table[5] = (delegate* unmanaged[Stdcall]<nint, double*, double*, int>)&MilResolution;
         table[0] = (delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)&QueryMilBlackSource;
         table[6] = (delegate* unmanaged[Stdcall]<nint, nint, int>)&CopyBlackSourcePalette;
         table[7] = (delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapSourceRectangle*, uint, uint, byte*, int>)&CopyBlackSourcePixels;

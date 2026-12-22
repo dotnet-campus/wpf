@@ -21,13 +21,11 @@ internal static unsafe partial class BitmapRenderTargetExports
         internal int References;
         internal nint Bitmap;
         internal InternalView Internal;
+        internal nint Bgr24Scan;
     }
 
-    private static class Tables
-    {
-        internal static readonly void** Factory = CreateFactoryTable();
-        internal static readonly void** Target = CreateTargetTable();
-    }
+    private static nint _factoryTable;
+    private static nint _targetTable;
 
     private static void** CreateFactoryTable()
     {
@@ -66,7 +64,7 @@ internal static unsafe partial class BitmapRenderTargetExports
         if (version != 0x200184C0) return unchecked((int)0x88982F0B);
         try
         {
-            void** table = Tables.Factory;
+            void** table = NativeVtableCache.GetOrCreate(ref _factoryTable, &CreateFactoryTable);
             Instance* value = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
             value->Vtable = table; value->References = 1;
             *output = (nint)value;
@@ -106,6 +104,7 @@ internal static unsafe partial class BitmapRenderTargetExports
     {
         *output = 0;
         nint bitmap = 0;
+        Instance* target = null;
         try
         {
             Span<byte> bytes = stackalloc byte[16];
@@ -113,15 +112,25 @@ internal static unsafe partial class BitmapRenderTargetExports
             bytes[15] = (byte)format;
             int result = SoftwareBitmap.Create(width, height, dpiX, dpiY, new Guid(bytes), out bitmap);
             if (result < 0) return result;
-            void** table = Tables.Target;
-            Instance* target = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
+            void** table = NativeVtableCache.GetOrCreate(ref _targetTable, &CreateTargetTable);
+            target = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
+            if (format == (uint)MilPixelFormat.Bgr24Bpp)
+            {
+                result = PrepareBgr24Scan(target, width);
+                if (result < 0) return result;
+            }
             target->Vtable = table; target->References = 1; target->Bitmap = bitmap;
             bitmap = 0;
             *output = (nint)target;
+            target = null;
             return 0;
         }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
-        finally { SoftwareBitmap.ReleaseReference(bitmap); }
+        finally
+        {
+            FreeInstance(target);
+            SoftwareBitmap.ReleaseReference(bitmap);
+        }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -155,9 +164,31 @@ internal static unsafe partial class BitmapRenderTargetExports
         {
             DiscardNativeLayers(&self->Internal);
             Direct3D9Factory.Release(self->Bitmap);
-            NativeMemory.Free(self);
+            FreeInstance(self);
         }
         return (uint)count;
+    }
+
+    private static int PrepareBgr24Scan(Instance* target, uint width)
+    {
+        ulong size = (ulong)width * sizeof(uint);
+        if (size > (ulong)Array.MaxLength) return Direct3D9Factory.OutOfMemoryHResult;
+        target->Bgr24Scan = GCHandle.ToIntPtr(GCHandle.Alloc(GC.AllocateUninitializedArray<byte>((int)size)));
+        return 0;
+    }
+
+    internal static byte[]? GetBgr24Scan(nint target)
+    {
+        var instance = (Instance*)target;
+        return (nint)instance->Vtable == Volatile.Read(ref _targetTable) && instance->Bgr24Scan != 0
+            ? (byte[]?)GCHandle.FromIntPtr(instance->Bgr24Scan).Target : null;
+    }
+
+    private static void FreeInstance(Instance* instance)
+    {
+        if (instance == null) return;
+        if (instance->Bgr24Scan != 0) GCHandle.FromIntPtr(instance->Bgr24Scan).Free();
+        NativeMemory.Free(instance);
     }
 
     [UnmanagedCallersOnly(EntryPoint = "MILRenderTargetBitmapGetBitmap", CallConvs = [typeof(CallConvStdcall)])]
@@ -254,7 +285,8 @@ internal static unsafe partial class BitmapRenderTargetExports
         if (result < 0) return result;
         if (width > int.MaxValue || height > int.MaxValue) return InvalidArgument;
         int formatCode = SoftwareBitmap.FormatCode(format);
-        if (formatCode is not (16 or 26))
+        bool bgr24 = formatCode == (int)MilPixelFormat.Bgr24Bpp;
+        if (!bgr24 && formatCode is not (16 or 26))
         {
             if ((clip == 0 || ((NativeAliasedClip*)clip)->IsNull != 0) && color[0] == 0 && color[1] == 0 && color[2] == 0 && color[3] == 0)
                 return ClearPixels(self);
@@ -282,7 +314,7 @@ internal static unsafe partial class BitmapRenderTargetExports
             if (result < 0) return result;
             result = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)(*(void***)bitmapLock)[4])(bitmapLock, &stride);
             if (result < 0) return result;
-            uint bytesPerPixel = formatCode == 26 ? 16u : 4u;
+            uint bytesPerPixel = bgr24 ? 3u : formatCode == 26 ? 16u : 4u;
             if (data == null || stride < (ulong)width * bytesPerPixel || (height != 0 && (ulong)(height - 1) * stride + (ulong)width * bytesPerPixel > size))
                 return InvalidArgument;
             if (formatCode == 26)
@@ -302,7 +334,16 @@ internal static unsafe partial class BitmapRenderTargetExports
                 return 0;
             }
             // Native MilColorF is RGBA; the managed color value is constructed ARGB.
-            uint pixel = Direct3D9SoftwareRenderTargetSurface.ConvertToSrgb(new MilColorF(color[3], color[0], color[1], color[2]), true);
+            var clearColor = new MilColorF(color[3], color[0], color[1], color[2]);
+            if (bgr24)
+            {
+                uint bgrPixel = Direct3D9SoftwareScanPipeline.PremultiplyArgb32(
+                    Direct3D9SoftwareRenderTargetSurface.ConvertToSrgb(clearColor, premultiply: false));
+                for (int y = top; y < bottom; y++)
+                    Direct3D9SoftwareScanPipeline.CopyPbgra32ConstantToBgr24(data + (nuint)y * stride + (nuint)left * 3, right - left, bgrPixel);
+                return 0;
+            }
+            uint pixel = Direct3D9SoftwareRenderTargetSurface.ConvertToSrgb(clearColor, premultiply: true);
             for (int y = top; y < bottom; y++)
             {
                 uint* row = (uint*)(data + (nuint)y * stride);
@@ -344,48 +385,49 @@ internal static unsafe partial class BitmapRenderTargetExports
     private static int CreateForBitmap(Instance* self, nint bitmap, nint* output)
     {
         if (bitmap == 0 || output == null) return InvalidArgument;
-        *output = 0;
         nint owned = 0;
+        Instance* target = null;
         try
         {
-            Guid wicId = new("00000121-a8f2-4877-ba0a-fd2b6645fb94");
-            int result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(bitmap, &wicId, &owned);
+            owned = WicBitmapAdapter.WrapWicBitmap(bitmap);
+            *output = 0;
+            void** table = NativeVtableCache.GetOrCreate(ref _targetTable, &CreateTargetTable);
+            target = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
+
+            void** bitmapTable = *(void***)owned;
+            uint width, height;
+            int result = ((delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)bitmapTable[3])(owned, &width, &height);
             if (result < 0) return result;
-            if (owned == 0) return Direct3D9Factory.NoInterfaceHResult;
-            Guid milId = MilBitmapId;
-            nint mil = 0;
-            result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)owned)[0])(owned, &milId, &mil);
-            Direct3D9Factory.Release(mil);
-            if (result == Direct3D9Factory.NoInterfaceHResult)
-            {
-                result = WicBitmapAdapter.Create(owned, out nint adapter);
-                if (result < 0) return result;
-                try
-                {
-                    nint view = 0;
-                    result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)adapter)[0])(adapter, &wicId, &view);
-                    if (result < 0) return result;
-                    Direct3D9Factory.Release(owned);
-                    owned = view;
-                }
-                finally { Direct3D9Factory.Release(adapter); }
-            }
-            else if (result < 0) return result;
             Guid format;
-            result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)(*(void***)owned)[4])(owned, &format);
+            result = ((delegate* unmanaged[Stdcall]<nint, Guid*, int>)bitmapTable[4])(owned, &format);
             if (result < 0) return result;
-            if (SoftwareBitmap.FormatCode(format) is not (16 or 26)) return Direct3D9Factory.UnsupportedPixelFormatHResult;
-            void** table = Tables.Target;
-            Instance* target = (Instance*)NativeMemory.AllocZeroed((nuint)sizeof(Instance));
+            var code = (MilPixelFormat)SoftwareBitmap.FormatCode(format);
+            if (code is not
+                (MilPixelFormat.Bgr24Bpp or MilPixelFormat.Pbgra32Bpp or MilPixelFormat.Prgba128BppFloat))
+                return Direct3D9Factory.UnsupportedPixelFormatHResult;
+            double dpiX, dpiY;
+            result = ((delegate* unmanaged[Stdcall]<nint, double*, double*, int>)bitmapTable[5])(owned, &dpiX, &dpiY);
+            if (result < 0) return result;
+            if (code == MilPixelFormat.Bgr24Bpp)
+            {
+                result = PrepareBgr24Scan(target, width);
+                if (result < 0) return result;
+            }
+
             target->Vtable = table;
             target->References = 1;
             target->Bitmap = owned;
             owned = 0;
             *output = (nint)target;
+            target = null;
             return 0;
         }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }
-        finally { Direct3D9Factory.Release(owned); }
+        finally
+        {
+            FreeInstance(target);
+            Direct3D9Factory.Release(owned);
+        }
     }
 
     [UnmanagedCallersOnly(EntryPoint = "MILFactoryCreateSWRenderTargetForBitmap", CallConvs = [typeof(CallConvStdcall)])]

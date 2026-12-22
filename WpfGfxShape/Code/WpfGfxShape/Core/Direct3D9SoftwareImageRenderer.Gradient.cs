@@ -50,21 +50,13 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     {
         var mask = _context.GeometryMask;
         bool antialias = _context.Antialias;
-        bool copy = CompositingMode == MilCompositingMode.SourceCopy;
         x += _gradientOutputX;
         y += _gradientOutputY;
         for (uint i = 0; i < count; i++, x++, offset += 4)
         {
             int coverage = mask is null ? 64 : antialias ? mask.GetCoverage(x, y) : mask.GetAliasedCoverage(x, y);
             if (coverage == 0) continue;
-            uint sample = gradient.Sample(x, y);
-            int alpha = ((byte)(sample >> 24) * coverage + 32) >> 6;
-            for (int channel = 0; channel < 4; channel++)
-            {
-                int value = ((byte)(sample >> (channel * 8)) * coverage + 32) >> 6;
-                destination[offset + channel] = copy ? (byte)value
-                    : (byte)Math.Min(255, value + (destination[offset + channel] * (255 - alpha) + 127) / 255);
-            }
+            BlendBytePixel(destination, offset, gradient.Sample(x, y), coverage);
         }
     }
 }

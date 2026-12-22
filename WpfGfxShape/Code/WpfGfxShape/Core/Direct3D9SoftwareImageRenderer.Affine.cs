@@ -214,6 +214,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 {
                     uint background = MemoryMarshal.Read<uint>(destination.AsSpan(offset, 4));
                     uint blended = glyph.ApplyGrayscaleOver(x + (int)i, y, sample, background);
+                    if (WritingOpaqueBgr) blended |= 0xff000000u;
                     MemoryMarshal.Write(destination.AsSpan(offset, 4), in blended);
                     continue;
                 }
@@ -231,14 +232,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 MemoryMarshal.Write(span, in value);
                 continue;
             }
-            int alpha = ((byte)(sample >> 24) * coverage + 32) >> 6;
-            for (int component = 0; component < 4; component++)
-            {
-                int value = ((byte)(sample >> (component * 8)) * coverage + 32) >> 6;
-                destination[offset + component] = CompositingMode == MilCompositingMode.SourceCopy
-                    ? (byte)value
-                    : (byte)Math.Min(255, value + (destination[offset + component] * (255 - alpha) + 127) / 255);
-            }
+            BlendBytePixel(destination, offset, sample, coverage);
         }
     }
 
