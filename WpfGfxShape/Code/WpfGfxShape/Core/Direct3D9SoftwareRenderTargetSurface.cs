@@ -31,9 +31,6 @@ internal readonly record struct Direct3D9SoftwareRenderTargetState(
     float DpiX,
     float DpiY);
 
-internal delegate int Direct3D9BindSoftwareRenderTarget(
-    out Direct3D9SoftwareRenderTargetBinding binding);
-
 internal delegate int Direct3D9ClearSoftwareRenderTarget(
     byte[] targetPixels,
     int targetStride,
@@ -88,58 +85,53 @@ internal delegate int Direct3D9WrapSoftwareRenderTargetBitmap(
 internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 {
     private Direct3D9SoftwareRenderTargetState _state;
-    private readonly Func<Direct3D9SurfaceRect>? _lockedBounds;
+    private readonly Direct3D9SoftwareImageRenderer? _imageRenderer;
+    private readonly Direct3D9SoftwareGdiPresenter? _gdiPresenter;
     private Matrix3x2 _deviceTransform;
     private Direct3D9SurfaceRect _currentClip;
     private uint _resizeUniqueness = 1;
-    private readonly Direct3D9LockSoftwareRenderTarget _lockTarget;
-    private readonly Action _unlockTarget;
+    private readonly Direct3D9LockSoftwareRenderTarget? _lockTarget;
+    private readonly Action? _unlockTarget;
     private readonly Direct3D9SoftwareRenderTargetLockCallbacks? _stagedLockTarget;
     private bool _stagedTargetLockAcquired;
-    private readonly Direct3D9CreateSoftware3DSurface _createSoftware3DSurface;
-    private readonly Action<Direct3D9Software3DSurface> _cleanup3DResources;
-    private readonly Action<Direct3D9Software3DSurface> _releaseSoftware3DSurface;
+    private readonly Direct3D9CreateSoftware3DSurface? _createSoftware3DSurface;
+    private readonly Action<Direct3D9Software3DSurface>? _cleanup3DResources;
+    private readonly Action<Direct3D9Software3DSurface>? _releaseSoftware3DSurface;
     private readonly Direct3D9SoftwareIntermediateBuffers _intermediateBuffers;
-    private readonly Func<Direct3D9SoftwareRenderTargetState, int> _allocateIntermediateBuffers;
-    private readonly Func<int> _initializeBaseRenderTarget;
-    private readonly Func<Direct3D9Software3DSurface, uint, uint, int> _resizeSoftware3DSurface;
-    private readonly Action _cleanupSurfaceBinding;
-    private readonly Action _freeIntermediateBuffers;
-    private readonly Direct3D9ClearSoftwareRenderTarget _clearSoftwareRenderTarget;
-    private readonly Direct3D9DrawBitmapSoftwareRenderTarget _drawBitmapSoftwareRenderTarget;
-    private readonly Direct3D9DrawPathSoftwareRenderTarget _fillPathSoftwareRenderTarget;
-    private readonly Func<int> _widenPath;
-    private readonly Direct3D9DrawPathSoftwareRenderTarget _strokePathSoftwareRenderTarget;
-    private readonly Func<int> _ensureGlyphBrushRealization;
-    private readonly Func<bool> _hasRealizedGlyphBrush;
-    private readonly Func<float> _getGlyphBrushOpacity;
-    private readonly Direct3D9DrawGlyphsSoftwareRenderTarget _drawGlyphsSoftwareRenderTarget;
+    private readonly Func<int>? _initializeBaseRenderTarget;
+    private readonly Direct3D9ClearSoftwareRenderTarget? _clearSoftwareRenderTarget;
+    private readonly Direct3D9DrawBitmapSoftwareRenderTarget? _drawBitmapSoftwareRenderTarget;
+    private readonly Direct3D9DrawPathSoftwareRenderTarget? _fillPathSoftwareRenderTarget;
+    private readonly Func<int>? _widenPath;
+    private readonly Direct3D9DrawPathSoftwareRenderTarget? _strokePathSoftwareRenderTarget;
+    private readonly Func<int>? _ensureGlyphBrushRealization;
+    private readonly Func<bool>? _hasRealizedGlyphBrush;
+    private readonly Func<float>? _getGlyphBrushOpacity;
+    private readonly Direct3D9DrawGlyphsSoftwareRenderTarget? _drawGlyphsSoftwareRenderTarget;
     private readonly bool _forceClearType;
     private readonly Direct3D9SoftwareScanPipeline _scanPipeline;
     private readonly Direct3D9SoftwareIntermediateRenderTargetCreator _intermediateRenderTargetCreator;
     private Direct3D9Software3DSurface? _software3DSurface;
-    private readonly Func<bool>? _usesScanlineBuffer;
+    private Direct3D9SurfaceRect _lockedBounds;
+    private bool _usesScanlineBuffer;
     private byte[]? _targetPixels;
     private int _targetStride;
     private bool _in3D;
+    private bool _hasFailedGdiBinding;
     private bool _isDisposed;
 
     internal Direct3D9SoftwareRenderTargetSurface(
         uint width,
         uint height,
-        Direct3D9LockSoftwareRenderTarget lockTarget,
-        Action unlockTarget,
-        Direct3D9CreateSoftware3DSurface createSoftware3DSurface,
-        Action<Direct3D9Software3DSurface> cleanup3DResources,
-        Action<Direct3D9Software3DSurface> releaseSoftware3DSurface,
+        Direct3D9LockSoftwareRenderTarget? lockTarget,
+        Action? unlockTarget,
+        Direct3D9CreateSoftware3DSurface? createSoftware3DSurface = null,
+        Action<Direct3D9Software3DSurface>? cleanup3DResources = null,
+        Action<Direct3D9Software3DSurface>? releaseSoftware3DSurface = null,
         MilPixelFormat pixelFormat = MilPixelFormat.Pbgra32Bpp,
         double dpiX = 96.0,
         double dpiY = 96.0,
-        Func<Direct3D9SoftwareRenderTargetState, int>? allocateIntermediateBuffers = null,
         Func<int>? initializeBaseRenderTarget = null,
-        Func<Direct3D9Software3DSurface, uint, uint, int>? resizeSoftware3DSurface = null,
-        Action? cleanupSurfaceBinding = null,
-        Action? freeIntermediateBuffers = null,
         Direct3D9ClearSoftwareRenderTarget? clearSoftwareRenderTarget = null,
         Direct3D9DrawBitmapSoftwareRenderTarget? drawBitmapSoftwareRenderTarget = null,
         Direct3D9DrawPathSoftwareRenderTarget? fillPathSoftwareRenderTarget = null,
@@ -155,14 +147,19 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         Direct3D9AcquireCurrentDisplaySet? acquireCurrentDisplaySet = null,
         Action<Direct3D9DisplaySet>? releaseDisplaySet = null,
         Direct3D9SoftwareScanPipelineCallbacks? scanPipelineCallbacks = null,
-        Func<Direct3D9SurfaceRect>? lockedBounds = null,
-        Func<bool>? usesScanlineBuffer = null)
+        Direct3D9SoftwareImageRenderer? imageRenderer = null,
+        Direct3D9SoftwareGdiPresenter? gdiPresenter = null)
     {
-        ArgumentNullException.ThrowIfNull(lockTarget);
-        ArgumentNullException.ThrowIfNull(unlockTarget);
-        ArgumentNullException.ThrowIfNull(createSoftware3DSurface);
-        ArgumentNullException.ThrowIfNull(cleanup3DResources);
-        ArgumentNullException.ThrowIfNull(releaseSoftware3DSurface);
+        if (imageRenderer is null && gdiPresenter is null)
+        {
+            ArgumentNullException.ThrowIfNull(lockTarget);
+            ArgumentNullException.ThrowIfNull(unlockTarget);
+        }
+        if (createSoftware3DSurface is not null)
+        {
+            ArgumentNullException.ThrowIfNull(cleanup3DResources);
+            ArgumentNullException.ThrowIfNull(releaseSoftware3DSurface);
+        }
 
         int result = TryCreateState(
             new Direct3D9SoftwareRenderTargetBinding(width, height, pixelFormat, dpiX, dpiY),
@@ -173,8 +170,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         }
 
         _deviceTransform = CreateDeviceTransform(_state);
-        _lockedBounds = lockedBounds;
-        _usesScanlineBuffer = usesScanlineBuffer;
+        _imageRenderer = imageRenderer;
+        _gdiPresenter = gdiPresenter;
         _lockTarget = lockTarget;
         _unlockTarget = unlockTarget;
         _stagedLockTarget = stagedLockTarget;
@@ -182,26 +179,18 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         _cleanup3DResources = cleanup3DResources;
         _releaseSoftware3DSurface = releaseSoftware3DSurface;
         _intermediateBuffers = new Direct3D9SoftwareIntermediateBuffers();
-        _allocateIntermediateBuffers = allocateIntermediateBuffers ?? (state => _intermediateBuffers.AllocateBuffers(state.Width));
-        _initializeBaseRenderTarget = initializeBaseRenderTarget ?? (() => Direct3D9Factory.SuccessHResult);
-        _resizeSoftware3DSurface = resizeSoftware3DSurface ?? ((surface, newWidth, newHeight) =>
-        {
-            surface.Resize(newWidth, newHeight);
-            return Direct3D9Factory.SuccessHResult;
-        });
-        _cleanupSurfaceBinding = cleanupSurfaceBinding ?? (() => { });
-        _freeIntermediateBuffers = freeIntermediateBuffers ?? _intermediateBuffers.FreeBuffers;
-        _clearSoftwareRenderTarget = clearSoftwareRenderTarget ?? ((_, _, _, _, _) => Direct3D9Factory.GenericFailureHResult);
-        _drawBitmapSoftwareRenderTarget = drawBitmapSoftwareRenderTarget ?? ((_, _, _, _) => Direct3D9Factory.GenericFailureHResult);
-        _fillPathSoftwareRenderTarget = fillPathSoftwareRenderTarget ?? ((_, _, _, _) => Direct3D9Factory.GenericFailureHResult);
-        _widenPath = widenPath ?? (() => Direct3D9Factory.GenericFailureHResult);
-        _strokePathSoftwareRenderTarget = strokePathSoftwareRenderTarget ?? ((_, _, _, _) => Direct3D9Factory.GenericFailureHResult);
-        _ensureGlyphBrushRealization = ensureGlyphBrushRealization ?? (() => Direct3D9Factory.GenericFailureHResult);
-        _hasRealizedGlyphBrush = hasRealizedGlyphBrush ?? (() => false);
-        _getGlyphBrushOpacity = getGlyphBrushOpacity ?? (() => 1f);
-        _drawGlyphsSoftwareRenderTarget = drawGlyphsSoftwareRenderTarget ?? ((_, _, _, _, _, _) => Direct3D9Factory.GenericFailureHResult);
+        _initializeBaseRenderTarget = initializeBaseRenderTarget;
+        _clearSoftwareRenderTarget = clearSoftwareRenderTarget;
+        _drawBitmapSoftwareRenderTarget = drawBitmapSoftwareRenderTarget;
+        _fillPathSoftwareRenderTarget = fillPathSoftwareRenderTarget;
+        _widenPath = widenPath;
+        _strokePathSoftwareRenderTarget = strokePathSoftwareRenderTarget;
+        _ensureGlyphBrushRealization = ensureGlyphBrushRealization;
+        _hasRealizedGlyphBrush = hasRealizedGlyphBrush;
+        _getGlyphBrushOpacity = getGlyphBrushOpacity;
+        _drawGlyphsSoftwareRenderTarget = drawGlyphsSoftwareRenderTarget;
         _forceClearType = forceClearType;
-        _scanPipeline = new Direct3D9SoftwareScanPipeline(scanPipelineCallbacks);
+        _scanPipeline = new Direct3D9SoftwareScanPipeline(scanPipelineCallbacks, imageRenderer);
         _intermediateRenderTargetCreator = new Direct3D9SoftwareIntermediateRenderTargetCreator(
             _state.PixelFormat,
             associatedDisplayIndex,
@@ -210,6 +199,10 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
     }
 
     internal bool In3D => _in3D;
+
+    internal bool HasFailedGdiBinding => _hasFailedGdiBinding;
+
+    internal void InvalidateGdiBinding() => _hasFailedGdiBinding = true;
 
     internal bool HasSoftware3DSurface => _software3DSurface is not null;
 
@@ -336,10 +329,10 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
         try
         {
-            var bounds = _lockedBounds?.Invoke() ?? new Direct3D9SurfaceRect(0, 0, (int)_state.Width, (int)_state.Height);
+            var bounds = _lockedBounds;
             if (y < bounds.Top || y >= bounds.Bottom || xMin < bounds.Left || xMax > bounds.Right)
                 return Direct3D9Factory.InvalidArgumentHResult;
-            int row = _usesScanlineBuffer?.Invoke() == true ? 0 : y - bounds.Top;
+            int row = _usesScanlineBuffer ? 0 : y - bounds.Top;
             int destinationOffset = checked((row * _targetStride) + ((xMin - bounds.Left) * checked((int) _state.BytesPerPixel)));
             int byteCount = checked((xMax - xMin) * checked((int) _state.BytesPerPixel));
             if (destinationOffset < 0 || destinationOffset > _targetPixels.Length - byteCount)
@@ -385,9 +378,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         return Direct3D9Factory.SuccessHResult;
     }
 
-    internal int SetSurface(Direct3D9BindSoftwareRenderTarget bindTarget)
+    internal int SetSurface(Direct3D9SoftwareRenderTargetBinding binding)
     {
-        ArgumentNullException.ThrowIfNull(bindTarget);
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         if (_in3D)
         {
@@ -397,34 +389,36 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         Cleanup(releaseSoftware3DSurface: false);
         UpdateResizeUniqueness();
 
-        Direct3D9SoftwareRenderTargetState state = default;
-        int result = bindTarget(out Direct3D9SoftwareRenderTargetBinding binding);
+        int result = TryCreateState(binding, out Direct3D9SoftwareRenderTargetState state);
+
         if (result >= 0)
         {
-            result = TryCreateState(binding, out state);
+            result = _intermediateBuffers.AllocateBuffers(state.Width);
         }
 
         if (result >= 0)
         {
-            result = _allocateIntermediateBuffers(state);
-        }
-
-        if (result >= 0)
-        {
-            result = _initializeBaseRenderTarget();
+            result = _initializeBaseRenderTarget?.Invoke() ?? Direct3D9Factory.SuccessHResult;
         }
 
         if (result >= 0 && _software3DSurface is not null)
         {
-            result = _resizeSoftware3DSurface(_software3DSurface, state.Width, state.Height);
+            _software3DSurface.Resize(state.Width, state.Height);
+            result = Direct3D9Factory.SuccessHResult;
         }
 
         if (result < 0)
         {
+            if (_gdiPresenter is not null)
+            {
+                InvalidateGdiBinding();
+            }
+
             Cleanup(releaseSoftware3DSurface: true);
             return result;
         }
 
+        _hasFailedGdiBinding = false;
         _state = state;
         _deviceTransform = CreateDeviceTransform(state);
         return result;
@@ -496,7 +490,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
             {
                 SetLockedTarget(targetPixels, targetStride);
                 result = NormalizeNoRenderResult(
-                    _drawBitmapSoftwareRenderTarget(targetPixels, targetStride, _state, clip));
+                    _drawBitmapSoftwareRenderTarget?.Invoke(targetPixels, targetStride, _state, clip)
+                    ?? Direct3D9Factory.GenericFailureHResult);
             }
         }
         catch (OverflowException)
@@ -551,15 +546,19 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
             if (result >= 0 && hasFillBrush)
             {
-                result = _fillPathSoftwareRenderTarget(targetPixels, targetStride, _state, clip);
+                result = _imageRenderer is not null
+                    ? _imageRenderer.RealizeAndDrawLocked(clip)
+                    : _fillPathSoftwareRenderTarget?.Invoke(targetPixels, targetStride, _state, clip)
+                        ?? Direct3D9Factory.GenericFailureHResult;
             }
 
             if (result >= 0 && hasPen && hasStrokeBrush)
             {
-                result = _widenPath();
+                result = _widenPath?.Invoke() ?? Direct3D9Factory.GenericFailureHResult;
                 if (result >= 0)
                 {
-                    result = _strokePathSoftwareRenderTarget(targetPixels, targetStride, _state, clip);
+                    result = _strokePathSoftwareRenderTarget?.Invoke(targetPixels, targetStride, _state, clip)
+                        ?? Direct3D9Factory.GenericFailureHResult;
                 }
             }
         }
@@ -592,14 +591,14 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
                 return result;
             }
 
-            result = _ensureGlyphBrushRealization();
+            result = _ensureGlyphBrushRealization?.Invoke() ?? Direct3D9Factory.GenericFailureHResult;
             if (result < 0)
             {
                 return NormalizeNoRenderResult(result);
             }
 
-            bool hasRealizedGlyphBrush = _hasRealizedGlyphBrush();
-            float alphaScale = _getGlyphBrushOpacity();
+            bool hasRealizedGlyphBrush = _hasRealizedGlyphBrush?.Invoke() ?? false;
+            float alphaScale = _getGlyphBrushOpacity?.Invoke() ?? 1f;
             if (!hasRealizedGlyphBrush)
             {
                 return result;
@@ -615,13 +614,13 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
             {
                 SetLockedTarget(targetPixels, targetStride);
                 bool targetSupportsClearType = _forceClearType || !HasAlpha();
-                result = _drawGlyphsSoftwareRenderTarget(
+                result = _drawGlyphsSoftwareRenderTarget?.Invoke(
                     targetPixels,
                     targetStride,
                     _state,
                     clip,
                     alphaScale,
-                    targetSupportsClearType);
+                    targetSupportsClearType) ?? Direct3D9Factory.GenericFailureHResult;
             }
         }
         catch (OverflowException)
@@ -735,12 +734,17 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
         if (_software3DSurface is null)
         {
-            result = _createSoftware3DSurface(out Direct3D9Software3DSurface? software3DSurface);
+            Direct3D9Software3DSurface? software3DSurface = null;
+            result = _createSoftware3DSurface is not null
+                ? _createSoftware3DSurface(out software3DSurface)
+                : _imageRenderer is not null
+                    ? Direct3D9Factory.NotImplementedHResult
+                    : Direct3D9Factory.NotAvailableHResult;
             if (result < 0)
             {
                 if (software3DSurface is not null)
                 {
-                    _releaseSoftware3DSurface(software3DSurface);
+                    _releaseSoftware3DSurface?.Invoke(software3DSurface);
                 }
 
                 UnlockTarget();
@@ -855,8 +859,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
     private void Cleanup(bool releaseSoftware3DSurface)
     {
-        _cleanupSurfaceBinding();
-        _freeIntermediateBuffers();
+        _intermediateBuffers.FreeBuffers();
         if (releaseSoftware3DSurface)
         {
             ReleaseSoftware3DSurface();
@@ -868,9 +871,25 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         targetPixels = null!;
         targetStride = 0;
 
+        if (_imageRenderer is not null)
+        {
+            return _imageRenderer.Lock(out targetPixels, out targetStride, out _lockedBounds, out _usesScanlineBuffer);
+        }
+
+        _lockedBounds = new Direct3D9SurfaceRect(0, 0, (int)_state.Width, (int)_state.Height);
+        _usesScanlineBuffer = false;
+        if (_gdiPresenter is not null)
+        {
+            return _hasFailedGdiBinding
+                ? Direct3D9Factory.WgxInvalidCallHResult
+                : _gdiPresenter.Lock(out targetPixels, out targetStride);
+        }
+
         if (_stagedLockTarget is null)
         {
-            return _lockTarget(out targetPixels, out targetStride);
+            return _lockTarget is { } lockTarget
+                ? lockTarget(out targetPixels, out targetStride)
+                : Direct3D9Factory.WgxInvalidCallHResult;
         }
 
         int result = _stagedLockTarget.Lock();
@@ -915,9 +934,19 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
     {
         _targetPixels = null;
         _targetStride = 0;
-        if (_stagedLockTarget is null)
+        _lockedBounds = default;
+        _usesScanlineBuffer = false;
+        if (_imageRenderer is not null)
         {
-            _unlockTarget();
+            _imageRenderer.Unlock();
+        }
+        else if (_gdiPresenter is not null)
+        {
+            _gdiPresenter.Unlock();
+        }
+        else if (_stagedLockTarget is null)
+        {
+            _unlockTarget?.Invoke();
         }
         else if (_stagedTargetLockAcquired)
         {
@@ -930,7 +959,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
     {
         if (_software3DSurface is not null)
         {
-            _cleanup3DResources(_software3DSurface);
+            _cleanup3DResources?.Invoke(_software3DSurface);
         }
     }
 
@@ -940,7 +969,7 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
         _software3DSurface = null;
         if (software3DSurface is not null)
         {
-            _releaseSoftware3DSurface(software3DSurface);
+            _releaseSoftware3DSurface?.Invoke(software3DSurface);
         }
     }
 
@@ -952,7 +981,8 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
     {
         if (_state.PixelFormat is not (MilPixelFormat.Pbgra32Bpp or MilPixelFormat.Bgra32Bpp or MilPixelFormat.Bgr32Bpp))
         {
-            return _clearSoftwareRenderTarget(targetPixels, targetStride, _state, color, clip);
+            return _clearSoftwareRenderTarget?.Invoke(targetPixels, targetStride, _state, color, clip)
+                ?? Direct3D9Factory.GenericFailureHResult;
         }
 
         bool premultiply = _state.PixelFormat == MilPixelFormat.Pbgra32Bpp;
@@ -1207,10 +1237,10 @@ internal sealed class Direct3D9SoftwareRenderTargetSurface : IDisposable
 
         try
         {
-            var bounds = _lockedBounds?.Invoke() ?? new Direct3D9SurfaceRect(0, 0, (int)state.Width, (int)state.Height);
+            var bounds = _lockedBounds;
             int rowBytes = checked((bounds.Right - bounds.Left) * (int)state.BytesPerPixel);
             int height = checked(bounds.Bottom - bounds.Top);
-            if (_usesScanlineBuffer?.Invoke() == true) height = Math.Min(height, 1);
+            if (_usesScanlineBuffer) height = Math.Min(height, 1);
             int requiredSize = height == 0
                 ? 0
                 : checked((height - 1) * targetStride + rowBytes);

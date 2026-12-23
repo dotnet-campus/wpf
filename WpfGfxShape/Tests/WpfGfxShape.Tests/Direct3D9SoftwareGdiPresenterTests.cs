@@ -126,6 +126,62 @@ public sealed class Direct3D9SoftwareGdiPresenterTests
         Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.Present());
     }
 
+    [TestMethod]
+    public void WhenGdiBindingAllocationFailsThenClearCannotWriteReplacementBufferAndRetryRestoresDrawing()
+    {
+        FakeGdi gdi = new();
+        Assert.AreEqual(0, Direct3D9SoftwareGdiPresenter.Create(10, 2, 2, out var presenter, gdi.Callbacks));
+        Assert.IsNotNull(presenter);
+        using var ownedPresenter = presenter;
+        using var surface = new Direct3D9SoftwareRenderTargetSurface(2, 2, null, null, gdiPresenter: presenter);
+        Assert.AreEqual(0, surface.SetSurface(new(2, 2, MilPixelFormat.Pbgra32Bpp, 120, 144)));
+        var oldState = surface.State;
+        var oldTransform = surface.GetDeviceTransform();
+        var oldView = surface.IntermediateBuffers.GetBuffer(0);
+        Assert.AreEqual(0, presenter.Resize(4, 3));
+        Assert.AreEqual(0, presenter.Lock(out var pixels, out _));
+        presenter.Unlock();
+        var color = new MilColorF(1, 0, 1, 0);
+
+        int bindFailure = surface.SetSurface(new(uint.MaxValue, 3, MilPixelFormat.Pbgra32Bpp, 96, 96));
+        int failedClear = surface.Clear(color);
+        Assert.AreEqual(
+            (Direct3D9Factory.OutOfMemoryHResult, Direct3D9Factory.WgxInvalidCallHResult, oldState, oldTransform, false, 3u),
+            (bindFailure, failedClear, surface.State, surface.GetDeviceTransform(), surface.IntermediateBuffers.HasAllocation,
+                surface.GetResizeUniqueness()));
+        CollectionAssert.AreEqual(new byte[48], pixels);
+        Assert.ThrowsExactly<InvalidOperationException>(() => _ = oldView.Colors.Length);
+
+        int rebound = surface.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96));
+        int clear = surface.Clear(color, new(1, 1, 2, 2));
+        var expected = new byte[48];
+        expected[21] = expected[23] = 255;
+
+        Assert.AreEqual((0, 0, 4u, System.Numerics.Matrix3x2.CreateScale(96)),
+            (rebound, clear, surface.GetResizeUniqueness(), surface.GetDeviceTransform()));
+        CollectionAssert.AreEqual(expected, pixels);
+    }
+
+    [TestMethod]
+    public void WhenWindowResizeFailsThenClearAndPresentAreRejectedUntilResizeSucceeds()
+    {
+        FakeGdi gdi = new();
+        Assert.AreEqual(0, Direct3D9SoftwareWindowRenderTarget.Create(10, 2, 2, out var target, gdi.Callbacks));
+        Assert.IsNotNull(target);
+        using var ownedTarget = target;
+        var color = new MilColorF(1, 0, 1, 0);
+
+        int failedResize = target.Resize(uint.MaxValue, 3);
+        int failedClear = target.Surface.Clear(color);
+        int failedPresent = target.Present();
+        int retriedResize = target.Resize(4, 3);
+        int retriedClear = target.Surface.Clear(color);
+
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, Direct3D9Factory.WgxInvalidCallHResult,
+                Direct3D9Factory.WgxInvalidCallHResult, 0, 0, 4u, 3u),
+            (failedResize, failedClear, failedPresent, retriedResize, retriedClear, target.Surface.State.Width, target.Surface.State.Height));
+    }
+
     private sealed class FakeGdi
     {
         internal List<string> Calls { get; } = [];

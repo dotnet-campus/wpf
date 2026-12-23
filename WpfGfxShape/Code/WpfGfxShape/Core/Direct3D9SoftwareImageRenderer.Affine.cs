@@ -9,6 +9,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     private GeneratedImageTransform _deviceToSource;
     private byte[] _affinePixels = [];
     private int _affineOutputX, _affineOutputY;
+    private (nint Source, MilRectD Rectangle, bool IsMilSource, AffineSampling? Sampling, int OutputX, int OutputY) _affineDraw;
 
     internal sealed class AffineSampling(GeneratedImageTransform worldToDevice) : IDisposable
     {
@@ -29,17 +30,24 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     internal int DrawTransformed(nint source, MilRectD rectangle, SoftwareImageDrawingContext context, bool isMilSource,
         AffineSampling? sampling = null, int outputX = 0, int outputY = 0)
     {
-        if (_realizeBitmap is not null) return Direct3D9Factory.WgxInvalidCallHResult;
+        if (_drawKind != DrawKind.None) return Direct3D9Factory.WgxInvalidCallHResult;
         if (rectangle.Width <= 0 || rectangle.Height <= 0) return 0;
         if (context.SourceCoverage is { } sourceCoverage && (sourceCoverage.Width <= 0 || sourceCoverage.Height <= 0)) return 0;
         _context = context;
-        _realizeBitmap = () => RealizeTransformed(source, rectangle, context.WorldToDevice, isMilSource, sampling, outputX, outputY);
+        _affineDraw = (source, rectangle, isMilSource, sampling, outputX, outputY);
+        _drawKind = DrawKind.Affine;
         try
         {
             return _surface.DrawPath(context.AliasedClip ?? new(0, 0, checked((int)_width), checked((int)_height)),
                 hasFillBrush: true, hasPen: false, hasStrokeBrush: false);
         }
-        finally { _realizeBitmap = null; _drawClip = default; _context = default; }
+        finally
+        {
+            _drawKind = DrawKind.None;
+            _affineDraw = default;
+            _drawClip = default;
+            _context = default;
+        }
     }
 
     private bool TryCreateDrawCoverage(MilRectD rectangle, GeneratedImageTransform transform, out SoftwareImageCoverage? coverage)

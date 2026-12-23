@@ -28,7 +28,7 @@ internal sealed class Direct3D9SoftwareIntermediateBuffers : IDisposable
     private const int BufferCount = 3;
     private static readonly int ColorSize = Marshal.SizeOf<MilColorF>();
 
-    private readonly Direct3D9AllocateSoftwareIntermediateBufferStorage _allocateStorage;
+    private readonly Direct3D9AllocateSoftwareIntermediateBufferStorage? _allocateStorage;
     private byte[]? _allocation;
     private int _individualBufferByteLength;
     private int _generation;
@@ -38,7 +38,7 @@ internal sealed class Direct3D9SoftwareIntermediateBuffers : IDisposable
     internal Direct3D9SoftwareIntermediateBuffers(
         Direct3D9AllocateSoftwareIntermediateBufferStorage? allocateStorage = null)
     {
-        _allocateStorage = allocateStorage ?? (byteLength => GC.AllocateUninitializedArray<byte>(byteLength));
+        _allocateStorage = allocateStorage;
     }
 
     internal bool HasAllocation => _hasAllocation;
@@ -63,7 +63,9 @@ internal sealed class Direct3D9SoftwareIntermediateBuffers : IDisposable
         byte[]? allocation;
         try
         {
-            allocation = _allocateStorage((int) totalByteLength);
+            allocation = _allocateStorage is null
+                ? GC.AllocateUninitializedArray<byte>((int) totalByteLength)
+                : _allocateStorage((int) totalByteLength);
         }
         catch (OutOfMemoryException)
         {

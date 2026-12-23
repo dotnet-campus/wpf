@@ -56,6 +56,45 @@ public sealed class GradientTextureTests
                 texture.Texels[7], texture.Texels[4]));
     }
 
+    [TestMethod]
+    public unsafe void WhenRendererDrawsGradientTwiceThenEachPassWritesItsClippedPixels()
+    {
+        RealizedGradientStop[] red = [new(0, new(1, 1, 0, 0)), new(1, new(1, 1, 0, 0))];
+        RealizedGradientStop[] blue = [new(0, new(1, 0, 0, 1)), new(1, new(1, 0, 0, 1))];
+        var values = Values(new(2, 0), MilGradientSpreadMethod.Pad);
+        var first = GradientTexture.Create(red, values, false, default, GeneratedImageTransform.Identity);
+        var second = GradientTexture.Create(blue, values, false, default, GeneratedImageTransform.Identity);
+        Assert.IsNotNull(first);
+        Assert.IsNotNull(second);
+        uint* pixels = stackalloc uint[] { 0, 0, 0, 0 };
+        using var renderer = new Direct3D9SoftwareImageRenderer((byte*)pixels, 16, 8, 2, 2);
+        var context = new SoftwareImageDrawingContext(GeneratedImageTransform.Identity, new(0, 0, 1, 2), 1, MilCompositingMode.SourceCopy);
+
+        int firstResult = renderer.DrawGradient(first, null, context);
+        int secondResult = renderer.DrawGradient(second, null, context with { AliasedClip = new(1, 0, 2, 1) });
+
+        Assert.AreEqual((0, 0, 0xffff0000u, 0xff0000ffu, 0xffff0000u, 0u),
+            (firstResult, secondResult, pixels[0], pixels[1], pixels[2], pixels[3]));
+    }
+
+    [TestMethod]
+    public unsafe void WhenGradientTargetStrideIsTooSmallThenNoPixelsAreWrittenAndAnotherPassCanStart()
+    {
+        RealizedGradientStop[] stops = [new(0, new(1, 1, 0, 0)), new(1, new(1, 1, 0, 0))];
+        var gradient = GradientTexture.Create(stops, Values(new(2, 0), MilGradientSpreadMethod.Pad),
+            false, default, GeneratedImageTransform.Identity);
+        Assert.IsNotNull(gradient);
+        uint* pixels = stackalloc uint[] { 1, 2, 3, 4 };
+        using var renderer = new Direct3D9SoftwareImageRenderer((byte*)pixels, 16, 4, 2, 2);
+        var context = new SoftwareImageDrawingContext(GeneratedImageTransform.Identity, new(0, 0, 2, 2), 1, MilCompositingMode.SourceCopy);
+
+        int first = renderer.DrawGradient(gradient, null, context);
+        int retry = renderer.DrawGradient(gradient, null, context);
+
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, Direct3D9Factory.InvalidArgumentHResult, 1u, 2u, 3u, 4u),
+            (first, retry, pixels[0], pixels[1], pixels[2], pixels[3]));
+    }
+
     private static GradientBrushValues Values(MilPoint2D end, MilGradientSpreadMethod spread)
         => new(1, default, end, default, 0, 0, MilColorInterpolationMode.SRgbLinearInterpolation,
             MilBrushMappingMode.Absolute, spread, GeneratedImageTransform.Identity, GeneratedImageTransform.Identity);

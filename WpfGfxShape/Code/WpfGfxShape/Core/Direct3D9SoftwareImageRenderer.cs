@@ -25,7 +25,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
 
     internal int BeginOpacityLayer(double opacity, SoftwareImageCoverage? mask = null, float? alphaMask = null, GeneratedImageMask? imageMask = null)
     {
-        if (_realizeBitmap is not null) return Direct3D9Factory.WgxInvalidCallHResult;
+        if (_drawKind != DrawKind.None) return Direct3D9Factory.WgxInvalidCallHResult;
         if (!double.IsFinite(opacity) || opacity < 0 || opacity > 1) return Direct3D9Factory.InvalidArgumentHResult;
         var parent = _layers.TryPeek(out var active) ? active.Bounds : TargetBounds;
         var requested = imageMask?.LayerBounds ?? parent;
@@ -40,7 +40,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
 
     internal int EndOpacityLayer()
     {
-        if (_realizeBitmap is not null || _layers.Count == 0) return Direct3D9Factory.WgxInvalidCallHResult;
+        if (_drawKind != DrawKind.None || _layers.Count == 0) return Direct3D9Factory.WgxInvalidCallHResult;
         var layer = _layers.Pop();
         nint effectList = 0;
         int result = MilEffectList.Create(out effectList);
@@ -120,7 +120,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
     private int _x;
     private int _y;
     private bool _opaque;
-    private Func<int>? _realizeBitmap;
+    private enum DrawKind { None, Affine, Gradient }
+
+    private DrawKind _drawKind;
     private Direct3D9SurfaceRect _drawClip;
 
     internal Direct3D9SoftwareImageRenderer(byte* destination, uint size, uint stride, uint width, uint height,
@@ -134,18 +136,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _destinationSize = size;
         _width = width;
         _height = height;
-        _surface = new(width, height, Lock, Unlock,
-            (out Direct3D9Software3DSurface? value) => { value = null; return Direct3D9Factory.NotImplementedHResult; },
-            _ => { }, _ => { }, pixelFormat: floating ? MilPixelFormat.Prgba128BppFloat : MilPixelFormat.Pbgra32Bpp,
-            fillPathSoftwareRenderTarget: RealizeAndDrawLocked,
-            scanPipelineCallbacks: new(
-                _ => 0,
-                _ => Direct3D9Factory.NotImplementedHResult,
-                RunScan,
-                _ => { },
-                () => { }),
-            lockedBounds: () => _layers.TryPeek(out var layer) ? layer.Bounds : TargetBounds,
-            usesScanlineBuffer: bgr24 ? () => WritingOpaqueBgr : null);
+        _surface = new(width, height, lockTarget: null, unlockTarget: null,
+            pixelFormat: floating ? MilPixelFormat.Prgba128BppFloat : MilPixelFormat.Pbgra32Bpp,
+            imageRenderer: this);
     }
 
     internal int Draw(nint source, MilRectD rectangle, double offsetX, double offsetY, bool isMilSource, bool prefiltered = false)
@@ -297,13 +290,16 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         }
     }
 
-    private int Lock(out byte[] pixels, out int stride)
+    internal int Lock(out byte[] pixels, out int stride, out Direct3D9SurfaceRect bounds, out bool usesScanlineBuffer)
     {
         pixels = [];
+        bounds = TargetBounds;
+        usesScanlineBuffer = false;
         stride = checked((int)_width * BytesPerPixel);
         if (_layers.TryPeek(out var layer))
         {
-            stride = checked((layer.Bounds.Right - layer.Bounds.Left) * BytesPerPixel);
+            bounds = layer.Bounds;
+            stride = checked((bounds.Right - bounds.Left) * BytesPerPixel);
             pixels = _pixels = layer.Pixels;
             return 0;
         }
@@ -314,6 +310,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         if (_bgr24)
         {
             pixels = _bgr24Scan ?? GC.AllocateUninitializedArray<byte>(stride);
+            usesScanlineBuffer = true;
             return 0;
         }
         _pixels = new byte[checked(stride * (int)_height)];
@@ -324,7 +321,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         return 0;
     }
 
-    private void Unlock()
+    internal void Unlock()
     {
         if (_pixels.Length == 0) return;
         if (_layers.Count != 0)
@@ -339,7 +336,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _pixels = [];
     }
 
-    private int RealizeAndDrawLocked(byte[] pixels, int stride, Direct3D9SoftwareRenderTargetState state, Direct3D9SurfaceRect clip)
+    internal int RealizeAndDrawLocked(Direct3D9SurfaceRect clip)
     {
         if (_layers.TryPeek(out var layer))
             clip = new(Math.Max(clip.Left, layer.Bounds.Left), Math.Max(clip.Top, layer.Bounds.Top),
@@ -348,7 +345,13 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         if (clip.Right <= clip.Left || clip.Bottom <= clip.Top) return 0;
         int effectsResult = _context.Effects?.Prepare(_context, _floating) ?? 0;
         if (effectsResult < 0) return effectsResult;
-        return _realizeBitmap is { } realize ? realize() : Direct3D9Factory.WgxInvalidCallHResult;
+        return _drawKind switch
+        {
+            DrawKind.Affine => RealizeTransformed(_affineDraw.Source, _affineDraw.Rectangle, _context.WorldToDevice,
+                _affineDraw.IsMilSource, _affineDraw.Sampling, _affineDraw.OutputX, _affineDraw.OutputY),
+            DrawKind.Gradient => DrawGradientLocked(),
+            _ => Direct3D9Factory.WgxInvalidCallHResult,
+        };
     }
 
     private int FillBitmapPath() => DrawLocked(_drawClip);
@@ -388,7 +391,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         return 0;
     }
 
-    private void RunScan(byte[] destination, int offset, uint count, int x, int y)
+    internal void RunScan(byte[] destination, int offset, uint count, int x, int y)
     {
         if (!WritingOpaqueBgr)
         {

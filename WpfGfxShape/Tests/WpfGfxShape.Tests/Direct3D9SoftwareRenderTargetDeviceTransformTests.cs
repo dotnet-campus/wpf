@@ -40,14 +40,10 @@ public sealed class Direct3D9SoftwareRenderTargetDeviceTransformTests
         using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget();
         Matrix3x2 oldTransform = renderTarget.GetDeviceTransform();
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(8, 6, MilPixelFormat.Bgr32Bpp, 120, 144);
-            return Direct3D9Factory.GenericFailureHResult;
-        });
+        int result = renderTarget.SetSurface(new(8, 6, MilPixelFormat.Indexed8Bpp, 120, 144));
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, 2u, oldTransform),
+            (Direct3D9Factory.InvalidArgumentHResult, 2u, oldTransform),
             (result, renderTarget.GetResizeUniqueness(), renderTarget.GetDeviceTransform()));
     }
 
@@ -75,16 +71,12 @@ public sealed class Direct3D9SoftwareRenderTargetDeviceTransformTests
     [TestMethod]
     public void WhenPostDpiInitializationFailsThenTransformIsPreservedAndRetryCommitsNewTransform()
     {
-        int allocationCount = 0;
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
-            allocateIntermediateBuffers: _ => ++allocationCount == 1
-                ? Direct3D9Factory.OutOfMemoryHResult
-                : Direct3D9Factory.SuccessHResult);
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget();
         Matrix3x2 oldTransform = renderTarget.GetDeviceTransform();
 
-        int firstResult = renderTarget.SetSurface(CreateBinding(8, 6, 120, 144));
+        int firstResult = renderTarget.SetSurface(new Direct3D9SoftwareRenderTargetBinding(uint.MaxValue, 6, MilPixelFormat.Pbgra32Bpp, 120, 144));
         Matrix3x2 transformAfterFailure = renderTarget.GetDeviceTransform();
-        int secondResult = renderTarget.SetSurface(CreateBinding(8, 6, 120, 144));
+        int secondResult = renderTarget.SetSurface(new Direct3D9SoftwareRenderTargetBinding(8, 6, MilPixelFormat.Pbgra32Bpp, 120, 144));
 
         Assert.AreEqual(
             (Direct3D9Factory.OutOfMemoryHResult, oldTransform, Direct3D9Factory.SuccessHResult, 3u, Matrix3x2.CreateScale(120, 144)),
@@ -110,8 +102,7 @@ public sealed class Direct3D9SoftwareRenderTargetDeviceTransformTests
 
     private static Direct3D9SoftwareRenderTargetSurface CreateRenderTarget(
         double dpiX = 96,
-        double dpiY = 96,
-        Func<Direct3D9SoftwareRenderTargetState, int>? allocateIntermediateBuffers = null)
+        double dpiY = 96)
     {
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 4,
@@ -131,25 +122,9 @@ public sealed class Direct3D9SoftwareRenderTargetDeviceTransformTests
             cleanup3DResources: _ => { },
             releaseSoftware3DSurface: _ => { },
             dpiX: dpiX,
-            dpiY: dpiY,
-            allocateIntermediateBuffers: allocateIntermediateBuffers);
+            dpiY: dpiY);
     }
 
-    private static Direct3D9BindSoftwareRenderTarget CreateBinding(
-        uint width,
-        uint height,
-        double dpiX,
-        double dpiY)
-    {
-        return (out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                width,
-                height,
-                MilPixelFormat.Bgr32Bpp,
-                dpiX,
-                dpiY);
-            return Direct3D9Factory.SuccessHResult;
-        };
-    }
+    private static Direct3D9SoftwareRenderTargetBinding CreateBinding(uint width, uint height, double dpiX, double dpiY)
+        => new(width, height, MilPixelFormat.Bgr32Bpp, dpiX, dpiY);
 }

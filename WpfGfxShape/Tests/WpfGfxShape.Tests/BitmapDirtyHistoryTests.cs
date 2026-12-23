@@ -100,6 +100,35 @@ public sealed unsafe partial class BitmapDirtyHistoryTests
     }
 
     [TestMethod]
+    public void WhenBitmapAlreadyHasAWriteLockThenSessionOpenFailsAndCanBeRetriedAfterRelease()
+    {
+        Assert.AreEqual(0, BitmapRenderTargetExports.CreateDrawingIntermediate(2, 2, out nint target, out nint bitmap, floating: false));
+        nint heldLock = 0;
+        try
+        {
+            var lockBitmap = (delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)(*(void***)bitmap)[8];
+            Assert.AreEqual(0, lockBitmap(bitmap, 0, 2, &heldLock));
+
+            int failed = SoftwareImageRenderSession.Open(target, 2, 2, out var failedSession);
+            Assert.AreEqual((unchecked((int)0x88982F0D), (SoftwareImageRenderSession?)null), (failed, failedSession));
+            Assert.AreEqual(unchecked((int)0x88982F0D), SoftwareImageRenderSession.Open(target, 2, 2, out _));
+            Release(heldLock);
+            heldLock = 0;
+
+            Assert.AreEqual(0, SoftwareImageRenderSession.Open(target, 2, 2, out var reopened));
+            Assert.IsNotNull(reopened);
+            reopened.Dispose();
+            Assert.AreEqual(0, lockBitmap(bitmap, 0, 2, &heldLock));
+        }
+        finally
+        {
+            Release(heldLock);
+            Release(bitmap);
+            Release(target);
+        }
+    }
+
+    [TestMethod]
     [DataRow(false)]
     [DataRow(true)]
     public void WhenDpiChangesThenEarlierDirtyHistoryNoLongerMatches(bool wrapped)

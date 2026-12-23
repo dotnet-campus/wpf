@@ -382,15 +382,9 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
         Direct3D9SoftwareRenderTargetSurface surface = new(
             width,
             height,
-            presenter.Lock,
-            presenter.Unlock,
-            (out Direct3D9Software3DSurface? software3DSurface) =>
-            {
-                software3DSurface = null;
-                return Direct3D9Factory.NotAvailableHResult;
-            },
-            _ => { },
-            _ => { });
+            lockTarget: null,
+            unlockTarget: null,
+            gdiPresenter: presenter);
 
         result = BindSurface(surface, presenter);
         if (result < 0)
@@ -407,6 +401,11 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
     internal int InvalidateRect(Direct3D9SurfaceRect rectangle)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
+        if (_surface.HasFailedGdiBinding)
+        {
+            return Direct3D9Factory.WgxInvalidCallHResult;
+        }
+
         Direct3D9SurfaceRect bounds = new(0, 0, checked((int) _presenter.Width), checked((int) _presenter.Height));
         if (TryIntersect(bounds, rectangle, out Direct3D9SurfaceRect dirtyRectangle))
         {
@@ -419,6 +418,11 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
     internal int Present(Direct3D9SurfaceRect? rectangle = null)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
+        if (_surface.HasFailedGdiBinding)
+        {
+            return Direct3D9Factory.WgxInvalidCallHResult;
+        }
+
         Direct3D9SurfaceRect bounds = new(0, 0, checked((int) _presenter.Width), checked((int) _presenter.Height));
         try
         {
@@ -433,8 +437,18 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
     internal int Resize(uint width, uint height)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
+        if (_surface.In3D)
+        {
+            return Direct3D9Factory.WgxInvalidCallHResult;
+        }
+
         _dirtyRectangles.Clear();
         int result = _presenter.Resize(width, height);
+        if (result < 0)
+        {
+            _surface.InvalidateGdiBinding();
+        }
+
         if (result >= 0 && width != 0 && height != 0)
         {
             result = BindSurface(_surface, _presenter);
@@ -464,16 +478,12 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
         Direct3D9SoftwareRenderTargetSurface surface,
         Direct3D9SoftwareGdiPresenter presenter)
     {
-        return surface.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                presenter.Width,
-                presenter.Height,
-                MilPixelFormat.Pbgra32Bpp,
-                96.0,
-                96.0);
-            return Direct3D9Factory.SuccessHResult;
-        });
+        return surface.SetSurface(new Direct3D9SoftwareRenderTargetBinding(
+            presenter.Width,
+            presenter.Height,
+            MilPixelFormat.Pbgra32Bpp,
+            96.0,
+            96.0));
     }
 
     private static bool TryIntersect(

@@ -8,8 +8,8 @@ internal sealed class Direct3D9SoftwareIntermediateRenderTargetCreator : IDispos
 
     private readonly MilPixelFormat _targetPixelFormat;
     private readonly uint? _associatedDisplayId;
-    private readonly Direct3D9AcquireCurrentDisplaySet _acquireCurrentDisplaySet;
-    private readonly Action<Direct3D9DisplaySet> _releaseDisplaySet;
+    private readonly Direct3D9AcquireCurrentDisplaySet? _acquireCurrentDisplaySet;
+    private readonly Action<Direct3D9DisplaySet>? _releaseDisplaySet;
     private bool _isDisposed;
 
     internal Direct3D9SoftwareIntermediateRenderTargetCreator(
@@ -20,8 +20,8 @@ internal sealed class Direct3D9SoftwareIntermediateRenderTargetCreator : IDispos
     {
         _targetPixelFormat = targetPixelFormat;
         _associatedDisplayId = associatedDisplayId;
-        _acquireCurrentDisplaySet = acquireCurrentDisplaySet ?? AcquireUnavailableDisplaySet;
-        _releaseDisplaySet = releaseDisplaySet ?? (_ => { });
+        _acquireCurrentDisplaySet = acquireCurrentDisplaySet;
+        _releaseDisplaySet = releaseDisplaySet;
     }
 
     internal int CreateRenderTargetBitmap(
@@ -100,7 +100,7 @@ internal sealed class Direct3D9SoftwareIntermediateRenderTargetCreator : IDispos
         Direct3D9DisplaySet? displaySet = null;
         try
         {
-            int result = _acquireCurrentDisplaySet(out displaySet);
+            int result = _acquireCurrentDisplaySet?.Invoke(out displaySet) ?? Direct3D9Factory.NotInitializedHResult;
             if (result < 0)
             {
                 return result;
@@ -142,7 +142,7 @@ internal sealed class Direct3D9SoftwareIntermediateRenderTargetCreator : IDispos
         {
             if (displaySet is not null)
             {
-                _releaseDisplaySet(displaySet);
+                _releaseDisplaySet?.Invoke(displaySet);
             }
         }
     }
@@ -150,12 +150,6 @@ internal sealed class Direct3D9SoftwareIntermediateRenderTargetCreator : IDispos
     public void Dispose()
     {
         _isDisposed = true;
-    }
-
-    private static int AcquireUnavailableDisplaySet(out Direct3D9DisplaySet? displaySet)
-    {
-        displaySet = null;
-        return Direct3D9Factory.NotInitializedHResult;
     }
 
     private static int WrapRenderTargetBitmap(

@@ -24,24 +24,20 @@ public sealed class Direct3D9SoftwareRenderTargetIntermediateBufferOwnershipTest
     }
 
     [TestMethod]
-    public void WhenPostAllocationInitializationFailsThenOwnedBuffersAreFreedAndRetryCanSucceed()
+    public void WhenRebindingExceedsBufferLimitThenOwnedBuffersAreFreedAndRetryCanSucceed()
     {
-        int initializationCount = 0;
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(() =>
-        {
-            initializationCount++;
-            return initializationCount == 1
-                ? Direct3D9Factory.GenericFailureHResult
-                : Direct3D9Factory.SuccessHResult;
-        });
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget();
+        Assert.AreEqual(0, renderTarget.SetSurface(CreateBinding(5)));
+        var oldView = renderTarget.IntermediateBuffers.GetBuffer(0);
 
-        int firstResult = renderTarget.SetSurface(CreateBinding(5));
+        int firstResult = renderTarget.SetSurface(CreateBinding(uint.MaxValue));
         bool hasAllocationAfterFailure = renderTarget.IntermediateBuffers.HasAllocation;
         int secondResult = renderTarget.SetSurface(CreateBinding(3));
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, false, Direct3D9Factory.SuccessHResult, 3),
-            (firstResult, hasAllocationAfterFailure, secondResult, renderTarget.IntermediateBuffers.GetBuffer(0).Colors.Length));
+            (Direct3D9Factory.OutOfMemoryHResult, false, Direct3D9Factory.SuccessHResult, 3, typeof(InvalidOperationException)),
+            (firstResult, hasAllocationAfterFailure, secondResult, renderTarget.IntermediateBuffers.GetBuffer(0).Colors.Length,
+                Assert.ThrowsExactly<InvalidOperationException>(() => _ = oldView.Colors.Length).GetType()));
     }
 
     [TestMethod]
@@ -77,7 +73,7 @@ public sealed class Direct3D9SoftwareRenderTargetIntermediateBufferOwnershipTest
             (renderTarget.IntermediateBuffers.HasAllocation, Assert.ThrowsExactly<ObjectDisposedException>(accessView).GetType()));
     }
 
-    private static Direct3D9SoftwareRenderTargetSurface CreateRenderTarget(Func<int>? initializeBaseRenderTarget = null)
+    private static Direct3D9SoftwareRenderTargetSurface CreateRenderTarget()
     {
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 1,
@@ -95,16 +91,9 @@ public sealed class Direct3D9SoftwareRenderTargetIntermediateBufferOwnershipTest
                 return Direct3D9Factory.NotAvailableHResult;
             },
             cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            initializeBaseRenderTarget: initializeBaseRenderTarget);
+            releaseSoftware3DSurface: _ => { });
     }
 
-    private static Direct3D9BindSoftwareRenderTarget CreateBinding(uint width)
-    {
-        return (out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(width, 1, MilPixelFormat.Pbgra32Bpp, 96, 96);
-            return Direct3D9Factory.SuccessHResult;
-        };
-    }
+    private static Direct3D9SoftwareRenderTargetBinding CreateBinding(uint width)
+        => new(width, 1, MilPixelFormat.Pbgra32Bpp, 96, 96);
 }

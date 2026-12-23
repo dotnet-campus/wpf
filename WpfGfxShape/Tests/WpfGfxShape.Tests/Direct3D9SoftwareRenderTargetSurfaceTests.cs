@@ -336,29 +336,19 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
 
-        int setSurfaceResult = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("BindFailure");
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                6,
-                2,
-                MilPixelFormat.Prgba128BppFloat,
-                120.0,
-                144.0);
-            return Direct3D9Factory.GenericFailureHResult;
-        });
+        int setSurfaceResult = renderTarget.SetSurface(new(6, 2, MilPixelFormat.Bgr32Bpp, 0, 144));
         int beginResult = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
             useZBuffer: false,
             z: 1f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, 0, 2, true, "TargetLock|Create:1|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|BindFailure|Release|TargetLock|Create:2|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup"),
+            (Direct3D9Factory.InvalidArgumentHResult, 0, 2, true, "TargetLock|Create:1|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|Release|TargetLock|Create:2|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup"),
             (setSurfaceResult, beginResult, createCount, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
     [TestMethod]
-    public void WhenSurfaceRebindingSucceedsThenOldBindingAndBuffersAreFreedBeforeBindAndCachedThreeDSurfaceIsReused()
+    public void WhenSurfaceRebindingSucceedsThenOldBufferViewIsInvalidatedAndCachedThreeDSurfaceIsReused()
     {
         byte[] target = CreatePixels();
         byte[] surfacePixels = new byte[target.Length];
@@ -381,39 +371,19 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             },
             cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("UnexpectedRelease"),
-            allocateIntermediateBuffers: state =>
-            {
-                calls.Add($"Allocate:{state.Width}");
-                return 0;
-            },
-            initializeBaseRenderTarget: () =>
-            {
-                calls.Add("Init");
-                return 0;
-            },
-            resizeSoftware3DSurface: (surface, width, height) =>
-            {
-                calls.Add($"Resize:{width}x{height}");
-                surface.Resize(width, height);
-                return 0;
-            },
-            cleanupSurfaceBinding: () => calls.Add("BindingCleanup"),
-            freeIntermediateBuffers: () => calls.Add("FreeBuffers"));
+            releaseSoftware3DSurface: _ => calls.Add("UnexpectedRelease"));
+        Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
+        var oldView = renderTarget.IntermediateBuffers.GetBuffer(0);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("Bind");
-            binding = new Direct3D9SoftwareRenderTargetBinding(2, 2, MilPixelFormat.Bgr32Bpp, 120.0, 144.0);
-            return 0;
-        });
+        int result = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
-            (0, true, "BindingCleanup|FreeBuffers|Bind|Allocate:2|Init|Resize:2x2"),
-            (result, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
+            (0, true, 2, typeof(InvalidOperationException), ""),
+            (result, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.GetBuffer(0).Colors.Length,
+                Assert.ThrowsExactly<InvalidOperationException>(() => _ = oldView.Colors.Length).GetType(), string.Join('|', calls)));
     }
 
     [TestMethod]
@@ -435,24 +405,14 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
 
-        int setSurfaceResult = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("BindSuccess");
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                2,
-                2,
-                MilPixelFormat.Bgr32Bpp,
-                120.0,
-                144.0);
-            return 0;
-        });
+        int setSurfaceResult = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Bgr32Bpp, 120, 144));
         int beginResult = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
             useZBuffer: false,
             z: 1f);
 
         Assert.AreEqual(
-            (0, 0, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|BindSuccess|TargetLock|Ensure|SurfaceLock:0,0,2,2|SurfaceUnlock|Depth:1:False|Cleanup"),
+            (0, 0, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|TargetLock|Ensure|SurfaceLock:0,0,2,2|SurfaceUnlock|Depth:1:False|Cleanup"),
             (setSurfaceResult, beginResult, string.Join('|', calls)));
     }
 
@@ -470,16 +430,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return Direct3D9Factory.NotAvailableHResult;
             });
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                8,
-                5,
-                MilPixelFormat.Rgba128BppFloat,
-                120.25,
-                144.75);
-            return 0;
-        });
+        int result = renderTarget.SetSurface(new(8, 5, MilPixelFormat.Rgba128BppFloat, 120.25, 144.75));
 
         Assert.AreEqual(
             (0, new Direct3D9SoftwareRenderTargetState(
@@ -517,11 +468,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.End3D();
         Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(7, 6, pixelFormat, 120.0, 144.0);
-            return 0;
-        });
+        int result = renderTarget.SetSurface(new(7, 6, pixelFormat, 120, 144));
 
         Assert.AreEqual(
             (expectedResult, oldState, false, "TargetLock|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|Release"),
@@ -590,32 +537,24 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             },
             cleanup3DResources: _ => { },
             releaseSoftware3DSurface: _ => calls.Add("Release"),
-            allocateIntermediateBuffers: state =>
-            {
-                calls.Add($"Allocate:{state.Width}");
-                return Direct3D9Factory.OutOfMemoryHResult;
-            },
             initializeBaseRenderTarget: () =>
             {
-                calls.Add("UnexpectedInit");
+                calls.Add("Init");
                 return 0;
-            },
-            cleanupSurfaceBinding: () => calls.Add("BindingCleanup"));
+            });
+        Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
+        var oldView = renderTarget.IntermediateBuffers.GetBuffer(0);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
         Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("Bind");
-            binding = new Direct3D9SoftwareRenderTargetBinding(7, 6, MilPixelFormat.Bgr32Bpp, 120.0, 144.0);
-            return 0;
-        });
+        int result = renderTarget.SetSurface(new(uint.MaxValue, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, oldState, false, "BindingCleanup|Bind|Allocate:7|BindingCleanup|Release"),
-            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
+            (Direct3D9Factory.OutOfMemoryHResult, oldState, false, false, typeof(InvalidOperationException), "Release"),
+            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.HasAllocation,
+                Assert.ThrowsExactly<InvalidOperationException>(() => _ = oldView.Colors.Length).GetType(), string.Join('|', calls)));
     }
 
     [TestMethod]
@@ -642,36 +581,27 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             },
             cleanup3DResources: _ => { },
             releaseSoftware3DSurface: _ => calls.Add("Release"),
-            allocateIntermediateBuffers: state =>
-            {
-                calls.Add($"Allocate:{state.Width}");
-                return 0;
-            },
             initializeBaseRenderTarget: () =>
             {
                 calls.Add("Init");
                 return Direct3D9Factory.GenericFailureHResult;
-            },
-            cleanupSurfaceBinding: () => calls.Add("BindingCleanup"));
+            });
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
         Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("Bind");
-            binding = new Direct3D9SoftwareRenderTargetBinding(7, 6, MilPixelFormat.Bgr32Bpp, 120.0, 144.0);
-            return 0;
-        });
+        int generation = renderTarget.IntermediateBuffers.Generation;
+        int result = renderTarget.SetSurface(new(7, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, oldState, false, "BindingCleanup|Bind|Allocate:7|Init|BindingCleanup|Release"),
-            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
+            (Direct3D9Factory.GenericFailureHResult, oldState, false, false, generation + 2, "Init|Release"),
+            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.HasAllocation,
+                renderTarget.IntermediateBuffers.Generation, string.Join('|', calls)));
     }
 
     [TestMethod]
-    public void WhenCachedThreeDSurfaceResizeFailsThenFirstFailureCleansBindingAndPreservesOldState()
+    public void WhenCachedThreeDSurfaceIsResizedToZeroThenRenderingIsDisabledWithoutReleasingIt()
     {
         byte[] target = CreatePixels();
         byte[] surfacePixels = new byte[target.Length];
@@ -693,38 +623,16 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             },
             cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("Release"),
-            allocateIntermediateBuffers: state =>
-            {
-                calls.Add($"Allocate:{state.Width}");
-                return 0;
-            },
-            initializeBaseRenderTarget: () =>
-            {
-                calls.Add("Init");
-                return 0;
-            },
-            resizeSoftware3DSurface: (_, width, height) =>
-            {
-                calls.Add($"Resize:{width}x{height}");
-                return Direct3D9Factory.GenericFailureHResult;
-            },
-            cleanupSurfaceBinding: () => calls.Add("BindingCleanup"));
+            releaseSoftware3DSurface: _ => calls.Add("Release"));
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
-        Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
-
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            calls.Add("Bind");
-            binding = new Direct3D9SoftwareRenderTargetBinding(7, 6, MilPixelFormat.Bgr32Bpp, 120.0, 144.0);
-            return 0;
-        });
+        int result = renderTarget.SetSurface(new(0, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, oldState, false, "BindingCleanup|Bind|Allocate:7|Init|Resize:7x6|BindingCleanup|Release"),
-            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
+            (0, 0u, 6u, true, false, ""),
+            (result, renderTarget.State.Width, renderTarget.State.Height, renderTarget.HasSoftware3DSurface,
+                software3DSurface.IsRenderingEnabled, string.Join('|', calls)));
     }
 
     [TestMethod]
@@ -849,12 +757,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             },
             cleanup3DResources: _ => { },
             releaseSoftware3DSurface: _ => { },
-            pixelFormat: MilPixelFormat.Bgr24Bpp,
-            clearSoftwareRenderTarget: (_, _, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return 0;
-            });
+            pixelFormat: MilPixelFormat.Bgr24Bpp);
 
         int result = renderTarget.Clear(
             new MilColorF(1f, 1f, 1f, 1f),
@@ -1059,11 +962,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             drawBitmapSoftwareRenderTarget: (_, _, _, _) => Direct3D9Factory.SuccessHResult);
         _ = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
 
-        int bindResult = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(2, 2, MilPixelFormat.Pbgra32Bpp, 96, 96);
-            return Direct3D9Factory.SuccessHResult;
-        });
+        int bindResult = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Pbgra32Bpp, 96, 96));
         int drawResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
 
         Assert.AreEqual(
@@ -2361,9 +2260,9 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             },
             cleanup3DResources: _ => calls.Add("Cleanup"),
-            releaseSoftware3DSurface: _ => calls.Add("Release"),
-            cleanupSurfaceBinding: () => calls.Add("BindingCleanup"),
-            freeIntermediateBuffers: () => calls.Add("FreeBuffers"));
+            releaseSoftware3DSurface: _ => calls.Add("Release"));
+        Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
+        var view = renderTarget.IntermediateBuffers.GetBuffer(0);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
 
         renderTarget.Dispose();
@@ -2371,8 +2270,11 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Action resize = () => renderTarget.Resize(4, 3);
 
         Assert.AreEqual(
-            (false, false, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|TargetUnlock|BindingCleanup|FreeBuffers|Release", typeof(ObjectDisposedException)),
-            (renderTarget.In3D, renderTarget.HasSoftware3DSurface, string.Join('|', calls), Assert.ThrowsExactly<ObjectDisposedException>(resize).GetType()));
+            (false, false, false, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|TargetUnlock|Release",
+                typeof(ObjectDisposedException), typeof(ObjectDisposedException)),
+            (renderTarget.In3D, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.HasAllocation, string.Join('|', calls),
+                Assert.ThrowsExactly<ObjectDisposedException>(resize).GetType(),
+                Assert.ThrowsExactly<ObjectDisposedException>(() => _ = view.Colors.Length).GetType()));
     }
 
     [TestMethod]

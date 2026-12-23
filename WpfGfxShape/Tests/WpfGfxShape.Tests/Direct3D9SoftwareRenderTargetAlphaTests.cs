@@ -24,16 +24,7 @@ public sealed class Direct3D9SoftwareRenderTargetAlphaTests
     {
         using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(MilPixelFormat.Pbgra32Bpp);
 
-        int result = renderTarget.SetSurface((out Direct3D9SoftwareRenderTargetBinding binding) =>
-        {
-            binding = new Direct3D9SoftwareRenderTargetBinding(
-                4,
-                3,
-                MilPixelFormat.Bgr32Bpp,
-                96,
-                96);
-            return Direct3D9Factory.SuccessHResult;
-        });
+        int result = renderTarget.SetSurface(new(4, 3, MilPixelFormat.Bgr32Bpp, 96, 96));
 
         Assert.AreEqual((Direct3D9Factory.SuccessHResult, false), (result, renderTarget.HasAlpha()));
     }

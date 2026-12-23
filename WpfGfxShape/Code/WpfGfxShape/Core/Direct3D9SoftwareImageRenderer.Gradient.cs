@@ -11,13 +11,13 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     {
         if (!SupportsGradient || context.CompositingMode is not (MilCompositingMode.SourceCopy or MilCompositingMode.SourceOver))
             return Direct3D9Factory.NotImplementedHResult;
-        if (_realizeBitmap is not null) return Direct3D9Factory.WgxInvalidCallHResult;
+        if (_drawKind != DrawKind.None) return Direct3D9Factory.WgxInvalidCallHResult;
         if (context.GeometryMask is { } mask)
             coverage = coverage is null ? mask : SoftwareImageCoverage.Combine(coverage, mask, MilCombineMode.Intersect);
         _context = context with { Gradient = gradient, GeometryMask = coverage };
         _gradientOutputX = outputX;
         _gradientOutputY = outputY;
-        _realizeBitmap = DrawGradientLocked;
+        _drawKind = DrawKind.Gradient;
         try
         {
             return _surface.DrawPath(context.AliasedClip ?? TargetBounds,
@@ -25,7 +25,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         }
         finally
         {
-            _realizeBitmap = null;
+            _drawKind = DrawKind.None;
             _drawClip = default;
             _context = default;
             _gradientOutputX = _gradientOutputY = 0;

@@ -34,46 +34,65 @@ internal sealed record Direct3D9SoftwareScanPipelineCallbacks(
 
 internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
 {
-    private readonly Direct3D9SoftwareScanPipelineCallbacks _callbacks;
-    private Direct3D9RunSoftwareScanPipeline? _ownedOperation;
+    private readonly Direct3D9SoftwareScanPipelineCallbacks? _callbacks;
+    private readonly Direct3D9SoftwareImageRenderer? _imageRenderer;
+    private bool _isActive;
     private uint _initializationGeneration;
     private uint _activeGeneration;
     private bool _isBuilding;
     private bool _hasAntialiasedFillerSlot;
     private bool _isDisposed;
 
-    internal Direct3D9SoftwareScanPipeline(Direct3D9SoftwareScanPipelineCallbacks? callbacks = null)
+    internal Direct3D9SoftwareScanPipeline(
+        Direct3D9SoftwareScanPipelineCallbacks? callbacks = null,
+        Direct3D9SoftwareImageRenderer? imageRenderer = null)
     {
-        _callbacks = callbacks ?? new Direct3D9SoftwareScanPipelineCallbacks(
-            _ => Direct3D9Factory.SuccessHResult,
-            _ => Direct3D9Factory.SuccessHResult,
-            (_, _, _, _, _) => { },
-            _ => { },
-            () => { });
+        _callbacks = callbacks;
+        _imageRenderer = imageRenderer;
     }
 
     internal int InitializeForRendering(Direct3D9SoftwareRenderingPipelineRequest request)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        return Initialize(() => _callbacks.InitializeForRendering(request), request.PerPrimitiveAntiAliasing);
+        if (!TryBeginInitialization())
+        {
+            return Direct3D9Factory.WgxInvalidCallHResult;
+        }
+
+        int result = _callbacks?.InitializeForRendering(request) ?? Direct3D9Factory.SuccessHResult;
+        return CompleteInitialization(result, request.PerPrimitiveAntiAliasing);
     }
 
     internal int InitializeForTextRendering(Direct3D9SoftwareTextPipelineRequest request)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        return Initialize(() => _callbacks.InitializeForTextRendering(request), request.NeedsAntiAliasing);
+        if (!TryBeginInitialization())
+        {
+            return Direct3D9Factory.WgxInvalidCallHResult;
+        }
+
+        int result = _imageRenderer is not null
+            ? Direct3D9Factory.NotImplementedHResult
+            : _callbacks?.InitializeForTextRendering(request) ?? Direct3D9Factory.SuccessHResult;
+        return CompleteInitialization(result, request.NeedsAntiAliasing);
     }
 
     internal void Run(byte[] destination, int destinationOffset, uint pixelCount, int x, int y)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        Direct3D9RunSoftwareScanPipeline? operation = _ownedOperation;
-        if (operation is null || _activeGeneration != _initializationGeneration)
+        if (!_isActive || _activeGeneration != _initializationGeneration)
         {
             throw new InvalidOperationException("The software scan pipeline has not been initialized.");
         }
 
-        operation(destination, destinationOffset, pixelCount, x, y);
+        if (_imageRenderer is not null)
+        {
+            _imageRenderer.RunScan(destination, destinationOffset, pixelCount, x, y);
+        }
+        else
+        {
+            _callbacks?.Run(destination, destinationOffset, pixelCount, x, y);
+        }
     }
 
     internal static uint PremultiplyArgb32(uint pixel)
@@ -127,16 +146,16 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
     internal void SetAntialiasedFiller(object? filler)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (_ownedOperation is not null && _hasAntialiasedFillerSlot)
+        if (_isActive && _hasAntialiasedFillerSlot)
         {
-            _callbacks.SetAntialiasedFiller(filler);
+            _callbacks?.SetAntialiasedFiller(filler);
         }
     }
 
     internal void ReleaseExpensiveResources()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (_ownedOperation is null && !_isBuilding)
+        if (!_isActive && !_isBuilding)
         {
             return;
         }
@@ -151,7 +170,7 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
             return;
         }
 
-        if (_ownedOperation is not null || _isBuilding)
+        if (_isActive || _isBuilding)
         {
             ReleaseExpensiveResourcesCore();
         }
@@ -159,23 +178,27 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
         _isDisposed = true;
     }
 
-    private int Initialize(Func<int> initialize, bool hasAntialiasedFillerSlot)
+    private bool TryBeginInitialization()
     {
-        if (_ownedOperation is not null || _isBuilding)
+        if (_isActive || _isBuilding)
         {
-            return Direct3D9Factory.WgxInvalidCallHResult;
+            return false;
         }
 
         _isBuilding = true;
         _initializationGeneration++;
-        int result = initialize();
+        return true;
+    }
+
+    private int CompleteInitialization(int result, bool hasAntialiasedFillerSlot)
+    {
         if (result < 0)
         {
             ReleaseExpensiveResourcesCore();
             return result;
         }
 
-        _ownedOperation = _callbacks.Run;
+        _isActive = true;
         _activeGeneration = _initializationGeneration;
         _hasAntialiasedFillerSlot = hasAntialiasedFillerSlot;
         _isBuilding = false;
@@ -184,8 +207,8 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
 
     private void ReleaseExpensiveResourcesCore()
     {
-        _callbacks.ReleaseExpensiveResources();
-        _ownedOperation = null;
+        _callbacks?.ReleaseExpensiveResources();
+        _isActive = false;
         _activeGeneration = 0;
         _hasAntialiasedFillerSlot = false;
         _isBuilding = false;
