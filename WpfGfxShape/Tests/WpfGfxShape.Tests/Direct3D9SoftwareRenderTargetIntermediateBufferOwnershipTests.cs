@@ -78,20 +78,7 @@ public sealed class Direct3D9SoftwareRenderTargetIntermediateBufferOwnershipTest
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 1,
             height: 1,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = new byte[4];
-                stride = 4;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.NotAvailableHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
+            buffer: new(new byte[4], 4));
     }
 
     private static Direct3D9SoftwareRenderTargetBinding CreateBinding(uint width)

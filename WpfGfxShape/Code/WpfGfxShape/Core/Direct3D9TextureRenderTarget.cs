@@ -72,23 +72,19 @@ internal sealed unsafe class Direct3D9TextureRenderTarget : IDisposable
     private Direct3D9SurfaceRenderTarget? _surfaceRenderTarget;
     private Direct3D9Texture? _texture;
     private Direct3D9TextureRenderTargetBitmapSource? _deviceBitmap;
-    private readonly Func<Direct3D9Texture, Direct3D9TextureRenderTargetBitmapSource> _bitmapSourceFactory;
     private bool _hasInvalidContents;
     private bool _isDisposed;
 
     internal Direct3D9TextureRenderTarget(
         Direct3D9Device device,
         Direct3D9SurfaceRenderTarget surfaceRenderTarget,
-        Direct3D9Texture? texture,
-        Func<Direct3D9Texture, Direct3D9TextureRenderTargetBitmapSource>? bitmapSourceFactory = null)
+        Direct3D9Texture? texture)
     {
         ArgumentNullException.ThrowIfNull(device);
         ArgumentNullException.ThrowIfNull(surfaceRenderTarget);
         _device = device;
         _surfaceRenderTarget = surfaceRenderTarget;
         _texture = texture;
-        _bitmapSourceFactory = bitmapSourceFactory ?? (static retainedTexture =>
-            new Direct3D9TextureRenderTargetBitmapSource(retainedTexture));
     }
 
     internal bool IsValid
@@ -199,24 +195,14 @@ internal sealed unsafe class Direct3D9TextureRenderTarget : IDisposable
         return _surfaceRenderTarget!.GetNumQueuedPresents(out queuedPresentCount);
     }
 
-    internal int DrawBitmap(Func<int> drawBitmap) => InvalidateContentsAndDraw(drawBitmap, static (target, draw) => target.DrawBitmap(draw));
+    internal int ProductionDrawInfinitePath(
+        Matrix4x4 worldToDevice,
+        nint fillBrushRealizer,
+        Direct3D9ProductionPathDrawOperations operations) =>
+        PrepareDraw().ProductionDrawInfinitePath(worldToDevice, fillBrushRealizer, operations);
 
-    internal int DrawMesh3D(Func<int> drawMesh3D) => InvalidateContentsAndDraw(drawMesh3D, static (target, draw) => target.DrawMesh3D(draw));
-
-    internal int DrawPath(Func<int> drawPath) => InvalidateContentsAndDraw(drawPath, static (target, draw) => target.DrawPath(draw));
-
-    internal int DrawInfinitePath(Func<int> drawInfinitePath) => InvalidateContentsAndDraw(drawInfinitePath, static (target, draw) => target.DrawInfinitePath(draw));
-
-    internal int DrawGlyphs(Func<int> drawGlyphs) => InvalidateContentsAndDraw(drawGlyphs, static (target, draw) => target.DrawGlyphs(draw));
-
-    internal int DrawVideo(Func<int> drawVideo) => InvalidateContentsAndDraw(drawVideo, static (target, draw) => target.DrawVideo(draw));
-
-    internal int ProductionDrawBitmap(
-        Direct3D9BitmapDrawState drawState,
-        nint bitmapSource,
-        nint effects,
-        Direct3D9ProductionBitmapDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawBitmap(drawState, bitmapSource, effects, operations));
+    internal int ProductionDrawBitmap(Direct3D9BitmapDrawState drawState, nint bitmapSource, nint effects) =>
+        PrepareDraw().ProductionDrawBitmap(drawState, bitmapSource, effects);
 
     internal int ProductionDrawPath(
         Matrix4x4 worldToDevice,
@@ -225,36 +211,30 @@ internal sealed unsafe class Direct3D9TextureRenderTarget : IDisposable
         nint strokeBrushRealizer,
         nint fillBrushRealizer,
         Direct3D9ProductionPathDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawPath(
-            worldToDevice,
-            shape,
-            pen,
-            strokeBrushRealizer,
-            fillBrushRealizer,
-            operations));
+        PrepareDraw().ProductionDrawPath(worldToDevice, shape, pen, strokeBrushRealizer, fillBrushRealizer, operations);
 
     internal int ProductionDrawGlyphs(
         Direct3D9GlyphDrawState drawState,
         Direct3D9GlyphRun glyphRun,
         Direct3D9GlyphRunDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawGlyphs(drawState, glyphRun, operations));
+        PrepareDraw().ProductionDrawGlyphs(drawState, glyphRun, operations);
 
     internal int ProductionDrawGlyphs(
         Direct3D9GlyphDrawState drawState,
         Direct3D9ProductionGlyphDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawGlyphs(drawState, operations));
+        PrepareDraw().ProductionDrawGlyphs(drawState, operations);
 
     internal int ProductionDrawVideo(
         Direct3D9VideoRenderState renderState,
         Direct3D9VideoSurfaceRenderer? surfaceRenderer,
         nint bitmapSource,
         Direct3D9ProductionVideoDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawVideo(renderState, surfaceRenderer, bitmapSource, operations));
+        PrepareDraw().ProductionDrawVideo(renderState, surfaceRenderer, bitmapSource, operations);
 
     internal int ProductionDrawMesh3D(
         Direct3D9ContextState contextState,
         Direct3D9ProductionMeshDrawOperations operations) =>
-        InvalidateContentsAndDraw(target => target.ProductionDrawMesh3D(contextState, operations));
+        PrepareDraw().ProductionDrawMesh3D(contextState, operations);
 
     internal static int TryCreate(
         uint width,
@@ -470,12 +450,8 @@ internal sealed unsafe class Direct3D9TextureRenderTarget : IDisposable
 
             try
             {
-                _deviceBitmap = _bitmapSourceFactory(retainedTexture);
+                _deviceBitmap = new Direct3D9TextureRenderTargetBitmapSource(retainedTexture);
                 retainedTexture = null;
-            }
-            catch (COMException exception)
-            {
-                return exception.HResult;
             }
             catch (OutOfMemoryException)
             {
@@ -497,21 +473,12 @@ internal sealed unsafe class Direct3D9TextureRenderTarget : IDisposable
         return Direct3D9Factory.SuccessHResult;
     }
 
-    private int InvalidateContentsAndDraw(
-        Func<int> drawingOperation,
-        Func<Direct3D9SurfaceRenderTarget, Func<int>, int> draw)
-    {
-        ArgumentNullException.ThrowIfNull(drawingOperation);
-        return InvalidateContentsAndDraw(target => draw(target, drawingOperation));
-    }
-
-    private int InvalidateContentsAndDraw(Func<Direct3D9SurfaceRenderTarget, int> draw)
+    private Direct3D9SurfaceRenderTarget PrepareDraw()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        ArgumentNullException.ThrowIfNull(draw);
         _hasInvalidContents = true;
         _deviceBitmap?.InvalidateContents();
-        return draw(_surfaceRenderTarget!);
+        return SurfaceRenderTarget;
     }
 
     public void Dispose()

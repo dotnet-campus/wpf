@@ -159,7 +159,11 @@ internal sealed class GeneratedRenderDataResource : GeneratedDependencyResource
             if (payload.Length - offset < 8) return Direct3D9Factory.UceMalformedPacketHResult; int size = BinaryPrimitives.ReadInt32LittleEndian(payload[offset..]); MilCommand id = (MilCommand)BinaryPrimitives.ReadUInt32LittleEndian(payload[(offset + 4)..]);
             if (size < 8 || size % 8 != 0 || size > payload.Length - offset) return Direct3D9Factory.UceMalformedPacketHResult; ReadOnlySpan<byte> data = payload.Slice(offset + 8, size - 8); int result = ParseInstruction(table, id, data, instructions, dependencies, ref stackDepth); if (result < 0) return result; offset += size;
         }
-        if (stackDepth != 0) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] refs = [.. dependencies]; GeneratedRenderDataInstruction[] committed = [.. instructions]; return CommitDependencies(refs, () => Instructions = committed);
+        if (stackDepth != 0) return Direct3D9Factory.UceMalformedPacketHResult;
+        GeneratedRenderDataInstruction[] committed = [.. instructions];
+        var previous = BeginDependencyUpdate(CollectionsMarshal.AsSpan(dependencies));
+        Instructions = committed;
+        return CompleteDependencyUpdate(previous);
     }
     private static int ParseInstruction(GeneratedProtocolHandleTable table, MilCommand id, ReadOnlySpan<byte> data, List<GeneratedRenderDataInstruction> instructions, List<GeneratedProtocolResource?> dependencies, ref int stackDepth)
     {

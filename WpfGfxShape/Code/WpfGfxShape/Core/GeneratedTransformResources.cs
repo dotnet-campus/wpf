@@ -143,13 +143,21 @@ internal abstract class GeneratedDependencyResource : GeneratedUpdatableResource
             && acceptsType(dependency.ResourceType);
     }
 
-    protected int CommitDependencies(ReadOnlySpan<GeneratedProtocolResource?> dependencies, Action commitData)
+    // Keep old listeners alive until the new state is visible, including shared dependencies.
+    protected GeneratedProtocolResource[] BeginDependencyUpdate(ReadOnlySpan<GeneratedProtocolResource?> dependencies)
     {
-        GeneratedProtocolResource[] nextDependencies = dependencies
-            .ToArray()
-            .Where(static dependency => dependency is not null)
-            .Cast<GeneratedProtocolResource>()
-            .ToArray();
+        int count = 0;
+        foreach (var dependency in dependencies)
+        {
+            if (dependency is not null) count++;
+        }
+
+        GeneratedProtocolResource[] nextDependencies = count == 0 ? [] : new GeneratedProtocolResource[count];
+        int index = 0;
+        foreach (var dependency in dependencies)
+        {
+            if (dependency is not null) nextDependencies[index++] = dependency;
+        }
         foreach (GeneratedProtocolResource dependency in nextDependencies)
         {
             dependency.AddListener(this);
@@ -157,7 +165,11 @@ internal abstract class GeneratedDependencyResource : GeneratedUpdatableResource
 
         GeneratedProtocolResource[] previousDependencies = _dependencies;
         _dependencies = nextDependencies;
-        commitData();
+        return previousDependencies;
+    }
+
+    protected int CompleteDependencyUpdate(GeneratedProtocolResource[] previousDependencies)
+    {
         foreach (GeneratedProtocolResource dependency in previousDependencies)
         {
             dependency.RemoveListener(this);
@@ -198,7 +210,7 @@ internal sealed class GeneratedTransformGroupResource : GeneratedDependencyResou
         }
 
         ReadOnlySpan<uint> handles = MemoryMarshal.Cast<byte, uint>(payload);
-        GeneratedProtocolResource?[] children = new GeneratedProtocolResource?[handles.Length];
+        GeneratedProtocolResource[] children = new GeneratedProtocolResource[handles.Length];
         for (int i = 0; i < handles.Length; i++)
         {
             uint handle = handles[i];
@@ -210,7 +222,9 @@ internal sealed class GeneratedTransformGroupResource : GeneratedDependencyResou
             children[i] = child;
         }
 
-        return CommitDependencies(children, () => Children = children.Cast<GeneratedProtocolResource>().ToArray());
+        var previous = BeginDependencyUpdate(children);
+        Children = children;
+        return CompleteDependencyUpdate(previous);
     }
 
     private static bool IsTransform(MilResourceType resourceType) => resourceType is
@@ -239,7 +253,11 @@ internal sealed class GeneratedTranslateTransformResource : GeneratedDependencyR
             || !TryResolve(handleTable, yHandle, MilResourceType.DoubleResource, out GeneratedProtocolResource? yAnimation))
             return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = [xAnimation, yAnimation];
-        return CommitDependencies(dependencies, () => { Value = (x, y); _animationSlots = dependencies; Animations = dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray(); });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (x, y);
+        _animationSlots = dependencies;
+        Animations = dependencies.OfType<GeneratedProtocolResource>().ToArray();
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -269,7 +287,11 @@ internal abstract class GeneratedFourDoubleTransformResource : GeneratedDependen
             if (!TryResolve(handleTable, handle, MilResourceType.DoubleResource, out dependencies[i]))
                 return Direct3D9Factory.UceMalformedPacketHResult;
         }
-        return CommitDependencies(dependencies, () => { Value = (first, second, third, fourth); _animationSlots = dependencies; Animations = dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray(); });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (first, second, third, fourth);
+        _animationSlots = dependencies;
+        Animations = dependencies.OfType<GeneratedProtocolResource>().ToArray();
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -307,7 +329,11 @@ internal sealed class GeneratedRotateTransformResource : GeneratedDependencyReso
             if (!TryResolve(handleTable, handle, MilResourceType.DoubleResource, out dependencies[i]))
                 return Direct3D9Factory.UceMalformedPacketHResult;
         }
-        return CommitDependencies(dependencies, () => { Value = (angle, centerX, centerY); _animationSlots = dependencies; Animations = dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray(); });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (angle, centerX, centerY);
+        _animationSlots = dependencies;
+        Animations = dependencies.OfType<GeneratedProtocolResource>().ToArray();
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -325,7 +351,9 @@ internal sealed class GeneratedMatrixTransformResource : GeneratedDependencyReso
         uint handle = MemoryMarshal.Read<uint>(value[48..]);
         if (!TryResolve(handleTable, handle, MilResourceType.MatrixResource, out GeneratedProtocolResource? animation))
             return Direct3D9Factory.UceMalformedPacketHResult;
-        GeneratedProtocolResource?[] dependencies = [animation];
-        return CommitDependencies(dependencies, () => { Value = matrix; Animation = animation; });
+        var previous = BeginDependencyUpdate([animation]);
+        Value = matrix;
+        Animation = animation;
+        return CompleteDependencyUpdate(previous);
     }
 }

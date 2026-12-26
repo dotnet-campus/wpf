@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using WpfGfxShape.Core;
 
 namespace WpfGfxShape.Tests;
@@ -20,8 +21,7 @@ public sealed class Direct3D9SoftwareIntermediateBuffersTests
     [TestMethod]
     public void WhenBuffersAreAllocatedThenEachViewAddressesItsOwnSliceOfOneAllocation()
     {
-        byte[]? allocation = null;
-        using Direct3D9SoftwareIntermediateBuffers buffers = new(length => allocation = new byte[length]);
+        using Direct3D9SoftwareIntermediateBuffers buffers = new();
         _ = buffers.AllocateBuffers(2);
         Direct3D9SoftwareIntermediateBufferView first = buffers.GetBuffer(0);
         Direct3D9SoftwareIntermediateBufferView second = buffers.GetBuffer(1);
@@ -32,38 +32,28 @@ public sealed class Direct3D9SoftwareIntermediateBuffersTests
         third.Colors[0] = new MilColorF(9, 10, 11, 12);
 
         Assert.AreEqual(
-            (96, new MilColorF(1, 2, 3, 4), new MilColorF(5, 6, 7, 8), new MilColorF(9, 10, 11, 12)),
-            (allocation!.Length, first.Colors[0], second.Colors[0], third.Colors[0]));
+            ((nint)32, (nint)32, new MilColorF(1, 2, 3, 4), new MilColorF(5, 6, 7, 8), new MilColorF(9, 10, 11, 12)),
+            (Unsafe.ByteOffset(ref first.Colors[0], ref second.Colors[0]),
+             Unsafe.ByteOffset(ref second.Colors[0], ref third.Colors[0]), first.Colors[0], second.Colors[0], third.Colors[0]));
     }
 
     [TestMethod]
-    public void WhenAllocationSizeOverflowsManagedArrayLimitThenAllocationIsRejectedBeforeAllocator()
+    public void WhenCombinedBuffersExceedManagedArrayLimitThenNoAllocationIsPublished()
     {
-        bool allocatorCalled = false;
-        using Direct3D9SoftwareIntermediateBuffers buffers = new(_ =>
-        {
-            allocatorCalled = true;
-            return null;
-        });
+        using Direct3D9SoftwareIntermediateBuffers buffers = new();
+        uint width = (uint)(Array.MaxLength / (3 * Unsafe.SizeOf<MilColorF>())) + 1;
 
-        int result = buffers.AllocateBuffers(uint.MaxValue);
+        int result = buffers.AllocateBuffers(width);
 
-        Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, false, false),
-            (result, allocatorCalled, buffers.HasAllocation));
+        Assert.AreEqual((Direct3D9Factory.OutOfMemoryHResult, false), (result, buffers.HasAllocation));
     }
 
     [TestMethod]
     public void WhenAllocationFailsThenRetryCanSucceed()
     {
-        int allocationCount = 0;
-        using Direct3D9SoftwareIntermediateBuffers buffers = new(length =>
-        {
-            allocationCount++;
-            return allocationCount == 1 ? null : new byte[length];
-        });
+        using Direct3D9SoftwareIntermediateBuffers buffers = new();
 
-        int firstResult = buffers.AllocateBuffers(4);
+        int firstResult = buffers.AllocateBuffers(uint.MaxValue);
         int secondResult = buffers.AllocateBuffers(4);
 
         Assert.AreEqual(

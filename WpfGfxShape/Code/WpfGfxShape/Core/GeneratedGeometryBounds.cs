@@ -157,8 +157,8 @@ internal sealed class GeneratedGeometryBounds
         for (int y = 0; y < yEdges.Length - 1; y++)
         {
             double mx = xEdges[x] / 2 + xEdges[x + 1] / 2, my = yEdges[y] / 2 + yEdges[y + 1] / 2;
-            bool a = first.Exists(region => Contains(region, mx, my));
-            bool b = second.Exists(region => Contains(region, mx, my));
+            bool a = ContainsPoint(first, mx, my);
+            bool b = ContainsPoint(second, mx, my);
             bool included = mode switch
             {
                 MilCombineMode.Union => a || b,
@@ -170,6 +170,13 @@ internal sealed class GeneratedGeometryBounds
             if (included) result.Add(new(xEdges[x], yEdges[y], xEdges[x + 1] - xEdges[x], yEdges[y + 1] - yEdges[y]));
         }
         return result;
+    }
+
+    private static bool ContainsPoint(List<MilRectD> regions, double x, double y)
+    {
+        foreach (var region in regions)
+            if (Contains(region, x, y)) return true;
+        return false;
     }
 
     private static bool Contains(MilRectD rectangle, double x, double y)

@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Silk.NET.Direct3D9;
 using WpfGfxShape.Core;
+using DrawObservation = WpfGfxShape.Tests.Direct3D9SurfaceRenderTargetTests.DrawObservation;
 
 namespace WpfGfxShape.Tests;
 
@@ -16,6 +17,8 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     private static Direct3D9Device? _device;
     private static int _addRefCount;
     private static int _releaseCount;
+    private static int _levelDescriptionCount;
+    private static int _firstLevelDescriptionResult;
 
     [TestInitialize]
     public void Initialize()
@@ -24,6 +27,8 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         _device = null;
         _addRefCount = 0;
         _releaseCount = 0;
+        _levelDescriptionCount = 0;
+        _firstLevelDescriptionResult = 0;
     }
 
     [TestMethod]
@@ -146,14 +151,13 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     public void WhenBitmapIsRequestedAfterDrawingThenSameCachedObjectIsRevalidatedBeforeOutput()
     {
         using FakeTextureObject textureObject = new();
-        using Direct3D9Device device = CreateDevice();
-        Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
-        using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
+        using Direct3D9Device device = Direct3D9SurfaceRenderTargetTests.CreateClearDevice([]);
+        using var renderTarget = CreateDrawingTarget(device, textureObject.Texture, "Bitmap");
+        var surfaceRenderTarget = renderTarget.SurfaceRenderTarget;
         Assert.AreEqual(Direct3D9Factory.SuccessHResult,
             renderTarget.GetBitmap(out Direct3D9TextureRenderTargetBitmapSource? firstBitmap));
         Assert.AreEqual(Direct3D9Factory.SuccessHResult,
-            renderTarget.DrawBitmap(static () => Direct3D9Factory.SuccessHResult));
+            renderTarget.ProductionDrawVideo(new(), null, 0, new(new(Matrix4x4.Identity), 0)));
         Assert.IsFalse(firstBitmap!.HasValidContents);
 
         int result = renderTarget.GetBitmap(out Direct3D9TextureRenderTargetBitmapSource? secondBitmap);
@@ -172,20 +176,8 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         using Direct3D9Device device = CreateDevice();
         Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
         using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        int creationCount = 0;
-        using Direct3D9TextureRenderTarget renderTarget = new(
-            device,
-            surfaceRenderTarget,
-            texture,
-            retainedTexture =>
-            {
-                if (++creationCount == 1)
-                {
-                    Marshal.ThrowExceptionForHR(Direct3D9Factory.OutOfVideoMemoryHResult);
-                }
-
-                return new Direct3D9TextureRenderTargetBitmapSource(retainedTexture);
-            });
+        _firstLevelDescriptionResult = Direct3D9Factory.OutOfVideoMemoryHResult;
+        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
 
         int firstResult = renderTarget.GetBitmap(out Direct3D9TextureRenderTargetBitmapSource? failedBitmap);
         int secondResult = renderTarget.GetBitmap(out Direct3D9TextureRenderTargetBitmapSource? bitmap);
@@ -193,8 +185,8 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         bool cacheStillOwnsBitmap = !bitmap.IsReleased;
 
         Assert.AreEqual(
-            (Direct3D9Factory.OutOfVideoMemoryHResult, null, Direct3D9Factory.SuccessHResult, 2, true, 2, 1),
-            (firstResult, failedBitmap, secondResult, creationCount, cacheStillOwnsBitmap, _addRefCount, _releaseCount));
+            (Direct3D9Factory.OutOfVideoMemoryHResult, null, Direct3D9Factory.SuccessHResult, 2, true, 1, 0),
+            (firstResult, failedBitmap, secondResult, _levelDescriptionCount, cacheStillOwnsBitmap, _addRefCount, _releaseCount));
     }
 
     [TestMethod]
@@ -221,12 +213,11 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     public void WhenCacheableBitmapSourceIsRequestedAfterDrawingThenCachedContentsAreRevalidated()
     {
         using FakeTextureObject textureObject = new();
-        using Direct3D9Device device = CreateDevice();
-        Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
-        using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
+        using Direct3D9Device device = Direct3D9SurfaceRenderTargetTests.CreateClearDevice([]);
+        using var renderTarget = CreateDrawingTarget(device, textureObject.Texture, "Bitmap");
+        var surfaceRenderTarget = renderTarget.SurfaceRenderTarget;
         Assert.AreEqual(Direct3D9Factory.SuccessHResult, renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? firstSource));
-        Assert.AreEqual(Direct3D9Factory.SuccessHResult, renderTarget.DrawBitmap(static () => Direct3D9Factory.SuccessHResult));
+        Assert.AreEqual(Direct3D9Factory.SuccessHResult, renderTarget.ProductionDrawVideo(new(), null, 0, new(new(Matrix4x4.Identity), 0)));
 
         int result = renderTarget.GetCacheableBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? cacheableSource);
 
@@ -255,26 +246,19 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     [TestMethod]
     [DataRow(Direct3D9Factory.OutOfVideoMemoryHResult)]
     [DataRow(Direct3D9Factory.OutOfMemoryHResult)]
-    public void WhenBitmapSourceConstructionFailsThenTemporaryReferenceIsReleasedAndOutputRemainsCleared(
+    public void WhenLevelDescriptionFailsThenNoReferenceIsTakenAndOutputRemainsCleared(
         int expectedResult)
     {
         using FakeTextureObject textureObject = new();
         using Direct3D9Device device = CreateDevice();
         Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
         using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        using Direct3D9TextureRenderTarget renderTarget = new(
-            device,
-            surfaceRenderTarget,
-            texture,
-            _ =>
-            {
-                Marshal.ThrowExceptionForHR(expectedResult);
-                throw new InvalidOperationException();
-            });
+        _firstLevelDescriptionResult = expectedResult;
+        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
 
         int result = renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? bitmapSource);
 
-        Assert.AreEqual((expectedResult, null, 1, 1), (result, bitmapSource, _addRefCount, _releaseCount));
+        Assert.AreEqual((expectedResult, null, 0, 0), (result, bitmapSource, _addRefCount, _releaseCount));
     }
 
     [TestMethod]
@@ -284,28 +268,17 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         using Direct3D9Device device = CreateDevice();
         Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
         using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        int creationCount = 0;
-        using Direct3D9TextureRenderTarget renderTarget = new(
-            device,
-            surfaceRenderTarget,
-            texture,
-            retainedTexture =>
-            {
-                if (++creationCount == 1)
-                {
-                    Marshal.ThrowExceptionForHR(Direct3D9Factory.OutOfVideoMemoryHResult);
-                }
-
-                return new Direct3D9TextureRenderTargetBitmapSource(retainedTexture);
-            });
+        _firstLevelDescriptionResult = Direct3D9Factory.OutOfVideoMemoryHResult;
+        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
 
         int firstResult = renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? failedSource);
         int secondResult = renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? bitmapSource);
         bitmapSource!.Dispose();
+        renderTarget.Dispose();
 
         Assert.AreEqual(
-            (Direct3D9Factory.OutOfVideoMemoryHResult, null, Direct3D9Factory.SuccessHResult, 2, 2, 1),
-            (firstResult, failedSource, secondResult, creationCount, _addRefCount, _releaseCount));
+            (Direct3D9Factory.OutOfVideoMemoryHResult, null, Direct3D9Factory.SuccessHResult, 2, 1, 2, true),
+            (firstResult, failedSource, secondResult, _levelDescriptionCount, _addRefCount, _releaseCount, bitmapSource.IsReleased));
     }
 
     [TestMethod]
@@ -584,27 +557,17 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         int delegatedResult)
     {
         using FakeTextureObject textureObject = new();
-        using Direct3D9Device device = CreateDevice();
-        Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
-        using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
+        using Direct3D9Device device = Direct3D9SurfaceRenderTargetTests.CreateClearDevice([]);
+        using var renderTarget = CreateDrawingTarget(device, textureObject.Texture, operation);
         Assert.AreEqual(0, renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? bitmapSource));
-        int delegationCount = 0;
+        var observation = new DrawObservation(device, delegatedResult, bitmapSource);
 
-        int result = Draw(renderTarget, operation, () =>
-        {
-            delegationCount++;
-            Assert.IsFalse(bitmapSource!.HasValidContents);
-            return delegatedResult;
-        });
-        int secondResult = Draw(renderTarget, operation, () =>
-        {
-            delegationCount++;
-            return delegatedResult;
-        });
+        int result = observation.Draw(renderTarget.SurfaceRenderTarget, operation, renderTarget);
+        int firstCalls = observation.Calls;
+        int secondResult = observation.Draw(renderTarget.SurfaceRenderTarget, operation, renderTarget);
 
-        Assert.AreEqual((delegatedResult, delegatedResult, 2, false),
-            (result, secondResult, delegationCount, bitmapSource!.HasValidContents));
+        Assert.AreEqual((delegatedResult, delegatedResult, 1, 2, false, false),
+            (result, secondResult, firstCalls, observation.Calls, observation.SawValidCache, bitmapSource!.HasValidContents));
         bitmapSource.Dispose();
     }
 
@@ -618,12 +581,11 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     public void WhenBitmapSourceIsRequestedAfterDrawingThenItsContentsBecomeValidAgain(string operation)
     {
         using FakeTextureObject textureObject = new();
-        using Direct3D9Device device = CreateDevice();
-        Direct3D9Texture texture = new(device.ResourceManager, textureObject.Texture, 16, 12);
-        using Direct3D9SurfaceRenderTarget surfaceRenderTarget = new(device, MultisampleType.MultisampleNone);
-        using Direct3D9TextureRenderTarget renderTarget = new(device, surfaceRenderTarget, texture);
+        using Direct3D9Device device = Direct3D9SurfaceRenderTargetTests.CreateClearDevice([]);
+        using var renderTarget = CreateDrawingTarget(device, textureObject.Texture, operation);
         Assert.AreEqual(0, renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? firstSource));
-        Assert.AreEqual(0, Draw(renderTarget, operation, static () => 0));
+        Assert.AreEqual(0, new DrawObservation(device).Draw(renderTarget.SurfaceRenderTarget, operation, renderTarget));
+        Assert.IsFalse(firstSource!.HasValidContents);
 
         int result = renderTarget.GetBitmapSource(out Direct3D9TextureRenderTargetBitmapSource? secondSource);
 
@@ -660,12 +622,12 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
             && ThrowsDisposed(() => renderTarget.Clear(null, null))
             && ThrowsDisposed(() => renderTarget.Begin3D(default, MilAntiAliasMode.None, false, 0))
             && ThrowsDisposed(() => renderTarget.End3D())
-            && ThrowsDisposed(() => renderTarget.DrawBitmap(static () => 0))
-            && ThrowsDisposed(() => renderTarget.DrawMesh3D(static () => 0))
-            && ThrowsDisposed(() => renderTarget.DrawPath(static () => 0))
-            && ThrowsDisposed(() => renderTarget.DrawInfinitePath(static () => 0))
-            && ThrowsDisposed(() => renderTarget.DrawGlyphs(static () => 0))
-            && ThrowsDisposed(() => renderTarget.DrawVideo(static () => 0)));
+            && ThrowsDisposed(() => renderTarget.ProductionDrawBitmap(default, 0, 0))
+            && ThrowsDisposed(() => renderTarget.ProductionDrawMesh3D(default, null!))
+            && ThrowsDisposed(() => renderTarget.ProductionDrawPath(default, 0, 0, 0, 0, null!))
+            && ThrowsDisposed(() => renderTarget.ProductionDrawInfinitePath(default, 0, null!))
+            && ThrowsDisposed(() => renderTarget.ProductionDrawGlyphs(default, null!))
+            && ThrowsDisposed(() => renderTarget.ProductionDrawVideo(new(), null, 0, null!)));
     }
 
     [TestMethod]
@@ -883,18 +845,14 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
         Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.GetNumQueuedPresents(out _));
     }
 
-    private static int Draw(Direct3D9TextureRenderTarget renderTarget, string operation, Func<int> draw)
+    private static Direct3D9TextureRenderTarget CreateDrawingTarget(Direct3D9Device device, IDirect3DTexture9* native, string operation)
     {
-        return operation switch
-        {
-            "Bitmap" => renderTarget.DrawBitmap(draw),
-            "Mesh3D" => renderTarget.DrawMesh3D(draw),
-            "Path" => renderTarget.DrawPath(draw),
-            "InfinitePath" => renderTarget.DrawInfinitePath(draw),
-            "Glyphs" => renderTarget.DrawGlyphs(draw),
-            "Video" => renderTarget.DrawVideo(draw),
-            _ => throw new ArgumentOutOfRangeException(nameof(operation))
-        };
+        var surface = new Direct3D9SurfaceRenderTarget(device, MultisampleType.MultisampleNone,
+            renderTargetSurface: Direct3D9SurfaceRenderTargetTests.CreateSurface(), width: 16, height: 12);
+        var target = new Direct3D9TextureRenderTarget(device, surface, new Direct3D9Texture(device.ResourceManager, native, 16, 12));
+        if (operation == "Mesh3D")
+            Assert.AreEqual(0, target.Begin3D(new(0, 0, 8, 8), MilAntiAliasMode.None, false, 0));
+        return target;
     }
 
     private static Caps9 CreateCapabilities(uint maximumWidth, uint maximumHeight)
@@ -988,6 +946,9 @@ public sealed unsafe class Direct3D9TextureRenderTargetTests
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static int GetTextureLevelDescription(IDirect3DTexture9* self, uint level, SurfaceDesc* description)
     {
+        if (++_levelDescriptionCount == 1 && _firstLevelDescriptionResult < 0)
+            return _firstLevelDescriptionResult;
+
         *description = new SurfaceDesc(
             format: Format.A8R8G8B8,
             type: Resourcetype.Texture,

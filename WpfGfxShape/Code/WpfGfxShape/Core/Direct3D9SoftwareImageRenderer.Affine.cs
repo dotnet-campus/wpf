@@ -9,7 +9,6 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     private GeneratedImageTransform _deviceToSource;
     private byte[] _affinePixels = [];
     private int _affineOutputX, _affineOutputY;
-    private (nint Source, MilRectD Rectangle, bool IsMilSource, AffineSampling? Sampling, int OutputX, int OutputY) _affineDraw;
 
     internal sealed class AffineSampling(GeneratedImageTransform worldToDevice) : IDisposable
     {
@@ -27,24 +26,50 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         }
     }
 
+    private bool _glyphTargetLocked;
+    private bool _useClearType;
+
+    internal int DrawGlyphsLocked(nint brush, GeneratedGlyphAlpha glyph, Direct3D9SurfaceRect clip, bool useClearType)
+    {
+        _glyphTargetLocked = true;
+        _useClearType = useClearType;
+        try
+        {
+            return BitmapRenderTargetExports.DrawGlyphBrush(this, brush, new(GeneratedImageTransform.Identity,
+                clip, 3, MilCompositingMode.SourceOver, GlyphAlpha: glyph));
+        }
+        finally
+        {
+            _glyphTargetLocked = false;
+            _useClearType = false;
+        }
+    }
+
     internal int DrawTransformed(nint source, MilRectD rectangle, SoftwareImageDrawingContext context, bool isMilSource,
         AffineSampling? sampling = null, int outputX = 0, int outputY = 0)
     {
         if (_drawKind != DrawKind.None) return Direct3D9Factory.WgxInvalidCallHResult;
         if (rectangle.Width <= 0 || rectangle.Height <= 0) return 0;
         if (context.SourceCoverage is { } sourceCoverage && (sourceCoverage.Width <= 0 || sourceCoverage.Height <= 0)) return 0;
+        if (_glyphTargetLocked)
+            return DrawBitmapLocked(source, rectangle, context, context.AliasedClip ?? TargetBounds, isMilSource, sampling, outputX, outputY);
+        return _surface.DrawBitmap(source, rectangle, context, isMilSource, sampling, outputX, outputY);
+    }
+
+    internal int DrawBitmapLocked(nint source, MilRectD rectangle, SoftwareImageDrawingContext context,
+        Direct3D9SurfaceRect clip, bool isMilSource, AffineSampling? sampling, int outputX, int outputY)
+    {
         _context = context;
-        _affineDraw = (source, rectangle, isMilSource, sampling, outputX, outputY);
         _drawKind = DrawKind.Affine;
         try
         {
-            return _surface.DrawPath(context.AliasedClip ?? new(0, 0, checked((int)_width), checked((int)_height)),
-                hasFillBrush: true, hasPen: false, hasStrokeBrush: false);
+            int result = PrepareLocked(clip);
+            if (result < 0 || _drawClip.Right <= _drawClip.Left || _drawClip.Bottom <= _drawClip.Top) return result;
+            return RealizeTransformed(source, rectangle, context.WorldToDevice, isMilSource, sampling, outputX, outputY);
         }
         finally
         {
             _drawKind = DrawKind.None;
-            _affineDraw = default;
             _drawClip = default;
             _context = default;
         }
@@ -166,12 +191,11 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
 
     private int DrawAffineLocked(Direct3D9SurfaceRect clip)
     {
-        int result = _surface.SetupPipeline(MilPixelFormat.Pbgra32Bpp, _source, _context.Antialias, false, CompositingMode, (uint)(clip.Right - clip.Left));
+        int result = _surface.SetupPipeline(this);
         if (result < 0) return result;
         for (int y = clip.Top; y < clip.Bottom; y++)
         {
-            result = _surface.OutputSpan(y, clip.Left, clip.Right);
-            if (result < 0) return result;
+            _surface.OutputSpan(y, clip.Left, clip.Right);
         }
         return 0;
     }
@@ -221,7 +245,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 if (!_floating && CompositingMode == MilCompositingMode.SourceOver && coverage == 64)
                 {
                     uint background = MemoryMarshal.Read<uint>(destination.AsSpan(offset, 4));
-                    uint blended = glyph.ApplyGrayscaleOver(x + (int)i, y, sample, background);
+                    uint blended = _useClearType
+                        ? glyph.ApplyClearTypeOver(x + (int)i, y, sample, background)
+                        : glyph.ApplyGrayscaleOver(x + (int)i, y, sample, background);
                     if (WritingOpaqueBgr) blended |= 0xff000000u;
                     MemoryMarshal.Write(destination.AsSpan(offset, 4), in blended);
                     continue;

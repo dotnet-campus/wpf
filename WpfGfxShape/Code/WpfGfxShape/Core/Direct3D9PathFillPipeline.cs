@@ -2,8 +2,17 @@ namespace WpfGfxShape.Core;
 
 internal sealed class Direct3D9PathGeometryGenerator : IDisposable
 {
-    private readonly Action _release;
+    private readonly Action? _release;
+    private readonly Direct3D9SendGeometryToVertexBuilder? _sendGeometry;
+    private readonly GeneratedHardwareBitmapOperations? _bitmap;
+    private readonly MilRectF _bounds;
     private bool _disposed;
+
+    internal Direct3D9PathGeometryGenerator(GeneratedHardwareBitmapOperations bitmap, MilRectF bounds)
+    {
+        _bitmap = bitmap;
+        _bounds = bounds;
+    }
 
     internal Direct3D9PathGeometryGenerator(
         Direct3D9SendGeometryToVertexBuilder sendGeometry,
@@ -12,12 +21,13 @@ internal sealed class Direct3D9PathGeometryGenerator : IDisposable
     {
         ArgumentNullException.ThrowIfNull(sendGeometry);
         ArgumentNullException.ThrowIfNull(release);
-        SendGeometry = sendGeometry;
+        _sendGeometry = sendGeometry;
         _release = release;
         VerticesArePreGenerated = verticesArePreGenerated;
     }
 
-    internal Direct3D9SendGeometryToVertexBuilder SendGeometry { get; }
+    internal int SendGeometry(Direct3D9VertexBufferBuilder builder) =>
+        _bitmap is null ? _sendGeometry!(builder) : _bitmap.SendGeometry(builder, _bounds);
 
     internal bool VerticesArePreGenerated { get; }
 
@@ -29,7 +39,7 @@ internal sealed class Direct3D9PathGeometryGenerator : IDisposable
         }
 
         _disposed = true;
-        _release();
+        _release?.Invoke();
     }
 }
 
@@ -167,26 +177,6 @@ internal delegate int Direct3D9CreateTypedPathPipelineDescription(
     Direct3D9EffectList? effects,
     Direct3D9PathBrushContext effectContext,
     out Direct3D9PathPipelineDescription? description);
-
-internal delegate int Direct3D9CreateOwnedPathPipelineDescription(
-    Direct3D9PathHardwareBrush hardwareBrush,
-    MilCompositingMode compositingMode,
-    nint effects,
-    Direct3D9PathBrushContext effectContext,
-    out Direct3D9PathPipelineDescription? description);
-
-internal delegate int Direct3D9CreateOwnedEffectPathPipelineDescription(
-    Direct3D9PathHardwareBrush hardwareBrush,
-    MilCompositingMode compositingMode,
-    Direct3D9EffectList? effects,
-    Direct3D9PathBrushContext effectContext,
-    out Direct3D9PathPipelineDescription? description);
-
-internal delegate int Direct3D9ExecuteTypedAcceleratedFillPath(
-    Direct3D9PathGeometryGenerator geometryGenerator,
-    Direct3D9PathHardwareBrush hardwareBrush,
-    nint effects,
-    Direct3D9PathBrushContext brushContext);
 
 internal delegate int Direct3D9ExecuteEffectAcceleratedFillPath(
     Direct3D9PathGeometryGenerator geometryGenerator,

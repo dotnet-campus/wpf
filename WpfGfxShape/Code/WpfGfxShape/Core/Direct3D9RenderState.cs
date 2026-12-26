@@ -4,16 +4,14 @@ namespace WpfGfxShape.Core;
 
 internal static class Direct3D9RenderState
 {
-    internal static int Initialize(
-        Caps9 capabilities,
-        Func<Renderstatetype, uint, int> setRenderState,
-        Func<int>? clearDepthStencilSurface = null)
+    internal static unsafe int Initialize(Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setRenderState);
+        ArgumentNullException.ThrowIfNull(device);
+        Caps9 capabilities = device.Capabilities;
 
         if ((capabilities.SrcBlendCaps & (uint) D3D9.PblendcapsBlendfactor) != 0)
         {
-            int result = setRenderState(Renderstatetype.Blendfactor, 0);
+            int result = device.ForceSetRenderState(Renderstatetype.Blendfactor, 0);
             if (result < 0)
             {
                 return result;
@@ -62,15 +60,15 @@ internal static class Direct3D9RenderState
 
         foreach ((Renderstatetype state, uint value) in defaults)
         {
-            int result = setRenderState(state, value);
+            int result = device.ForceSetRenderState(state, value);
             if (result < 0)
             {
                 return result;
             }
 
-            if (state == Renderstatetype.Ambientmaterialsource && clearDepthStencilSurface is not null)
+            if (state == Renderstatetype.Ambientmaterialsource)
             {
-                result = clearDepthStencilSurface();
+                result = device.ForceSetDepthStencilSurface(null, 0, 0);
                 if (result < 0)
                 {
                     return result;
@@ -80,7 +78,7 @@ internal static class Direct3D9RenderState
 
         if ((capabilities.RasterCaps & (uint) D3D9.PrastercapsScissortest) != 0)
         {
-            return setRenderState(Renderstatetype.Scissortestenable, 0);
+            return device.ForceSetRenderState(Renderstatetype.Scissortestenable, 0);
         }
 
         return 0;

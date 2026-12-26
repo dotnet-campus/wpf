@@ -382,8 +382,6 @@ internal sealed class Direct3D9SoftwareWindowRenderTarget : IDisposable
         Direct3D9SoftwareRenderTargetSurface surface = new(
             width,
             height,
-            lockTarget: null,
-            unlockTarget: null,
             gdiPresenter: presenter);
 
         result = BindSurface(surface, presenter);

@@ -203,12 +203,11 @@ internal sealed partial class GeneratedLineGeometryResource : GeneratedGeometryR
             || !TryResolve(handleTable, MemoryMarshal.Read<uint>(value[40..]), MilResourceType.PointResource, out GeneratedProtocolResource? endAnimation))
             return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = [transform, startAnimation, endAnimation];
-        return CommitDependencies(dependencies, () =>
-        {
-            Value = (start, end); Transform = transform; Dependencies = Present(dependencies);
-            _startAnimation = startAnimation as GeneratedValueResource<MilPoint2D>;
-            _endAnimation = endAnimation as GeneratedValueResource<MilPoint2D>;
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (start, end); Transform = transform; Dependencies = Present(dependencies);
+        _startAnimation = startAnimation as GeneratedValueResource<MilPoint2D>;
+        _endAnimation = endAnimation as GeneratedValueResource<MilPoint2D>;
+        return CompleteDependencyUpdate(previous);
     }
 
     private static GeneratedProtocolResource[] Present(GeneratedProtocolResource?[] dependencies) => dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray();
@@ -240,15 +239,14 @@ internal sealed partial class GeneratedRectangleGeometryResource : GeneratedGeom
             || !TryResolve(handleTable, MemoryMarshal.Read<uint>(value[60..]), MilResourceType.RectResource, out GeneratedProtocolResource? rectAnimation))
             return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = [transform, radiusXAnimation, radiusYAnimation, rectAnimation];
-        return CommitDependencies(dependencies, () =>
-        {
-            Value = (radiusX, radiusY, rect);
-            Transform = transform;
-            _radiusXAnimation = radiusXAnimation as GeneratedValueResource<double>;
-            _radiusYAnimation = radiusYAnimation as GeneratedValueResource<double>;
-            _rectAnimation = rectAnimation as GeneratedValueResource<MilRectD>;
-            Dependencies = Present(dependencies);
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (radiusX, radiusY, rect);
+        Transform = transform;
+        _radiusXAnimation = radiusXAnimation as GeneratedValueResource<double>;
+        _radiusYAnimation = radiusYAnimation as GeneratedValueResource<double>;
+        _rectAnimation = rectAnimation as GeneratedValueResource<MilRectD>;
+        Dependencies = Present(dependencies);
+        return CompleteDependencyUpdate(previous);
     }
 
     private static GeneratedProtocolResource[] Present(GeneratedProtocolResource?[] dependencies) => dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray();
@@ -280,15 +278,14 @@ internal sealed partial class GeneratedEllipseGeometryResource : GeneratedGeomet
             || !TryResolve(handleTable, MemoryMarshal.Read<uint>(value[44..]), MilResourceType.PointResource, out GeneratedProtocolResource? centerAnimation))
             return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = [transform, radiusXAnimation, radiusYAnimation, centerAnimation];
-        return CommitDependencies(dependencies, () =>
-        {
-            Value = (radiusX, radiusY, center);
-            Transform = transform;
-            _radiusXAnimation = radiusXAnimation as GeneratedValueResource<double>;
-            _radiusYAnimation = radiusYAnimation as GeneratedValueResource<double>;
-            _centerAnimation = centerAnimation as GeneratedValueResource<MilPoint2D>;
-            Dependencies = Present(dependencies);
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (radiusX, radiusY, center);
+        Transform = transform;
+        _radiusXAnimation = radiusXAnimation as GeneratedValueResource<double>;
+        _radiusYAnimation = radiusYAnimation as GeneratedValueResource<double>;
+        _centerAnimation = centerAnimation as GeneratedValueResource<MilPoint2D>;
+        Dependencies = Present(dependencies);
+        return CompleteDependencyUpdate(previous);
     }
 
     private static GeneratedProtocolResource[] Present(GeneratedProtocolResource?[] dependencies) => dependencies.Where(static item => item is not null).Cast<GeneratedProtocolResource>().ToArray();
@@ -319,7 +316,10 @@ internal sealed partial class GeneratedGeometryGroupResource : GeneratedGeometry
             if (handles[i] == 0 || !TryResolve(handleTable, handles[i], IsGeometry, out dependencies[i + 1]))
                 return Direct3D9Factory.UceMalformedPacketHResult;
         }
-        return CommitDependencies(dependencies, () => { FillRule = fillRule; Transform = transform; Children = dependencies[1..].Cast<GeneratedProtocolResource>().ToArray(); });
+        var children = dependencies[1..].Cast<GeneratedProtocolResource>().ToArray();
+        var previous = BeginDependencyUpdate(dependencies);
+        FillRule = fillRule; Transform = transform; Children = children;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -341,7 +341,9 @@ internal sealed partial class GeneratedCombinedGeometryResource : GeneratedGeome
             || !TryResolve(handleTable, MemoryMarshal.Read<uint>(value[12..]), IsGeometry, out GeneratedProtocolResource? geometry2))
             return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = [transform, geometry1, geometry2];
-        return CommitDependencies(dependencies, () => { CombineMode = combineMode; Transform = transform; Geometry1 = geometry1; Geometry2 = geometry2; });
+        var previous = BeginDependencyUpdate(dependencies);
+        CombineMode = combineMode; Transform = transform; Geometry1 = geometry1; Geometry2 = geometry2;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -364,7 +366,9 @@ internal sealed partial class GeneratedPathGeometryResource : GeneratedGeometryR
             return Direct3D9Factory.UceMalformedPacketHResult;
         byte[] nextFigures = figures.ToArray();
         GeneratedProtocolResource?[] dependencies = [transform];
-        return CommitDependencies(dependencies, () => { FillRule = fillRule; Transform = transform; Figures = nextFigures; });
+        var previous = BeginDependencyUpdate(dependencies);
+        FillRule = fillRule; Transform = transform; Figures = nextFigures;
+        return CompleteDependencyUpdate(previous);
     }
 }
 

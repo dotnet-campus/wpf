@@ -136,13 +136,12 @@ internal sealed class GeneratedSolidColorBrushResource : GeneratedBrushResource
             || !TryResolve(table, MemoryMarshal.Read<uint>(value[32..]), IsTransform, out GeneratedProtocolResource? relativeTransform)
             || !TryResolve(table, MemoryMarshal.Read<uint>(value[36..]), MilResourceType.ColorResource, out GeneratedProtocolResource? colorAnimation)) return Direct3D9Factory.UceMalformedPacketHResult;
         double opacity = MemoryMarshal.Read<double>(value); MilColorF color = MemoryMarshal.Read<MilColorF>(value[8..]); GeneratedProtocolResource?[] dependencies = [opacityAnimation, transform, relativeTransform, colorAnimation];
-        return CommitDependencies(dependencies, () =>
-        {
-            Value = (opacity, color);
-            _opacityAnimation = opacityAnimation as GeneratedValueResource<double>;
-            _colorAnimation = colorAnimation as GeneratedValueResource<MilColorF>;
-            Dependencies = Present(dependencies);
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        Value = (opacity, color);
+        _opacityAnimation = opacityAnimation as GeneratedValueResource<double>;
+        _colorAnimation = colorAnimation as GeneratedValueResource<MilColorF>;
+        Dependencies = Present(dependencies);
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -208,12 +207,11 @@ internal abstract class GeneratedGradientBrushResource : GeneratedBrushResource
     {
         if (payload.Length % Marshal.SizeOf<MilGradientStop>() != 0) return Direct3D9Factory.UceMalformedPacketHResult;
         MilGradientStop[] stops = MemoryMarshal.Cast<byte, MilGradientStop>(payload).ToArray();
-        return CommitDependencies(dependencies, () =>
-        {
-            Stops = stops;
-            _slots = dependencies;
-            _values = values;
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        Stops = stops;
+        _slots = dependencies;
+        _values = values;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -294,18 +292,17 @@ internal abstract class GeneratedTileBrushResource : GeneratedBrushResource
         MilRectD viewbox = MemoryMarshal.Read<MilRectD>(value[40..]);
         double minimum = MemoryMarshal.Read<double>(value[72..]);
         double maximum = MemoryMarshal.Read<double>(value[80..]);
-        return CommitDependencies(dependencies, () =>
-        {
-            TileMode = tileMode; Source = dependencies[5];
-            Transform = dependencies[1]; RelativeTransform = dependencies[2];
-            ViewportUnits = viewportUnits; ViewboxUnits = viewboxUnits;
-            Stretch = stretch; AlignmentX = x; AlignmentY = y;
-            CachingHint = caching; CacheMinimum = minimum; CacheMaximum = maximum;
-            _opacity = opacity; _viewport = viewport; _viewbox = viewbox;
-            _opacityAnimation = dependencies[0] as GeneratedValueResource<double>;
-            _viewportAnimation = dependencies[3] as GeneratedValueResource<MilRectD>;
-            _viewboxAnimation = dependencies[4] as GeneratedValueResource<MilRectD>;
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        TileMode = tileMode; Source = dependencies[5];
+        Transform = dependencies[1]; RelativeTransform = dependencies[2];
+        ViewportUnits = viewportUnits; ViewboxUnits = viewboxUnits;
+        Stretch = stretch; AlignmentX = x; AlignmentY = y;
+        CachingHint = caching; CacheMinimum = minimum; CacheMaximum = maximum;
+        _opacity = opacity; _viewport = viewport; _viewbox = viewbox;
+        _opacityAnimation = dependencies[0] as GeneratedValueResource<double>;
+        _viewportAnimation = dependencies[3] as GeneratedValueResource<MilRectD>;
+        _viewboxAnimation = dependencies[4] as GeneratedValueResource<MilRectD>;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -433,13 +430,12 @@ internal sealed partial class GeneratedBitmapCacheBrushResource : GeneratedBrush
         if (value.Length != 28) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] dependencies = new GeneratedProtocolResource?[5];
         if (!TryResolve(table, MemoryMarshal.Read<uint>(value[8..]), MilResourceType.DoubleResource, out dependencies[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[12..]), IsTransform, out dependencies[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[16..]), IsTransform, out dependencies[2]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[20..]), MilResourceType.BitmapCache, out dependencies[3]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[24..]), MilResourceType.Visual, out dependencies[4])) return Direct3D9Factory.UceMalformedPacketHResult;
         double opacity = MemoryMarshal.Read<double>(value);
-        return CommitDependencies(dependencies, () =>
-        {
-            InvalidateCache();
-            _opacity = opacity;
-            _opacityAnimation = dependencies[0] as GeneratedValueResource<double>;
-            Transform = dependencies[1]; RelativeTransform = dependencies[2];
-            BitmapCache = dependencies[3]; InternalTarget = dependencies[4];
-        });
+        var previous = BeginDependencyUpdate(dependencies);
+        InvalidateCache();
+        _opacity = opacity;
+        _opacityAnimation = dependencies[0] as GeneratedValueResource<double>;
+        Transform = dependencies[1]; RelativeTransform = dependencies[2];
+        BitmapCache = dependencies[3]; InternalTarget = dependencies[4];
+        return CompleteDependencyUpdate(previous);
     }
 }

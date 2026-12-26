@@ -19,7 +19,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int result = renderTarget.ProductionDrawPath(worldToDevice, 11, 13, 17, 19, operations);
 
         Assert.AreEqual(
-            (0, "Realize:19|Bounds:11|Clip:11:True|Brush:19|Ensure|Guidelines:11:True|BrushClip:11:119:True|DeviceBounds:11|HardwareBrush:119|Aliased:11:True|Shader:219|Fixed:219|CreateConverter|Geometry:11|RealizeColor|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush:119|ReleaseGeometry:11|Realize:17|Widen:11:13:True|Bounds:23|Clip:23:False|Brush:17|Ensure|Guidelines:23:False|BrushClip:23:117:False|DeviceBounds:23|HardwareBrush:117|Aliased:23:False|Shader:217|Fixed:217|CreateConverter|Geometry:23|RealizeColor|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush:117|ReleaseGeometry:23"),
+            (0, "Realize:19|Bounds:11|Clip:11:True|Brush:19|Ensure|Guidelines:11:True|BrushClip:11:119:True|DeviceBounds:11|HardwareBrush:119|Aliased:11:True|Shader:219|Fixed:219|Geometry:11|RealizeColor|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush:119|ReleaseGeometry:11|Realize:17|Widen:11:13:True|Bounds:23|Clip:23:False|Brush:17|Ensure|Guidelines:23:False|BrushClip:23:117:False|DeviceBounds:23|HardwareBrush:117|Aliased:23:False|Shader:217|Fixed:217|Geometry:23|RealizeColor|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush:117|ReleaseGeometry:23"),
             (result, string.Join('|', calls)));
     }
 
@@ -185,25 +185,6 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
 
     private static Direct3D9ProductionPipelineInitializer CreateProductionPathInitializer(List<string> calls)
     {
-        Direct3D9VertexPipelineOwner owner = new(
-            (out Direct3D9ExpandedVertexConverter? converter) =>
-            {
-                calls.Add("CreateConverter");
-                return Direct3D9ExpandedVertexConverter.Create(
-                    Direct3D9VertexFormatAttribute.Xy | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Diffuse,
-                    out converter);
-            },
-            batch =>
-            {
-                calls.Add($"Draw:{batch.Kind}:{batch.Vertices.Length}");
-                return 0;
-            });
-        return new Direct3D9ProductionPipelineInitializer(
-            [new Direct3D9PipelineColorSource(Direct3D9ColorSourceType.Texture, () => { calls.Add("RealizeColor"); return 0; })],
-            owner,
-            () => { calls.Add("State"); return 0; },
-            () => calls.Add("ReleaseColors"));
+        return Direct3D9ProductionPipelineFixture.Create(calls, "RealizeColor");
     }
 }

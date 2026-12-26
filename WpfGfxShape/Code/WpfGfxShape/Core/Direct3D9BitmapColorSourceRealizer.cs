@@ -7,8 +7,24 @@ namespace WpfGfxShape.Core;
 [SupportedOSPlatform("windows5.1.2600")]
 internal sealed unsafe class Direct3D9BitmapColorSourceTextureRealizer : IDisposable
 {
-    private readonly Func<(int Result, Direct3D9BitmapColorSourceTextureRealization? Realization)> _createRealization;
-    private readonly Action _disposePendingRealizationState;
+    private readonly Func<(int Result, Direct3D9BitmapColorSourceTextureRealization? Realization)>? _createRealization;
+    private readonly Action? _disposePendingRealizationState;
+    private readonly Direct3D9Device? _maskDevice;
+    private readonly Direct3D9BitmapRealizationProperties _maskProperties;
+    private readonly Direct3D9DelayedBounds? _maskBounds;
+    private readonly Matrix3x2 _maskTransform;
+    private readonly nint _maskSource;
+
+    internal Direct3D9BitmapColorSourceTextureRealizer(Direct3D9Device device, nint maskSource,
+        Direct3D9BitmapRealizationProperties properties, Direct3D9DelayedBounds bounds, Matrix3x2 transform)
+    {
+        _maskDevice = device;
+        _maskSource = maskSource;
+        _maskProperties = properties;
+        _maskBounds = bounds;
+        _maskTransform = transform;
+        Direct3D9Factory.AddRef(maskSource);
+    }
     private Direct3D9BitmapColorSourceTextureRealization? _realization;
     private bool _isDisposed;
 
@@ -18,7 +34,7 @@ internal sealed unsafe class Direct3D9BitmapColorSourceTextureRealizer : IDispos
     {
         ArgumentNullException.ThrowIfNull(createRealization);
         _createRealization = createRealization;
-        _disposePendingRealizationState = disposePendingRealizationState ?? (() => { });
+        _disposePendingRealizationState = disposePendingRealizationState;
     }
 
     internal static Direct3D9BitmapColorSourceTextureRealizer Create(
@@ -159,7 +175,21 @@ internal sealed unsafe class Direct3D9BitmapColorSourceTextureRealizer : IDispos
 
             if (_realization is null)
             {
-                (int result, Direct3D9BitmapColorSourceTextureRealization? realization) = _createRealization();
+                int result;
+                Direct3D9BitmapColorSourceTextureRealization? realization;
+                if (_maskDevice is not null)
+                {
+                    bool transform = _maskProperties.RequiresFormatConversion || _maskProperties.Width != _maskProperties.BitmapWidth
+                        || _maskProperties.Height != _maskProperties.BitmapHeight;
+                    bool bitmap = Direct3D9NaturalBitmapCache.CanCache(_maskSource);
+                    result = Direct3D9BitmapColorSourceTextureRealization.TryCreate(_maskDevice, bitmap ? _maskSource : 0,
+                        _maskSource, bitmap && !transform, false, true, _maskProperties, false, _maskBounds!, _maskTransform,
+                        null, out realization, retainReferencedSurface: false, transformSource: transform || !bitmap);
+                }
+                else
+                {
+                    (result, realization) = _createRealization!();
+                }
                 if (result < 0)
                 {
                     realization?.Dispose();
@@ -201,7 +231,8 @@ internal sealed unsafe class Direct3D9BitmapColorSourceTextureRealizer : IDispos
 
         _realization?.Dispose();
         _realization = null;
-        _disposePendingRealizationState();
+        if (_maskSource != 0) Direct3D9Factory.Release(_maskSource);
+        _disposePendingRealizationState?.Invoke();
         _isDisposed = true;
     }
 }

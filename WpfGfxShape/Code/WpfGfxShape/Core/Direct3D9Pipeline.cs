@@ -1712,6 +1712,9 @@ internal sealed class Direct3D9FixedFunctionPipelineItemBuilder : IDisposable
         return MultiplyAlphaMaskCore(colorSource, null);
     }
 
+    internal int MultiplyAlphaMask(Direct3D9PipelineColorSource colorSource, Direct3D9BitmapColorSourceTextureRealizer owner) =>
+        MultiplyAlphaMaskCore(colorSource, null, owner);
+
     internal int MultiplyConstantAlpha(float alpha)
     {
         return MultiplyConstantAlpha(
@@ -1938,7 +1941,8 @@ internal sealed class Direct3D9FixedFunctionPipelineItemBuilder : IDisposable
 
     private int MultiplyAlphaMaskCore(
         Direct3D9PipelineColorSource colorSource,
-        Direct3D9BitmapPipelineColorSource? ownership)
+        Direct3D9BitmapPipelineColorSource? ownership,
+        Direct3D9BitmapColorSourceTextureRealizer? owner = null)
     {
         EnsurePrimaryOperation();
         Direct3D9VertexFormatAttribute sourceLocation = VerticesArePreGenerated
@@ -1957,7 +1961,7 @@ internal sealed class Direct3D9FixedFunctionPipelineItemBuilder : IDisposable
                 _nextSampler++,
                 Direct3D9FixedFunctionBlendOperation.MultiplyByAlpha,
                 Direct3D9FixedFunctionBlendArgument.Texture,
-                Direct3D9FixedFunctionBlendArgument.Current)
+                Direct3D9FixedFunctionBlendArgument.Current, lifetimeOwner: owner)
             : new Direct3D9FixedFunctionPipelineItem(
                 sourceLocation,
                 ownership,

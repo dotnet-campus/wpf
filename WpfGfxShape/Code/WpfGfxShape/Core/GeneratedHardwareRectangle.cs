@@ -82,11 +82,10 @@ internal static class GeneratedHardwareRectangle
             MilPoint2D a = new(bounds.X, bounds.Y), b = new(bounds.X + bounds.Width, bounds.Y);
             MilPoint2D c = new(bounds.X, bounds.Y + bounds.Height), d = new(bounds.X + bounds.Width, bounds.Y + bounds.Height);
             using var source = new Direct3D9ConstantColorSource(new(1, 1, 1, 1));
-            using var operations = new GeneratedHardwareBitmapOperations(device, target, source.PipelineColorSource,
+            var operations = new GeneratedHardwareBitmapOperations(device, source.PipelineColorSource,
                 transform, clip ?? new(0, 0, int.MaxValue, int.MaxValue), compositing,
                 [a, b, c, c, b, d], color, solid: true);
-            return target.ProductionDrawBitmap(new Direct3D9BitmapDrawState(Matrix4x4.Identity, new(0, 0, 1, 1)),
-                operations.BitmapSource, 0, operations.Operations);
+            return target.ProductionDrawBitmap(new(0, 0, 1, 1), operations);
         }
     }
 

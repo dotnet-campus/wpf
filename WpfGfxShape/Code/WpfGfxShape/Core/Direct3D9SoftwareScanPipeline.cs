@@ -1,99 +1,23 @@
 namespace WpfGfxShape.Core;
 
-internal readonly record struct Direct3D9SoftwareRenderingPipelineRequest(
-    MilPixelFormat TargetPixelFormat,
-    nint ColorSource,
-    bool PerPrimitiveAntiAliasing,
-    bool ComplementAlpha,
-    MilCompositingMode CompositingMode,
-    uint ClipWidth,
-    nint EffectList,
-    nint EffectToDevice,
-    nint ContextState);
-
-internal readonly record struct Direct3D9SoftwareTextPipelineRequest(
-    MilPixelFormat TargetPixelFormat,
-    nint ColorSource,
-    MilCompositingMode CompositingMode,
-    nint GlyphPainter,
-    bool NeedsAntiAliasing);
-
-internal delegate void Direct3D9RunSoftwareScanPipeline(
-    byte[] destination,
-    int destinationOffset,
-    uint pixelCount,
-    int x,
-    int y);
-
-internal sealed record Direct3D9SoftwareScanPipelineCallbacks(
-    Func<Direct3D9SoftwareRenderingPipelineRequest, int> InitializeForRendering,
-    Func<Direct3D9SoftwareTextPipelineRequest, int> InitializeForTextRendering,
-    Direct3D9RunSoftwareScanPipeline Run,
-    Action<object?> SetAntialiasedFiller,
-    Action ReleaseExpensiveResources);
-
-internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
+internal sealed class Direct3D9SoftwareScanPipeline
 {
-    private readonly Direct3D9SoftwareScanPipelineCallbacks? _callbacks;
-    private readonly Direct3D9SoftwareImageRenderer? _imageRenderer;
-    private bool _isActive;
-    private uint _initializationGeneration;
-    private uint _activeGeneration;
-    private bool _isBuilding;
-    private bool _hasAntialiasedFillerSlot;
-    private bool _isDisposed;
+    private Direct3D9SoftwareImageRenderer? _renderer;
 
-    internal Direct3D9SoftwareScanPipeline(
-        Direct3D9SoftwareScanPipelineCallbacks? callbacks = null,
-        Direct3D9SoftwareImageRenderer? imageRenderer = null)
+    internal int InitializeForRendering(MilPixelFormat format, Direct3D9SoftwareImageRenderer renderer)
     {
-        _callbacks = callbacks;
-        _imageRenderer = imageRenderer;
+        if (format is not (MilPixelFormat.Pbgra32Bpp or MilPixelFormat.Bgr32Bpp or MilPixelFormat.Bgra32Bpp or
+            MilPixelFormat.Bgr24Bpp or MilPixelFormat.Prgba128BppFloat))
+            return Direct3D9Factory.NotImplementedHResult;
+
+        _renderer = renderer;
+        return Direct3D9Factory.SuccessHResult;
     }
 
-    internal int InitializeForRendering(Direct3D9SoftwareRenderingPipelineRequest request)
-    {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!TryBeginInitialization())
-        {
-            return Direct3D9Factory.WgxInvalidCallHResult;
-        }
+    internal void Run(byte[] destination, int destinationOffset, uint pixelCount, int x, int y) =>
+        _renderer!.RunScan(destination, destinationOffset, pixelCount, x, y);
 
-        int result = _callbacks?.InitializeForRendering(request) ?? Direct3D9Factory.SuccessHResult;
-        return CompleteInitialization(result, request.PerPrimitiveAntiAliasing);
-    }
-
-    internal int InitializeForTextRendering(Direct3D9SoftwareTextPipelineRequest request)
-    {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!TryBeginInitialization())
-        {
-            return Direct3D9Factory.WgxInvalidCallHResult;
-        }
-
-        int result = _imageRenderer is not null
-            ? Direct3D9Factory.NotImplementedHResult
-            : _callbacks?.InitializeForTextRendering(request) ?? Direct3D9Factory.SuccessHResult;
-        return CompleteInitialization(result, request.NeedsAntiAliasing);
-    }
-
-    internal void Run(byte[] destination, int destinationOffset, uint pixelCount, int x, int y)
-    {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!_isActive || _activeGeneration != _initializationGeneration)
-        {
-            throw new InvalidOperationException("The software scan pipeline has not been initialized.");
-        }
-
-        if (_imageRenderer is not null)
-        {
-            _imageRenderer.RunScan(destination, destinationOffset, pixelCount, x, y);
-        }
-        else
-        {
-            _callbacks?.Run(destination, destinationOffset, pixelCount, x, y);
-        }
-    }
+    internal void ReleaseExpensiveResources() => _renderer = null;
 
     internal static uint PremultiplyArgb32(uint pixel)
     {
@@ -104,14 +28,18 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
         return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
-    internal static unsafe void CopyPbgra32ConstantToBgr24(byte* destination, int pixelCount, uint pixel)
+    internal static unsafe void CopyPbgra32ConstantToBgr24(byte* destination, int pixelCount, uint pixel) =>
+        CopyPbgra32ConstantToBgr24(new Span<byte>(destination, checked(pixelCount * 3)), pixel);
+
+    internal static void CopyPbgra32ConstantToBgr24(Span<byte> destination, uint pixel)
     {
         pixel = CopyPbgra32ToOpaqueBgr(pixel);
-        for (int i = 0; i < pixelCount; i++, destination += 3)
+        while (destination.Length >= 3)
         {
             destination[0] = (byte)pixel;
             destination[1] = (byte)(pixel >> 8);
             destination[2] = (byte)(pixel >> 16);
+            destination = destination[3..];
         }
     }
 
@@ -141,76 +69,5 @@ internal sealed class Direct3D9SoftwareScanPipeline : IDisposable
         uint red = ((byte)(destination >> 16) * inverse + 127) / 255;
         // The native BGR24 scan adds packed RGB after rounding the destination channels.
         return 0xff000000u | (source + ((red << 16) | (green << 8) | blue));
-    }
-
-    internal void SetAntialiasedFiller(object? filler)
-    {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (_isActive && _hasAntialiasedFillerSlot)
-        {
-            _callbacks?.SetAntialiasedFiller(filler);
-        }
-    }
-
-    internal void ReleaseExpensiveResources()
-    {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!_isActive && !_isBuilding)
-        {
-            return;
-        }
-
-        ReleaseExpensiveResourcesCore();
-    }
-
-    public void Dispose()
-    {
-        if (_isDisposed)
-        {
-            return;
-        }
-
-        if (_isActive || _isBuilding)
-        {
-            ReleaseExpensiveResourcesCore();
-        }
-
-        _isDisposed = true;
-    }
-
-    private bool TryBeginInitialization()
-    {
-        if (_isActive || _isBuilding)
-        {
-            return false;
-        }
-
-        _isBuilding = true;
-        _initializationGeneration++;
-        return true;
-    }
-
-    private int CompleteInitialization(int result, bool hasAntialiasedFillerSlot)
-    {
-        if (result < 0)
-        {
-            ReleaseExpensiveResourcesCore();
-            return result;
-        }
-
-        _isActive = true;
-        _activeGeneration = _initializationGeneration;
-        _hasAntialiasedFillerSlot = hasAntialiasedFillerSlot;
-        _isBuilding = false;
-        return result;
-    }
-
-    private void ReleaseExpensiveResourcesCore()
-    {
-        _callbacks?.ReleaseExpensiveResources();
-        _isActive = false;
-        _activeGeneration = 0;
-        _hasAntialiasedFillerSlot = false;
-        _isBuilding = false;
     }
 }

@@ -96,76 +96,44 @@ public sealed class Direct3D9SoftwareRasterizerTests
     [TestMethod]
     public void WhenRegisteringTwiceThenFirstSuccessfulResultIsReused()
     {
-        int registrationCount = 0;
-        using Direct3D9SoftwareRasterizerLoader loader = new(_ => new TestModuleHandle(), (_, _) => 42);
-        Direct3D9SoftwareRasterizerRegistration registration = new(
-            loader,
-            getSoftwareInfo =>
-            {
-                registrationCount++;
-                return getSoftwareInfo == 42 ? 0 : Direct3D9Factory.InvalidCallHResult;
-            });
-
-        registration.EnsureRegistered();
-        registration.EnsureRegistered();
-
-        Assert.AreEqual(1, registrationCount);
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DisplaySet display = new();
+        display.EnsureSoftwareRasterizerRegistered(native.Objects);
+        display.EnsureSoftwareRasterizerRegistered(native.Objects);
+        Assert.AreEqual(1, native.Count);
     }
 
     [TestMethod]
     public void WhenRegistrationFailsThenFirstFailureIsReused()
     {
-        int registrationCount = 0;
-        using Direct3D9SoftwareRasterizerLoader loader = new(_ => new TestModuleHandle(), (_, _) => 42);
-        Direct3D9SoftwareRasterizerRegistration registration = new(
-            loader,
-            _ =>
-            {
-                registrationCount++;
-                return Direct3D9Factory.InvalidCallHResult;
-            });
-
-        COMException first = Assert.ThrowsExactly<COMException>(() => registration.EnsureRegistered());
-        COMException second = Assert.ThrowsExactly<COMException>(() => registration.EnsureRegistered());
+        using Direct3D9RegistrationTestObjects native = new() { Result = Direct3D9Factory.InvalidCallHResult };
+        using Direct3D9DisplaySet display = new();
+        COMException first = Assert.ThrowsExactly<COMException>(() => display.EnsureSoftwareRasterizerRegistered(native.Objects));
+        COMException second = Assert.ThrowsExactly<COMException>(() => display.EnsureSoftwareRasterizerRegistered(native.Objects));
 
         Assert.AreEqual((Direct3D9Factory.InvalidCallHResult, Direct3D9Factory.InvalidCallHResult, 1),
-            (first.HResult, second.HResult, registrationCount));
+            (first.HResult, second.HResult, native.Count));
     }
 
     [TestMethod]
     public void WhenDisplayStateChangedThenRegistrationIsNotAttempted()
     {
-        int registrationCount = 0;
-        using Direct3D9SoftwareRasterizerLoader loader = new(_ => new TestModuleHandle(), (_, _) => 42);
-        Direct3D9DisplaySet displaySet = new(() => true);
-        Direct3D9SoftwareRasterizerRegistration registration = new(
-            loader,
-            _ =>
-            {
-                registrationCount++;
-                return 0;
-            },
-            displaySet);
-
-        COMException exception = Assert.ThrowsExactly<COMException>(() => registration.EnsureRegistered());
-
-        Assert.AreEqual((Direct3D9Factory.DisplayStateInvalidHResult, 0), (exception.HResult, registrationCount));
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DisplaySet displaySet = new(() => true);
+        COMException exception = Assert.ThrowsExactly<COMException>(() => displaySet.EnsureSoftwareRasterizerRegistered(native.Objects));
+        Assert.AreEqual((Direct3D9Factory.DisplayStateInvalidHResult, 0), (exception.HResult, native.Count));
     }
 
     [TestMethod]
     public void WhenDisplaySetsRegisterSoftwareRasterizerThenEachSetCachesItsOwnResult()
     {
-        int registrationCount = 0;
-        using Direct3D9SoftwareRasterizerLoader loader = new(_ => new TestModuleHandle(), (_, _) => 42);
-        Direct3D9DisplaySet first = new();
-        Direct3D9DisplaySet second = new();
-        int RegisterSoftwareDevice(nint _) => ++registrationCount >= 0 ? 0 : Direct3D9Factory.InvalidCallHResult;
-
-        first.EnsureSoftwareRasterizerRegistered(loader, RegisterSoftwareDevice);
-        first.EnsureSoftwareRasterizerRegistered(loader, RegisterSoftwareDevice);
-        second.EnsureSoftwareRasterizerRegistered(loader, RegisterSoftwareDevice);
-
-        Assert.AreEqual(2, registrationCount);
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DisplaySet first = new();
+        using Direct3D9DisplaySet second = new();
+        first.EnsureSoftwareRasterizerRegistered(native.Objects);
+        first.EnsureSoftwareRasterizerRegistered(native.Objects);
+        second.EnsureSoftwareRasterizerRegistered(native.Objects);
+        Assert.AreEqual(2, native.Count);
     }
 
     [TestMethod]

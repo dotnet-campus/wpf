@@ -8,15 +8,9 @@ public sealed class Direct3D9TextureStateTests
     [TestMethod]
     public void WhenClearingTexturesThenEveryValidTextureBlendStageIsClearedInOrder()
     {
-        List<uint> stages = [];
-
-        int result = Direct3D9TextureState.ClearTextures(
-            4,
-            stage =>
-            {
-                stages.Add(stage);
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new();
+        int result = Direct3D9TextureState.ClearTextures(4, test.Device);
+        var stages = test.Textures;
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2, 3 }, stages);
@@ -25,15 +19,9 @@ public sealed class Direct3D9TextureStateTests
     [TestMethod]
     public void WhenClearingTextureFailsThenFirstFailureIsReturnedAndLaterStagesAreSkipped()
     {
-        List<uint> stages = [];
-
-        int result = Direct3D9TextureState.ClearTextures(
-            5,
-            stage =>
-            {
-                stages.Add(stage);
-                return stage == 2 ? Direct3D9Factory.GenericFailureHResult : 0;
-            });
+        using Direct3D9StateTestDevice test = new() { FailAt = "texture-2" };
+        int result = Direct3D9TextureState.ClearTextures(5, test.Device);
+        var stages = test.Textures;
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2 }, stages);

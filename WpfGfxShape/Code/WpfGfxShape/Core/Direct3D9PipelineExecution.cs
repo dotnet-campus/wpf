@@ -10,15 +10,14 @@ internal sealed class Direct3D9Pipeline
     private readonly Func<int>? _sendGeometry;
     private readonly Func<bool>? _hasOutsideBounds;
     private readonly Direct3D9FlushPipelineVertexBuilder? _flushTryGetVertexBuffer;
-    private readonly Action _releaseColorSources;
+    private readonly Action? _releaseColorSources;
     private readonly Action? _releaseVertexBuilder;
     private readonly Direct3D9VertexPipelineOwner? _vertexOwner;
-    private readonly Func<int>? _sendTypedDeviceStates;
-    private readonly Direct3D9SendGeometryToVertexBuilder? _sendTypedGeometry;
+    private readonly Direct3D9ProductionPipelineState? _state;
+    private Direct3D9PathGeometryGenerator? _typedGeometry;
     private nint _geometryGenerator;
     private nint _vertexBuffer;
     private bool _hasVertexBuilder;
-    private bool _hasTypedGeometry;
     private bool _hasColorSources = true;
 
     internal Direct3D9Pipeline(
@@ -70,41 +69,18 @@ internal sealed class Direct3D9Pipeline
     }
 
     internal Direct3D9Pipeline(
-        nint geometryGenerator,
+        Direct3D9PathGeometryGenerator geometryGenerator,
         IReadOnlyList<Direct3D9PipelineColorSource?> colorSources,
         Direct3D9VertexPipelineOwner vertexOwner,
-        Func<int> sendDeviceStates,
-        Direct3D9SendGeometryToVertexBuilder sendGeometry,
-        Action releaseColorSources,
-        IReadOnlyList<IDisposable?>? ownedColorSources = null)
-        : this(colorSources, vertexOwner, sendDeviceStates, sendGeometry, releaseColorSources, ownedColorSources)
+        Direct3D9ProductionPipelineState state,
+        IReadOnlyList<IDisposable?> ownedColorSources)
     {
-        ArgumentOutOfRangeException.ThrowIfZero(geometryGenerator);
-        _geometryGenerator = geometryGenerator;
-    }
-
-    internal Direct3D9Pipeline(
-        IReadOnlyList<Direct3D9PipelineColorSource?> colorSources,
-        Direct3D9VertexPipelineOwner vertexOwner,
-        Func<int> sendDeviceStates,
-        Direct3D9SendGeometryToVertexBuilder sendGeometry,
-        Action releaseColorSources,
-        IReadOnlyList<IDisposable?>? ownedColorSources = null)
-    {
-        ArgumentNullException.ThrowIfNull(colorSources);
-        ArgumentNullException.ThrowIfNull(vertexOwner);
-        ArgumentNullException.ThrowIfNull(sendDeviceStates);
-        ArgumentNullException.ThrowIfNull(sendGeometry);
-        ArgumentNullException.ThrowIfNull(releaseColorSources);
-
+        _typedGeometry = geometryGenerator;
         _colorSources = colorSources;
-        _ownedColorSources = ownedColorSources ?? [];
+        _ownedColorSources = ownedColorSources;
         _vertexOwner = vertexOwner;
-        _sendTypedDeviceStates = sendDeviceStates;
-        _sendTypedGeometry = sendGeometry;
-        _releaseColorSources = releaseColorSources;
+        _state = state;
         _hasVertexBuilder = true;
-        _hasTypedGeometry = true;
     }
 
     internal nint GeometryGenerator => _geometryGenerator;
@@ -157,14 +133,14 @@ internal sealed class Direct3D9Pipeline
 
     private int ExecuteTyped()
     {
-        if (!_hasTypedGeometry || (!_hasVertexBuilder && _vertexOwner!.CachedVertexBuffer is null))
+        if (_typedGeometry is null || (!_hasVertexBuilder && _vertexOwner!.CachedVertexBuffer is null))
         {
             throw new InvalidOperationException("The pipeline must be initialized before execution.");
         }
 
         if (_vertexOwner!.CachedVertexBuffer is not null)
         {
-            int cachedStateResult = _sendTypedDeviceStates!();
+            int cachedStateResult = _state!.SendDeviceStates();
             return cachedStateResult < 0 ? cachedStateResult : _vertexOwner.DrawCachedVertexBuffer();
         }
 
@@ -176,7 +152,7 @@ internal sealed class Direct3D9Pipeline
 
         Direct3D9VertexBufferBuilder builder = _vertexOwner.Builder
             ?? throw new InvalidOperationException("The pipeline vertex builder is unavailable.");
-        result = _sendTypedGeometry!(builder);
+        result = _typedGeometry.SendGeometry(builder);
         if (result < 0)
         {
             return result;
@@ -207,7 +183,7 @@ internal sealed class Direct3D9Pipeline
     internal int RealizeColorSourcesAndSendState()
     {
         int result = RealizeColorSources();
-        return result < 0 ? result : _sendTypedDeviceStates!();
+        return result < 0 ? result : _state!.SendDeviceStates();
     }
 
     internal void ReleaseExpensiveResources()
@@ -220,13 +196,13 @@ internal sealed class Direct3D9Pipeline
                 _ownedColorSources[index]?.Dispose();
             }
 
-            _releaseColorSources();
+            _releaseColorSources?.Invoke();
         }
 
         ReleaseVertexBuilder();
         _vertexOwner?.Dispose();
         _geometryGenerator = 0;
-        _hasTypedGeometry = false;
+        _typedGeometry = null;
         _vertexBuffer = 0;
     }
 

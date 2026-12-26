@@ -9,11 +9,24 @@ internal static class GeneratedHardwareGradientGeometry
     internal static bool HasGradient(GeneratedRenderDataInstruction instruction)
     {
         var slots = instruction.ResourceSlots;
+        int requiredSlots = instruction.Kind switch
+        {
+            GeneratedRenderDataKind.DrawLine => 1,
+            GeneratedRenderDataKind.DrawRectangle or GeneratedRenderDataKind.DrawRoundedRectangle or GeneratedRenderDataKind.DrawEllipse => 2,
+            GeneratedRenderDataKind.DrawGeometry or GeneratedRenderDataKind.DrawLineAnimate or GeneratedRenderDataKind.DrawRectangleAnimate => 3,
+            GeneratedRenderDataKind.DrawRoundedRectangleAnimate or GeneratedRenderDataKind.DrawEllipseAnimate => 5,
+            _ => 0,
+        };
+        if (requiredSlots == 0 || slots.Count < requiredSlots) return false;
+        if (instruction.Kind != GeneratedRenderDataKind.DrawGeometry)
+        {
+            bool rounded = instruction.Kind is GeneratedRenderDataKind.DrawRoundedRectangle or GeneratedRenderDataKind.DrawRoundedRectangleAnimate;
+            if (instruction.Data.Length < (rounded ? 48 : 32)) return false;
+        }
         if (instruction.Kind is GeneratedRenderDataKind.DrawLine or GeneratedRenderDataKind.DrawLineAnimate)
             return slots[0] is GeneratedPenResource { HasNonEmptyStroke: true, Brush: GeneratedGradientBrushResource };
-        return (instruction.Kind == GeneratedRenderDataKind.DrawGeometry || GeneratedPrimitiveGeometry.IsPrimitive(instruction.Kind))
-            && (slots[0] is GeneratedGradientBrushResource
-                || slots[1] is GeneratedPenResource { HasNonEmptyStroke: true, Brush: GeneratedGradientBrushResource });
+        return slots[0] is GeneratedGradientBrushResource
+            || slots[1] is GeneratedPenResource { HasNonEmptyStroke: true, Brush: GeneratedGradientBrushResource };
     }
 
     internal static int Draw(GeneratedRenderDataInstruction instruction, Direct3D9Device device,
@@ -75,16 +88,18 @@ internal static class GeneratedHardwareGradientGeometry
             }
             if (fillPass is null && strokePass is null) return 0;
 
-            return target.DrawPath(() =>
+            if (!target.CanDrawDisplay()) return 0;
+            using Direct3D9DeviceEntryGuard deviceEntry = new(device);
+            using Direct3D9UseContextGuard useContext = new(device);
+            var state = new Direct3D9ContextState(Matrix4x4.Identity, Matrix4x4.Identity,
+                Matrix4x4.Identity, Matrix4x4.Identity, Cull.None, Cmpfunc.Always, false, AliasedClip: bounds);
+            int result = target.EnsureState(state);
+            if (result >= 0 && result != Direct3D9Factory.ClippedToEmptyHResult)
             {
-                var state = new Direct3D9ContextState(Matrix4x4.Identity, Matrix4x4.Identity,
-                    Matrix4x4.Identity, Matrix4x4.Identity, Cull.None, Cmpfunc.Always, false, AliasedClip: bounds);
-                int hr = target.EnsureState(state);
-                if (hr < 0 || hr == Direct3D9Factory.ClippedToEmptyHResult) return hr;
-                if (fillPass is not null) hr = Submit(fillPass, device, target, worldToDevice, transform, bounds, compositing);
-                if (hr >= 0 && strokePass is not null) hr = Submit(strokePass, device, target, worldToDevice, transform, bounds, compositing);
-                return hr;
-            });
+                if (fillPass is not null) result = Submit(fillPass, device, target, worldToDevice, transform, bounds, compositing);
+                if (result >= 0 && strokePass is not null) result = Submit(strokePass, device, target, worldToDevice, transform, bounds, compositing);
+            }
+            return target.CompleteDisplayDrawing(result);
         }
     }
 
@@ -121,9 +136,8 @@ internal static class GeneratedHardwareGradientGeometry
         Direct3D9InteropColorSource? upload = null;
         Direct3D9VertexPipelineOwner? owner = null;
         Direct3D9SurfaceRect renderingBounds = default;
-        bool textureBindingAttempted = false;
-        bool shaderBindingAttempted = false;
-        bool submissionAttempted = false;
+        Direct3D9ProductionPipelineState? state = null;
+        Direct3D9ProductionVertexDraw? draw = null;
         int cleanupResult = 0;
         var bounds = fill.DeviceBounds;
         var hardwareBounds = new MilRectF((float)bounds.X, (float)bounds.Y,
@@ -136,23 +150,17 @@ internal static class GeneratedHardwareGradientGeometry
                 static (Direct3D9PathClipperState input, out Direct3D9PathClipperState output) => { output = input; return 0; },
                 static (Direct3D9PathClipperState input, nint _, Matrix4x4 _, out Direct3D9PathClipperState output) => { output = input; return 0; },
                 static (Direct3D9PathClipperState input, out MilRectF bounds) => { bounds = input.Bounds; return 0; },
-                CreateBrush, CreateGeometry, CreateGeometry,
-                (geometry, brush, effects, context) => target.ProductionAcceleratedFillPath(compositing, geometry, brush, effects, context));
+                CreateBrush, CreateGeometry, CreateGeometry, compositing);
         }
         finally
         {
             try
             {
-                if (shaderBindingAttempted) cleanupResult = device.SetPixelShader(null);
-                if (textureBindingAttempted)
-                {
-                    int unbind = device.SetTexture(0, null);
-                    if (cleanupResult >= 0) cleanupResult = unbind;
-                }
+                cleanupResult = state?.Unbind() ?? 0;
             }
             finally { upload?.Dispose(); }
         }
-        if (hr != Direct3D9Factory.NotImplementedHResult || submissionAttempted || !fill.IsGradient)
+        if (hr != Direct3D9Factory.NotImplementedHResult || draw?.SubmissionAttempted == true || !fill.IsGradient)
             return hr < 0 || cleanupResult >= 0 ? hr : cleanupResult;
         if (cleanupResult < 0) return cleanupResult;
 
@@ -195,50 +203,25 @@ internal static class GeneratedHardwareGradientGeometry
                     description = null;
                     var source = textureSource ?? new Direct3D9PipelineColorSource(Direct3D9ColorSourceType.Constant, static () => 0,
                         SendBuilderConstantVertexMapping: (builder, location) => builder?.SetConstantMapping(location, fill.Color) ?? 0);
-                    var draw = new Direct3D9ProductionVertexDraw(device);
-                    // A failed draw can still have submitted part of a split batch.
-                    Action markSubmission = () => submissionAttempted = true;
+                    draw ??= new Direct3D9ProductionVertexDraw(device);
                     var output = Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse;
                     if (textureSource is not null) output |= Direct3D9VertexFormatAttribute.Uv1;
-                    owner = new((out Direct3D9ExpandedVertexConverter? converter) => Direct3D9ExpandedVertexConverter.Create(
-                        Direct3D9VertexFormatAttribute.Xy, output, Direct3D9VertexFormatAttribute.Diffuse, out converter),
-                        batch => draw.Draw(batch, markSubmission));
+                    owner = new(draw, Direct3D9VertexFormatAttribute.Xy, output, Direct3D9VertexFormatAttribute.Diffuse);
                     int result;
+                    state = new(device, source, mode, textureSource is null, radialShader, fill.Texture);
                     Direct3D9ProductionPipelineInitializer? initializer;
                     if (textureSource is not null)
                     {
-                        result = Direct3D9ProductionPipelineBuilder.BuildFixedFunction(new(new(sender => sender.SetBorrowedTexture(source))),
-                            owner, SendState, static () => { }, out initializer);
+                        result = Direct3D9ProductionPipelineBuilder.BuildFixedFunction(source, owner, state, out initializer);
                     }
                     else
                     {
-                        initializer = new([source], owner, SendState, static () => { },
+                        initializer = new([source], owner, state,
                             mappings: [new(source, Direct3D9VertexFormatAttribute.Diffuse, IsConstant: true)]);
                         result = 0;
                     }
                     if (initializer is not null) description = new(initializer, null, true);
                     return result;
-
-                    int SendState()
-                    {
-                        textureBindingAttempted = textureSource is not null;
-                        int stateResult = GeneratedHardwareBitmapOperations.SendPremultipliedState(device, source, mode, textureSource is null);
-                        if (stateResult < 0 || radialShader is null || fill.Texture is not { } radial) return stateResult;
-
-                        float normalization = 1f / radial.Texels.Length;
-                        Vector2 focus = radial.Focus * normalization;
-                        Vector2 firstTexelCenter = radial.IsFocal
-                            ? focus * (1f - 0.5f / MathF.Ceiling(radial.Radius)) : default;
-                        ReadOnlySpan<Vector4> constants =
-                        [
-                            new(radial.Radius * normalization, 0.5f * normalization, focus.X, focus.Y),
-                            new(firstTexelCenter, 0, 0),
-                        ];
-                        stateResult = device.SetPixelShaderConstants(0, constants);
-                        if (stateResult < 0) return stateResult;
-                        shaderBindingAttempted = true;
-                        return device.SetPixelShader(radialShader.Shader);
-                    }
                 }, static () => { });
             return 0;
         }

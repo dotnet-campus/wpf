@@ -1,5 +1,3 @@
-using Silk.NET.Direct3D9;
-
 namespace WpfGfxShape.Core;
 
 internal delegate int Direct3D9GetBitmapSurfaceDeviceContext(nint surface, out nint deviceContext);
@@ -15,13 +13,6 @@ internal delegate int Direct3D9BitBltBitmapRectangle(
 
 internal delegate int Direct3D9GetBitmapDestinationSurface(out nint surface);
 
-internal delegate int Direct3D9StretchBitmapRectangle(
-    nint sourceSurface,
-    Direct3D9SurfaceRect sourceRectangle,
-    nint destinationSurface,
-    Direct3D9SurfaceRect destinationRectangle,
-    Texturefiltertype filter);
-
 internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
 {
     private readonly Direct3D9Device _device;
@@ -30,7 +21,6 @@ internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
     private readonly Direct3D9ReleaseBitmapSurfaceDeviceContext _releaseDeviceContext;
     private readonly Direct3D9BitBltBitmapRectangle _bitBlt;
     private readonly Direct3D9GetBitmapDestinationSurface _getDestinationSurface;
-    private readonly Direct3D9StretchBitmapRectangle _stretchRectangle;
     private readonly Action<nint> _releaseSurface;
 
     internal Direct3D9BitBltDeviceBitmapColorSourceUpdater(
@@ -40,7 +30,6 @@ internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
         Direct3D9ReleaseBitmapSurfaceDeviceContext releaseDeviceContext,
         Direct3D9BitBltBitmapRectangle bitBlt,
         Direct3D9GetBitmapDestinationSurface getDestinationSurface,
-        Direct3D9StretchBitmapRectangle stretchRectangle,
         Action<nint> releaseSurface)
     {
         ArgumentNullException.ThrowIfNull(device);
@@ -49,7 +38,6 @@ internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
         ArgumentNullException.ThrowIfNull(releaseDeviceContext);
         ArgumentNullException.ThrowIfNull(bitBlt);
         ArgumentNullException.ThrowIfNull(getDestinationSurface);
-        ArgumentNullException.ThrowIfNull(stretchRectangle);
         ArgumentNullException.ThrowIfNull(releaseSurface);
 
         _device = device;
@@ -58,7 +46,6 @@ internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
         _releaseDeviceContext = releaseDeviceContext;
         _bitBlt = bitBlt;
         _getDestinationSurface = getDestinationSurface;
-        _stretchRectangle = stretchRectangle;
         _releaseSurface = releaseSurface;
     }
 
@@ -146,12 +133,7 @@ internal sealed class Direct3D9BitBltDeviceBitmapColorSourceUpdater
                     checked((int) dirtyRectangle.Top),
                     checked((int) dirtyRectangle.Right),
                     checked((int) dirtyRectangle.Bottom));
-                result = _stretchRectangle(
-                    _transferSurface,
-                    rectangle,
-                    destinationSurface,
-                    rectangle,
-                    Texturefiltertype.None);
+                result = _device.StretchRect(_transferSurface, rectangle, destinationSurface, rectangle);
                 if (result < 0)
                 {
                     return result;

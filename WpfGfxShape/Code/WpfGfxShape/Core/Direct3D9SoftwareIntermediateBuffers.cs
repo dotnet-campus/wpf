@@ -2,8 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace WpfGfxShape.Core;
 
-internal delegate byte[]? Direct3D9AllocateSoftwareIntermediateBufferStorage(int byteLength);
-
 internal sealed class Direct3D9SoftwareIntermediateBufferView
 {
     private readonly Direct3D9SoftwareIntermediateBuffers _owner;
@@ -28,18 +26,11 @@ internal sealed class Direct3D9SoftwareIntermediateBuffers : IDisposable
     private const int BufferCount = 3;
     private static readonly int ColorSize = Marshal.SizeOf<MilColorF>();
 
-    private readonly Direct3D9AllocateSoftwareIntermediateBufferStorage? _allocateStorage;
     private byte[]? _allocation;
     private int _individualBufferByteLength;
     private int _generation;
     private bool _hasAllocation;
     private bool _isDisposed;
-
-    internal Direct3D9SoftwareIntermediateBuffers(
-        Direct3D9AllocateSoftwareIntermediateBufferStorage? allocateStorage = null)
-    {
-        _allocateStorage = allocateStorage;
-    }
 
     internal bool HasAllocation => _hasAllocation;
 
@@ -60,28 +51,15 @@ internal sealed class Direct3D9SoftwareIntermediateBuffers : IDisposable
             return Direct3D9Factory.OutOfMemoryHResult;
         }
 
-        byte[]? allocation;
         try
         {
-            allocation = _allocateStorage is null
-                ? GC.AllocateUninitializedArray<byte>((int) totalByteLength)
-                : _allocateStorage((int) totalByteLength);
+            _allocation = GC.AllocateUninitializedArray<byte>((int)totalByteLength);
         }
         catch (OutOfMemoryException)
         {
             return Direct3D9Factory.OutOfMemoryHResult;
         }
-        catch (OverflowException)
-        {
-            return Direct3D9Factory.OutOfMemoryHResult;
-        }
 
-        if (allocation is null || allocation.Length < (int) totalByteLength)
-        {
-            return Direct3D9Factory.OutOfMemoryHResult;
-        }
-
-        _allocation = allocation;
         _individualBufferByteLength = (int) individualBufferByteLength;
         _hasAllocation = true;
         _generation++;

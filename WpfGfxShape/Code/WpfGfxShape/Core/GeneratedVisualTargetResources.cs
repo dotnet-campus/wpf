@@ -120,7 +120,12 @@ internal sealed class GeneratedBitmapCacheResource : GeneratedDependencyResource
         if (value.Length != 20) return Direct3D9Factory.UceMalformedPacketHResult;
         double scale = MemoryMarshal.Read<double>(value); uint animationHandle = MemoryMarshal.Read<uint>(value[8..]); int snaps = MemoryMarshal.Read<int>(value[12..]); int clearType = MemoryMarshal.Read<int>(value[16..]);
         if ((snaps is not 0 and not 1) || (clearType is not 0 and not 1) || !TryResolve(table, animationHandle, MilResourceType.DoubleResource, out GeneratedProtocolResource? animation)) return Direct3D9Factory.UceMalformedPacketHResult;
-        GeneratedProtocolResource?[] dependencies = [animation]; return CommitDependencies(dependencies, () => { RenderAtScale = scale; RenderAtScaleAnimation = animation; SnapsToDevicePixels = snaps != 0; EnableClearType = clearType != 0; });
+        var previous = BeginDependencyUpdate([animation]);
+        RenderAtScale = scale;
+        RenderAtScaleAnimation = animation;
+        SnapsToDevicePixels = snaps != 0;
+        EnableClearType = clearType != 0;
+        return CompleteDependencyUpdate(previous);
     }
 }
 

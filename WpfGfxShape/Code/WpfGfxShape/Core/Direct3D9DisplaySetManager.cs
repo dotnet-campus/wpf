@@ -29,6 +29,15 @@ internal sealed class Direct3D9DisplaySetManager
         _displayChangeNotifier = displayChangeNotifier;
     }
 
+    // Rendering must observe the current frame without refreshing the display set.
+    internal Direct3D9DisplaySet? GetCurrentDisplaySet()
+    {
+        lock (_syncRoot)
+        {
+            return _currentDisplaySet;
+        }
+    }
+
     internal Direct3D9DisplaySet DangerousGetLatestDisplaySet()
     {
         lock (_syncRoot)

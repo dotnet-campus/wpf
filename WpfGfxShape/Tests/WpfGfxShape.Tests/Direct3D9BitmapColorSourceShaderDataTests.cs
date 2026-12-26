@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Silk.NET.Direct3D9;
 using WpfGfxShape.Core;
@@ -73,20 +75,44 @@ public sealed unsafe class Direct3D9BitmapColorSourceShaderDataTests
     [TestMethod]
     public void WhenSettingShaderMatrixThenNativeTwoRegisterPackingIsUsed()
     {
-        uint actualRegister = 0;
-        Vector4[] actualConstants = [];
-        Direct3D9PipelineShaderMatrix3x2State shaderState = new((startRegister, constants) =>
-        {
-            actualRegister = startRegister;
-            actualConstants = constants.ToArray();
-            return Direct3D9Factory.SuccessHResult;
-        });
+        void** vtable = stackalloc void*[95];
+        vtable[2] = (void*) (delegate* unmanaged[Stdcall]<IDirect3DDevice9*, uint>) &Release;
+        vtable[94] = (void*) (delegate* unmanaged[Stdcall]<IDirect3DDevice9*, uint, float*, uint, int>) &SetConstants;
+        ShaderDevice native = new() { Vtable = vtable };
+        using Direct3D9Device device = new((IDirect3DDevice9*) &native, null, 0, Devtype.Hal, 0, default);
+        Direct3D9PipelineShaderMatrix3x2State shaderState = new(device);
 
         int result = shaderState.SetMatrix3x2(17, 9, new Matrix3x2(1, 2, 3, 4, 5, 6));
 
         CollectionAssert.AreEqual(
             new object[] { Direct3D9Factory.SuccessHResult, 9u, new Vector4(1, 3, 5, 0), new Vector4(2, 4, 6, 0) },
-            new object[] { result, actualRegister, actualConstants[0], actualConstants[1] });
+            new object[] { result, native.Register, native.First, native.Second });
+    }
+
+    private struct ShaderDevice
+    {
+        internal void** Vtable;
+        internal uint Register;
+        internal Vector4 First;
+        internal Vector4 Second;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static uint Release(IDirect3DDevice9* device) => 0;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static int SetConstants(IDirect3DDevice9* device, uint register, float* data, uint count)
+    {
+        if (count != 2)
+        {
+            return Direct3D9Factory.InvalidCallHResult;
+        }
+
+        ShaderDevice* native = (ShaderDevice*) device;
+        native->Register = register;
+        native->First = ((Vector4*) data)[0];
+        native->Second = ((Vector4*) data)[1];
+        return Direct3D9Factory.SuccessHResult;
     }
 
     [TestMethod]

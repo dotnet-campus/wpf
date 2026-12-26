@@ -9,6 +9,7 @@ internal static unsafe class GeneratedHardwareCacheGeometry
         Direct3D9Device device, Direct3D9SurfaceRenderTarget target, GeneratedImageTransform transform,
         Direct3D9SurfaceRect? clip, uint scaling, MilCompositingMode compositing)
     {
+        if (instruction.ResourceSlots.Count < 3) return Direct3D9Factory.UceMalformedPacketHResult;
         if (instruction.ResourceSlots[0] is null) return 0;
         if (instruction.ResourceSlots[1] is not null
             || instruction.ResourceSlots[2] is not GeneratedGeometryResource geometry
@@ -19,9 +20,14 @@ internal static unsafe class GeneratedHardwareCacheGeometry
             return Direct3D9Factory.NotImplementedHResult;
         if (bounds.Width <= 0 || bounds.Height <= 0) return 0;
         // A fan is valid only for one convex contour; never render holes or concave paths as their bounds.
-        var filled = figures.Where(static f => f.Fillable && f.Points.Length >= 3).ToArray();
-        if (filled.Length != 1) return Direct3D9Factory.NotImplementedHResult;
-        var points = filled[0].Points;
+        MilPoint2D[]? points = null;
+        foreach (var figure in figures)
+        {
+            if (!figure.Fillable || figure.Points.Length < 3) continue;
+            if (points is not null) return Direct3D9Factory.NotImplementedHResult;
+            points = figure.Points;
+        }
+        if (points is null) return Direct3D9Factory.NotImplementedHResult;
         int count = points.Length;
         if (points[0] == points[^1]) count--;
         double sign = 0;
@@ -56,11 +62,10 @@ internal static unsafe class GeneratedHardwareCacheGeometry
             var source = state.CreatePipelineColorSource(static () => 0);
             uint alpha = (uint)Math.Round(Math.Clamp(request.CurrentOpacity, 0, 1) * 255);
             uint diffuse = alpha * 0x01010101u;
-            using var operations = new GeneratedHardwareBitmapOperations(device, target, source, transform,
+            var operations = new GeneratedHardwareBitmapOperations(device, source, transform,
                 clip ?? new(0, 0, int.MaxValue, int.MaxValue), compositing, triangles, diffuse);
-            hr = target.ProductionDrawBitmap(new(Matrix4x4.Identity,
-                new(0, 0, checked((int)Math.Ceiling(bounds.Width)), checked((int)Math.Ceiling(bounds.Height)))),
-                operations.BitmapSource, 0, operations.Operations);
+            hr = target.ProductionDrawBitmap(
+                new(0, 0, checked((int)Math.Ceiling(bounds.Width)), checked((int)Math.Ceiling(bounds.Height))), operations);
             if (hr >= 0 && candidate) request.Brush.CommitHardwareCache(request, cache);
             return hr;
         }

@@ -235,7 +235,7 @@ internal sealed unsafe class Direct3D9Objects : IDisposable
             unusableNotification: null, disposedNotification: null);
         try
         {
-            Marshal.ThrowExceptionForHR(InitializeRenderState(device));
+            Marshal.ThrowExceptionForHR(Direct3D9DefaultState.Initialize(device));
             return device;
         }
         catch
@@ -252,67 +252,36 @@ internal sealed unsafe class Direct3D9Objects : IDisposable
         Direct3D9RegistryDatabase registryDatabase = Direct3D9RegistryDatabase.Create(GetAdapterCount());
         return new Direct3D9DeviceManager(
             CreateManagedDevice,
-            GetAdapterCount,
-            null,
-            CheckDeviceType,
-            registryDatabase.IsAdapterEnabled,
-            registryDatabase.DisableAdapter,
-            registryDatabase.HandleAdapterUnexpectedError,
-            testLevel1Device: Direct3D9Level1DeviceTest.Test,
+            registryDatabase: registryDatabase,
             checkDeviceFormat: CheckDeviceFormat,
             maximumMultisampleTypeProvider: Direct3D9MultisampleSupportFactory.ReadConfiguredMaximum,
             checkDeviceMultisampleType: CheckDeviceMultisampleType,
-            initializeDynamicBuffers: device => device.InitializeDynamicBuffers(),
-            initializeRenderState: InitializeRenderState,
-            initializeTextPixelShaders: device => device.InitializeTextPixelShadersFromResources(),
-            ensureSoftwareRasterizerRegistered: () => displaySetManager
-                .DangerousGetLatestDisplaySet()
-                .EnsureSoftwareRasterizerRegistered(_softwareRasterizerLoader!, RegisterSoftwareDevice),
+            initializeDynamicBuffers: true,
+            initializeRenderState: true,
+            objects: this,
             latestDisplaySetProvider: displaySetManager.DangerousGetLatestDisplaySet,
-            adapterDisplayModeProbe: adapterOrdinal => GetAdapterDisplayMode(adapterOrdinal, out _),
-            getDeviceCaps: GetDeviceCaps,
             checkRenderTargetFormat: (device, format) => device.CheckRenderTargetFormat(format, _ => 0, out _));
     }
 
     internal Direct3D9DeviceManager CreateHardwareTargetDeviceManager() => new(
         CreateManagedDevice,
-        GetAdapterCount,
-        GetAdapterDisplayMode,
-        CheckDeviceType,
+        objects: this,
         checkDeviceFormat: CheckDeviceFormat,
         checkDeviceMultisampleType: CheckDeviceMultisampleType,
-        initializeDynamicBuffers: device => device.InitializeDynamicBuffers(),
-        initializeRenderState: InitializeRenderState,
-        initializeTextPixelShaders: device => device.InitializeTextPixelShadersFromResources(),
-        adapterDisplayModeProbe: adapterOrdinal => GetAdapterDisplayMode(adapterOrdinal, out _),
-        getDeviceCaps: GetDeviceCaps);
+        initializeDynamicBuffers: true,
+        initializeRenderState: true);
 
-    private static int InitializeRenderState(Direct3D9Device device) =>
-        Direct3D9DefaultState.Initialize(
-            device.Capabilities,
-            device.ForceSetRenderState,
-            device.ForceSetTextureStageState,
-            device.ForceSetSamplerState,
-            device.ForceSetTransform,
-            device.SetMaterial,
-            stage => device.ForceSetTexture(stage, null),
-            () => device.ForceSetPixelShader(null),
-            () => device.ForceSetStreamSource(null, 0),
-            stream => device.SetStreamSource(stream, null, 0, 0),
-            () => device.ForceSetIndices(null),
-            device.ResetScissorAndClipCache,
-            () => device.ForceSetDepthStencilSurface(null, 0, 0));
-
-    private int RegisterSoftwareDevice(nint getSoftwareInfo)
+    internal int RegisterSoftwareDevice()
     {
         ObjectDisposedException.ThrowIf(_direct3D is null, this);
+        nint getSoftwareInfo = _softwareRasterizerLoader!.GetSoftwareInfo();
         void** vtable = _direct3D->LpVtbl;
         delegate* unmanaged[Stdcall]<IDirect3D9*, nint, int> registerSoftwareDevice =
-            (delegate* unmanaged[Stdcall]<IDirect3D9*, nint, int>) vtable[15];
+            (delegate* unmanaged[Stdcall]<IDirect3D9*, nint, int>) vtable[3];
         return registerSoftwareDevice(_direct3D, getSoftwareInfo);
     }
 
-    private int CheckDeviceType(
+    internal int CheckDeviceType(
         uint adapterOrdinal,
         Devtype deviceType,
         Format displayFormat,

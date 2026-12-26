@@ -16,13 +16,16 @@ internal sealed class SoftwarePathCoverage
         var coverage = new SoftwarePathCoverage(fillRule);
         foreach (var figure in figures)
         {
-            foreach (var point in figure)
-                if (!double.IsFinite(point.X) || !double.IsFinite(point.Y)) return false;
-            coverage._figures.Add((MilPoint2D[])figure.Clone());
             // Native clips quantized edges; clipping floating vertices first changes their slopes.
-            // Keep the original vertices whenever they fit the rasterizer's fixed-point range.
-            bool needsClipping = figure.Any(point => Math.Abs((point.X - 0.5) * 16) > 8388608
-                || Math.Abs((point.Y - 0.5) * 16) > 8388608);
+            bool needsClipping = false;
+            foreach (var point in figure)
+            {
+                if (!double.IsFinite(point.X) || !double.IsFinite(point.Y)) return false;
+                if (!needsClipping && clip.HasValue)
+                    needsClipping = Math.Abs((point.X - 0.5) * 16) > 8388608
+                        || Math.Abs((point.Y - 0.5) * 16) > 8388608;
+            }
+            coverage._figures.Add((MilPoint2D[])figure.Clone());
             var points = needsClipping && clip is { } bounds ? ClipFigure(figure, bounds) : figure;
             if (points.Length == 0) continue;
             if (!Quantize(points[0].X, points[0].Y, out var start)) return false;
@@ -43,11 +46,12 @@ internal sealed class SoftwarePathCoverage
     {
         result = null;
         if (_figures.Count == 0 && _edges.Count != 0) return false;
-        if (polygon.Length != 4 || polygon.Any(p => !double.IsFinite(p.X) || !double.IsFinite(p.Y))) return false;
+        if (polygon.Length != 4) return false;
         double area = 0;
         for (int i = 0; i < polygon.Length; i++)
         {
             var a = polygon[i]; var b = polygon[(i + 1) % polygon.Length];
+            if (!double.IsFinite(a.X) || !double.IsFinite(a.Y)) return false;
             area += a.X * b.Y - a.Y * b.X;
         }
         if (!double.IsFinite(area)) return false;

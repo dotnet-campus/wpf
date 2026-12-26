@@ -19,33 +19,35 @@ internal static class SoftwareStrokeWidening
         var parts = new List<SoftwareImageCoverage>();
         double left = double.PositiveInfinity, top = double.PositiveInfinity;
         double right = double.NegativeInfinity, bottom = double.NegativeInfinity;
-        bool Polygon(List<MilPoint2D> points)
+        bool Polygon(List<MilPoint2D> points, MilPoint2D[]? inner = null)
         {
-            if (createCoverage)
+            MilPoint2D[] contour = createCoverage || outputContours is not null ? new MilPoint2D[points.Count] : [];
+            for (int i = 0; i < points.Count; i++)
             {
-                var devicePoints = points.Select(point =>
-                {
-                    var device = transform.Apply(point.X, point.Y);
-                    return new MilPoint2D(device.X, device.Y);
-                }).ToArray();
-                if (!SoftwarePathCoverage.TryCreateFigures([devicePoints], MilFillMode.Winding, out var path, clip)
-                    || path is null) return false;
-                parts.Add(new(path));
-            }
-            foreach (var p in points)
-            {
+                var p = points[i];
                 var device = transform.Apply(p.X, p.Y);
+                if (contour.Length != 0) contour[i] = new(device.X, device.Y);
                 if (!double.IsFinite(device.X) || !double.IsFinite(device.Y)) return false;
                 left = Math.Min(left, device.X); top = Math.Min(top, device.Y);
                 right = Math.Max(right, device.X); bottom = Math.Max(bottom, device.Y);
             }
+            if (createCoverage)
+            {
+                if (inner is not null)
+                {
+                    for (int i = 0; i < inner.Length; i++)
+                    {
+                        var device = transform.Apply(inner[i].X, inner[i].Y);
+                        inner[i] = new(device.X, device.Y);
+                    }
+                }
+                if (!SoftwarePathCoverage.TryCreateFigures(inner is null ? [contour] : [contour, inner],
+                    inner is null ? MilFillMode.Winding : MilFillMode.Alternate, out var path, clip)
+                    || path is null) return false;
+                parts.Add(new(path));
+            }
             if (outputContours is not null)
             {
-                var contour = points.Select(point =>
-                {
-                    var device = transform.Apply(point.X, point.Y);
-                    return new MilPoint2D(device.X, device.Y);
-                }).ToArray();
                 double area = 0;
                 for (int i = 0; i < contour.Length; i++)
                 {
@@ -79,37 +81,29 @@ internal static class SoftwareStrokeWidening
             if (count == 0) continue;
             if (outputContours is null && figure.Closed && count == 4 && pen.LineJoin == MilPenJoin.Miter
                 && pen.MiterLimit >= Math.Sqrt(2) && pen.DashStyle is not { Dashes.Length: > 0 }
-                && !distinctJoins.Take(count).Any(smooth => smooth)
-                && Enumerable.Range(0, count).All(i =>
-                    (points[i].X == points[(i + 1) % count].X) != (points[i].Y == points[(i + 1) % count].Y)))
+                && distinctJoins.IndexOf(true, 0, count) < 0)
             {
-                double minX = points.Take(count).Min(point => point.X), maxX = points.Take(count).Max(point => point.X);
-                double minY = points.Take(count).Min(point => point.Y), maxY = points.Take(count).Max(point => point.Y);
-                if (maxX > minX && maxY > minY
-                    && points.Take(count).Distinct().Count() == 4
-                    && points.Take(count).All(point => (point.X == minX || point.X == maxX) && (point.Y == minY || point.Y == maxY)))
+                var a = points[0]; var b = points[1]; var c = points[2]; var d = points[3];
+                if (a.X != c.X && a.Y != c.Y
+                    && ((a.X == b.X && b.Y == c.Y && c.X == d.X && d.Y == a.Y)
+                        || (a.Y == b.Y && b.X == c.X && c.Y == d.Y && d.X == a.X)))
                 {
+                    double minX = Math.Min(a.X, c.X), maxX = Math.Max(a.X, c.X);
+                    double minY = Math.Min(a.Y, c.Y), maxY = Math.Max(a.Y, c.Y);
                     // CRectangle widens simple circular miter pens as outer/inner alternate contours.
                     List<MilPoint2D> outer = [new(minX - radius, minY - radius), new(maxX + radius, minY - radius),
                         new(maxX + radius, maxY + radius), new(minX - radius, maxY + radius)];
-                    if (!Polygon(outer)) return false;
+                    MilPoint2D[]? inner = null;
                     if (createCoverage && radius * 2 < maxX - minX && radius * 2 < maxY - minY)
                     {
-                        MilPoint2D[] inner = [new(minX + radius, minY + radius), new(maxX - radius, minY + radius),
+                        inner = [new(minX + radius, minY + radius), new(maxX - radius, minY + radius),
                             new(maxX - radius, maxY - radius), new(minX + radius, maxY - radius)];
-                        MilPoint2D[] ToDevice(IEnumerable<MilPoint2D> contour) => contour.Select(point =>
-                        {
-                            var device = transform.Apply(point.X, point.Y);
-                            return new MilPoint2D(device.X, device.Y);
-                        }).ToArray();
-                        if (!SoftwarePathCoverage.TryCreateFigures([ToDevice(outer), ToDevice(inner)], MilFillMode.Alternate, out var path, clip)
-                            || path is null) return false;
-                        parts[^1] = new(path);
                     }
+                    if (!Polygon(outer, inner)) return false;
                     continue;
                 }
             }
-            if (count == 1 || points.All(point => point == points[0]))
+            if (count == 1)
             {
                 var center = points[0];
                 for (int end = 0; end < 2; end++)

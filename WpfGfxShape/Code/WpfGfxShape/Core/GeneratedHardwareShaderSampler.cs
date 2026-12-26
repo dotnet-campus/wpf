@@ -98,11 +98,9 @@ internal static unsafe class GeneratedHardwareShaderSampler
                 MilBitmapInterpolationMode.NearestNeighbor,
                 Silk.NET.Direct3D9.Textureaddress.Clamp, Silk.NET.Direct3D9.Textureaddress.Clamp);
             var clip = new Direct3D9SurfaceRect(0, 0, checked((int)width), checked((int)height));
-            using var operations = new GeneratedHardwareBitmapOperations(device, target, pipeline,
+            var operations = new GeneratedHardwareBitmapOperations(device, pipeline,
                 GeneratedImageTransform.Identity, clip, MilCompositingMode.SourceCopy);
-            return target.ProductionDrawBitmap(new(System.Numerics.Matrix4x4.Identity,
-                new Direct3D9PointAndSizeRect(0, 0, checked((int)width), checked((int)height))),
-                operations.BitmapSource, 0, operations.Operations);
+            return target.ProductionDrawBitmap(new(0, 0, checked((int)width), checked((int)height)), operations, bitmapSource: bitmap);
         }
     }
 

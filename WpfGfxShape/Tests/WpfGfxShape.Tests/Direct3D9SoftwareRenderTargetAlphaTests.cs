@@ -34,15 +34,12 @@ public sealed class Direct3D9SoftwareRenderTargetAlphaTests
     [DataRow(true, true)]
     public void WhenDrawingGlyphsToAlphaTargetThenClearTypeRequiresForceHint(bool forceClearType, bool expected)
     {
-        bool? targetSupportsClearType = null;
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
-            MilPixelFormat.Pbgra32Bpp,
-            forceClearType,
-            supportsClearType => targetSupportsClearType = supportsClearType);
+        byte[] pixels = new byte[48];
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = new(4, 3, new(pixels, 16), forceClearType: forceClearType);
 
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        int result = Direct3D9SoftwareRenderTargetSurfaceTests.DrawSolidGlyphs(renderTarget);
 
-        Assert.AreEqual((Direct3D9Factory.SuccessHResult, expected), (result, targetSupportsClearType));
+        Assert.AreEqual((0, expected ? 0x00fd0000u : 0u), (result, BitConverter.ToUInt32(pixels)));
     }
 
     [TestMethod]
@@ -57,36 +54,5 @@ public sealed class Direct3D9SoftwareRenderTargetAlphaTests
     }
 
     private static Direct3D9SoftwareRenderTargetSurface CreateRenderTarget(
-        MilPixelFormat pixelFormat,
-        bool forceClearType = false,
-        Action<bool>? observeClearTypeSupport = null)
-    {
-        byte[] pixels = new byte[48];
-        return new Direct3D9SoftwareRenderTargetSurface(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] targetPixels, out int targetStride) =>
-            {
-                targetPixels = pixels;
-                targetStride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.NotAvailableHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            pixelFormat: pixelFormat,
-            ensureGlyphBrushRealization: () => Direct3D9Factory.SuccessHResult,
-            hasRealizedGlyphBrush: () => true,
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, supportsClearType) =>
-            {
-                observeClearTypeSupport?.Invoke(supportsClearType);
-                return Direct3D9Factory.SuccessHResult;
-            },
-            forceClearType: forceClearType);
-    }
+        MilPixelFormat pixelFormat) => new(4, 3, new(new byte[48], 16), pixelFormat: pixelFormat);
 }

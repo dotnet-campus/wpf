@@ -5,9 +5,9 @@ namespace WpfGfxShape.Core;
 
 internal static class Direct3D9MaterialState
 {
-    internal static int InitializeDefaultMaterial(Func<Material9, int> setMaterial)
+    internal static int InitializeDefaultMaterial(Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setMaterial);
+        ArgumentNullException.ThrowIfNull(device);
 
         Material9 material = new(
             diffuse: new D3Dcolorvalue(1.0f, 1.0f, 1.0f, 1.0f),
@@ -16,6 +16,6 @@ internal static class Direct3D9MaterialState
             emissive: new D3Dcolorvalue(0.0f, 0.0f, 0.0f, 0.0f),
             power: 40.0f);
 
-        return setMaterial(material);
+        return device.SetMaterial(material);
     }
 }

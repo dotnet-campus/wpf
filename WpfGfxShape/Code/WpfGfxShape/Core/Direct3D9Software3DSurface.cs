@@ -9,7 +9,7 @@ internal delegate int Direct3D9LockSoftware3DSurface(
     Direct3D9SurfaceRect bounds,
     out Direct3D9LockedPixelBuffer lockedBuffer);
 
-internal sealed class Direct3D9Software3DSurface
+internal sealed class Direct3D9Software3DSurface : IDisposable
 {
     private const int TargetPixelSize = 4;
 
@@ -30,6 +30,7 @@ internal sealed class Direct3D9Software3DSurface
     private bool _isRenderingEnabled;
     private bool _in3D;
     private bool _surfaceDirty;
+    private bool _isDisposed;
 
     internal Direct3D9Software3DSurface(
         uint width,
@@ -176,6 +177,18 @@ internal sealed class Direct3D9Software3DSurface
         _in3D = true;
         _surfaceDirty = false;
         return result;
+    }
+
+    /// <summary>Drains pending resources without disposing the device owned by the device manager.</summary>
+    public void Dispose()
+    {
+        if (_isDisposed)
+        {
+            return;
+        }
+
+        _isDisposed = true;
+        CleanupFreedResources();
     }
 
     internal void CleanupFreedResources()

@@ -14,12 +14,9 @@ internal sealed class Direct3D9RegistryDatabase
     private readonly object _syncRoot = new();
     private readonly uint[] _adapterErrorCounts;
 
-    internal Direct3D9RegistryDatabase(uint adapterCount, Func<Direct3D9RegistryValue> disableHardwareAccelerationReader)
+    internal Direct3D9RegistryDatabase(uint adapterCount, Direct3D9RegistryValue setting)
     {
-        ArgumentNullException.ThrowIfNull(disableHardwareAccelerationReader);
-
         _adapterErrorCounts = new uint[adapterCount];
-        Direct3D9RegistryValue setting = disableHardwareAccelerationReader();
         bool adaptersEnabled = !setting.WasRead
             || (setting.Kind == RegistryValueKind.DWord && setting.DwordValue == 0);
         if (!adaptersEnabled)
@@ -30,44 +27,39 @@ internal sealed class Direct3D9RegistryDatabase
 
     internal static Direct3D9RegistryDatabase Create(uint adapterCount)
     {
-        return new Direct3D9RegistryDatabase(adapterCount, ReadDisableHardwareAcceleration);
+        return new Direct3D9RegistryDatabase(adapterCount, ReadDisableHardwareAcceleration());
     }
 
     internal bool IsAdapterEnabled(uint adapterOrdinal)
     {
         lock (_syncRoot)
         {
-            ValidateAdapterOrdinal(adapterOrdinal);
+            if (adapterOrdinal >= _adapterErrorCounts.Length)
+                System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Direct3D9Factory.InvalidArgumentHResult);
             return _adapterErrorCounts[adapterOrdinal] < MaximumErrorCount;
         }
     }
 
-    internal void DisableAdapter(uint adapterOrdinal)
+    internal int DisableAdapter(uint adapterOrdinal)
     {
         lock (_syncRoot)
         {
-            ValidateAdapterOrdinal(adapterOrdinal);
+            if (adapterOrdinal >= _adapterErrorCounts.Length) return Direct3D9Factory.InvalidArgumentHResult;
             _adapterErrorCounts[adapterOrdinal] = MaximumErrorCount;
+            return Direct3D9Factory.SuccessHResult;
         }
     }
 
-    internal void HandleAdapterUnexpectedError(uint adapterOrdinal)
+    internal int HandleAdapterUnexpectedError(uint adapterOrdinal)
     {
         lock (_syncRoot)
         {
-            ValidateAdapterOrdinal(adapterOrdinal);
+            if (adapterOrdinal >= _adapterErrorCounts.Length) return Direct3D9Factory.InvalidArgumentHResult;
             if (_adapterErrorCounts[adapterOrdinal] < MaximumErrorCount)
             {
                 _adapterErrorCounts[adapterOrdinal]++;
             }
-        }
-    }
-
-    private void ValidateAdapterOrdinal(uint adapterOrdinal)
-    {
-        if (adapterOrdinal >= _adapterErrorCounts.Length)
-        {
-            throw new ArgumentOutOfRangeException(nameof(adapterOrdinal));
+            return Direct3D9Factory.SuccessHResult;
         }
     }
 

@@ -6,7 +6,8 @@ internal delegate bool Direct3D9GetRealizationSamplingBounds(
 
 internal sealed class Direct3D9BitmapMinimumRealizationBounds
 {
-    private readonly Direct3D9GetRealizationSamplingBounds _getBounds;
+    private readonly Direct3D9GetRealizationSamplingBounds? _getBounds;
+    private readonly Direct3D9DelayedBounds? _bounds;
 
     internal Direct3D9BitmapMinimumRealizationBounds(Direct3D9GetRealizationSamplingBounds getBounds)
     {
@@ -17,7 +18,7 @@ internal sealed class Direct3D9BitmapMinimumRealizationBounds
     internal Direct3D9BitmapMinimumRealizationBounds(Direct3D9DelayedBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);
-        _getBounds = (nint _, out MilRectF result) => bounds.TryGetBounds(out result);
+        _bounds = bounds;
     }
 
     internal bool Compute(
@@ -25,7 +26,8 @@ internal sealed class Direct3D9BitmapMinimumRealizationBounds
         Direct3D9BitmapRealizationProperties properties,
         ref Direct3D9BitmapRealizationRectangle minimumBounds)
     {
-        if (!_getBounds(realizationBounds, out MilRectF bitmapBounds))
+        bool found = _bounds is null ? _getBounds!(realizationBounds, out MilRectF bitmapBounds) : _bounds.TryGetBounds(out bitmapBounds);
+        if (!found)
         {
             return false;
         }

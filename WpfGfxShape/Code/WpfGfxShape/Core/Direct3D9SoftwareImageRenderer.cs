@@ -50,7 +50,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         {
             if (layer.ImageMask is { } imageMask)
             {
-                result = AddImageMask(effectList, imageMask);
+                result = AddImageMask(effectList, imageMask, false, out _, out _);
                 if (result < 0) return result;
             }
             if (layer.AlphaMask is { } alpha)
@@ -125,6 +125,16 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
     private DrawKind _drawKind;
     private Direct3D9SurfaceRect _drawClip;
 
+    internal Direct3D9SoftwareImageRenderer(Direct3D9SoftwareRenderTargetSurface surface)
+    {
+        _surface = surface;
+        _width = surface.State.Width;
+        _height = surface.State.Height;
+        _floating = surface.State.PixelFormat == MilPixelFormat.Prgba128BppFloat;
+        _bgr24 = surface.State.PixelFormat == MilPixelFormat.Bgr24Bpp;
+        if (_bgr24) _bgr24Scan = GC.AllocateUninitializedArray<byte>(checked((int)_width * 4));
+    }
+
     internal Direct3D9SoftwareImageRenderer(byte* destination, uint size, uint stride, uint width, uint height,
         bool floating = false, bool bgr24 = false, byte[]? bgr24Scan = null)
     {
@@ -136,7 +146,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _destinationSize = size;
         _width = width;
         _height = height;
-        _surface = new(width, height, lockTarget: null, unlockTarget: null,
+        _surface = new(width, height,
             pixelFormat: floating ? MilPixelFormat.Prgba128BppFloat : MilPixelFormat.Pbgra32Bpp,
             imageRenderer: this);
     }
@@ -321,6 +331,18 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         return 0;
     }
 
+    internal int ClearBgr24(MilColorF color, Direct3D9SurfaceRect clip)
+    {
+        uint pixel = Direct3D9SoftwareScanPipeline.PremultiplyArgb32(
+            Direct3D9SoftwareRenderTargetSurface.ConvertToSrgb(color, false));
+        for (int y = clip.Top; y < clip.Bottom; y++)
+        {
+            Direct3D9SoftwareScanPipeline.CopyPbgra32ConstantToBgr24(
+                _destination + (nuint)y * _destinationStride + (nuint)clip.Left * 3, clip.Right - clip.Left, pixel);
+        }
+        return Direct3D9Factory.SuccessHResult;
+    }
+
     internal void Unlock()
     {
         if (_pixels.Length == 0) return;
@@ -336,22 +358,14 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         _pixels = [];
     }
 
-    internal int RealizeAndDrawLocked(Direct3D9SurfaceRect clip)
+    private int PrepareLocked(Direct3D9SurfaceRect clip)
     {
         if (_layers.TryPeek(out var layer))
             clip = new(Math.Max(clip.Left, layer.Bounds.Left), Math.Max(clip.Top, layer.Bounds.Top),
                 Math.Min(clip.Right, layer.Bounds.Right), Math.Min(clip.Bottom, layer.Bounds.Bottom));
         _drawClip = clip;
         if (clip.Right <= clip.Left || clip.Bottom <= clip.Top) return 0;
-        int effectsResult = _context.Effects?.Prepare(_context, _floating) ?? 0;
-        if (effectsResult < 0) return effectsResult;
-        return _drawKind switch
-        {
-            DrawKind.Affine => RealizeTransformed(_affineDraw.Source, _affineDraw.Rectangle, _context.WorldToDevice,
-                _affineDraw.IsMilSource, _affineDraw.Sampling, _affineDraw.OutputX, _affineDraw.OutputY),
-            DrawKind.Gradient => DrawGradientLocked(),
-            _ => Direct3D9Factory.WgxInvalidCallHResult,
-        };
+        return _context.Effects?.Prepare(_context, _floating) ?? 0;
     }
 
     private int FillBitmapPath() => DrawLocked(_drawClip);
@@ -364,7 +378,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
         int top = (int)Math.Max(clip.Top, (long)_y);
         int bottom = (int)Math.Min(clip.Bottom, (long)_y + _drawHeight);
         if (left >= right || top >= bottom) return 0;
-        int hr = _surface.SetupPipeline(MilPixelFormat.Pbgra32Bpp, _source, false, false, CompositingMode, (uint)(right - left));
+        int hr = _surface.SetupPipeline(this);
         if (hr < 0) return hr;
         fixed (byte* row = _sourceRow)
         fixed (byte* nextRow = _nextRow)
@@ -384,8 +398,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
                     hr = Direct3D9BitmapSource.CopyPixels(_source, region, _sourceWidth * 4, _sourceWidth * 4, (nint)nextRow);
                     if (hr < 0) return hr;
                 }
-                hr = _surface.OutputSpan(y, left, right);
-                if (hr < 0) return hr;
+                _surface.OutputSpan(y, left, right);
             }
         }
         return 0;
@@ -399,7 +412,19 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer : IDisposabl
             return;
         }
 
-        byte* start = _destination + (nuint)y * _destinationStride + (nuint)x * 3;
+        if (_destination == null)
+        {
+            fixed (byte* pixels = destination)
+                BlendBgr24Span(pixels + offset, _bgr24Scan!, 0, count, x, y);
+        }
+        else
+        {
+            BlendBgr24Span(_destination + (nuint)y * _destinationStride + (nuint)x * 3, destination, offset, count, x, y);
+        }
+    }
+
+    private void BlendBgr24Span(byte* start, byte[] destination, int offset, uint count, int x, int y)
+    {
         byte* pixel = start;
         int end = checked(offset + (int)count * 4);
         for (int i = offset; i < end; i += 4, pixel += 3)

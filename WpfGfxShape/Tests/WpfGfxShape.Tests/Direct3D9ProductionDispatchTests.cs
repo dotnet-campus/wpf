@@ -5,6 +5,7 @@ using WpfGfxShape.Core;
 namespace WpfGfxShape.Tests;
 
 [TestClass]
+[DoNotParallelize]
 public sealed class Direct3D9ProductionDispatchTests
 {
     [TestMethod]
@@ -13,16 +14,10 @@ public sealed class Direct3D9ProductionDispatchTests
         using Direct3D9Device device = CreateDevice();
         using Direct3D9SurfaceRenderTarget surfaceTarget = new(device, MultisampleType.MultisampleNone);
         using Direct3D9TextureRenderTarget textureTarget = new(device, surfaceTarget, texture: null);
-        int bitmapCalls = 0;
+        var bitmap = new Direct3D9SurfaceRenderTargetTests.DrawObservation(device, Direct3D9Factory.GenericFailureHResult);
         int pathCalls = 0;
         int glyphCalls = 0;
-        int videoCalls = 0;
-
-        int bitmapResult = textureTarget.ProductionDrawBitmap(
-            new Direct3D9BitmapDrawState(Matrix4x4.Identity),
-            1,
-            0,
-            CreateBitmapOperations(() => bitmapCalls++));
+        int bitmapResult = bitmap.Draw(surfaceTarget, "Bitmap", textureTarget);
         int pathResult = textureTarget.ProductionDrawPath(
             Matrix4x4.Identity,
             1,
@@ -37,14 +32,11 @@ public sealed class Direct3D9ProductionDispatchTests
             new Direct3D9VideoRenderState(),
             null,
             0,
-            new Direct3D9ProductionVideoDrawOperations(
-                new Direct3D9BitmapDrawState(Matrix4x4.Identity),
-                0,
-                CreateBitmapOperations(() => videoCalls++)));
+            new Direct3D9ProductionVideoDrawOperations(new(Matrix4x4.Identity), 0));
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, 0, 0, 0, 1, 0, 0, 0),
-            (bitmapResult, pathResult, glyphResult, videoResult, bitmapCalls, pathCalls, glyphCalls, videoCalls));
+            (Direct3D9Factory.GenericFailureHResult, 0, 0, 0, 1, 0, 0),
+            (bitmapResult, pathResult, glyphResult, videoResult, bitmap.Calls, pathCalls, glyphCalls));
     }
 
     [TestMethod]
@@ -55,35 +47,13 @@ public sealed class Direct3D9ProductionDispatchTests
             device,
             new Direct3D9SurfaceRenderTarget(device, MultisampleType.MultisampleNone),
             texture: null);
-        int calls = 0;
+        var surface = textureTarget.SurfaceRenderTarget;
+        var bitmap = new Direct3D9SurfaceRenderTargetTests.DrawObservation(device);
         textureTarget.Dispose();
 
-        Assert.ThrowsExactly<ObjectDisposedException>(() => textureTarget.ProductionDrawBitmap(
-            new Direct3D9BitmapDrawState(Matrix4x4.Identity),
-            1,
-            0,
-            CreateBitmapOperations(() => calls++)));
-        Assert.AreEqual(0, calls);
+        Assert.ThrowsExactly<ObjectDisposedException>(() => bitmap.Draw(surface, "Bitmap", textureTarget));
+        Assert.AreEqual(0, bitmap.Calls);
     }
-
-    private static Direct3D9ProductionBitmapDrawOperations CreateBitmapOperations(Action call) => new(
-        (out nint brush) => { call(); brush = 0; return Direct3D9Factory.GenericFailureHResult; },
-        static (_, _, _) => { },
-        static _ => { },
-        static _ => null!,
-        static (MilRectF _, out nint shape) => { shape = 0; return 0; },
-        static () => 0,
-        static (nint _, Matrix4x4? _, MilRectF _, out Direct3D9SafeClippedShape clipped) => { clipped = default; return 0; },
-        static (_, _, _, _) => 0,
-        static (Direct3D9PathClipperState state, out Direct3D9PathClipperState updated) => { updated = state; return 0; },
-        static (Direct3D9PathClipperState state, nint _, Matrix4x4 _, out Direct3D9PathClipperState updated) => { updated = state; return 0; },
-        static (Direct3D9PathClipperState state, out MilRectF bounds) => { bounds = state.Bounds; return 0; },
-        static (nint _, Direct3D9PathBrushContext _, out Direct3D9PathHardwareBrush? brush) => { brush = null; return 0; },
-        static (Direct3D9PathClipperState _, out Direct3D9PathGeometryGenerator? geometry) => { geometry = null; return 0; },
-        static (Direct3D9PathClipperState _, out Direct3D9PathGeometryGenerator? geometry) => { geometry = null; return 0; },
-        MilCompositingMode.SourceOver,
-        MilAntiAliasMode.None,
-        default);
 
     private static Direct3D9ProductionPathDrawOperations CreatePathOperations(Action call) => new(
         _ => { call(); return Direct3D9Factory.GenericFailureHResult; },

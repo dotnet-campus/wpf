@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Silk.NET.Direct3D9;
 using WpfGfxShape.Core;
@@ -11,8 +13,9 @@ public sealed unsafe class Direct3D9BitBltDeviceBitmapColorSourceUpdaterTests
     [TestMethod]
     public void WhenUpdateSucceedsThenDeviceContextsAreReleasedBeforeStretching()
     {
-        using Direct3D9Device device = CreateDevice();
-        List<string> calls = [];
+        using NativeDevice native = new();
+        using Direct3D9Device device = new(native.Device, null, 0, Devtype.Hal, 0, default);
+        List<string> calls = native.Calls;
         Direct3D9BitBltDeviceBitmapColorSourceUpdater updater = CreateUpdater(device, calls);
         Direct3D9BitmapRealizationRectangle[] dirtyRectangles =
         [
@@ -161,12 +164,57 @@ public sealed unsafe class Direct3D9BitBltDeviceBitmapColorSourceUpdaterTests
                 surface = 29;
                 return Direct3D9Factory.SuccessHResult;
             }),
-            (sourceSurface, sourceRectangle, destinationSurface, destinationRectangle, filter) =>
-            {
-                calls.Add($"stretch:{sourceSurface}:{sourceRectangle}:{destinationSurface}:{destinationRectangle}:{filter}");
-                return Direct3D9Factory.SuccessHResult;
-            },
             surface => calls.Add($"release-surface:{surface}"));
+    }
+
+    [TestMethod]
+    public void WhenStretchFailsThenRemainingRectanglesAreSkippedAndDestinationIsReleased()
+    {
+        using NativeDevice native = new() { Result = Direct3D9Factory.InvalidCallHResult };
+        using Direct3D9Device device = new(native.Device, null, 0, Devtype.Hal, 0, default);
+        Direct3D9BitBltDeviceBitmapColorSourceUpdater updater = CreateUpdater(device, native.Calls);
+
+        int result = updater.Update([new(1, 2, 3, 4), new(5, 6, 7, 8)], 13);
+
+        Assert.AreEqual((Direct3D9Factory.InvalidCallHResult, 1, "release-surface:29"),
+            (result, native.Calls.Count(call => call.StartsWith("stretch:", StringComparison.Ordinal)), native.Calls[^1]));
+    }
+
+    private sealed class NativeDevice : IDisposable
+    {
+        private readonly GCHandle _handle;
+        internal IDirect3DDevice9* Device { get; }
+        internal List<string> Calls { get; } = [];
+        internal int Result { get; init; }
+
+        internal NativeDevice()
+        {
+            void** memory = (void**) NativeMemory.AllocZeroed(37, (nuint) sizeof(nint));
+            _handle = GCHandle.Alloc(this);
+            Device = (IDirect3DDevice9*) memory;
+            Device->LpVtbl = memory + 2;
+            memory[1] = (void*) GCHandle.ToIntPtr(_handle);
+            Device->LpVtbl[2] = (void*) (delegate* unmanaged[Stdcall]<IDirect3DDevice9*, uint>) &Release;
+            Device->LpVtbl[34] = (void*) (delegate* unmanaged[Stdcall]<IDirect3DDevice9*, IDirect3DSurface9*, Direct3D9SurfaceRect*, IDirect3DSurface9*, Direct3D9SurfaceRect*, Texturefiltertype, int>) &StretchRect;
+        }
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static uint Release(IDirect3DDevice9* device) => 0;
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int StretchRect(IDirect3DDevice9* device, IDirect3DSurface9* source, Direct3D9SurfaceRect* sourceRect,
+            IDirect3DSurface9* destination, Direct3D9SurfaceRect* destinationRect, Texturefiltertype filter)
+        {
+            NativeDevice native = (NativeDevice) GCHandle.FromIntPtr(((nint*) device)[1]).Target!;
+            native.Calls.Add($"stretch:{(nint) source}:{*sourceRect}:{(nint) destination}:{*destinationRect}:{filter}");
+            return native.Result;
+        }
+
+        public void Dispose()
+        {
+            _handle.Free();
+            NativeMemory.Free(Device);
+        }
     }
 
     private static Direct3D9Device CreateDevice() => new(

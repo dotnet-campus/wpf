@@ -58,12 +58,11 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 hr = ((delegate* unmanaged[Stdcall]<nint, nint, uint, uint, byte*, int>)(*(void***)input)[7])(input, 0, checked(width * 16), checked((uint)_floatSource.Length * 16), (byte*)pixels);
             if (hr < 0) return hr;
             _sourceWidth = width; _sourceHeight = height; _coverage = coverage;
-            hr = _surface.SetupPipeline(MilPixelFormat.Prgba128BppFloat, input, _context.Antialias, false, CompositingMode, (uint)(_drawClip.Right - _drawClip.Left));
+            hr = _surface.SetupPipeline(this);
             if (hr < 0) return hr;
             for (int y = _drawClip.Top; y < _drawClip.Bottom; y++)
             {
-                hr = _surface.OutputSpan(y, _drawClip.Left, _drawClip.Right);
-                if (hr < 0) return hr;
+                _surface.OutputSpan(y, _drawClip.Left, _drawClip.Right);
             }
             return 0;
         }

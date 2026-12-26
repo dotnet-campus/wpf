@@ -15,6 +15,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static int _videoBitmapAddRefCount;
     private static int _videoBitmapReleaseCount;
     private static int _videoBitmapGetSizeResult;
+    private static int _videoBitmapSizeCalls;
     private static uint _videoBitmapWidth;
     private static uint _videoBitmapHeight;
     private static readonly List<string> RenderTargetReleaseOrder = [];
@@ -83,9 +84,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
 
-        int failedResult = renderTarget.DrawBitmap(static () => Direct3D9Factory.GenericFailureHResult);
+        int failedResult = new DrawObservation(device, Direct3D9Factory.GenericFailureHResult).Draw(renderTarget, "Bitmap");
         bool validAfterFailure = renderTarget.HasValidContents;
-        int successfulResult = renderTarget.DrawBitmap(static () => 0);
+        int successfulResult = new DrawObservation(device).Draw(renderTarget, "Bitmap");
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, false, 0, true),
@@ -106,13 +107,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawBitmap(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "Bitmap");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -127,7 +124,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawBitmap(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "Bitmap");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -242,7 +239,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             MultisampleType.MultisampleNone,
             swapEffect: Swapeffect.Copy);
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
-        Assert.AreEqual(0, renderTarget.DrawBitmap(static () => 0));
+        Assert.AreEqual(0, new DrawObservation(device).Draw(renderTarget, "Bitmap"));
 
         int result = renderTarget.Present();
 
@@ -255,7 +252,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9Device device = CreatePresentDevice(static () => 0);
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
-        Assert.AreEqual(0, renderTarget.DrawBitmap(static () => 0));
+        Assert.AreEqual(0, new DrawObservation(device).Draw(renderTarget, "Bitmap"));
 
         int result = renderTarget.Present();
 
@@ -309,13 +306,11 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
 
-        int failedResult = renderTarget.DrawVideo(
-            renderState,
-            null,
-            bitmapSource.Pointer,
-            static _ => Direct3D9Factory.GenericFailureHResult);
+        _videoBitmapGetSizeResult = Direct3D9Factory.GenericFailureHResult;
+        int failedResult = renderTarget.ProductionDrawVideo(renderState, null, bitmapSource.Pointer, VideoFrame());
         bool validAfterFailure = renderTarget.HasValidContents;
-        int successfulResult = renderTarget.DrawVideo(renderState, null, bitmapSource.Pointer, static _ => 0);
+        _videoBitmapGetSizeResult = Direct3D9Factory.NonInvertibleMatrixHResult;
+        int successfulResult = renderTarget.ProductionDrawVideo(renderState, null, bitmapSource.Pointer, VideoFrame());
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, false, 0, true),
@@ -329,9 +324,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        int drawCalls = 0;
-
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 static (Direct3D9Device _, out nint bitmapSource) =>
@@ -340,8 +333,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     return 0;
                 },
                 static () => Direct3D9Factory.GenericFailureHResult),
-            0,
-            _ => ++drawCalls);
+            0, VideoFrame());
+        int drawCalls = _videoBitmapSizeCalls;
 
         Assert.AreEqual((0, 0, true, true), (result, drawCalls, renderState.PrefilterEnabled, renderTarget.HasValidContents));
     }
@@ -349,7 +342,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawBitmapSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawBitmap(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("Bitmap");
     }
 
     [TestMethod]
@@ -383,7 +376,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawMesh3DSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawMesh3D(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("Mesh3D");
     }
 
     [TestMethod]
@@ -393,20 +386,18 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int drawResult,
         bool expectedValidContents)
     {
-        using Direct3D9Device device = CreatePresentDevice(static () => 0);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
-        Assert.AreEqual(0, renderTarget.Resize(16, 12));
+        using Direct3D9Device device = CreateClearDevice([]);
+        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone,
+            renderTargetSurface: CreateSurface(), width: 16, height: 12);
         int drawCalls = 0;
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawMesh3D(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        Assert.AreEqual(0, renderTarget.Begin3D(new(0, 0, 8, 8), MilAntiAliasMode.None, false, 0));
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "Mesh3D");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
+        Assert.AreEqual(0, renderTarget.End3D());
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -421,7 +412,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawMesh3D(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "Mesh3D");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -1185,7 +1176,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawPathSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawPath(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("Path");
     }
 
     [TestMethod]
@@ -1202,13 +1193,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawPath(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "Path");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -1223,7 +1210,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawPath(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "Path");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -2236,7 +2223,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawInfinitePathSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawInfinitePath(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("InfinitePath");
     }
 
     [TestMethod]
@@ -2253,13 +2240,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawInfinitePath(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "InfinitePath");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -2274,7 +2257,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawInfinitePath(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "InfinitePath");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -2282,7 +2265,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     }
 
     [TestMethod]
-    public unsafe void WhenInfinitePathRenderTargetIsInvalidThenShapeCreationIsSkipped()
+    public unsafe void WhenInfinitePathRenderTargetIsInvalidThenBrushRealizationIsSkipped()
     {
         Direct3D9SwapChain? swapChain = null;
         using Direct3D9Device device = new(
@@ -2308,12 +2291,6 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int result = renderTarget.DrawInfinitePath(
             Matrix4x4.Identity,
             19,
-            (MilRectF _, out nint shape) =>
-            {
-                callbackCalls++;
-                shape = 0;
-                return 0;
-            },
             _ => ++callbackCalls,
             (nint _, out MilRectF bounds) =>
             {
@@ -2358,12 +2335,6 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int result = renderTarget.DrawInfinitePath(
             Matrix4x4.Identity,
             19,
-            (MilRectF _, out nint shape) =>
-            {
-                callbackCalls++;
-                shape = 0;
-                return 0;
-            },
             _ => ++callbackCalls,
             (nint _, out MilRectF bounds) =>
             {
@@ -2404,15 +2375,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         Matrix4x4 worldToDevice = Matrix4x4.CreateTranslation(5, 7, 0);
         List<string> calls = [];
 
+        nint rectangle = 0;
         int result = renderTarget.DrawInfinitePath(
             worldToDevice,
             19,
-            (MilRectF bounds, out nint shape) =>
-            {
-                calls.Add($"Shape:{bounds}");
-                shape = 23;
-                return 0;
-            },
             brushRealizer =>
             {
                 calls.Add($"Realize:{brushRealizer}");
@@ -2420,7 +2386,12 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             },
             (nint shape, out MilRectF bounds) =>
             {
-                calls.Add($"Bounds:{shape}");
+                rectangle = shape;
+                Assert.AreEqual(0, Abi.NativeShapeReader.Capture(shape, GeneratedImageTransform.Identity, out var coverage));
+                Assert.IsNotNull(coverage);
+                Assert.AreEqual((0, 64, 64, 0), (coverage.GetAliasedCoverage(1, 3), coverage.GetAliasedCoverage(2, 3),
+                    coverage.GetAliasedCoverage(101, 82), coverage.GetAliasedCoverage(102, 82)));
+                calls.Add("Bounds");
                 bounds = new MilRectF(2, 3, 102, 83);
                 return 0;
             },
@@ -2433,7 +2404,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             },
             (nint shape, Matrix4x4? transform, MilRectF bounds, out Direct3D9SafeClippedShape clippedShape) =>
             {
-                calls.Add($"Clip:{shape}:{transform is null}:{bounds}");
+                calls.Add($"Clip:{shape == rectangle}:{transform is null}:{bounds}");
                 clippedShape = new Direct3D9SafeClippedShape(shape, transform, bounds, false);
                 return 0;
             },
@@ -2444,18 +2415,18 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             },
             (shape, transform, bounds, brush, world, effects) =>
             {
-                calls.Add($"Fill:{shape}:{transform is null}:{bounds}:{brush}:{world == worldToDevice}:{effects}");
+                calls.Add($"Fill:{shape == rectangle}:{transform is null}:{bounds}:{brush}:{world == worldToDevice}:{effects}");
                 return 0;
             },
             static (_, _, _, _) => Direct3D9Factory.GenericFailureHResult);
 
         Assert.AreEqual(
-            (0, "Shape:MilRectF { Left = 2, Top = 3, Right = 102, Bottom = 83 }|Realize:19|Bounds:23|Clip:23:True:MilRectF { Left = 2, Top = 3, Right = 102, Bottom = 83 }|Brush:19:False|Ensure|Fill:23:True:MilRectF { Left = 2, Top = 3, Right = 102, Bottom = 83 }:29:True:31"),
+            (0, "Realize:19|Bounds|Clip:True:True:MilRectF { Left = 2, Top = 3, Right = 102, Bottom = 83 }|Brush:19:False|Ensure|Fill:True:True:MilRectF { Left = 2, Top = 3, Right = 102, Bottom = 83 }:29:True:31"),
             (result, string.Join('|', calls)));
     }
 
     [TestMethod]
-    public unsafe void WhenInfinitePathShapeCreationFailsThenBrushRealizationIsSkipped()
+    public unsafe void WhenInfinitePathBrushRealizationFailsThenBoundsAndFillAreSkipped()
     {
         using Direct3D9Device device = CreateClearDevice([]);
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
@@ -2464,17 +2435,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int result = renderTarget.DrawInfinitePath(
             Matrix4x4.Identity,
             19,
-            static (MilRectF _, out nint shape) =>
-            {
-                shape = 0;
-                return Direct3D9Factory.GenericFailureHResult;
-            },
-            _ => ++realizationCalls,
-            static (nint _, out MilRectF bounds) =>
-            {
-                bounds = default;
-                return 0;
-            },
+            _ => { realizationCalls++; return Direct3D9Factory.GenericFailureHResult; },
+            static (nint _, out MilRectF bounds) => throw new AssertFailedException(),
             static (nint _, bool _, out nint brush, out nint effects) =>
             {
                 brush = 0;
@@ -2490,7 +2452,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             static (_, _, _, _, _, _) => 0,
             static (_, _, _, _) => 0);
 
-        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 0), (result, realizationCalls));
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 1), (result, realizationCalls));
     }
 
     [TestMethod]
@@ -3803,7 +3765,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawGlyphsSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawGlyphs(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("Glyphs");
     }
 
     [TestMethod]
@@ -3820,13 +3782,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawGlyphs(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "Glyphs");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -3841,7 +3799,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawGlyphs(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "Glyphs");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -3851,7 +3809,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [TestMethod]
     public unsafe void WhenRenderingIsDisabledThenDrawVideoSucceedsWithoutDrawing()
     {
-        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(static (renderTarget, draw) => renderTarget.DrawVideo(draw));
+        AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled("Video");
     }
 
     [TestMethod]
@@ -3868,13 +3826,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool enteredDuringDraw = false;
         bool inUseContextDuringDraw = false;
 
-        int result = renderTarget.DrawVideo(() =>
-        {
-            drawCalls++;
-            enteredDuringDraw = device.IsEntered();
-            inUseContextDuringDraw = device.IsInUseContext();
-            return drawResult;
-        });
+        var observation = new DrawObservation(device, drawResult);
+        int result = observation.Draw(renderTarget, "Video");
+        (drawCalls, enteredDuringDraw, inUseContextDuringDraw) = (observation.Calls, observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (drawResult, 1, true, true, expectedValidContents, false, false),
@@ -3889,7 +3843,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
 
-        int result = renderTarget.DrawVideo(null!);
+        int result = new DrawObservation(device).Draw(renderTarget, "Video");
 
         Assert.AreEqual(
             (0, false, false, false),
@@ -6225,7 +6179,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         int callbackCalls = 0;
 
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint bitmapSource) =>
@@ -6236,7 +6190,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                 },
                 () => ++callbackCalls),
             0,
-            _ => ++callbackCalls);
+            VideoFrame());
 
         Assert.AreEqual((0, 0, true, false, false), (result, callbackCalls, renderState.PrefilterEnabled, device.IsEntered(), device.IsInUseContext()));
     }
@@ -6252,13 +6206,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             pixelFormat: MilPixelFormat.Pbgra32Bpp);
         Assert.AreEqual(0, renderTarget.Resize(0, 16));
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        int drawCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            null,
-            bitmapSource.Pointer,
-            _ => ++drawCalls);
+        int result = renderTarget.ProductionDrawVideo(renderState, null, bitmapSource.Pointer, VideoFrame());
+        int drawCalls = bitmapSource.SizeCalls;
 
         Assert.AreEqual(
             (0, 0, 0, 0, true, false, false),
@@ -6290,9 +6239,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         swapChain!.Dispose();
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         int callbackCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
+        int result = renderTarget.ProductionDrawVideo(renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint currentBitmapSource) =>
                 {
@@ -6300,9 +6247,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     currentBitmapSource = bitmapSource.Pointer;
                     return 0;
                 },
-                () => ++callbackCalls),
-            bitmapSource.Pointer,
-            _ => ++callbackCalls);
+                () => ++callbackCalls), bitmapSource.Pointer, VideoFrame());
+        Assert.AreEqual(0, bitmapSource.SizeCalls);
 
         Assert.AreEqual(
             (0, 0, true, true, 0, 0, false, false),
@@ -6324,9 +6270,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         surface.Dispose();
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         int callbackCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
+        int result = renderTarget.ProductionDrawVideo(renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint currentBitmapSource) =>
                 {
@@ -6334,9 +6278,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     currentBitmapSource = bitmapSource.Pointer;
                     return 0;
                 },
-                () => ++callbackCalls),
-            bitmapSource.Pointer,
-            _ => ++callbackCalls);
+                () => ++callbackCalls), bitmapSource.Pointer, VideoFrame());
+        Assert.AreEqual(0, bitmapSource.SizeCalls);
 
         Assert.AreEqual(
             (0, 0, true, true, 0, 0, false, false),
@@ -6345,14 +6288,15 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
 
     [TestMethod]
     public unsafe void WhenVideoSurfaceRendererReturnsFrameThenDrawEndAndCleanupMatchNativeOrder()
-    { 
+    {
         using FakeVideoBitmapSource bitmapSource = new();
         using Direct3D9Device device = CreateClearDevice([]);
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         List<string> calls = [];
 
-        int result = renderTarget.DrawVideo(
+        bitmapSource.ObserveFrame(calls, renderState, Direct3D9Factory.InvalidCallHResult);
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device currentDevice, out nint value) =>
@@ -6367,14 +6311,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     return Direct3D9Factory.GenericFailureHResult;
                 }),
             0,
-            value =>
-            {
-                calls.Add($"Draw:{value == bitmapSource.Pointer}:{renderState.PrefilterEnabled}");
-                return Direct3D9Factory.InvalidCallHResult;
-            });
+            VideoFrame());
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, "Begin:True:True|Draw:True:False|End:True:True", true, 0, 1, false, false),
+            (Direct3D9Factory.InvalidCallHResult, "Begin:True:True|Draw:True:False:0:0|End:True:True", true, 0, 1, false, false),
             (result, string.Join('|', calls), renderState.PrefilterEnabled, _videoBitmapAddRefCount, _videoBitmapReleaseCount, device.IsEntered(), device.IsInUseContext()));
     }
 
@@ -6383,11 +6323,12 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     {
         using FakeVideoBitmapSource bitmapSource = new();
         using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
+        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone, renderTargetSurface: CreateSurface());
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         List<string> calls = [];
 
-        int result = renderTarget.DrawVideo(
+        bitmapSource.ObserveFrame(calls, renderState, Direct3D9Factory.ClippedToEmptyHResult);
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint value) =>
@@ -6401,15 +6342,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     calls.Add("End");
                     return Direct3D9Factory.GenericFailureHResult;
                 }),
-            0,
-            _ =>
-            {
-                calls.Add("Draw");
-                return 0;
-            });
+            0, VideoFrame());
 
         Assert.AreEqual(
-            (0, "Begin|Draw|End", true, 1),
+            (0, "Begin|Draw:True:False:0:0|End", true, 1),
             (result, string.Join('|', calls), renderState.PrefilterEnabled, _videoBitmapReleaseCount));
     }
 
@@ -6424,7 +6360,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int endRenderCalls = 0;
         int drawCalls = 0;
 
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 static (Direct3D9Device _, out nint bitmapSource) =>
@@ -6437,12 +6373,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     endRenderCalls++;
                     return endRenderResult;
                 }),
-            0,
-            _ =>
-            {
-                drawCalls++;
-                return 0;
-            });
+            0, VideoFrame());
+        drawCalls = _videoBitmapSizeCalls;
 
         Assert.AreEqual((0, 1, 0, true), (result, endRenderCalls, drawCalls, renderState.PrefilterEnabled));
     }
@@ -6455,7 +6387,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int endRenderCalls = 0;
         int drawCalls = 0;
 
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             new Direct3D9VideoRenderState(),
             new Direct3D9VideoSurfaceRenderer(
                 static (Direct3D9Device _, out nint bitmapSource) =>
@@ -6468,12 +6400,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     endRenderCalls++;
                     return 0;
                 }),
-            0,
-            _ =>
-            {
-                drawCalls++;
-                return 0;
-            });
+            0, VideoFrame());
+        drawCalls = _videoBitmapSizeCalls;
 
         Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 0, 0), (result, endRenderCalls, drawCalls));
     }
@@ -6488,7 +6416,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int endRenderCalls = 0;
         int drawCalls = 0;
 
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             renderState,
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint currentBitmapSource) =>
@@ -6501,12 +6429,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     endRenderCalls++;
                     return 0;
                 }),
-            0,
-            _ =>
-            {
-                drawCalls++;
-                return 0;
-            });
+            0, VideoFrame());
+        drawCalls = bitmapSource.SizeCalls;
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, 1, 0, 0, true),
@@ -6522,7 +6446,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int endRenderCalls = 0;
         int drawCalls = 0;
 
-        int result = renderTarget.DrawVideo(
+        int result = renderTarget.ProductionDrawVideo(
             new Direct3D9VideoRenderState(),
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint currentBitmapSource) =>
@@ -6531,8 +6455,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     return Direct3D9Factory.DriverInternalErrorHResult;
                 },
                 () => ++endRenderCalls),
-            0,
-            _ => ++drawCalls);
+            0, VideoFrame());
+        drawCalls = bitmapSource.SizeCalls;
 
         Assert.AreEqual(
             (Direct3D9Factory.DisplayStateInvalidHResult, Direct3D9Factory.DriverInternalErrorHResult, 1, 0, 0),
@@ -6540,30 +6464,23 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     }
 
     [TestMethod]
-    [DataRow(0)]
-    [DataRow(Direct3D9Factory.GenericFailureHResult)]
-    [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult)]
-    [DataRow(Direct3D9Factory.BadNumberHResult)]
-    public unsafe void WhenVideoBitmapSourceIsSuppliedThenDrawResultAndReferenceLifetimeMatchNativeBehavior(int drawResult)
+    [DataRow(0, 0)]
+    [DataRow(Direct3D9Factory.GenericFailureHResult, Direct3D9Factory.GenericFailureHResult)]
+    [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult, 0)]
+    [DataRow(Direct3D9Factory.BadNumberHResult, 0)]
+    public unsafe void WhenVideoBitmapSourceIsSuppliedThenDrawResultAndReferenceLifetimeMatchNativeBehavior(int drawResult, int expectedResult)
     {
         using FakeVideoBitmapSource bitmapSource = new();
         using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
+        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone, renderTargetSurface: CreateSurface());
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         List<string> calls = [];
 
-        int result = renderTarget.DrawVideo(
-            renderState,
-            null,
-            bitmapSource.Pointer,
-            value =>
-            {
-                calls.Add($"Draw:{value == bitmapSource.Pointer}:{renderState.PrefilterEnabled}:{_videoBitmapAddRefCount}:{_videoBitmapReleaseCount}");
-                return drawResult;
-            });
+        bitmapSource.ObserveFrame(calls, renderState, drawResult);
+        int result = renderTarget.ProductionDrawVideo(renderState, null, bitmapSource.Pointer, VideoFrame());
 
         Assert.AreEqual(
-            (drawResult, "Draw:True:False:1:0", 1, 1, true),
+            (expectedResult, "Draw:True:False:1:0", 1, 1, true),
             (result, string.Join('|', calls), _videoBitmapAddRefCount, _videoBitmapReleaseCount, renderState.PrefilterEnabled));
     }
 
@@ -6575,17 +6492,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         _videoBitmapAddRefCount = 0;
         _videoBitmapReleaseCount = 0;
-        int drawCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            null,
-            0,
-            _ =>
-            {
-                drawCalls++;
-                return Direct3D9Factory.GenericFailureHResult;
-            });
+        int result = renderTarget.ProductionDrawVideo(renderState, null, 0, VideoFrame());
+        int drawCalls = _videoBitmapSizeCalls;
 
         Assert.AreEqual(
             (0, 0, 0, 0, true),
@@ -6600,7 +6508,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         int callbackCalls = 0;
         renderTarget.Dispose();
 
-        Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.DrawVideo(
+        Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.ProductionDrawVideo(
             new Direct3D9VideoRenderState(),
             new Direct3D9VideoSurfaceRenderer(
                 (Direct3D9Device _, out nint bitmapSource) =>
@@ -6610,81 +6518,34 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                     return 0;
                 },
                 () => ++callbackCalls),
-            0,
-            _ => ++callbackCalls));
+            0, VideoFrame()));
         Assert.AreEqual(0, callbackCalls);
     }
 
     [TestMethod]
-    public unsafe void WhenDrawingVideoThroughBitmapPipelineThenFrameStateAndFallbackMatchNativeOrder()
+    public unsafe void WhenVideoBitmapFormatFailsThenEffectsAndFrameAreReleasedAndBrushCleared()
     {
         using FakeVideoBitmapSource bitmapSource = new();
-        using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
+        using Direct3D9Device device = CreateEnsureStateDevice([]);
+        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone,
+            renderTargetSurface: CreateSurface(), width: 16, height: 16);
         Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
         Matrix4x4 worldToDevice = Matrix4x4.CreateTranslation(3, 4, 0);
         List<string> calls = [];
+        using FakeVideoBitmapSource effects = new();
+        bitmapSource.ObserveFrame(calls, renderState, 0);
+        _videoBitmapFormatResult = Direct3D9Factory.NotImplementedHResult;
+        _effectPointer = effects.Pointer;
 
-        int result = renderTarget.DrawVideo(
-            renderState,
-            null,
-            bitmapSource.Pointer,
-            new Direct3D9BitmapDrawState(worldToDevice, new Direct3D9PointAndSizeRect(1, 2, 3, 4)),
-            19,
-            (out nint scratchBrush) =>
-            {
-                calls.Add($"Brush:{renderState.PrefilterEnabled}:{device.IsEntered()}:{device.IsInUseContext()}");
-                scratchBrush = 23;
-                return 0;
-            },
-            (brush, source, transform) => calls.Add($"Set:{brush}:{source == bitmapSource.Pointer}:{transform == worldToDevice}"),
-            brush => calls.Add($"Clear:{brush}"),
-            _ => new Direct3D9ImmediateBrushRealizer(
-                11,
-                value => calls.Add($"AddRef:{value}"),
-                value => calls.Add($"Release:{value}"),
-                static (_, _) => { },
-                static _ => false,
-                static _ => Direct3D9BrushType.Bitmap,
-                static _ => false,
-                static _ => false,
-                static _ => 0,
-                static _ => 0,
-                static (_, _, _, _) => 0,
-                static (_, _, _, _) => 0,
-                static (_, _) => { },
-                static (_, _) => { }),
-            (MilRectF bounds, out nint shape) =>
-            {
-                calls.Add($"Shape:{bounds}");
-                shape = 29;
-                return 0;
-            },
-            () =>
-            {
-                calls.Add("Ensure");
-                return 0;
-            },
-            (nint shape, Matrix4x4? transform, MilRectF bounds, out Direct3D9SafeClippedShape clippedShape) =>
-            {
-                calls.Add($"Clip:{shape}:{transform == worldToDevice}:{bounds}");
-                clippedShape = new Direct3D9SafeClippedShape(shape, transform, bounds, false);
-                return 0;
-            },
-            (shape, transform, bounds, brush, world, effects) =>
-            {
-                calls.Add($"Hardware:{shape}:{transform == worldToDevice}:{bounds}:{brush}:{world == worldToDevice}:{effects}");
-                return Direct3D9Factory.NotImplementedHResult;
-            },
-            (shape, transform, realizer, reason) =>
-            {
-                calls.Add($"Software:{shape}:{transform == worldToDevice}:{realizer is not null}:{reason}");
-                return 0;
-            });
+        int result = renderTarget.ProductionDrawVideo(renderState, null, bitmapSource.Pointer,
+            new(new(worldToDevice, new Direct3D9PointAndSizeRect(1, 2, 3, 4)), effects.Pointer));
 
-        Assert.AreEqual(
-            (0, "Brush:False:True:True|Shape:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }|Ensure|Set:23:True:True|AddRef:23|AddRef:19|Clip:29:True:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }|Ensure|Hardware:29:True:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }:23:True:19|Software:29:True:True:-2147467263|Release:19|Release:23|Clear:23", true, 1, 1, false, false),
-            (result, string.Join('|', calls), renderState.PrefilterEnabled, _videoBitmapAddRefCount, _videoBitmapReleaseCount, device.IsEntered(), device.IsInUseContext()));
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((Direct3D9Factory.NotImplementedHResult, "AddFrame|AddEffects|Format:False:2:0|ReleaseEffects|ReleaseFrame", true, 2, 2, false, false),
+            (result, string.Join('|', calls), renderState.PrefilterEnabled, _videoBitmapAddRefCount,
+                _videoBitmapReleaseCount, device.IsEntered(), device.IsInUseContext()));
+        Assert.AreEqual((3u, (nint)0, worldToDevice), (brush.Uniqueness, brush.BitmapSource, brush.BitmapToSamplingSpace));
     }
 
     [TestMethod]
@@ -6695,12 +6556,9 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         bool wasEntered = false;
         bool wasInUseContext = false;
 
-        int result = renderTarget.DrawBitmap(() =>
-        {
-            wasEntered = device.IsEntered();
-            wasInUseContext = device.IsInUseContext();
-            return Direct3D9Factory.GenericFailureHResult;
-        });
+        var observation = new DrawObservation(device, Direct3D9Factory.GenericFailureHResult);
+        int result = observation.Draw(renderTarget, "Bitmap");
+        (wasEntered, wasInUseContext) = (observation.Entered, observation.InUse);
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, true, true, false, false),
@@ -6714,7 +6572,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         renderTarget.Dispose();
 
-        Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.DrawBitmap(null!));
+        Assert.ThrowsExactly<ObjectDisposedException>(() => new DrawObservation(device).Draw(renderTarget, "Bitmap"));
     }
 
     [TestMethod]
@@ -10870,7 +10728,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                 return Direct3D9Factory.GenericFailureHResult;
             });
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
-        Assert.AreEqual(0, renderTarget.DrawBitmap(static () => 0));
+        Assert.AreEqual(0, renderTarget.ProductionDrawVideo(new(), null, 0, VideoFrame()));
 
         int result = renderTarget.Resize(16, 12);
 
@@ -11673,33 +11531,8 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static unsafe Direct3D9DeviceManager CreateDisplayRenderTargetDeviceManager(int getDeviceContextHResult)
     {
         return new Direct3D9DeviceManager(
-            (parameters, unusableNotification, disposedNotification) =>
-            new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusableNotification,
-                disposedNotification,
-                parameters.Capabilities,
-                parameters.DisplayMode,
-                focusWindow: parameters.FocusWindow,
-                checkDepthStencilMatch: (_, _, _, _, _) => 0,
-                testLockableSwapChainForFormatTest: (_, status) =>
-                {
-                    status.TestGetDeviceContext(
-                        () => new Direct3D9SurfaceDeviceContextResult(getDeviceContextHResult, 0),
-                        _ => 0);
-                    return 0;
-                },
-                setRenderTargetForFormatTest: () => 0,
-                clearDepthStencilSurfaceForFormatTest: () => 0,
-                createLockableTextureForFormatTest: (_, _, _, _, _, _) => 0,
-                beginSceneForFormatTest: () => 0,
-                renderTextureForFormatTest: () => 0,
-                endSceneForFormatTest: () => 0),
+            (parameters, unusableNotification, disposedNotification) => Direct3D9StateTestDevice.CreateManaged(
+                parameters, unusableNotification, disposedNotification, getDcResult: getDeviceContextHResult).Device,
             isWindow: _ => true);
     }
 
@@ -11768,13 +11601,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static unsafe Direct3D9Device CreatePresentDevice(Func<Direct3D9PresentRequest, int> present)
     {
         return new Direct3D9Device(
-            null,
-            null,
-            0,
-            Devtype.Hal,
-            0,
-            new PresentParameters(windowed: true),
+            null, null, 0, Devtype.Hal, 0, new PresentParameters(windowed: true),
             capabilities: new Caps9 { MaxTextureWidth = 4096, MaxTextureHeight = 4096 },
+            getRenderTargetDescription: static _ => new SurfaceDesc(width: 16, height: 12),
+            setRenderTarget: static _ => 0, setViewport: static _ => 0, setSurfaceToClippingMatrix: static _ => 0,
             createAdditionalSwapChain: (PresentParameters _, out Direct3D9SwapChain? swapChain) =>
             {
                 swapChain = new Direct3D9SwapChain(
@@ -11789,13 +11619,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static unsafe Direct3D9Device CreatePresentDevice(Func<int> present)
     {
         return new Direct3D9Device(
-            null,
-            null,
-            0,
-            Devtype.Hal,
-            0,
-            new PresentParameters(windowed: true),
+            null, null, 0, Devtype.Hal, 0, new PresentParameters(windowed: true),
             capabilities: new Caps9 { MaxTextureWidth = 4096, MaxTextureHeight = 4096 },
+            getRenderTargetDescription: static _ => new SurfaceDesc(width: 16, height: 12),
+            setRenderTarget: static _ => 0, setViewport: static _ => 0, setSurfaceToClippingMatrix: static _ => 0,
             createAdditionalSwapChain: (PresentParameters _, out Direct3D9SwapChain? swapChain) =>
             {
                 swapChain = new Direct3D9SwapChain(
@@ -11927,7 +11754,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             });
     }
 
-    private static unsafe Direct3D9Surface CreateSurface()
+    internal static unsafe Direct3D9Surface CreateSurface()
     {
         return new Direct3D9Surface(new Direct3D9ResourceManager(), null);
     }
@@ -12134,6 +11961,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static unsafe uint AddRefVideoBitmap(void*** instance)
     {
         _videoBitmapAddRefCount++;
+        if (_effectPointer != 0) _frameCalls?.Add((nint)instance == _effectPointer ? "AddEffects" : "AddFrame");
         return 2;
     }
 
@@ -12141,18 +11969,33 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     private static unsafe uint ReleaseVideoBitmap(void*** instance)
     {
         _videoBitmapReleaseCount++;
+        if (_effectPointer != 0) _frameCalls?.Add((nint)instance == _effectPointer ? "ReleaseEffects" : "ReleaseFrame");
         return 1;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
     private static unsafe int GetVideoBitmapSize(void*** instance, uint* width, uint* height)
     {
+        _videoBitmapSizeCalls++;
+        _bitmapObservation?.Record();
+        _frameCalls?.Add($"Draw:{(nint)instance == _framePointer}:{_frameState?.PrefilterEnabled}:{_videoBitmapAddRefCount}:{_videoBitmapReleaseCount}");
         *width = _videoBitmapWidth;
         *height = _videoBitmapHeight;
         return _videoBitmapGetSizeResult;
     }
 
-    private sealed unsafe class FakeVideoBitmapSource : IDisposable
+    private static List<string>? _frameCalls;
+    private static nint _framePointer;
+    private static nint _effectPointer;
+    private static Direct3D9VideoRenderState? _frameState;
+
+    private static Direct3D9ProductionVideoDrawOperations VideoFrame()
+    {
+        _videoBitmapSizeCalls = 0;
+        return new(new(Matrix4x4.Identity, Clip: new(0, 0, 0, 0)), 0);
+    }
+
+    internal sealed unsafe class FakeVideoBitmapSource : IDisposable
     {
         private nint _memory;
 
@@ -12160,22 +12003,42 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         {
             _videoBitmapAddRefCount = 0;
             _videoBitmapReleaseCount = 0;
+            _videoBitmapSizeCalls = 0;
             _videoBitmapWidth = width;
             _videoBitmapHeight = height;
             _videoBitmapGetSizeResult = getSizeResult;
-            _memory = (nint) NativeMemory.AllocZeroed((nuint) sizeof(nint) * 5);
+            _videoBitmapFormatResult = 0;
+            _videoBitmapCopyCalls = 0;
+            _videoBitmapFirstCopyResult = 0;
+            _memory = (nint) NativeMemory.AllocZeroed((nuint) sizeof(nint) * 9);
             void** memory = (void**) _memory;
             void** vtable = memory + 1;
             memory[0] = vtable;
             vtable[1] = (void*) (delegate* unmanaged[Stdcall]<void***, uint>) &AddRefVideoBitmap;
             vtable[2] = (void*) (delegate* unmanaged[Stdcall]<void***, uint>) &ReleaseVideoBitmap;
             vtable[3] = (void*) (delegate* unmanaged[Stdcall]<void***, uint*, uint*, int>) &GetVideoBitmapSize;
+            vtable[4] = (void*) (delegate* unmanaged[Stdcall]<nint, MilPixelFormat*, int>) &GetVideoBitmapFormat;
+            vtable[7] = (void*) (delegate* unmanaged[Stdcall]<nint, Direct3D9BitmapSourceRectangle*, uint, uint, byte*, int>) &CopyVideoBitmapPixels;
         }
 
         internal nint Pointer => _memory;
 
+        internal int SizeCalls => _videoBitmapSizeCalls;
+
+        internal void ObserveFrame(List<string> calls, Direct3D9VideoRenderState state, int result)
+        {
+            _frameCalls = calls;
+            _framePointer = Pointer;
+            _frameState = state;
+            _videoBitmapGetSizeResult = result;
+        }
+
         public void Dispose()
         {
+            _frameCalls = null;
+            _framePointer = 0;
+            _effectPointer = 0;
+            _frameState = null;
             NativeMemory.Free((void*) _memory);
             _memory = 0;
         }
@@ -12194,24 +12057,86 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
         }
     }
 
-    private static unsafe void AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(
-        Func<Direct3D9SurfaceRenderTarget, Func<int>, int> draw)
+    private static DrawObservation? _bitmapObservation;
+
+    internal sealed class DrawObservation(Direct3D9Device device, int result = 0,
+        Direct3D9TextureRenderTargetBitmapSource? cached = null)
+    {
+        internal int Calls { get; private set; }
+        internal bool Entered { get; private set; }
+        internal bool InUse { get; private set; }
+        internal bool SawValidCache { get; private set; }
+
+        internal int Record()
+        {
+            Calls++;
+            Entered = device.IsEntered();
+            InUse = device.IsInUseContext();
+            SawValidCache |= cached?.HasValidContents == true;
+            return result;
+        }
+
+        internal int Draw(Direct3D9SurfaceRenderTarget surface, string operation, Direct3D9TextureRenderTarget? texture = null)
+        {
+            switch (operation)
+            {
+                case "Bitmap":
+                case "Video":
+                    using (FakeVideoBitmapSource bitmap = new(4, 4, result))
+                    {
+                        var state = new Direct3D9BitmapDrawState(Matrix4x4.Identity, Clip: new(0, 0, 0, 0));
+                        _bitmapObservation = this;
+                        try
+                        {
+                            if (operation == "Bitmap")
+                                return texture is null ? surface.ProductionDrawBitmap(state, bitmap.Pointer, 0)
+                                    : texture.ProductionDrawBitmap(state, bitmap.Pointer, 0);
+
+                            var videoOps = new Direct3D9ProductionVideoDrawOperations(state, 0);
+                            return texture is null ? surface.ProductionDrawVideo(new(), null, bitmap.Pointer, videoOps)
+                                : texture.ProductionDrawVideo(new(), null, bitmap.Pointer, videoOps);
+                        }
+                        finally { _bitmapObservation = null; }
+                    }
+                case "Glyphs":
+                    var glyphOps = CreateProductionGlyphOperations([]) with
+                    {
+                        EnsureHardwareBrushRealization = (out Direct3D9RealizedGlyphBrushState brush) =>
+                        {
+                            brush = new(HasBrush: true);
+                            return Record();
+                        }
+                    };
+                    return texture is null ? surface.ProductionDrawGlyphs(new(true, true), glyphOps)
+                        : texture.ProductionDrawGlyphs(new(true, true), glyphOps);
+                case "Mesh3D":
+                    var meshOps = CreateProductionMeshOperations([]) with { EnsureBrushRealizations = Record };
+                    return texture is null ? surface.ProductionDrawMesh3D(Create3DContextState(false), meshOps)
+                        : texture.ProductionDrawMesh3D(Create3DContextState(false), meshOps);
+                case "InfinitePath":
+                case "Path":
+                    var pathOps = CreateProductionPathOperations([]) with { EnsureBrushRealization = _ => Record() };
+                    if (operation == "InfinitePath")
+                        return texture is null ? surface.ProductionDrawInfinitePath(Matrix4x4.Identity, 19, pathOps)
+                            : texture.ProductionDrawInfinitePath(Matrix4x4.Identity, 19, pathOps);
+                    return texture is null ? surface.ProductionDrawPath(Matrix4x4.Identity, 11, 0, 0, 19, pathOps)
+                        : texture.ProductionDrawPath(Matrix4x4.Identity, 11, 0, 0, 19, pathOps);
+                default: throw new ArgumentOutOfRangeException(nameof(operation));
+            }
+        }
+    }
+
+    private static unsafe void AssertDisplayDrawingIsSkippedWhenRenderingIsDisabled(string operation)
     {
         using Direct3D9Device device = CreateClearDevice([]);
         using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
         _ = renderTarget.Resize(0, 16);
-        int drawCalls = 0;
-
-        int result = draw(renderTarget, () =>
-        {
-            drawCalls++;
-            return Direct3D9Factory.GenericFailureHResult;
-        });
-
-        Assert.AreEqual((0, 0), (result, drawCalls));
+        var observation = new DrawObservation(device, Direct3D9Factory.GenericFailureHResult);
+        int result = observation.Draw(renderTarget, operation);
+        Assert.AreEqual((0, 0), (result, observation.Calls));
     }
 
-    private static unsafe Direct3D9Device CreateClearDevice(
+    internal static unsafe Direct3D9Device CreateClearDevice(
         List<string> calls,
         int failAtStep = -1,
         Action? observeDeviceCall = null)

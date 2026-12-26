@@ -10,36 +10,32 @@ public sealed class Direct3D9ProductionPipelineBuilderTests
     {
         List<string> calls = [];
         Direct3D9ConstantColorSource constant = new(new MilColorF(0.5f, 1, 0, 0));
-        Direct3D9ProductionPipelineBuildContext context = new(
-            constant.PrimaryColorSource,
-            ProcessFixedFunctionEffects: _ => { calls.Add("Effects"); return 0; },
-            SendFixedFunctionGeometryModifiers: _ => { calls.Add("GeometryModifiers"); return 0; },
-            SendFixedFunctionLighting: _ => { calls.Add("Lighting"); return 0; },
-            ProcessFixedFunctionClip: _ => { calls.Add("Clip"); return 0; });
-        Direct3D9VertexPipelineOwner owner = CreateOwner(calls);
-
-        int buildResult = Direct3D9ProductionPipelineBuilder.BuildFixedFunction(
-            context,
-            owner,
-            () => { calls.Add("State"); return 0; },
-            () => calls.Add("ReleaseColors"),
-            out Direct3D9ProductionPipelineInitializer? initializer);
-        int initializeResult = initializer!.Initialize(
-            1,
-            builder =>
-            {
-                calls.Add("Geometry");
-                builder.AddTriangleListVertices(Vertex(0, 0), Vertex(1, 0), Vertex(0, 1));
-                return 0;
-            },
-            false,
-            null,
-            true,
-            out Direct3D9Pipeline? pipeline);
+        using var fixture = new Direct3D9ProductionPipelineFixture(calls);
+        using var owner = CreateOwner(fixture);
+        using var items = new Direct3D9FixedFunctionPipelineItemBuilder();
+        Direct3D9PipelineOperationSender sender = new(
+            () => { calls.Add("Effects"); return 0; },
+            () => { calls.Add("GeometryModifiers"); return 0; },
+            () => { calls.Add("Lighting"); return 0; },
+            () => { calls.Add("Clip"); return 0; },
+            items.SetConstant, items.SetTexture);
+        int buildResult = sender.SendPipelineOperations(constant.PrimaryColorSource);
+        Assert.AreEqual(0, buildResult);
+        var initializer = Direct3D9ProductionPipelineInitializer.CreateFixedFunction(
+            items.DetachItems(), owner, fixture.State(constant.PipelineColorSource));
+        using Direct3D9PathGeometryGenerator geometry = new(builder =>
+        {
+            calls.Add("Geometry");
+            builder.AddTriangleListVertices(Vertex(0, 0), Vertex(1, 0), Vertex(0, 1));
+            return 0;
+        }, static () => { });
+        int initializeResult = initializer.Initialize(geometry, null, true, out Direct3D9Pipeline? pipeline);
         int executeResult = pipeline!.Execute();
+        pipeline.ReleaseExpensiveResources();
+        Assert.AreEqual(0x80800000u, fixture.Batches.Single().Vertices.Span[0].Diffuse);
 
         Assert.AreEqual(
-            (0, 0, 0, "Effects|GeometryModifiers|Lighting|Clip|CreateConverter|Geometry|State|Draw:TriangleList:3:80800000"),
+            (0, 0, 0, "Effects|GeometryModifiers|Lighting|Clip|Geometry|State|Draw:TriangleList:3"),
             (buildResult, initializeResult, executeResult, string.Join('|', calls)));
     }
 
@@ -49,53 +45,52 @@ public sealed class Direct3D9ProductionPipelineBuilderTests
         List<string> calls = [];
         Direct3D9ConstantColorSource first = new(new MilColorF(1, 1, 0, 0));
         Direct3D9ConstantAlphaScalableColorSource second = new(0.5f);
-        Direct3D9PrimaryColorSource primary = new(sender =>
+        int result;
+        using (var builder = new Direct3D9ShaderPipelineItemBuilder())
         {
-            int result = sender.SetConstant(first);
-            if (result >= 0)
-            {
-                result = second.PipelineColorSource.Realize();
-            }
+            Direct3D9PipelineOperationSender sender = new(
+                () =>
+                {
+                    Assert.AreEqual(0, second.PipelineColorSource.Realize());
+                    Assert.AreEqual(0, builder.MultiplyConstantAlpha(second));
+                    return Direct3D9Factory.InvalidCallHResult;
+                },
+                () => { calls.Add("GeometryModifiers"); return 0; },
+                () => { calls.Add("Lighting"); return 0; },
+                () => { calls.Add("Clip"); return 0; },
+                builder.SetConstant, builder.SetTexture);
+            result = sender.SendPipelineOperations(first.PrimaryColorSource);
+        }
 
-            return result;
-        });
-        Direct3D9ProductionPipelineBuildContext context = new(
-            primary,
-            ProcessShaderEffects: builder =>
-            {
-                Assert.AreEqual(0, builder.MultiplyConstantAlpha(second));
-                return Direct3D9Factory.InvalidCallHResult;
-            },
-            SendShaderGeometryModifiers: _ => { calls.Add("GeometryModifiers"); return 0; });
-        Direct3D9VertexPipelineOwner owner = CreateOwner(calls);
-
-        int result = Direct3D9ProductionPipelineBuilder.BuildShader(
-            context,
-            owner,
-            () => 0,
-            () => calls.Add("ReleaseColors"),
-            out Direct3D9ProductionPipelineInitializer? initializer);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, true, string.Empty),
-            (result, initializer is null, string.Join('|', calls)));
+        Assert.AreEqual(Direct3D9Factory.InvalidCallHResult, result);
+        Assert.AreEqual(0, calls.Count);
+        Assert.ThrowsExactly<ObjectDisposedException>(() => second.GetColor());
+        Assert.ThrowsExactly<ObjectDisposedException>(() => first.PipelineColorSource.Realize());
     }
 
-    private static Direct3D9VertexPipelineOwner CreateOwner(List<string> calls) => new(
-        (out Direct3D9ExpandedVertexConverter? converter) =>
-        {
-            calls.Add("CreateConverter");
-            return Direct3D9ExpandedVertexConverter.Create(
-                Direct3D9VertexFormatAttribute.Xy,
-                Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
-                Direct3D9VertexFormatAttribute.None,
-                out converter);
-        },
-        batch =>
-        {
-            calls.Add($"Draw:{batch.Kind}:{batch.Vertices.Length}:{batch.Vertices.Span[0].Diffuse:X8}");
-            return 0;
-        });
+    [TestMethod]
+    public void WhenBorrowedTextureMappingFailsThenNoPipelineIsReturnedAndSourceRemainsUsable()
+    {
+        using var fixture = new Direct3D9ProductionPipelineFixture([]);
+        using var owner = CreateOwner(fixture);
+        using var color = new Direct3D9ConstantColorSource(new MilColorF(1, 1, 0, 0));
+        var source = color.PipelineColorSource;
+        Assert.AreEqual(0, Direct3D9ProductionPipelineBuilder.BuildFixedFunction(
+            source, owner, fixture.State(source), out var initializer));
+
+        using Direct3D9PathGeometryGenerator geometry = new(static _ => throw new AssertFailedException(), static () => { });
+        int result = initializer!.Initialize(geometry, null, true, out var pipeline);
+
+        Assert.AreEqual(Direct3D9Factory.UnsupportedOperationHResult, result);
+        Assert.IsNull(pipeline);
+        Assert.IsNull(owner.Builder);
+        Assert.AreEqual(0, source.Realize());
+    }
+
+    private static Direct3D9VertexPipelineOwner CreateOwner(Direct3D9ProductionPipelineFixture fixture) => new(
+        fixture.Draw, Direct3D9VertexFormatAttribute.Xy,
+        Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
+        Direct3D9VertexFormatAttribute.None);
 
     private static Direct3D9ExpandedVertex Vertex(float x, float y) => new()
     {

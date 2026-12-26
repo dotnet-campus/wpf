@@ -64,21 +64,23 @@ internal sealed class Direct3D9BitmapBrush
 
     internal int SendOperations()
     {
-        return SendOperationsCore(colorSource => _setTexture(colorSource.PipelineColorSource));
+        return SendOperationsCore(null);
     }
 
     private int SendOperations(Direct3D9PipelineOperationSender sender)
     {
         ArgumentNullException.ThrowIfNull(sender);
-        return SendOperationsCore(sender.SetTexture);
+        return SendOperationsCore(sender);
     }
 
-    private int SendOperationsCore(Func<Direct3D9BitmapPipelineColorSource, int> setTexture)
+    private int SendOperationsCore(Direct3D9PipelineOperationSender? sender)
     {
         Direct3D9BitmapPipelineColorSource texturedColorSource = _texturedColorSource
             ?? throw new InvalidOperationException("The scratch bitmap brush has not been initialized.");
 
-        int result = setTexture(texturedColorSource);
+        int result = sender is null
+            ? _setTexture(texturedColorSource.PipelineColorSource)
+            : sender.SetTexture(texturedColorSource);
         if (result < 0)
         {
             return result;

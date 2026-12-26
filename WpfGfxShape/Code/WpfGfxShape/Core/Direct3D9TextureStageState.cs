@@ -6,43 +6,19 @@ internal static class Direct3D9TextureStageState
 {
     private const uint TextureStageCount = 8;
 
-    internal static int DisableTextureStage(
-        uint stage,
-        uint maximumTextureBlendStages,
-        Func<uint, Texturestagestatetype, uint, int> setTextureStageState)
+    internal static int InitializeColorOperations(uint maximumTextureBlendStages, Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setTextureStageState);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(stage, maximumTextureBlendStages);
-
-        return stage < maximumTextureBlendStages
-            ? setTextureStageState(stage, Texturestagestatetype.Colorop, (uint) Textureop.Disable)
-            : 0;
-    }
-
-    internal static int InitializeColorOperations(
-        uint maximumTextureBlendStages,
-        Func<uint, Texturestagestatetype, uint, int> setTextureStageState)
-    {
-        ArgumentNullException.ThrowIfNull(setTextureStageState);
-
-        for (uint stage = 0; stage < TextureStageCount; stage++)
+        ArgumentNullException.ThrowIfNull(device);
+        for (uint stage = 0; stage < Math.Max(TextureStageCount, maximumTextureBlendStages); stage++)
         {
-            int result = setTextureStageState(
-                stage,
-                Texturestagestatetype.Colorop,
-                (uint) Textureop.Disable);
-            if (result < 0)
+            if (stage == TextureStageCount)
             {
-                return result;
+                continue;
             }
-        }
 
-        for (uint stage = TextureStageCount + 1; stage < maximumTextureBlendStages; stage++)
-        {
-            int result = setTextureStageState(
-                stage,
-                Texturestagestatetype.Colorop,
-                (uint) Textureop.Disable);
+            int result = stage < TextureStageCount
+                ? device.ForceSetTextureStageState(stage, Texturestagestatetype.Colorop, (uint) Textureop.Disable)
+                : device.SetUncachedTextureStageState(stage, Texturestagestatetype.Colorop, (uint) Textureop.Disable);
             if (result < 0)
             {
                 return result;
@@ -52,18 +28,12 @@ internal static class Direct3D9TextureStageState
         return 0;
     }
 
-    internal static int InitializeTextureCoordinateIndices(
-        uint maximumTextureBlendStages,
-        Func<uint, Texturestagestatetype, uint, int> setTextureStageState)
+    internal static int InitializeTextureCoordinateIndices(uint maximumTextureBlendStages, Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setTextureStageState);
-
+        ArgumentNullException.ThrowIfNull(device);
         for (uint stage = 0; stage < maximumTextureBlendStages; stage++)
         {
-            int result = setTextureStageState(
-                stage,
-                Texturestagestatetype.Texcoordindex,
-                stage);
+            int result = device.ForceSetTextureStageState(stage, Texturestagestatetype.Texcoordindex, stage);
             if (result < 0)
             {
                 return result;
@@ -73,15 +43,12 @@ internal static class Direct3D9TextureStageState
         return 0;
     }
 
-    internal static int InitializeTextureTransformFlags(
-        uint maximumTextureBlendStages,
-        Func<uint, Texturestagestatetype, uint, int> setTextureStageState)
+    internal static int InitializeTextureTransformFlags(uint maximumTextureBlendStages, Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setTextureStageState);
-
+        ArgumentNullException.ThrowIfNull(device);
         for (uint stage = 0; stage < maximumTextureBlendStages; stage++)
         {
-            int result = setTextureStageState(
+            int result = device.ForceSetTextureStageState(
                 stage,
                 Texturestagestatetype.Texturetransformflags,
                 (uint) Texturetransformflags.Disable);

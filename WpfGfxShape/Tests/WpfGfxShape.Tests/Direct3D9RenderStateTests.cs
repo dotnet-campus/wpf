@@ -4,7 +4,7 @@ using WpfGfxShape.Core;
 namespace WpfGfxShape.Tests;
 
 [TestClass]
-public sealed class Direct3D9RenderStateTests
+public sealed unsafe class Direct3D9RenderStateTests
 {
     [TestMethod]
     public void WhenCapabilitiesAreSupportedThenConditionalStatesFollowNativeOrder()
@@ -14,13 +14,12 @@ public sealed class Direct3D9RenderStateTests
         capabilities.SrcBlendCaps = (uint) D3D9.PblendcapsBlendfactor;
         capabilities.RasterCaps = (uint) D3D9.PrastercapsScissortest;
 
-        int result = Direct3D9RenderState.Initialize(
-            capabilities,
-            (state, value) =>
-            {
-                calls.Add((state, value));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(capabilities, render: (state, value) =>
+        {
+            calls.Add((state, value));
+            return 0;
+        });
+        int result = Direct3D9RenderState.Initialize(test.Device);
 
         Assert.AreEqual(0, result);
         Assert.AreEqual((Renderstatetype.Blendfactor, 0u), calls[0]);
@@ -34,18 +33,17 @@ public sealed class Direct3D9RenderStateTests
     {
         List<string> calls = [];
 
-        int result = Direct3D9RenderState.Initialize(
-            default,
-            (state, _) =>
-            {
-                calls.Add(state.ToString());
-                return 0;
-            },
-            () =>
-            {
-                calls.Add("depth-stencil");
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(render: (state, _) =>
+        {
+            calls.Add(state.ToString());
+            return 0;
+        }, depth: surface =>
+        {
+            Assert.IsTrue(surface == null);
+            calls.Add("depth-stencil");
+            return 0;
+        });
+        int result = Direct3D9RenderState.Initialize(test.Device);
 
         int depthStencilIndex = calls.IndexOf("depth-stencil");
         Assert.AreEqual(
@@ -59,14 +57,12 @@ public sealed class Direct3D9RenderStateTests
     {
         List<Renderstatetype> calls = [];
 
-        int result = Direct3D9RenderState.Initialize(
-            default,
-            (state, _) =>
-            {
-                calls.Add(state);
-                return 0;
-            },
-            () => Direct3D9Factory.GenericFailureHResult);
+        using Direct3D9StateTestDevice test = new(render: (state, _) =>
+        {
+            calls.Add(state);
+            return 0;
+        }) { FailAt = "depth" };
+        int result = Direct3D9RenderState.Initialize(test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         Assert.AreEqual(Renderstatetype.Ambientmaterialsource, calls[^1]);
@@ -77,13 +73,12 @@ public sealed class Direct3D9RenderStateTests
     {
         List<Renderstatetype> calls = [];
 
-        int result = Direct3D9RenderState.Initialize(
-            default,
-            (state, _) =>
-            {
-                calls.Add(state);
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(render: (state, _) =>
+        {
+            calls.Add(state);
+            return 0;
+        });
+        int result = Direct3D9RenderState.Initialize(test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.DoesNotContain(calls, Renderstatetype.Blendfactor);
@@ -95,15 +90,12 @@ public sealed class Direct3D9RenderStateTests
     {
         List<Renderstatetype> calls = [];
 
-        int result = Direct3D9RenderState.Initialize(
-            default,
-            (state, _) =>
-            {
-                calls.Add(state);
-                return state == Renderstatetype.Cullmode
-                    ? Direct3D9Factory.GenericFailureHResult
-                    : 0;
-            });
+        using Direct3D9StateTestDevice test = new(render: (state, _) =>
+        {
+            calls.Add(state);
+            return state == Renderstatetype.Cullmode ? Direct3D9Factory.GenericFailureHResult : 0;
+        });
+        int result = Direct3D9RenderState.Initialize(test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         Assert.AreEqual(Renderstatetype.Cullmode, calls[^1]);

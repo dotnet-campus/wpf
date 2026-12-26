@@ -9,16 +9,22 @@ internal static class SoftwareBooleanContours
         out List<SoftwareStrokeContours.Figure> figures)
     {
         figures = [];
-        var a = Edges(first);
-        var b = Edges(second);
-        var edges = a.Concat(b).ToArray();
-        if (edges.Any(e => !double.IsFinite(e.A.X) || !double.IsFinite(e.A.Y)
-            || !double.IsFinite(e.B.X) || !double.IsFinite(e.B.Y))) return false;
-        if (edges.Length == 0) return true;
-        double left = edges.Min(e => Math.Min(e.A.X, e.B.X));
-        double right = edges.Max(e => Math.Max(e.A.X, e.B.X));
-        double top = edges.Min(e => Math.Min(e.A.Y, e.B.Y));
-        double bottom = edges.Max(e => Math.Max(e.A.Y, e.B.Y));
+        var edges = new List<Edge>();
+        AddEdges(first, edges);
+        int split = edges.Count;
+        AddEdges(second, edges);
+        if (edges.Count == 0) return true;
+        double left = double.PositiveInfinity, top = double.PositiveInfinity;
+        double right = double.NegativeInfinity, bottom = double.NegativeInfinity;
+        foreach (var e in edges)
+        {
+            if (!double.IsFinite(e.A.X) || !double.IsFinite(e.A.Y)
+                || !double.IsFinite(e.B.X) || !double.IsFinite(e.B.Y)) return false;
+            left = Math.Min(left, Math.Min(e.A.X, e.B.X));
+            right = Math.Max(right, Math.Max(e.A.X, e.B.X));
+            top = Math.Min(top, Math.Min(e.A.Y, e.B.Y));
+            bottom = Math.Max(bottom, Math.Max(e.A.Y, e.B.Y));
+        }
         double extent = Math.Max(right - left, bottom - top);
         if (!double.IsFinite(extent)) return false;
         if (extent < 1.1754943508222875e-38) return true;
@@ -30,12 +36,15 @@ internal static class SoftwareBooleanContours
         MilPoint2D FromWorkspace(MilPoint2D point) => new(
             point.X / scale + centerX, point.Y / scale + centerY);
         // CScanner rounds a bounds-relative copy; output remains in shape space.
-        a = a.Select(e => new Edge(ToWorkspace(e.A), ToWorkspace(e.B))).ToList();
-        b = b.Select(e => new Edge(ToWorkspace(e.A), ToWorkspace(e.B))).ToList();
-        edges = a.Concat(b).ToArray();
+        for (int i = 0; i < edges.Count; i++)
+        {
+            var edge = edges[i];
+            edges[i] = new(ToWorkspace(edge.A), ToWorkspace(edge.B));
+        }
         bool Inside(MilPoint2D p)
         {
-            bool x = Contains(a, p, firstRule), y = Contains(b, p, secondRule);
+            bool x = Contains(edges, 0, split, p, firstRule);
+            bool y = Contains(edges, split, edges.Count, p, secondRule);
             return mode switch
             {
                 MilCombineMode.Union => x || y,
@@ -73,8 +82,9 @@ internal static class SoftwareBooleanContours
                 }
             }
             double previous = 0;
-            foreach (double cut in cuts.Skip(1))
+            foreach (double cut in cuts)
             {
+                if (cut == 0) continue;
                 var start = Snap(new(edge.A.X + previous * dx, edge.A.Y + previous * dy));
                 var end = Snap(new(edge.A.X + cut * dx, edge.A.Y + cut * dy));
                 double interval = cut - previous;
@@ -96,15 +106,27 @@ internal static class SoftwareBooleanContours
             var points = new List<MilPoint2D> { edge.A, edge.B };
             while (points[^1] != points[0])
             {
-                var candidates = boundary.Where(e => e.A == points[^1]).ToArray();
-                if (candidates.Length == 0) return false;
                 // At a touching junction continue the boundary with interior on its left.
-                double dx = points[^1].X - points[^2].X, dy = points[^1].Y - points[^2].Y;
-                var next = candidates.OrderBy(e => Turn(dx, dy, e.B.X - e.A.X, e.B.Y - e.A.Y)).First();
+                var end = points[^1];
+                double dx = end.X - points[^2].X, dy = end.Y - points[^2].Y;
+                Edge next = default;
+                double bestTurn = double.PositiveInfinity;
+                foreach (var candidate in boundary)
+                {
+                    if (candidate.A != end) continue;
+                    double turn = Turn(dx, dy, candidate.B.X - end.X, candidate.B.Y - end.Y);
+                    if (turn >= bestTurn) continue;
+                    bestTurn = turn;
+                    next = candidate;
+                }
+                if (double.IsPositiveInfinity(bestTurn)) return false;
                 boundary.Remove(next);
                 points.Add(next.B);
             }
-            if (points.Count > 3) figures.Add(new(points.Select(FromWorkspace).ToArray(), true));
+            if (points.Count <= 3) continue;
+            var contour = new MilPoint2D[points.Count];
+            for (int i = 0; i < contour.Length; i++) contour[i] = FromWorkspace(points[i]);
+            figures.Add(new(contour, true));
         }
         return true;
     }
@@ -117,9 +139,8 @@ internal static class SoftwareBooleanContours
 
     private static MilPoint2D Snap(MilPoint2D point) => new(Math.Round(point.X), Math.Round(point.Y));
 
-    private static List<Edge> Edges(IEnumerable<SoftwareStrokeContours.Figure> figures)
+    private static void AddEdges(List<SoftwareStrokeContours.Figure> figures, List<Edge> result)
     {
-        var result = new List<Edge>();
         foreach (var figure in figures)
         {
             if (!figure.Fillable || figure.Points.Length < 3) continue;
@@ -129,14 +150,14 @@ internal static class SoftwareBooleanContours
                 if (a != b) result.Add(new(a, b));
             }
         }
-        return result;
     }
 
-    private static bool Contains(IEnumerable<Edge> edges, MilPoint2D point, MilFillMode rule)
+    private static bool Contains(List<Edge> edges, int start, int end, MilPoint2D point, MilFillMode rule)
     {
         int winding = 0;
-        foreach (var edge in edges)
+        for (int i = start; i < end; i++)
         {
+            var edge = edges[i];
             bool up = edge.A.Y <= point.Y && edge.B.Y > point.Y;
             bool down = edge.B.Y <= point.Y && edge.A.Y > point.Y;
             if (!up && !down) continue;

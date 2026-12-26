@@ -50,6 +50,22 @@ public sealed class GeneratedTransformResourceTests
     }
 
     [TestMethod]
+    public void WhenRepeatedAnimationMovesToSecondSlotThenOnlyOneListenerRemains()
+    {
+        GeneratedProtocolHandleTable table = new();
+        table.Create(1, MilResourceType.TranslateTransform);
+        table.Create(2, MilResourceType.DoubleResource);
+        var transform = GetResource<GeneratedTranslateTransformResource>(table, 1);
+        var animation = GetResource<GeneratedValueResource<double>>(table, 2);
+        transform.ProcessUpdate(table, GeneratedProtocolPacketWriter.WriteTranslateTransform(1, 3, 4, 2, 2).AsSpan(8));
+
+        transform.ProcessUpdate(table, GeneratedProtocolPacketWriter.WriteTranslateTransform(1, 5, 6, 0, 2).AsSpan(8));
+        animation.ProcessUpdate(table, BitConverter.GetBytes(7d));
+
+        Assert.AreEqual((2, 3, (5d, 7d)), (animation.ReferenceCount, transform.ChangeCount, transform.CurrentValue));
+    }
+
+    [TestMethod]
     public void WhenFactoryCreatesTransformsThenEachResourceHasItsStrongType()
     {
         GeneratedProtocolHandleTable table = new();

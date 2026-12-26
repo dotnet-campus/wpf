@@ -40,7 +40,9 @@ internal sealed class GeneratedDrawingImageResource : GeneratedDrawingDependency
             return Direct3D9Factory.UceMalformedPacketHResult;
         }
 
-        return CommitDependencies([drawing], () => Drawing = drawing);
+        var previous = BeginDependencyUpdate([drawing]);
+        Drawing = drawing;
+        return CompleteDependencyUpdate(previous);
     }
 
     protected override void OnFinalRelease()

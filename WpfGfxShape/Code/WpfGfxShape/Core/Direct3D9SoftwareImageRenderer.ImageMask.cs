@@ -6,9 +6,10 @@ namespace WpfGfxShape.Core;
 internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
 {
     private int AddTiledImageMask(nint effectList, GeneratedImageMask mask, nint source, uint sourceWidth, uint sourceHeight,
-        GeneratedImageTransform mapping, MilRectD sourceBox, Guid format, Func<nint, int>? consumer = null,
-        Func<nint, GeneratedImageTransform, MilRectD?, MilBitmapWrapMode, int>? directConsumer = null)
+        GeneratedImageTransform mapping, MilRectD sourceBox, Guid format, bool realizeDirectly,
+        out nint image, out nint realization)
     {
+        image = realization = 0;
         var viewport = mask.Viewport;
         double idealWidth = viewport.Width * mask.ViewportScaleX;
         double idealHeight = viewport.Height * mask.ViewportScaleY;
@@ -59,7 +60,7 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 }
                 Direct3D9Factory.Release(tileLock); tileLock = 0;
             }
-            if (directConsumer is not null)
+            if (realizeDirectly)
             {
                 Guid tileSourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
                 hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)tile)[0])(tile, &tileSourceId, &milSource);
@@ -71,7 +72,8 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                     MilTileMode.FlipXY => MilBitmapWrapMode.FlipXY,
                     _ => MilBitmapWrapMode.Tile
                 };
-                return directConsumer(milSource, tileToDevice, null, tileWrap);
+                realization = CreateDirectBrush(mask, milSource, tileToDevice, null, tileWrap);
+                return 0;
             }
             var bounds = GetMaskBounds(mask.LayerBounds);
             uint repeatedWidth = (uint)(bounds.Right - bounds.Left), repeatedHeight = (uint)(bounds.Bottom - bounds.Top);
@@ -101,7 +103,12 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 if (hr < 0) return hr;
             }
             Direct3D9Factory.Release(repeatedLock); repeatedLock = 0;
-            if (consumer is not null) return consumer(repeated);
+            if (effectList == 0)
+            {
+                image = repeated;
+                repeated = 0;
+                return 0;
+            }
             Guid sourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
             hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)repeated)[0])(repeated, &sourceId, &milSource);
             if (hr < 0) return hr;
@@ -134,47 +141,47 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         finally { NativeImmediateSolidRealization.ReleaseOwner(realization); }
     }
 
+    private SoftwareImageWorkingFormat BrushFormat(GeneratedImageMask brush) => brush.HasDrawingSource && !_floating
+        ? SoftwareImageWorkingFormat.DrawingImagePbgra32 : SoftwareImageWorkingFormat.Native;
+
+    private nint CreateDirectBrush(GeneratedImageMask brush, nint source, GeneratedImageTransform mapping,
+        MilRectD? sourceBox, MilBitmapWrapMode wrap) => brush.HasDeviceAlignedDrawing
+        ? NativeImmediateSolidRealization.CreateBitmap(source, mapping, brush.Viewport, (float)brush.Opacity,
+            brush.ScalingMode == 3 ? MilBitmapWrapMode.Extend : MilBitmapWrapMode.Border, brush.Transform, BrushFormat(brush))
+        : NativeImmediateSolidRealization.CreateBitmap(source, mapping, sourceBox, (float)brush.Opacity, wrap,
+            workingFormat: BrushFormat(brush));
+
     internal int RealizeBrush(GeneratedImageMask brush, out nint realization)
     {
-        nint candidate = 0;
+        nint candidate = 0, bitmap = 0, source = 0;
         realization = 0;
         try
         {
-            int result = AddImageMask(0, brush, bitmap =>
+            int result = AddImageMask(0, brush, brush.CanRealizeDirectly, out bitmap, out candidate);
+            if (result >= 0 && bitmap != 0)
             {
-                nint source = 0;
-                try
-                {
-                    Guid sourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
-                    int hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(
-                        bitmap, &sourceId, &source);
-                    if (hr < 0) return hr;
-                    candidate = NativeImmediateSolidRealization.CreateBitmap(source, workingFormat: brush.HasDrawingSource && !_floating
-                        ? SoftwareImageWorkingFormat.DrawingImagePbgra32 : SoftwareImageWorkingFormat.Native);
-                    return 0;
-                }
-                finally { Direct3D9Factory.Release(source); }
-            }, directConsumer: (source, mapping, sourceBox, wrap) =>
-            {
-                candidate = brush.HasDeviceAlignedDrawing
-                    ? NativeImmediateSolidRealization.CreateBitmap(source, mapping, brush.Viewport, (float)brush.Opacity,
-                        brush.ScalingMode == 3 ? MilBitmapWrapMode.Extend : MilBitmapWrapMode.Border, brush.Transform,
-                        brush.HasDrawingSource && !_floating ? SoftwareImageWorkingFormat.DrawingImagePbgra32 : SoftwareImageWorkingFormat.Native)
-                    : NativeImmediateSolidRealization.CreateBitmap(source, mapping, sourceBox, (float)brush.Opacity, wrap,
-                        workingFormat: brush.HasDrawingSource && !_floating ? SoftwareImageWorkingFormat.DrawingImagePbgra32 : SoftwareImageWorkingFormat.Native);
-                return 0;
-            });
+                Guid sourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
+                result = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(
+                    bitmap, &sourceId, &source);
+                if (result >= 0) candidate = NativeImmediateSolidRealization.CreateBitmap(source, workingFormat: BrushFormat(brush));
+            }
             JpBrushTrace.Record("Renderer.RealizeBrush.AddImageMask", result, $"size={_width}x{_height};floating={_floating};candidate={candidate};drawing={brush.HasDrawingSource};deviceAligned={brush.HasDeviceAlignedDrawing}");
             if (result < 0) return result;
             realization = candidate;
             candidate = 0;
             return result;
         }
-        finally { NativeImmediateSolidRealization.ReleaseOwner(candidate); }
+        finally
+        {
+            Direct3D9Factory.Release(source);
+            Direct3D9Factory.Release(bitmap);
+            NativeImmediateSolidRealization.ReleaseOwner(candidate);
+        }
     }
 
-    private int AddVisibleTileMask(nint effectList, GeneratedImageMask[] tiles, Func<nint, int>? consumer, Direct3D9SurfaceRect? layerBounds)
+    private int AddVisibleTileMask(nint effectList, GeneratedImageMask[] tiles, Direct3D9SurfaceRect? layerBounds, out nint image)
     {
+        image = 0;
         if (!_floating)
         {
             // Partition contributions must be combined before quantizing the single brush.
@@ -183,13 +190,13 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
             {
                 using var renderer = new Direct3D9SoftwareImageRenderer(pixels, (uint)accumulation.Length,
                     checked(_width * 16), _width, _height, true);
-                return renderer.AddVisibleTileMask(effectList, tiles, consumer, layerBounds);
+                return renderer.AddVisibleTileMask(effectList, tiles, layerBounds, out image);
             }
         }
         nint bitmap = 0, bitmapLock = 0, source = 0;
         try
         {
-            Guid format = _floating ? new("6fddc324-4e03-4bfe-b185-3d77768dc91a") : new("6fddc324-4e03-4bfe-b185-3d77768dc910");
+            Guid format = new("6fddc324-4e03-4bfe-b185-3d77768dc91a");
             var bounds = GetMaskBounds(layerBounds);
             uint localWidth = (uint)(bounds.Right - bounds.Left), localHeight = (uint)(bounds.Bottom - bounds.Top);
             if (localWidth == 0 || localHeight == 0) return 0;
@@ -202,55 +209,49 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
             if (hr < 0) return hr;
             hr = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)(*(void***)bitmapLock)[4])(bitmapLock, &stride);
             if (hr < 0) return hr;
-            byte* destinationPixels = pixels;
-            uint destinationStride = stride;
             foreach (var tile in tiles)
             {
-                hr = AddImageMask(0, tile, image =>
-                {
-                    nint tileLock = 0;
-                    try
-                    {
-                        int result = ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)(*(void***)image)[8])(
-                            image, 0, 1, &tileLock);
-                        if (result < 0) return result;
-                        uint tileSize, tileStride; byte* tilePixels;
-                        result = ((delegate* unmanaged[Stdcall]<nint, uint*, byte**, int>)(*(void***)tileLock)[5])(
-                            tileLock, &tileSize, &tilePixels);
-                        if (result < 0) return result;
-                        result = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)(*(void***)tileLock)[4])(tileLock, &tileStride);
-                        if (result < 0) return result;
-                        ulong rowBytes = (ulong)localWidth * (uint)BytesPerPixel;
-                        ulong required = (ulong)(localHeight - 1) * tileStride + rowBytes;
-                        if (tilePixels == null || tileStride < rowBytes || required > tileSize)
-                            return Direct3D9Factory.InvalidArgumentHResult;
-                        // Tiles partition one brush, not overlapping SourceOver layers.
-                        for (uint y = 0; y < localHeight; y++)
-                        for (uint x = 0; x < localWidth; x++)
-                        {
-                            if (_floating)
-                            {
-                                float* destination = (float*)(destinationPixels + y * destinationStride) + x * 4;
-                                float* contribution = (float*)(tilePixels + y * tileStride) + x * 4;
-                                for (int component = 0; component < 4; component++)
-                                    destination[component] += contribution[component];
-                            }
-                            else
-                            {
-                                byte* destination = destinationPixels + y * destinationStride + x * 4;
-                                byte* contribution = tilePixels + y * tileStride + x * 4;
-                                for (int component = 0; component < 4; component++)
-                                    destination[component] = (byte)Math.Min(255, destination[component] + contribution[component]);
-                            }
-                        }
-                        return 0;
-                    }
-                    finally { Direct3D9Factory.Release(tileLock); }
-                });
+                hr = AddImageMask(0, tile, false, out nint tileImage, out _);
                 if (hr < 0) return hr;
+                if (tileImage == 0) continue;
+                nint tileLock = 0;
+                try
+                {
+                    hr = ((delegate* unmanaged[Stdcall]<nint, nint, uint, nint*, int>)(*(void***)tileImage)[8])(
+                        tileImage, 0, 1, &tileLock);
+                    if (hr < 0) return hr;
+                    uint tileSize, tileStride; byte* tilePixels;
+                    hr = ((delegate* unmanaged[Stdcall]<nint, uint*, byte**, int>)(*(void***)tileLock)[5])(
+                        tileLock, &tileSize, &tilePixels);
+                    if (hr < 0) return hr;
+                    hr = ((delegate* unmanaged[Stdcall]<nint, uint*, int>)(*(void***)tileLock)[4])(tileLock, &tileStride);
+                    if (hr < 0) return hr;
+                    ulong rowBytes = (ulong)localWidth * (uint)BytesPerPixel;
+                    ulong required = (ulong)(localHeight - 1) * tileStride + rowBytes;
+                    if (tilePixels == null || tileStride < rowBytes || required > tileSize)
+                        return Direct3D9Factory.InvalidArgumentHResult;
+                    // Tiles partition one brush, not overlapping SourceOver layers.
+                    for (uint y = 0; y < localHeight; y++)
+                    {
+                        float* destination = (float*)(pixels + y * stride);
+                        float* contribution = (float*)(tilePixels + y * tileStride);
+                        for (uint i = 0; i < localWidth * 4; i++)
+                            destination[i] += contribution[i];
+                    }
+                }
+                finally
+                {
+                    Direct3D9Factory.Release(tileLock);
+                    Direct3D9Factory.Release(tileImage);
+                }
             }
             Direct3D9Factory.Release(bitmapLock); bitmapLock = 0;
-            if (consumer is not null) return consumer(bitmap);
+            if (effectList == 0)
+            {
+                image = bitmap;
+                bitmap = 0;
+                return 0;
+            }
             Guid sourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
             hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(bitmap, &sourceId, &source);
             if (hr < 0) return hr;
@@ -271,10 +272,11 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
             Math.Clamp(requested.Bottom, top, checked((int)_height)));
     }
 
-    private int AddImageMask(nint effectList, GeneratedImageMask mask, Func<nint, int>? consumer = null,
-        Func<nint, GeneratedImageTransform, MilRectD?, MilBitmapWrapMode, int>? directConsumer = null)
+    private int AddImageMask(nint effectList, GeneratedImageMask mask, bool realizeDirectly,
+        out nint image, out nint realization)
     {
-        if (mask.VisibleTiles is { } tiles) return AddVisibleTileMask(effectList, tiles, consumer, mask.LayerBounds);
+        image = realization = 0;
+        if (mask.VisibleTiles is { } tiles) return AddVisibleTileMask(effectList, tiles, mask.LayerBounds, out image);
         nint bitmap = 0, bitmapLock = 0, milSource = 0, source = 0;
         bool sourceOwned = false;
         try
@@ -329,19 +331,22 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 mapping = drawingMapping;
                 sourceBox = new(0, 0, width, height);
             }
-            if (directConsumer is not null && mask.CanRealizeDirectly && mask.TileMode == MilTileMode.None)
+            if (realizeDirectly && mask.TileMode == MilTileMode.None)
             {
-                if (mask.IsMilSource)
-                    return directConsumer(source, mapping, sourceBox, MilBitmapWrapMode.Extend);
-                Guid directSourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
-                hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)source)[0])(
-                    source, &directSourceId, &milSource);
-                if (hr < 0) return hr;
-                return directConsumer(milSource, mapping, sourceBox, MilBitmapWrapMode.Extend);
+                if (!mask.IsMilSource)
+                {
+                    Guid directSourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
+                    hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)source)[0])(
+                        source, &directSourceId, &milSource);
+                    if (hr < 0) return hr;
+                }
+                realization = CreateDirectBrush(mask, mask.IsMilSource ? source : milSource, mapping, sourceBox, MilBitmapWrapMode.Extend);
+                return 0;
             }
             Guid format = _floating ? new("6fddc324-4e03-4bfe-b185-3d77768dc91a") : new("6fddc324-4e03-4bfe-b185-3d77768dc910");
             if (mask.TileMode != MilTileMode.None && mask.Transform.TryInvert(out _))
-                return AddTiledImageMask(effectList, mask, source, width, height, mapping, sourceBox, format, consumer, mask.CanRealizeDirectly ? directConsumer : null);
+                return AddTiledImageMask(effectList, mask, source, width, height, mapping, sourceBox, format,
+                    realizeDirectly, out image, out realization);
             var requested = mask.LayerBounds ?? TargetBounds;
             int maskLeft = Math.Clamp(requested.Left, 0, (int)_width), maskTop = Math.Clamp(requested.Top, 0, (int)_height);
             int maskRight = Math.Clamp(requested.Right, maskLeft, (int)_width), maskBottom = Math.Clamp(requested.Bottom, maskTop, (int)_height);
@@ -390,7 +395,12 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
                 if (hr < 0) return hr;
             }
             Direct3D9Factory.Release(bitmapLock); bitmapLock = 0;
-            if (consumer is not null) return consumer(bitmap);
+            if (effectList == 0)
+            {
+                image = bitmap;
+                bitmap = 0;
+                return 0;
+            }
             Guid sourceId = new("dd0bf622-0650-4a1e-b20f-4b4ab6edfca3");
             hr = ((delegate* unmanaged[Stdcall]<nint, Guid*, nint*, int>)(*(void***)bitmap)[0])(bitmap, &sourceId, &milSource);
             if (hr < 0) return hr;

@@ -198,7 +198,7 @@ internal sealed class Direct3D9BitmapColorSourceTextureRealization : IDisposable
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         if (TransformedSourceProperties is not { } properties) return _updater.Update();
 
-        int result = Direct3D9BitmapTransformedSource.Create(State.Bitmap, properties, out nint transformed);
+        int result = Direct3D9BitmapTransformedSource.Create(State.Bitmap != 0 ? State.Bitmap : State.BitmapSource, properties, out nint transformed);
         if (result < 0) return result;
         try { return _updater.Update(transformed); }
         finally { Direct3D9Factory.Release(transformed); }

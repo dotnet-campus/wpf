@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Silk.NET.Direct3D9;
 using WpfGfxShape.Core;
 
@@ -7,207 +9,114 @@ namespace WpfGfxShape.Tests;
 public sealed partial class Direct3D9SurfaceRenderTargetTests
 {
     [TestMethod]
+    public unsafe void WhenBitmapBrushIsBorrowedThenDeviceRetainsClearedBrushWithoutOwningSource()
+    {
+        using FakeVideoBitmapSource source = new();
+        using Direct3D9Device device = CreateClearDevice([]);
+        using Direct3D9DeviceEntryGuard entry = new(device);
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((1u, MilBitmapWrapMode.Tile, false, Matrix4x4.Identity, (nint)0),
+            (brush.Uniqueness, brush.WrapMode, brush.IsSampleSpace, brush.BitmapToSamplingSpace, brush.BitmapSource));
+        var mapping = Matrix4x4.CreateTranslation(3, 4, 0);
+        brush.SetBitmap(source.Pointer, mapping);
+        Assert.AreEqual((2u, MilBitmapWrapMode.Extend, true, mapping, source.Pointer),
+            (brush.Uniqueness, brush.WrapMode, brush.IsSampleSpace, brush.BitmapToSamplingSpace, brush.BitmapSource));
+        brush.ClearBitmap();
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var reused));
+        Assert.AreEqual((true, 3u, (nint)0, 0, 0), (ReferenceEquals(brush, reused), brush.Uniqueness,
+            brush.BitmapSource, _videoBitmapAddRefCount, _videoBitmapReleaseCount));
+    }
+
+    [TestMethod]
+    public unsafe void WhenBitmapTargetBindingFailsThenScratchBrushIsNotSet()
+    {
+        using FakeVideoBitmapSource source = new();
+        using Direct3D9Device device = CreateEnsureStateDevice([], failRenderTarget: true);
+        using Direct3D9SurfaceRenderTarget target = new(device, MultisampleType.MultisampleNone,
+            renderTargetSurface: CreateSurface(), width: 16, height: 16);
+        using var color = new Direct3D9ConstantColorSource(new(1, 1, 1, 1));
+        var bitmap = new GeneratedHardwareBitmapOperations(device, color.PipelineColorSource,
+            GeneratedImageTransform.Identity, new(0, 0, 16, 16), MilCompositingMode.SourceOver);
+
+        int result = target.ProductionDrawBitmap(new(0, 0, 4, 4), bitmap, bitmapSource: source.Pointer);
+
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 1u, (nint)0, false, false),
+            (result, brush.Uniqueness, brush.BitmapSource, device.IsEntered(), device.IsInUseContext()));
+    }
+
+    [TestMethod]
     public unsafe void WhenProductionBitmapDrawRunsThenScratchBrushShapeAndPipelineUseNativeOrder()
     {
-        using FakeVideoBitmapSource bitmapSource = new();
-        using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
-        List<string> calls = [];
-        Matrix4x4 worldToDevice = Matrix4x4.CreateTranslation(3, 4, 0);
+        using FakeVideoBitmapSource source = new();
+        using var objects = Direct3D9Factory.Create();
+        using var device = objects.CreateDevice();
+        using var target = CreateBitmapTarget(device, out var surface);
+        var mapping = Matrix4x4.CreateTranslation(3, 4, 0);
 
-        int result = renderTarget.ProductionDrawBitmap(
-            new Direct3D9BitmapDrawState(worldToDevice, new Direct3D9PointAndSizeRect(1, 2, 3, 4)),
-            bitmapSource.Pointer,
-            19,
-            CreateProductionBitmapOperations(calls, bitmapSource.Pointer, worldToDevice));
+        int result = target.ProductionDrawBitmap(new(mapping, new(1, 2, 3, 4)), source.Pointer, 0);
 
-        Assert.AreEqual(
-            (0, "Scratch|Shape:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }|Ensure|Set:23:True:True|AddRef:23|AddRef:19|Clip:29:True|Ensure|Guidelines:29:True|BrushClip:29:23:True|DeviceBounds:29|HardwareBrush:23|Aliased:29:True|Shader:19|Fixed:19|CreateConverter|Geometry:29|RealizeColor|State|Draw:TriangleList:3|ReleaseColors|ReleaseHardwareBrush:23|ReleaseGeometry:29|Release:19|Release:23|Clear:23"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual(0, result);
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((3u, (nint)0, mapping, 1, 1, 2, 2), (brush.Uniqueness, brush.BitmapSource,
+            brush.BitmapToSamplingSpace, source.SizeCalls, _videoBitmapCopyCalls, _videoBitmapAddRefCount, _videoBitmapReleaseCount));
+        AssertBitmapPixels(device, surface, new(4, 6, 7, 10));
     }
 
     [TestMethod]
     public unsafe void WhenProductionBitmapHardwareIsUnsupportedThenSoftwareFallbackRunsAndTemporaryStateIsReleased()
     {
-        using FakeVideoBitmapSource bitmapSource = new();
-        using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
-        List<string> calls = [];
-        Matrix4x4 worldToDevice = Matrix4x4.Identity;
-        Direct3D9ProductionBitmapDrawOperations operations = CreateProductionBitmapOperations(
-            calls,
-            bitmapSource.Pointer,
-            worldToDevice,
-            createHardwareBrush: (nint brush, Direct3D9PathBrushContext _, out Direct3D9PathHardwareBrush? hardwareBrush) =>
-            {
-                calls.Add($"HardwareBrush:{brush}");
-                hardwareBrush = new Direct3D9PathHardwareBrush(
-                    static (MilCompositingMode _, Direct3D9PathHardwareBrush _, nint _, Direct3D9PathBrushContext _, out Direct3D9PathPipelineDescription? description) =>
-                    {
-                        description = null;
-                        return Direct3D9Factory.NotImplementedHResult;
-                    },
-                    static (MilCompositingMode _, Direct3D9PathHardwareBrush _, nint _, Direct3D9PathBrushContext _, out Direct3D9PathPipelineDescription? description) =>
-                    {
-                        description = null;
-                        return Direct3D9Factory.NotImplementedHResult;
-                    },
-                    () => calls.Add($"ReleaseHardwareBrush:{brush}"));
-                return 0;
-            });
+        using FakeVideoBitmapSource source = new();
+        using var objects = Direct3D9Factory.Create();
+        using var device = objects.CreateDevice();
+        using var target = CreateBitmapTarget(device, out var surface);
+        Direct3D9SurfaceRect clip = new(0, 0, 16, 16);
+        var sampling = new GeneratedBitmapSampling(new(0, 0, 16, 16), GeneratedImageTransform.Identity, clip)
+        {
+            NeedsSoftwareTiles = true
+        };
+        var bounds = new Direct3D9DelayedBounds();
+        bounds.SetBoundsRectAndInverseTransform(new(0.5f, 0.5f, 15.5f, 15.5f), Matrix3x2.Identity);
+        Assert.AreEqual(0, Direct3D9ProductionPipelineBuilder.DeriveBitmapSource(device, source.Pointer,
+            Matrix3x2.Identity, bounds, MilPixelFormat.Pbgra32Bpp, false, true, out var owner, out var color));
+        using (owner)
+        {
+            Assert.IsNotNull(color);
+            var bitmap = new GeneratedHardwareBitmapOperations(device, color, GeneratedImageTransform.Identity, clip, MilCompositingMode.SourceOver);
+            _videoBitmapFirstCopyResult = Direct3D9Factory.NotImplementedHResult;
 
-        int result = renderTarget.ProductionDrawBitmap(
-            new Direct3D9BitmapDrawState(worldToDevice, new Direct3D9PointAndSizeRect(1, 2, 3, 4)),
-            bitmapSource.Pointer,
-            19,
-            operations);
+            int result = target.ProductionDrawBitmap(new(0, 0, 16, 16), bitmap, true, sampling, source.Pointer);
 
-        Assert.AreEqual(
-            (0, "Scratch|Shape:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }|Ensure|Set:23:True:True|AddRef:23|AddRef:19|Clip:29:True|Ensure|Guidelines:29:True|BrushClip:29:23:True|DeviceBounds:29|HardwareBrush:23|Aliased:29:True|ReleaseHardwareBrush:23|ReleaseGeometry:29|Software:29:True:-2147467263|Release:19|Release:23|Clear:23"),
-            (result, string.Join('|', calls)));
+            Assert.AreEqual(0, result);
+            Assert.IsTrue(_videoBitmapCopyCalls > 1);
+            Assert.AreEqual(clip, sampling.BrushContext?.RenderingBounds);
+        }
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((3u, (nint)0, 0, false, false), (brush.Uniqueness, brush.BitmapSource,
+            _videoBitmapAddRefCount - _videoBitmapReleaseCount, device.IsEntered(), device.IsInUseContext()));
+        AssertBitmapPixels(device, surface, clip);
     }
 
     [TestMethod]
-    public unsafe void WhenProductionBitmapShapeCreationFailsThenBrushAndPipelineAreNotCreated()
+    public unsafe void WhenProductionBitmapGetSizeFailsThenBrushAndPipelineAreNotInitialized()
     {
-        using FakeVideoBitmapSource bitmapSource = new();
-        using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget renderTarget = new(device, MultisampleType.MultisampleNone);
+        using FakeVideoBitmapSource source = new(getSizeResult: Direct3D9Factory.GenericFailureHResult);
         List<string> calls = [];
-        Direct3D9ProductionBitmapDrawOperations operations = CreateProductionBitmapOperations(
-            calls,
-            bitmapSource.Pointer,
-            Matrix4x4.Identity,
-            createBitmapShape: (MilRectF bounds, out nint shape) =>
-            {
-                calls.Add($"Shape:{bounds}");
-                shape = 0;
-                return Direct3D9Factory.GenericFailureHResult;
-            });
+        using var device = CreateEnsureStateDevice(calls);
+        using Direct3D9SurfaceRenderTarget target = new(device, MultisampleType.MultisampleNone,
+            renderTargetSurface: CreateSurface(), width: 16, height: 16);
 
-        int result = renderTarget.ProductionDrawBitmap(
-            new Direct3D9BitmapDrawState(Matrix4x4.Identity, new Direct3D9PointAndSizeRect(1, 2, 3, 4)),
-            bitmapSource.Pointer,
-            19,
-            operations);
+        int result = target.ProductionDrawBitmap(new(Matrix4x4.Identity), source.Pointer, source.Pointer);
 
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, "Scratch|Shape:MilRectF { Left = 1, Top = 2, Right = 4, Bottom = 6 }"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual(0, device.GetScratchDrawBitmapBrushNoAddRef(out var brush));
+        Assert.IsNotNull(brush);
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 1, 0, 1u, (nint)0, 0, 0),
+            (result, source.SizeCalls, calls.Count, brush.Uniqueness, brush.BitmapSource, _videoBitmapAddRefCount, _videoBitmapReleaseCount));
     }
-
-    private static Direct3D9ProductionBitmapDrawOperations CreateProductionBitmapOperations(
-        List<string> calls,
-        nint expectedBitmapSource,
-        Matrix4x4 expectedWorldToDevice,
-        Direct3D9CreatePathHardwareBrush? createHardwareBrush = null,
-        Direct3D9CreateBitmapShape? createBitmapShape = null) => new(
-        (out nint scratchBrush) =>
-        {
-            calls.Add("Scratch");
-            scratchBrush = 23;
-            return 0;
-        },
-        (brush, bitmapSource, transform) => calls.Add($"Set:{brush}:{bitmapSource == expectedBitmapSource}:{transform == expectedWorldToDevice}"),
-        brush => calls.Add($"Clear:{brush}"),
-        _ => new Direct3D9ImmediateBrushRealizer(
-            11,
-            value => calls.Add($"AddRef:{value}"),
-            value => calls.Add($"Release:{value}"),
-            static (_, _) => { },
-            static _ => false,
-            static _ => Direct3D9BrushType.Bitmap,
-            static _ => false,
-            static _ => false,
-            static _ => 0,
-            static _ => 0,
-            static (_, _, _, _) => 0,
-            static (_, _, _, _) => 0,
-            static (_, _) => { },
-            static (_, _) => { }),
-        createBitmapShape ?? ((MilRectF bounds, out nint shape) =>
-        {
-            calls.Add($"Shape:{bounds}");
-            shape = 29;
-            return 0;
-        }),
-        () =>
-        {
-            calls.Add("Ensure");
-            return 0;
-        },
-        (nint shape, Matrix4x4? transform, MilRectF bounds, out Direct3D9SafeClippedShape clippedShape) =>
-        {
-            calls.Add($"Clip:{shape}:{transform == expectedWorldToDevice}");
-            clippedShape = new Direct3D9SafeClippedShape(shape, transform, bounds, false);
-            return 0;
-        },
-        (shape, transform, _, reason) =>
-        {
-            calls.Add($"Software:{shape}:{transform == expectedWorldToDevice}:{reason}");
-            return 0;
-        },
-        (Direct3D9PathClipperState state, out Direct3D9PathClipperState updated) =>
-        {
-            calls.Add($"Guidelines:{state.Shape}:{state.ShapeToDevice == expectedWorldToDevice}");
-            updated = state;
-            return 0;
-        },
-        (Direct3D9PathClipperState state, nint brush, Matrix4x4 _, out Direct3D9PathClipperState updated) =>
-        {
-            calls.Add($"BrushClip:{state.Shape}:{brush}:{state.ShapeToDevice == expectedWorldToDevice}");
-            updated = state;
-            return 0;
-        },
-        (Direct3D9PathClipperState state, out MilRectF bounds) =>
-        {
-            calls.Add($"DeviceBounds:{state.Shape}");
-            bounds = state.Bounds;
-            return 0;
-        },
-        createHardwareBrush ?? ((nint brush, Direct3D9PathBrushContext _, out Direct3D9PathHardwareBrush? hardwareBrush) =>
-        {
-            calls.Add($"HardwareBrush:{brush}");
-            hardwareBrush = new Direct3D9PathHardwareBrush(
-                (MilCompositingMode _, Direct3D9PathHardwareBrush _, nint effects, Direct3D9PathBrushContext _, out Direct3D9PathPipelineDescription? description) =>
-                {
-                    calls.Add($"Shader:{effects}");
-                    description = null;
-                    return Direct3D9Factory.NotImplementedHResult;
-                },
-                (MilCompositingMode _, Direct3D9PathHardwareBrush _, nint effects, Direct3D9PathBrushContext _, out Direct3D9PathPipelineDescription? description) =>
-                {
-                    calls.Add($"Fixed:{effects}");
-                    description = new Direct3D9PathPipelineDescription(CreateProductionBitmapInitializer(calls), null, true);
-                    return 0;
-                },
-                () => calls.Add($"ReleaseHardwareBrush:{brush}"));
-            return 0;
-        }),
-        static (Direct3D9PathClipperState _, out Direct3D9PathGeometryGenerator? geometry) =>
-        {
-            geometry = null;
-            return Direct3D9Factory.GenericFailureHResult;
-        },
-        (Direct3D9PathClipperState state, out Direct3D9PathGeometryGenerator? geometry) =>
-        {
-            calls.Add($"Aliased:{state.Shape}:{state.ShapeToDevice == expectedWorldToDevice}");
-            geometry = new Direct3D9PathGeometryGenerator(
-                builder =>
-                {
-                    calls.Add($"Geometry:{state.Shape}");
-                    builder.AddTriangleListVertices(
-                        new Direct3D9ExpandedVertex { X = 0, Y = 0, Diffuse = uint.MaxValue },
-                        new Direct3D9ExpandedVertex { X = 1, Y = 0, Diffuse = uint.MaxValue },
-                        new Direct3D9ExpandedVertex { X = 0, Y = 1, Diffuse = uint.MaxValue });
-                    return 0;
-                },
-                () => calls.Add($"ReleaseGeometry:{state.Shape}"));
-            return 0;
-        },
-        MilCompositingMode.SourceOver,
-        MilAntiAliasMode.None,
-        new Direct3D9SurfaceRect(0, 0, 8, 8));
 
     [TestMethod]
     [DataRow(0, false)]
@@ -215,42 +124,65 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     [DataRow(2, true)]
     public unsafe void WhenOrdinaryBitmapIsClippedThenOnlyVisiblePixelsReachPipelineRealization(int scenario, bool realizes)
     {
-        using FakeVideoBitmapSource bitmapSource = new();
-        using Direct3D9Device device = CreateClearDevice([]);
-        using Direct3D9SurfaceRenderTarget target = new(device, MultisampleType.MultisampleNone, initialBounds: new(0, 0, 4, 4));
-        List<string> calls = [];
-        var operations = CreateProductionBitmapOperations(calls, bitmapSource.Pointer, Matrix4x4.Identity) with
-        {
-            CurrentClip = scenario == 0 ? new(0, 0, 0, 0) : new(0, 0, 8, 8)
-        };
-        Direct3D9PointAndSizeRect source = new(scenario == 1 ? 4 : 3, 0, 3, 1);
+        using FakeVideoBitmapSource source = new();
+        using var objects = Direct3D9Factory.Create();
+        using var device = objects.CreateDevice();
+        using var target = CreateBitmapTarget(device, out var surface, 4);
+        Direct3D9SurfaceRect clip = scenario == 0 ? default : new(0, 0, 8, 8);
+        Direct3D9PointAndSizeRect rectangle = new(scenario == 1 ? 4 : 3, 0, 3, 1);
 
-        Assert.AreEqual(0, target.ProductionDrawBitmap(new(Matrix4x4.Identity, source), bitmapSource.Pointer, 0,
-            operations, useEffectiveTargetClip: true));
-        Assert.AreEqual(realizes, calls.Contains("RealizeColor"));
+        Assert.AreEqual(0, target.ProductionDrawBitmap(new(Matrix4x4.Identity, rectangle, clip), source.Pointer, 0));
+        Assert.AreEqual(realizes ? 1 : 0, _videoBitmapCopyCalls);
+        AssertBitmapPixels(device, surface, realizes ? new(3, 0, 4, 1) : default, 4);
     }
 
-    private static Direct3D9ProductionPipelineInitializer CreateProductionBitmapInitializer(List<string> calls)
+    private static unsafe Direct3D9SurfaceRenderTarget CreateBitmapTarget(Direct3D9Device device, out Direct3D9Surface surface, int size = 16)
     {
-        Direct3D9VertexPipelineOwner owner = new(
-            (out Direct3D9ExpandedVertexConverter? converter) =>
+        using Direct3D9DeviceEntryGuard entry = new(device);
+        using Direct3D9UseContextGuard use = new(device);
+        device.UpdateTextureFormatSupport(new(false, false, false, default, default, default, MilPixelFormat.Pbgra32Bpp, MilPixelFormat.Bgr32Bpp));
+        surface = device.CreateRenderTarget((uint)size, (uint)size, lockable: true);
+        Assert.AreEqual(0, device.ColorFill(surface.SurfaceForDeviceCall, null, 0xff000000));
+        return new(device, MultisampleType.MultisampleNone, renderTargetSurface: surface,
+            pixelFormat: MilPixelFormat.Pbgra32Bpp, width: (uint)size, height: (uint)size);
+    }
+
+    private static unsafe void AssertBitmapPixels(Direct3D9Device device, Direct3D9Surface surface, Direct3D9SurfaceRect expected, int size = 16)
+    {
+        using Direct3D9DeviceEntryGuard entry = new(device);
+        Assert.AreEqual(0, device.EndScene());
+        Assert.AreEqual(0, surface.LockRect(out var locked, new(0, 0, size, size), 0x10));
+        try
+        {
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
             {
-                calls.Add("CreateConverter");
-                return Direct3D9ExpandedVertexConverter.Create(
-                    Direct3D9VertexFormatAttribute.Xy | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Diffuse,
-                    out converter);
-            },
-            batch =>
-            {
-                calls.Add($"Draw:{batch.Kind}:{batch.Vertices.Length}");
-                return 0;
-            });
-        return new Direct3D9ProductionPipelineInitializer(
-            [new Direct3D9PipelineColorSource(Direct3D9ColorSourceType.Texture, () => { calls.Add("RealizeColor"); return 0; })],
-            owner,
-            () => { calls.Add("State"); return 0; },
-            () => calls.Add("ReleaseColors"));
+                bool inside = x >= expected.Left && x < expected.Right && y >= expected.Top && y < expected.Bottom;
+                Assert.AreEqual(inside ? BitmapPixel : 0xff000000u, ((uint*)((byte*)locked.PBits + y * locked.Pitch))[x], $"({x},{y})");
+            }
+        }
+        finally { Assert.AreEqual(0, surface.UnlockRect()); }
+    }
+
+    private const uint BitmapPixel = 0xff00ff00;
+    private static int _videoBitmapFormatResult;
+    private static int _videoBitmapCopyCalls;
+    private static int _videoBitmapFirstCopyResult;
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int GetVideoBitmapFormat(nint instance, MilPixelFormat* format)
+    {
+        _frameCalls?.Add($"Format:{_frameState?.PrefilterEnabled}:{_videoBitmapAddRefCount}:{_videoBitmapReleaseCount}");
+        *format = MilPixelFormat.Pbgra32Bpp;
+        return _videoBitmapFormatResult;
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static unsafe int CopyVideoBitmapPixels(nint instance, Direct3D9BitmapSourceRectangle* region, uint stride, uint size, byte* pixels)
+    {
+        if (++_videoBitmapCopyCalls == 1 && _videoBitmapFirstCopyResult < 0) return _videoBitmapFirstCopyResult;
+        for (int y = 0; y < region->Height; y++)
+            new Span<uint>(pixels + y * stride, region->Width).Fill(BitmapPixel);
+        return 0;
     }
 }

@@ -336,7 +336,19 @@ internal static class Direct3D9BitmapRealizationParameterComputer
         ref Direct3D9BitmapRealizationProperties properties)
     {
         ArgumentNullException.ThrowIfNull(computeMinimumRealizationBounds);
+        return ComputeMinimumTextureBoundsCore(maximumTextureWidth, maximumTextureHeight, realizationBounds,
+            prefilterEnabled, canFallback, computeMinimumRealizationBounds, null, ref properties);
+    }
 
+    internal static int ComputeMinimumTextureBounds(uint maximumTextureWidth, uint maximumTextureHeight,
+        Direct3D9DelayedBounds bounds, bool prefilterEnabled, bool canFallback, ref Direct3D9BitmapRealizationProperties properties) =>
+        ComputeMinimumTextureBoundsCore(maximumTextureWidth, maximumTextureHeight, 0, prefilterEnabled,
+            canFallback, null, bounds, ref properties);
+
+    private static int ComputeMinimumTextureBoundsCore(uint maximumTextureWidth, uint maximumTextureHeight,
+        nint realizationBounds, bool prefilterEnabled, bool canFallback, Direct3D9ComputeMinimumRealizationBounds? computeMinimumRealizationBounds,
+        Direct3D9DelayedBounds? bounds, ref Direct3D9BitmapRealizationProperties properties)
+    {
         Direct3D9BitmapRealizationRectangle sourceContained = new(0, 0, properties.Width, properties.Height);
         properties = properties with
         {
@@ -350,7 +362,9 @@ internal static class Direct3D9BitmapRealizationParameterComputer
         }
 
         properties = properties with { IsMinimumRealizationRectComputed = true };
-        bool foundAlternate = computeMinimumRealizationBounds(realizationBounds, properties, ref sourceContained);
+        bool foundAlternate = bounds is null
+            ? computeMinimumRealizationBounds!(realizationBounds, properties, ref sourceContained)
+            : new Direct3D9BitmapMinimumRealizationBounds(bounds).Compute(0, properties, ref sourceContained);
         properties = properties with { SourceContained = sourceContained };
 
         bool exceedsTextureLimits = !foundAlternate

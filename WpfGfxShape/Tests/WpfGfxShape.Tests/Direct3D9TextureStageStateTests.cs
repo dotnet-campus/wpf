@@ -9,46 +9,24 @@ public sealed class Direct3D9TextureStageStateTests
     [TestMethod]
     public void WhenDisablingValidTextureStageThenColorOperationIsDisabled()
     {
-        (uint Stage, Texturestagestatetype State, uint Value)? call = null;
-
-        int result = Direct3D9TextureStageState.DisableTextureStage(
-            2,
-            4,
-            (stage, state, value) =>
-            {
-                call = (stage, state, value);
-                return 0;
-            });
-
-        Assert.AreEqual(0, result);
-        Assert.AreEqual((2u, Texturestagestatetype.Colorop, (uint) Textureop.Disable), call);
+        using Direct3D9StateTestDevice test = new(new Caps9 { MaxTextureBlendStages = 4 });
+        Assert.AreEqual(0, test.Device.DisableTextureStage(2));
+        Assert.AreEqual(("Colorop-2", (uint) Textureop.Disable), test.States.Single());
     }
 
     [TestMethod]
     public void WhenDisablingMaximumTextureStageThenNativeCallIsSkipped()
     {
-        int callCount = 0;
-
-        int result = Direct3D9TextureStageState.DisableTextureStage(
-            4,
-            4,
-            (_, _, _) =>
-            {
-                callCount++;
-                return 0;
-            });
-
-        Assert.AreEqual(0, result);
-        Assert.AreEqual(0, callCount);
+        using Direct3D9StateTestDevice test = new(new Caps9 { MaxTextureBlendStages = 4 });
+        Assert.AreEqual(0, test.Device.DisableTextureStage(4));
+        Assert.AreEqual(0, test.Calls.Count);
     }
 
     [TestMethod]
     public void WhenDisablingTextureStageFailsThenFailureIsReturned()
     {
-        int result = Direct3D9TextureStageState.DisableTextureStage(
-            2,
-            4,
-            (_, _, _) => Direct3D9Factory.GenericFailureHResult);
+        using Direct3D9StateTestDevice test = new(new Caps9 { MaxTextureBlendStages = 4 }) { FailAtCall = 1 };
+        int result = test.Device.DisableTextureStage(2);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
     }
@@ -56,8 +34,8 @@ public sealed class Direct3D9TextureStageStateTests
     [TestMethod]
     public void WhenDisablingTextureStageBeyondMaximumThenThrowsArgumentOutOfRangeException()
     {
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() =>
-            Direct3D9TextureStageState.DisableTextureStage(5, 4, (_, _, _) => 0));
+        using Direct3D9StateTestDevice test = new(new Caps9 { MaxTextureBlendStages = 4 });
+        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => test.Device.DisableTextureStage(5));
     }
 
     [TestMethod]
@@ -151,18 +129,24 @@ public sealed class Direct3D9TextureStageStateTests
         Assert.ThrowsExactly<ObjectDisposedException>(() => device.DisableTextureStage(0));
     }
 
+    private static Direct3D9StateTestDevice CreateFailingDevice(List<uint> stages) =>
+        new(textureStage: (stage, _, _) =>
+        {
+            stages.Add(stage);
+            return stage == 3 ? Direct3D9Factory.GenericFailureHResult : 0;
+        });
+
     [TestMethod]
     public void WhenInitializingColorOperationsThenNativeTextureStagesAreDisabledInOrder()
     {
         List<(uint Stage, Texturestagestatetype State, uint Value)> calls = [];
 
-        int result = Direct3D9TextureStageState.InitializeColorOperations(
-            8,
-            (stage, state, value) =>
-            {
-                calls.Add((stage, state, value));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(textureStage: (stage, state, value) =>
+        {
+            calls.Add((stage, state, value));
+            return 0;
+        });
+        int result = Direct3D9TextureStageState.InitializeColorOperations(8, test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(
@@ -177,13 +161,12 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<uint> stages = [];
 
-        int result = Direct3D9TextureStageState.InitializeColorOperations(
-            11,
-            (stage, _, _) =>
-            {
-                stages.Add(stage);
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(textureStage: (stage, _, _) =>
+        {
+            stages.Add(stage);
+            return 0;
+        });
+        int result = Direct3D9TextureStageState.InitializeColorOperations(11, test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2, 3, 4, 5, 6, 7, 9, 10 }, stages);
@@ -194,13 +177,8 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<uint> stages = [];
 
-        int result = Direct3D9TextureStageState.InitializeColorOperations(
-            8,
-            (stage, _, _) =>
-            {
-                stages.Add(stage);
-                return stage == 3 ? Direct3D9Factory.GenericFailureHResult : 0;
-            });
+        using Direct3D9StateTestDevice test = CreateFailingDevice(stages);
+        int result = Direct3D9TextureStageState.InitializeColorOperations(8, test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2, 3 }, stages);
@@ -211,13 +189,12 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<(uint Stage, Texturestagestatetype State, uint Value)> calls = [];
 
-        int result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(
-            8,
-            (stage, state, value) =>
-            {
-                calls.Add((stage, state, value));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(textureStage: (stage, state, value) =>
+        {
+            calls.Add((stage, state, value));
+            return 0;
+        });
+        int result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(8, test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(
@@ -232,13 +209,8 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<uint> stages = [];
 
-        int result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(
-            8,
-            (stage, _, _) =>
-            {
-                stages.Add(stage);
-                return stage == 3 ? Direct3D9Factory.GenericFailureHResult : 0;
-            });
+        using Direct3D9StateTestDevice test = CreateFailingDevice(stages);
+        int result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(8, test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2, 3 }, stages);
@@ -249,13 +221,12 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<(uint Stage, Texturestagestatetype State, uint Value)> calls = [];
 
-        int result = Direct3D9TextureStageState.InitializeTextureTransformFlags(
-            8,
-            (stage, state, value) =>
-            {
-                calls.Add((stage, state, value));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(textureStage: (stage, state, value) =>
+        {
+            calls.Add((stage, state, value));
+            return 0;
+        });
+        int result = Direct3D9TextureStageState.InitializeTextureTransformFlags(8, test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(
@@ -270,13 +241,8 @@ public sealed class Direct3D9TextureStageStateTests
     {
         List<uint> stages = [];
 
-        int result = Direct3D9TextureStageState.InitializeTextureTransformFlags(
-            8,
-            (stage, _, _) =>
-            {
-                stages.Add(stage);
-                return stage == 3 ? Direct3D9Factory.GenericFailureHResult : 0;
-            });
+        using Direct3D9StateTestDevice test = CreateFailingDevice(stages);
+        int result = Direct3D9TextureStageState.InitializeTextureTransformFlags(8, test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2, 3 }, stages);

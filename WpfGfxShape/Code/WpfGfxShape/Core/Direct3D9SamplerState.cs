@@ -7,14 +7,14 @@ internal static class Direct3D9SamplerState
     internal static int InitializeMaximumAnisotropy(
         uint maximumTextureBlendStages,
         uint anisotropicFilterLevel,
-        Func<uint, Samplerstatetype, uint, int> setSamplerState)
+        Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setSamplerState);
+        ArgumentNullException.ThrowIfNull(device);
 
         int result = 0;
         for (uint stage = 0; stage < maximumTextureBlendStages; stage++)
         {
-            result = setSamplerState(
+            result = device.ForceSetSamplerState(
                 stage,
                 Samplerstatetype.Maxanisotropy,
                 anisotropicFilterLevel);

@@ -95,7 +95,8 @@ public sealed class Direct3D9RegistryDatabaseTests
     {
         Direct3D9RegistryDatabase database = CreateDatabase(default);
 
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => database.IsAdapterEnabled(2));
+        var error = Assert.ThrowsExactly<ArgumentException>(() => database.IsAdapterEnabled(2));
+        Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, error.HResult);
     }
 
     [TestMethod]
@@ -103,7 +104,7 @@ public sealed class Direct3D9RegistryDatabaseTests
     {
         Direct3D9RegistryDatabase database = CreateDatabase(default);
 
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => database.DisableAdapter(2));
+        Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, database.DisableAdapter(2));
     }
 
     [TestMethod]
@@ -111,11 +112,11 @@ public sealed class Direct3D9RegistryDatabaseTests
     {
         Direct3D9RegistryDatabase database = CreateDatabase(default);
 
-        Assert.ThrowsExactly<ArgumentOutOfRangeException>(() => database.HandleAdapterUnexpectedError(2));
+        Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, database.HandleAdapterUnexpectedError(2));
     }
 
     private static Direct3D9RegistryDatabase CreateDatabase(Direct3D9RegistryValue value)
     {
-        return new Direct3D9RegistryDatabase(adapterCount: 2, () => value);
+        return new Direct3D9RegistryDatabase(2, value);
     }
 }

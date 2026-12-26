@@ -406,18 +406,12 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenIndependentSoftwareDeviceIsRequestedThenDisplayModeIsNotProbed()
     {
-        int probeCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            adapterDisplayModeProbe: _ =>
-            {
-                probeCount++;
-                return 0;
-            });
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
 
         manager.GetSoftwareDevice();
 
-        Assert.AreEqual(0, probeCount);
+        Assert.AreEqual(0, native.ModeQueries);
     }
 
     [TestMethod]
@@ -460,21 +454,12 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             (parameters, unusable, disposed) =>
             {
                 creationCount++;
-                return new Direct3D9Device(
-                    null,
-                    null,
-                    parameters.AdapterOrdinal,
-                    parameters.DeviceType,
-                    parameters.BehaviorFlags,
-                    parameters.PresentParameters,
-                    unusable,
-                    device =>
-                    {
-                        disposedCount++;
-                        disposed(device);
-                    });
-            },
-            testLevel1Device: _ => creationCount == 1 ? Direct3D9Factory.InvalidCallHResult : 0);
+                return Direct3D9StateTestDevice.CreateManaged(parameters, unusable, device =>
+                {
+                    disposedCount++;
+                    disposed(device);
+                }, creationCount == 1 ? Direct3D9Factory.InvalidCallHResult : 0).Device;
+            });
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.GetSoftwareDevice());
@@ -488,14 +473,14 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenIndependentSoftwareDeviceIsRequestedThenRasterizerIsRegisteredBeforeCreation()
     {
-        List<string> events = [];
+        using Direct3D9RegistrationTestObjects native = new();
+        List<string> events = native.Events;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
             {
                 events.Add("create");
                 return CreateDevice(parameters, unusable, disposed);
-            },
-            ensureSoftwareRasterizerRegistered: () => events.Add("register"));
+            }, objects: native.Objects);
 
         manager.GetSoftwareDevice();
 
@@ -710,19 +695,17 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenGetDeviceCapsSucceedsThenBehaviorFlagsUseQueriedCapabilities()
     {
+        using Direct3D9RegistrationTestObjects native = new()
+        {
+            Capabilities = new Caps9 { DevCaps = D3D9.DevcapsHwtransformandlight | D3D9.DevcapsPuredevice }
+        };
         List<Direct3D9DeviceCreationParameters> creations = [];
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
             {
                 creations.Add(parameters);
                 return CreateDevice(parameters, unusable, disposed);
-            },
-            getDeviceCaps: (uint adapterOrdinal, Devtype deviceType, out Caps9 capabilities) =>
-            {
-                capabilities = default;
-                capabilities.DevCaps = D3D9.DevcapsHwtransformandlight | D3D9.DevcapsPuredevice;
-                return adapterOrdinal == 2 && deviceType == Devtype.Hal ? 0 : Direct3D9Factory.InvalidCallHResult;
-            });
+            }, objects: native.Objects);
         Caps9 unusedCapabilities = default;
         unusedCapabilities.DevCaps = 0;
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 2, Devtype.Hal);
@@ -734,6 +717,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             | D3D9.CreateMultithreaded
             | D3D9.CreateHardwareVertexprocessing
             | D3D9.CreatePuredevice;
+        Assert.AreEqual((2u, Devtype.Hal), native.CapsQuery.GetValueOrDefault());
         Assert.AreEqual(expectedFlags, creations[0].BehaviorFlags);
         Assert.AreEqual(expectedFlags, result.Device.BehaviorFlags);
         Assert.AreEqual(
@@ -744,18 +728,14 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenGetDeviceCapsFailsThenDeviceIsNotCreated()
     {
+        using Direct3D9RegistrationTestObjects native = new() { CapsResult = Direct3D9Factory.InvalidCallHResult };
         int creationCount = 0;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
             {
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
-            },
-            getDeviceCaps: (uint _, Devtype _, out Caps9 capabilities) =>
-            {
-                capabilities = default;
-                return Direct3D9Factory.InvalidCallHResult;
-            });
+            }, objects: native.Objects);
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 2, Devtype.Hal);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
@@ -767,34 +747,21 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenFocusWindowIsInvalidThenGetDeviceCapsIsNotQueried()
     {
-        int getDeviceCapsCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            isWindow: _ => false,
-            getDeviceCaps: (uint _, Devtype _, out Caps9 capabilities) =>
-            {
-                getDeviceCapsCount++;
-                capabilities = default;
-                return 0;
-            });
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects, isWindow: _ => false);
         Direct3D9DeviceRequest request = new(123, Direct3D9RenderTargetInitializationFlags.None, 2, Devtype.Hal);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.GetDeviceAndPresentParameters(request, default));
 
-        Assert.AreEqual((Direct3D9Factory.InvalidWindowHandleHResult, 0), (exception.HResult, getDeviceCapsCount));
+        Assert.AreEqual((Direct3D9Factory.InvalidWindowHandleHResult, false), (exception.HResult, native.CapsQuery.HasValue));
     }
 
     [TestMethod]
     public void WhenWindowedHardwareDeviceQueryFailsGetDeviceCapsThenQueryReturnsFalse()
     {
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            getDeviceCaps: (uint _, Devtype _, out Caps9 capabilities) =>
-            {
-                capabilities = default;
-                return Direct3D9Factory.InvalidCallHResult;
-            });
+        using Direct3D9RegistrationTestObjects native = new() { CapsResult = Direct3D9Factory.InvalidCallHResult };
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         manager.CreateDevice(CreateParameters());
 
         bool exists = manager.DoesWindowedHardwareDeviceExist(2);
@@ -832,12 +799,9 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             (parameters, unusable, disposed) =>
             {
                 events.Add("create");
-                return CreateDevice(parameters, unusable, disposed);
-            },
-            testLevel1Device: _ =>
-            {
-                events.Add("init");
-                return 0;
+                var native = Direct3D9StateTestDevice.CreateManaged(parameters, unusable, disposed);
+                native.InitializationEvents = events;
+                return native.Device;
             },
             checkRenderTargetFormat: (_, _) =>
             {
@@ -848,7 +812,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
         manager.CreateDevice(CreateParameters());
 
-        CollectionAssert.AreEqual(new[] { "create", "valid", "init", "format" }, events);
+        CollectionAssert.AreEqual(new[] { "create", "valid", "level1", "format" }, events);
         Assert.AreEqual(1, manager.UsableDeviceCount);
     }
 
@@ -859,19 +823,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         int validNotificationCount = 0;
         int invalidNotificationCount = 0;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusable,
-                device =>
-                {
-                    disposedCount++;
-                    disposed(device);
-                }),
+            (p, u, d) => CreateDevice(p, u, device => { disposedCount++; d(device); }),
             checkRenderTargetFormat: (_, _) => Direct3D9Factory.InvalidCallHResult);
         manager.AddAdapterStatusListener((_, isValid) =>
         {
@@ -932,29 +884,26 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenNewDeviceIsCreatedThenAdapterDisplayModeIsProbedBeforeFactory()
     {
-        List<string> events = [];
+        using Direct3D9RegistrationTestObjects native = new();
+        var events = native.Events;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
             {
                 events.Add("create");
                 return CreateDevice(parameters, unusable, disposed);
-            },
-            adapterDisplayModeProbe: adapterOrdinal =>
-            {
-                events.Add($"probe:{adapterOrdinal}");
-                return 0;
-            });
+            }, objects: native.Objects);
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 2, Devtype.Hal);
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        CollectionAssert.AreEqual(new[] { "probe:2", "create" }, events);
+        CollectionAssert.AreEqual(new[] { "mode:2", "check:2", "mode:2", "create" }, events);
         Assert.AreEqual(1, manager.UsableDeviceCount);
     }
 
     [TestMethod]
     public void WhenAdapterDisplayModeProbeFailsThenDeviceIsNotCreated()
     {
+        using Direct3D9RegistrationTestObjects native = new() { ModeResult = Direct3D9Factory.InvalidCallHResult };
         int creationCount = 0;
         int validNotificationCount = 0;
         using Direct3D9DeviceManager manager = new(
@@ -963,7 +912,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
             },
-            adapterDisplayModeProbe: _ => Direct3D9Factory.InvalidCallHResult);
+            objects: native.Objects);
         manager.AddAdapterStatusListener((_, isValid) => validNotificationCount += isValid ? 1 : 0);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
@@ -977,6 +926,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenAdapterDisplayModeProbeFailsWithOutOfMemoryThenOriginalErrorIsPreserved()
     {
+        using Direct3D9RegistrationTestObjects native = new() { ModeResult = Direct3D9Factory.OutOfMemoryHResult };
         int creationCount = 0;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
@@ -984,7 +934,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
             },
-            adapterDisplayModeProbe: _ => Direct3D9Factory.OutOfMemoryHResult);
+            objects: native.Objects);
 
         OutOfMemoryException exception = Assert.ThrowsExactly<OutOfMemoryException>(
             () => manager.CreateDevice(CreateParameters()));
@@ -995,20 +945,14 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenExistingDeviceIsReusedThenAdapterDisplayModeIsNotProbedAgain()
     {
-        int probeCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            adapterDisplayModeProbe: _ =>
-            {
-                probeCount++;
-                return 0;
-            });
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 2, Devtype.Hal);
         manager.GetDeviceAndPresentParameters(request, default);
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        Assert.AreEqual(1, probeCount);
+        CollectionAssert.AreEqual(new[] { "mode:2", "check:2", "mode:2", "mode:2", "check:2" }, native.Events);
     }
 
     [TestMethod]
@@ -1081,19 +1025,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         int validNotificationCount = 0;
         Direct3D9DeviceManager? manager = null;
         manager = new Direct3D9DeviceManager(
-            (parameters, unusable, disposed) => new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusable,
-                device =>
-                {
-                    disposedCount++;
-                    disposed(device);
-                }),
+            (p, u, d) => CreateDevice(p, u, device => { disposedCount++; d(device); }),
             checkRenderTargetFormat: (_, _) =>
             {
                 manager.Dispose();
@@ -1109,6 +1041,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenHalAdapterIsOutsideAvailableRangeThenNoHardwareDeviceIsReported()
     {
+        using Direct3D9RegistrationTestObjects native = new() { AdapterCount = 2 };
         List<Direct3D9DeviceCreationParameters> creations = [];
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
@@ -1116,7 +1049,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creations.Add(parameters);
                 return CreateDevice(parameters, unusable, disposed);
             },
-            adapterCountProvider: () => 2);
+            objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1132,9 +1065,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenSoftwareAdapterIsOutsideHalRangeThenDeviceCanStillBeCreated()
     {
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            adapterCountProvider: () => 0);
+        using Direct3D9RegistrationTestObjects native = new() { AdapterCount = 0 };
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1149,6 +1081,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenHalAdapterIsDisabledThenNoHardwareDeviceIsReportedBeforeCreation()
     {
+        Direct3D9RegistryDatabase database = new(2, default);
+        database.DisableAdapter(1);
         int creationCount = 0;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
@@ -1156,8 +1090,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
             },
-            adapterCountProvider: () => 2,
-            isAdapterEnabled: _ => false);
+            registryDatabase: database);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1173,14 +1106,9 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenSoftwareAdapterIsDisabledForHardwareThenSoftwareDeviceCanStillBeCreated()
     {
-        int enableCheckCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            isAdapterEnabled: _ =>
-            {
-                enableCheckCount++;
-                return false;
-            });
+        Direct3D9RegistryDatabase database = new(1, default);
+        database.DisableAdapter(0);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1189,20 +1117,20 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        Assert.AreEqual(0, enableCheckCount);
+        Assert.IsFalse(database.IsAdapterEnabled(0));
     }
 
     [TestMethod]
     public void WhenSoftwareDeviceIsRequestedThenRasterizerIsRegisteredBeforeCreation()
     {
-        List<string> events = [];
+        using Direct3D9RegistrationTestObjects native = new();
+        List<string> events = native.Events;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
             {
                 events.Add("create");
                 return CreateDevice(parameters, unusable, disposed);
-            },
-            ensureSoftwareRasterizerRegistered: () => events.Add("register"));
+            }, objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1211,16 +1139,14 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        CollectionAssert.AreEqual(new[] { "register", "create" }, events);
+        CollectionAssert.AreEqual(new[] { "register", "mode:0", "check:0", "mode:0", "create" }, events);
     }
 
     [TestMethod]
     public void WhenHardwareDeviceIsRequestedThenSoftwareRasterizerIsNotRegistered()
     {
-        int registrationCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            ensureSoftwareRasterizerRegistered: () => registrationCount++);
+        using Direct3D9RegistrationTestObjects native = new();
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1229,12 +1155,13 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        Assert.AreEqual(0, registrationCount);
+        Assert.AreEqual(0, native.Count);
     }
 
     [TestMethod]
     public void WhenSoftwareRasterizerRegistrationFailsThenDeviceIsNotCreated()
     {
+        using Direct3D9RegistrationTestObjects native = new() { Result = Direct3D9Factory.InvalidCallHResult };
         int creationCount = 0;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
@@ -1242,8 +1169,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
             },
-            ensureSoftwareRasterizerRegistered: () =>
-                System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Direct3D9Factory.InvalidCallHResult));
+            objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1545,9 +1471,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     public void WhenDisplayModeIsRequestedThenTargetAdapterModeIsReturned()
     {
         Displaymode expected = new(width: 1920, height: 1080, refreshRate: 60, format: Format.A8R8G8B8);
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            displayModeProvider: adapterOrdinal => adapterOrdinal == 3 ? expected : default);
+        using Direct3D9RegistrationTestObjects native = new() { Mode = expected };
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1557,6 +1482,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         Direct3D9DeviceAndPresentParameters result = manager.GetDeviceAndPresentParameters(request, default);
 
         Assert.AreEqual(expected, result.DisplayMode);
+        Assert.AreEqual("mode:3", native.Events[0]);
     }
 
     [TestMethod]
@@ -1577,20 +1503,16 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     public void WhenDisplaySetCachesModeThenLiveDisplayModeProviderIsIgnored()
     {
         Direct3D9DisplayMode cached = new(24, 1280, 720, 75, Format.X8R8G8B8, Scanlineordering.Progressive);
-        int providerCount = 0;
+        using Direct3D9RegistrationTestObjects native = new() { Mode = new(1920, 1080, 60, Format.A8R8G8B8) };
         using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            displayModeProvider: _ =>
-            {
-                providerCount++;
-                return new Displaymode(width: 1920, height: 1080, refreshRate: 60, format: Format.A8R8G8B8);
-            },
+            CreateDevice, objects: native.Objects,
             latestDisplaySetProvider: () => CreateDisplaySet(isRecentDriver: true, isBadDriver: false, displayMode: cached));
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 0, Devtype.Hal);
 
         Direct3D9DeviceAndPresentParameters result = manager.GetDeviceAndPresentParameters(request, default);
 
-        Assert.AreEqual((new Displaymode(1280, 720, 75, Format.X8R8G8B8), 0), (result.DisplayMode, providerCount));
+        Assert.AreEqual(new Displaymode(1280, 720, 75, Format.X8R8G8B8), result.DisplayMode);
+        CollectionAssert.AreEqual(new[] { "check:0", "mode:0" }, native.Events);
     }
 
     [TestMethod]
@@ -1637,17 +1559,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenDisplayFormatIsCheckedThenSelectedTargetFormatIsUsed()
     {
-        Format actualDisplayFormat = Format.Unknown;
-        Format actualTargetFormat = Format.Unknown;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            displayModeProvider: _ => new Displaymode(format: Format.X8R8G8B8),
-            checkDeviceType: (_, _, displayFormat, targetFormat) =>
-            {
-                actualDisplayFormat = displayFormat;
-                actualTargetFormat = targetFormat;
-                return 0;
-            });
+        using Direct3D9RegistrationTestObjects native = new() { Mode = new(format: Format.X8R8G8B8) };
+        using Direct3D9DeviceManager manager = new(CreateDevice, objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.NeedDestinationAlpha,
@@ -1656,12 +1569,16 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
         manager.GetDeviceAndPresentParameters(request, default);
 
-        Assert.AreEqual((Format.X8R8G8B8, Format.A8R8G8B8), (actualDisplayFormat, actualTargetFormat));
+        Assert.AreEqual((Format.X8R8G8B8, Format.A8R8G8B8), native.Formats);
     }
 
     [TestMethod]
     public void WhenDisplayFormatIsUnsupportedThenFailureIsPropagatedBeforeDeviceCreation()
     {
+        using Direct3D9RegistrationTestObjects native = new()
+        {
+            Mode = new(format: Format.X8R8G8B8), TypeResult = Direct3D9Factory.InvalidCallHResult
+        };
         int creationCount = 0;
         using Direct3D9DeviceManager manager = new(
             (parameters, unusable, disposed) =>
@@ -1669,8 +1586,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                 creationCount++;
                 return CreateDevice(parameters, unusable, disposed);
             },
-            displayModeProvider: _ => new Displaymode(format: Format.X8R8G8B8),
-            checkDeviceType: (_, _, _, _) => Direct3D9Factory.InvalidCallHResult);
+            objects: native.Objects);
         Direct3D9DeviceRequest request = new(
             0,
             Direct3D9RenderTargetInitializationFlags.None,
@@ -1703,33 +1619,24 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenLevel1TestReturnsStableHalFailureThenAdapterIsDisabledAndDeviceIsDisposedBeforeTracking()
     {
-        int disabledAdapter = -1;
+        Direct3D9RegistryDatabase database = new(3, default);
         int disposedCount = 0;
         int validNotificationCount = 0;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusable,
-                device =>
-                {
-                    disposedCount++;
-                    disposed(device);
-                }),
-            disableAdapter: adapterOrdinal => disabledAdapter = (int) adapterOrdinal,
-            testLevel1Device: _ => Direct3D9Factory.InvalidCallHResult);
+            (parameters, unusable, disposed) => Direct3D9StateTestDevice.CreateManaged(parameters, unusable, device =>
+            {
+                disposedCount++;
+                disposed(device);
+            }, Direct3D9Factory.InvalidCallHResult).Device,
+            registryDatabase: database);
         manager.AddAdapterStatusListener((_, isValid) => validNotificationCount += isValid ? 1 : 0);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.CreateDevice(CreateParameters()));
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, 2, 1, 1, 0),
-            (exception.HResult, disabledAdapter, disposedCount, validNotificationCount, manager.UsableDeviceCount));
+            (Direct3D9Factory.InvalidCallHResult, false, true, 1, 1, 0),
+            (exception.HResult, database.IsAdapterEnabled(2), database.IsAdapterEnabled(1), disposedCount, validNotificationCount, manager.UsableDeviceCount));
     }
 
     [TestMethod]
@@ -1737,73 +1644,72 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [DataRow(Direct3D9Factory.DriverInternalErrorHResult)]
     public void WhenLevel1TestReturnsContextDependentHalFailureThenAdapterIsNotDisabled(int testResult)
     {
-        int disableCount = 0;
+        Direct3D9RegistryDatabase database = new(3, default);
         using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            disableAdapter: _ => disableCount++,
-            testLevel1Device: _ => testResult);
+            (p, u, d) => Direct3D9StateTestDevice.CreateManaged(p, u, d, testResult).Device,
+            registryDatabase: database);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.CreateDevice(CreateParameters()));
 
-        Assert.AreEqual((testResult, 0), (exception.HResult, disableCount));
+        Assert.AreEqual((testResult, true), (exception.HResult, database.IsAdapterEnabled(2)));
     }
 
     [TestMethod]
     public void WhenLevel1TestReturnsOutOfMemoryThenAdapterIsNotDisabled()
     {
-        int disableCount = 0;
+        Direct3D9RegistryDatabase database = new(3, default);
         using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            disableAdapter: _ => disableCount++,
-            testLevel1Device: _ => Direct3D9Factory.OutOfMemoryHResult);
+            (p, u, d) => Direct3D9StateTestDevice.CreateManaged(p, u, d, Direct3D9Factory.OutOfMemoryHResult).Device,
+            registryDatabase: database);
 
         Assert.ThrowsExactly<OutOfMemoryException>(() => manager.CreateDevice(CreateParameters()));
-
-        Assert.AreEqual(0, disableCount);
+        Assert.IsTrue(database.IsAdapterEnabled(2));
     }
 
     [TestMethod]
     public void WhenLevel1TestReturnsStableSoftwareFailureThenAdapterIsNotDisabled()
     {
-        int disableCount = 0;
+        Direct3D9RegistryDatabase database = new(3, default);
         using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            disableAdapter: _ => disableCount++,
-            testLevel1Device: _ => Direct3D9Factory.InvalidCallHResult);
+            (p, u, d) => Direct3D9StateTestDevice.CreateManaged(p, u, d, Direct3D9Factory.InvalidCallHResult).Device,
+            registryDatabase: database);
         Direct3D9DeviceCreationParameters parameters = CreateParameters() with { DeviceType = Devtype.SW };
 
         Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(() => manager.CreateDevice(parameters));
 
-        Assert.AreEqual(0, disableCount);
+        Assert.IsTrue(database.IsAdapterEnabled(2));
     }
 
     [TestMethod]
     public void WhenLevel1TestSucceedsThenDeviceIsTrackedAndAdapterRemainsEnabled()
     {
-        int disableCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            disableAdapter: _ => disableCount++,
-            testLevel1Device: _ => 0);
+        Direct3D9RegistryDatabase database = new(3, default);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
 
         manager.CreateDevice(CreateParameters());
 
-        Assert.AreEqual((0, 1), (disableCount, manager.UsableDeviceCount));
+        Assert.AreEqual((true, 1), (database.IsAdapterEnabled(2), manager.UsableDeviceCount));
+    }
+
+    private static Direct3D9RegistryDatabase CreateDatabaseWithErrors(int count)
+    {
+        Direct3D9RegistryDatabase database = new(3, default);
+        for (int i = 0; i < count; i++) database.HandleAdapterUnexpectedError(2);
+        return database;
     }
 
     [TestMethod]
     public void WhenPresentReturnsGenericFailureThenAdapterErrorIsCountedBeforeInvalidNotificationAndResourceRelease()
     {
         List<string> events = [];
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => events.Add("error"));
+        var database = CreateDatabaseWithErrors(4);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         manager.AddAdapterStatusListener((_, isValid) =>
         {
             if (!isValid)
             {
-                events.Add("invalid");
+                events.Add($"invalid:{database.IsAdapterEnabled(2)}");
             }
         });
         Direct3D9Device device = manager.CreateDevice(CreateParameters());
@@ -1813,7 +1719,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         Direct3D9DeviceState state = device.HandlePresentFailure(Direct3D9Factory.GenericFailureHResult);
 
         Assert.AreEqual(
-            (Direct3D9Factory.DisplayStateInvalidHResult, Direct3D9DeviceStateKind.Failure, "error,invalid,resource"),
+            (Direct3D9Factory.DisplayStateInvalidHResult, Direct3D9DeviceStateKind.Failure, "invalid:False,resource"),
             (state.HResult, state.Kind, string.Join(',', events)));
     }
 
@@ -1821,9 +1727,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     public void WhenMultithreadedMarkIsNotEntryProtectedThenCleanupIsDeferredUntilProtectedEntry()
     {
         List<string> events = [];
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => events.Add("error"));
+        var database = CreateDatabaseWithErrors(4);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         manager.AddAdapterStatusListener((_, isValid) =>
         {
             if (!isValid)
@@ -1842,8 +1747,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         worker.Join();
 
         Assert.AreEqual(
-            (true, 1, 0, 1, "error"),
-            (device.IsUnusable, manager.UsableDeviceCount, manager.UnusableDeviceCount, device.ResourceCount, string.Join(',', events)));
+            (true, 1, 0, 1, false, 0),
+            (device.IsUnusable, manager.UsableDeviceCount, manager.UnusableDeviceCount, device.ResourceCount, database.IsAdapterEnabled(2), events.Count));
 
         using (Direct3D9DeviceEntryGuard deviceEntry = new(device))
         {
@@ -1851,70 +1756,62 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         }
 
         Assert.AreEqual(
-            (0, 1, 0, "error,invalid,resource"),
+            (0, 1, 0, "invalid,resource"),
             (manager.UsableDeviceCount, manager.UnusableDeviceCount, device.ResourceCount, string.Join(',', events)));
     }
 
     [TestMethod]
     public void WhenPresentReturnsDriverInternalErrorTwiceThenAdapterErrorIsCountedOnce()
     {
-        int errorCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => errorCount++);
+        var database = CreateDatabaseWithErrors(3);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         Direct3D9Device device = manager.CreateDevice(CreateParameters());
 
         device.HandlePresentFailure(Direct3D9Factory.DriverInternalErrorHResult);
         device.HandlePresentFailure(Direct3D9Factory.DriverInternalErrorHResult);
 
-        Assert.AreEqual(1, errorCount);
+        Assert.IsTrue(database.IsAdapterEnabled(2));
+        database.HandleAdapterUnexpectedError(2);
+        Assert.IsFalse(database.IsAdapterEnabled(2));
     }
 
     [TestMethod]
     public void WhenDriverInternalErrorMarksDeviceUnusableThenDisplayInvalidIsCommitted()
     {
-        int errorCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => errorCount++);
+        var database = CreateDatabaseWithErrors(4);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         Direct3D9Device device = manager.CreateDevice(CreateParameters());
 
         device.MarkUnusable(Direct3D9Factory.DriverInternalErrorHResult);
 
-        Assert.AreEqual(
-            (Direct3D9Factory.DisplayStateInvalidHResult, 1),
-            (device.UnusableReasonHResult, errorCount));
+        Assert.AreEqual((Direct3D9Factory.DisplayStateInvalidHResult, false),
+            (device.UnusableReasonHResult, database.IsAdapterEnabled(2)));
     }
 
     [TestMethod]
     public void WhenUnusableDeviceIsMarkedWithAnotherReasonThenCommittedStateIsNotOverwritten()
     {
-        int errorCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => errorCount++);
+        var database = CreateDatabaseWithErrors(4);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         Direct3D9Device device = manager.CreateDevice(CreateParameters());
         device.MarkUnusable(Direct3D9Factory.DeviceLostHResult);
 
         device.MarkUnusable(Direct3D9Factory.DriverInternalErrorHResult);
 
-        Assert.AreEqual(
-            (Direct3D9Factory.DisplayStateInvalidHResult, 0),
-            (device.UnusableReasonHResult, errorCount));
+        Assert.AreEqual((Direct3D9Factory.DisplayStateInvalidHResult, true),
+            (device.UnusableReasonHResult, database.IsAdapterEnabled(2)));
     }
 
     [TestMethod]
     public void WhenPresentReturnsDeviceLostThenAdapterUnexpectedErrorIsNotCounted()
     {
-        int errorCount = 0;
-        using Direct3D9DeviceManager manager = new(
-            CreateDevice,
-            handleUnexpectedAdapterError: _ => errorCount++);
+        var database = CreateDatabaseWithErrors(4);
+        using Direct3D9DeviceManager manager = new(CreateDevice, registryDatabase: database);
         Direct3D9Device device = manager.CreateDevice(CreateParameters());
 
         Direct3D9DeviceState state = device.HandlePresentFailure(Direct3D9Factory.DeviceLostHResult);
 
-        Assert.AreEqual((0, Direct3D9Factory.DisplayStateInvalidHResult), (errorCount, state.HResult));
+        Assert.AreEqual((true, Direct3D9Factory.DisplayStateInvalidHResult), (database.IsAdapterEnabled(2), state.HResult));
     }
 
     [TestMethod]
@@ -1992,49 +1889,28 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenHardwareDriverIsAcceptedThenAdjustedCapabilitiesReachLevel1Test()
     {
-        uint observedRasterCaps = 0;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusable,
-                disposed,
-                parameters.Capabilities),
-            testLevel1Device: device =>
-            {
-                observedRasterCaps = device.Capabilities.RasterCaps;
-                return 0;
-            },
+            CreateDevice,
             latestDisplaySetProvider: () => CreateDisplaySet(isRecentDriver: true, isBadDriver: false));
         Caps9 capabilities = default;
         capabilities.RasterCaps = unchecked((uint) (D3D9.PrastercapsScissortest | 0x40));
         Direct3D9DeviceRequest request = new(0, Direct3D9RenderTargetInitializationFlags.None, 0, Devtype.Hal);
 
-        manager.GetDeviceAndPresentParameters(request, capabilities);
+        var acquired = manager.GetDeviceAndPresentParameters(request, capabilities);
 
-        Assert.AreEqual(0x40u, observedRasterCaps);
+        Assert.AreEqual(0x40u, acquired.Device.Capabilities.RasterCaps);
     }
 
     [TestMethod]
     public void WhenTextureFormatSupportIsGatheredThenResultsReachLevel1Test()
     {
-        Direct3D9TextureFormatSupport observed = default;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: device =>
-            {
-                observed = device.TextureFormatSupport;
-                return 0;
-            },
+            CreateDevice,
             checkDeviceFormat: (_, _, _, _, _, checkedFormat) => checkedFormat == Format.A8R8G8B8
                 ? 0
                 : Direct3D9Factory.GenericFailureHResult);
 
-        manager.CreateDevice(CreateParameters());
+        var observed = manager.CreateDevice(CreateParameters()).TextureFormatSupport;
 
         Assert.AreEqual(MilPixelFormat.Pbgra32Bpp, observed.SupportFor32BppPbgra);
     }
@@ -2042,14 +1918,8 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     [TestMethod]
     public void WhenGlyphAlphaTextureFormatIsInitializedThenItRunsAfterTextureSupportDetection()
     {
-        Direct3D9GlyphAlphaTextureFormat observed = Direct3D9GlyphAlphaTextureFormat.Undefined;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: device =>
-            {
-                observed = device.GlyphAlphaTextureFormat;
-                return 0;
-            },
+            CreateDevice,
             checkDeviceFormat: (_, _, _, _, _, checkedFormat) => checkedFormat == Format.L8
                 ? 0
                 : Direct3D9Factory.GenericFailureHResult);
@@ -2060,22 +1930,16 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             MaxTextureBlendStages = 4,
             SrcBlendCaps = (uint) D3D9.PblendcapsBlendfactor
         };
-        manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
+        var device = manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
 
-        Assert.AreEqual(Direct3D9GlyphAlphaTextureFormat.L8, observed);
+        Assert.AreEqual(Direct3D9GlyphAlphaTextureFormat.L8, device.GlyphAlphaTextureFormat);
     }
 
     [TestMethod]
     public void WhenHardwareTextIsDisabledThenAlphaTextureInitializationIsSkipped()
     {
-        (bool Eligible, Direct3D9GlyphAlphaTextureFormat Format, bool CanDrawText) observed = default;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: device =>
-            {
-                observed = (device.IsTextPixelShaderInitializationEligible, device.GlyphAlphaTextureFormat, device.CanDrawText);
-                return 0;
-            },
+            CreateDevice,
             checkDeviceFormat: (_, _, _, _, _, checkedFormat) => checkedFormat == Format.A8
                 ? 0
                 : Direct3D9Factory.GenericFailureHResult,
@@ -2087,34 +1951,26 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             SrcBlendCaps = (uint) D3D9.PblendcapsBlendfactor
         };
 
-        manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
+        var device = manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
 
-        Assert.AreEqual((false, Direct3D9GlyphAlphaTextureFormat.Undefined, false), observed);
+        Assert.AreEqual((false, Direct3D9GlyphAlphaTextureFormat.Undefined, false),
+            (device.IsTextPixelShaderInitializationEligible, device.GlyphAlphaTextureFormat, device.CanDrawText));
     }
 
     [TestMethod]
     public void WhenTextPixelShadersInitializeThenCapabilityIsVisibleToLevel1Test()
     {
-        (int InitializationCount, bool Initialized, bool CanDrawText) observed = default;
+        List<string> events = [];
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: device =>
+            (p, u, d) =>
             {
-                observed = (observed.InitializationCount, device.IsTextPixelShaderInitialized, device.CanDrawText);
-                return 0;
+                var native = Direct3D9StateTestDevice.CreateManaged(p, u, d);
+                native.InitializationEvents = events;
+                return native.Device;
             },
             checkDeviceFormat: (_, _, _, _, _, checkedFormat) => checkedFormat == Format.A8
                 ? 0
-                : Direct3D9Factory.GenericFailureHResult,
-            initializeTextPixelShaders: device =>
-            {
-                observed.InitializationCount++;
-                return device.InitializeTextPixelShaders((uint _, out Direct3D9PixelShader? shader) =>
-                {
-                    shader = new Direct3D9PixelShader(null);
-                    return 0;
-                });
-            });
+                : Direct3D9Factory.GenericFailureHResult);
         Caps9 capabilities = new()
         {
             PixelShaderVersion = 0xFFFF0101,
@@ -2122,26 +1978,27 @@ public sealed unsafe class Direct3D9DeviceManagerTests
             SrcBlendCaps = (uint) D3D9.PblendcapsBlendfactor
         };
 
-        manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
+        var initialized = manager.CreateDevice(CreateParameters() with { Capabilities = capabilities });
 
-        Assert.AreEqual((1, true, true), observed);
+        CollectionAssert.AreEqual(new[] { "create-pixel-shader", "create-pixel-shader", "create-pixel-shader", "create-pixel-shader", "level1" }, events);
+        Assert.IsTrue(initialized.IsTextPixelShaderInitialized && initialized.CanDrawText);
     }
 
     [TestMethod]
     public void WhenTextPixelShaderInitializationFailsThenDeviceCreationPropagatesFirstError()
     {
-        int testLevel1CallCount = 0;
+        Direct3D9StateTestDevice? native = null;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: _ =>
+            (p, u, d) =>
             {
-                testLevel1CallCount++;
-                return 0;
+                native = Direct3D9StateTestDevice.CreateManaged(p, u, d);
+                native.PixelShaderCreationResult = Direct3D9Factory.InvalidCallHResult;
+                native.InitializationEvents = [];
+                return native.Device;
             },
             checkDeviceFormat: (_, _, _, _, _, checkedFormat) => checkedFormat == Format.A8
                 ? 0
-                : Direct3D9Factory.GenericFailureHResult,
-            initializeTextPixelShaders: _ => Direct3D9Factory.InvalidCallHResult);
+                : Direct3D9Factory.GenericFailureHResult);
         Caps9 capabilities = new()
         {
             PixelShaderVersion = 0xFFFF0101,
@@ -2152,27 +2009,22 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.CreateDevice(CreateParameters() with { Capabilities = capabilities }));
 
-        Assert.AreEqual((Direct3D9Factory.InvalidCallHResult, 0), (exception.HResult, testLevel1CallCount));
+        Assert.AreEqual((Direct3D9Factory.InvalidCallHResult, 0), (exception.HResult, native!.Calls.Count));
+        CollectionAssert.AreEqual(new[] { "create-pixel-shader" }, native.InitializationEvents);
     }
 
     [TestMethod]
     public void WhenMultisampleSupportIsGatheredThenResultsReachLevel1Test()
     {
-        Direct3D9MultisampleSupport observed = default;
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: device =>
-            {
-                observed = device.MultisampleSupport;
-                return 0;
-            },
+            CreateDevice,
             maximumMultisampleTypeProvider: () => 4,
             checkDeviceMultisampleType: (_, _, format, _, type) =>
                 format == Format.A8R8G8B8 && type > MultisampleType.Multisample2Samples
                     ? Direct3D9Factory.GenericFailureHResult
                     : 0);
 
-        manager.CreateDevice(CreateParameters());
+        var observed = manager.CreateDevice(CreateParameters()).MultisampleSupport;
 
         Assert.AreEqual(
             new Direct3D9MultisampleSupport(
@@ -2187,11 +2039,11 @@ public sealed unsafe class Direct3D9DeviceManagerTests
     {
         List<string> calls = [];
         using Direct3D9DeviceManager manager = new(
-            (parameters, unusable, disposed) => CreateDevice(parameters, unusable, disposed),
-            testLevel1Device: _ =>
+            (p, u, d) =>
             {
-                calls.Add("level1");
-                return 0;
+                var test = Direct3D9StateTestDevice.CreateManaged(p, u, d);
+                test.InitializationEvents = calls;
+                return test.Device;
             },
             checkDeviceFormat: (_, _, _, _, _, _) =>
             {
@@ -2212,11 +2064,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
 
                 return 0;
             },
-            initializeRenderState: _ =>
-            {
-                calls.Add("render-state");
-                return 0;
-            });
+            initializeRenderState: true);
 
         manager.CreateDevice(CreateParameters());
 
@@ -2241,8 +2089,9 @@ public sealed unsafe class Direct3D9DeviceManagerTests
                     disposedCount++;
                     disposed(device);
                 },
-                parameters.Capabilities),
-            initializeRenderState: _ => Direct3D9Factory.GenericFailureHResult);
+                parameters.Capabilities,
+                setRenderState: (_, _) => Direct3D9Factory.GenericFailureHResult),
+            initializeRenderState: true);
 
         System.Runtime.InteropServices.COMException exception = Assert.ThrowsExactly<System.Runtime.InteropServices.COMException>(
             () => manager.CreateDevice(CreateParameters()));
@@ -2341,18 +2190,7 @@ public sealed unsafe class Direct3D9DeviceManagerTests
         Action<Direct3D9Device> unusableNotification,
         Action<Direct3D9Device> disposedNotification)
     {
-        return new Direct3D9Device(
-            null,
-            null,
-            parameters.AdapterOrdinal,
-            parameters.DeviceType,
-            parameters.BehaviorFlags,
-            parameters.PresentParameters,
-            unusableNotification,
-            disposedNotification,
-            capabilities: parameters.Capabilities,
-            focusWindow: parameters.FocusWindow,
-            adapterLuid: parameters.AdapterLuid);
+        return Direct3D9StateTestDevice.CreateManaged(parameters, unusableNotification, disposedNotification).Device;
     }
 
     private static Direct3D9DeviceCreationParameters CreateParametersForRequest(Direct3D9DeviceRequest request)

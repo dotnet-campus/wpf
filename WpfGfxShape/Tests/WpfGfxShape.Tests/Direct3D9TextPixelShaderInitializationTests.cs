@@ -12,6 +12,8 @@ namespace WpfGfxShape.Tests;
 public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
 {
     private static int _releaseCount;
+    private static int _failAtCall;
+    private static readonly List<uint[]> CreatedBytecode = [];
     private static int _createPixelShaderCallCount;
     private static readonly nint[] PixelShadersToReturn = new nint[4];
     private static readonly uint[] ShaderVersions = new uint[4];
@@ -20,6 +22,8 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
     public void Initialize()
     {
         _releaseCount = 0;
+        _failAtCall = 0;
+        CreatedBytecode.Clear();
         _createPixelShaderCallCount = 0;
         Array.Clear(PixelShadersToReturn);
         Array.Clear(ShaderVersions);
@@ -36,48 +40,36 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
         uint firstResourceId)
     {
         using FakeDeviceObject deviceObject = new();
+        using FakePixelShaderObject first = new(0);
+        using FakePixelShaderObject second = new(1);
+        using FakePixelShaderObject third = new(2);
+        using FakePixelShaderObject fourth = new(3);
         using Direct3D9Device device = CreateEligibleDevice(
             deviceObject.Device,
             pixelShaderVersion,
             useL8AlphaTexture ? Direct3D9GlyphAlphaTextureFormat.L8 : Direct3D9GlyphAlphaTextureFormat.A8);
-        List<uint> resourceIds = [];
-        List<FakePixelShaderObject> shaderObjects = [];
 
-        int result = device.InitializeTextPixelShaders((uint resourceId, out Direct3D9PixelShader? shader) =>
+        int result = device.InitializeTextPixelShadersFromResources();
+
+        Assert.AreEqual((0, true, true, 4, 0),
+            (result, device.IsTextPixelShaderInitialized, device.CanDrawText, CreatedBytecode.Count, _releaseCount));
+        for (int index = 0; index < 4; index++)
         {
-            resourceIds.Add(resourceId);
-            FakePixelShaderObject shaderObject = new();
-            shaderObjects.Add(shaderObject);
-            shader = new Direct3D9PixelShader(shaderObject.PixelShader);
-            return 0;
-        });
-
-        bool initialized = device.IsTextPixelShaderInitialized;
-        bool canDrawText = device.CanDrawText;
-        device.Dispose();
-
-        Assert.AreEqual(
-            (0, true, true, $"{firstResourceId},{firstResourceId + 1},{firstResourceId + 2},{firstResourceId + 3}", 4),
-            (result, initialized, canDrawText, string.Join(',', resourceIds), _releaseCount));
-
-        foreach (FakePixelShaderObject shaderObject in shaderObjects)
-        {
-            shaderObject.Dispose();
+            Assert.IsTrue(Direct3D9TextPixelShaderResources.TryGetShaderBytecode(firstResourceId + (uint) index, out var expected));
+            CollectionAssert.AreEqual(expected.ToArray(), CreatedBytecode[index]);
         }
+        device.Dispose();
+        Assert.AreEqual(4, _releaseCount);
     }
 
     [TestMethod]
     public void WhenTextPixelShadersAreInitializedFromResourcesThenBytecodeReachesNativeCreationAndShadersAreOwned()
     {
         using FakeDeviceObject deviceObject = new();
-        using FakePixelShaderObject firstShader = new();
-        using FakePixelShaderObject secondShader = new();
-        using FakePixelShaderObject thirdShader = new();
-        using FakePixelShaderObject fourthShader = new();
-        PixelShadersToReturn[0] = (nint) firstShader.PixelShader;
-        PixelShadersToReturn[1] = (nint) secondShader.PixelShader;
-        PixelShadersToReturn[2] = (nint) thirdShader.PixelShader;
-        PixelShadersToReturn[3] = (nint) fourthShader.PixelShader;
+        using FakePixelShaderObject firstShader = new(0);
+        using FakePixelShaderObject secondShader = new(1);
+        using FakePixelShaderObject thirdShader = new(2);
+        using FakePixelShaderObject fourthShader = new(3);
         using Direct3D9Device device = CreateEligibleDevice(
             deviceObject.Device,
             0xFFFF0200,
@@ -96,66 +88,37 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
     public void WhenTextPixelShaderCreationFailsThenCreatedShadersAreReleasedAndFirstErrorIsReturned()
     {
         using FakeDeviceObject deviceObject = new();
-        using Direct3D9Device device = CreateEligibleDevice(
-            deviceObject.Device,
-            0xFFFF0200,
-            Direct3D9GlyphAlphaTextureFormat.A8);
-        List<FakePixelShaderObject> shaderObjects = [];
-        int callCount = 0;
+        using FakePixelShaderObject first = new(0);
+        using FakePixelShaderObject second = new(1);
+        using Direct3D9Device device = CreateEligibleDevice(deviceObject.Device, 0xFFFF0200, Direct3D9GlyphAlphaTextureFormat.A8);
+        _failAtCall = 3;
 
-        int result = device.InitializeTextPixelShaders((uint _, out Direct3D9PixelShader? shader) =>
-        {
-            callCount++;
-            if (callCount == 3)
-            {
-                shader = null;
-                return Direct3D9Factory.InvalidCallHResult;
-            }
-
-            FakePixelShaderObject shaderObject = new();
-            shaderObjects.Add(shaderObject);
-            shader = new Direct3D9PixelShader(shaderObject.PixelShader);
-            return 0;
-        });
+        int result = device.InitializeTextPixelShadersFromResources();
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, 3, 2, false, false),
-            (result, callCount, _releaseCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
-
-        foreach (FakePixelShaderObject shaderObject in shaderObjects)
-        {
-            shaderObject.Dispose();
-        }
+            (Direct3D9Factory.InvalidCallHResult, 3, 0, false, false),
+            (result, _createPixelShaderCallCount, _releaseCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
+        device.Dispose();
+        Assert.AreEqual(2, _releaseCount);
     }
 
     [TestMethod]
     public void WhenTextPixelShaderCreationFailsWithShaderThenTemporaryAndCreatedShadersAreReleased()
     {
         using FakeDeviceObject deviceObject = new();
-        using Direct3D9Device device = CreateEligibleDevice(
-            deviceObject.Device,
-            0xFFFF0200,
-            Direct3D9GlyphAlphaTextureFormat.A8);
-        List<FakePixelShaderObject> shaderObjects = [];
-        int callCount = 0;
+        using FakePixelShaderObject first = new(0);
+        using FakePixelShaderObject second = new(1);
+        using FakePixelShaderObject temporary = new(2);
+        using Direct3D9Device device = CreateEligibleDevice(deviceObject.Device, 0xFFFF0200, Direct3D9GlyphAlphaTextureFormat.A8);
+        _failAtCall = 3;
 
-        int result = device.InitializeTextPixelShaders((uint _, out Direct3D9PixelShader? shader) =>
-        {
-            callCount++;
-            FakePixelShaderObject shaderObject = new();
-            shaderObjects.Add(shaderObject);
-            shader = new Direct3D9PixelShader(shaderObject.PixelShader);
-            return callCount == 3 ? Direct3D9Factory.InvalidCallHResult : 0;
-        });
+        int result = device.InitializeTextPixelShadersFromResources();
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, 3, 3, false, false),
-            (result, callCount, _releaseCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
-
-        foreach (FakePixelShaderObject shaderObject in shaderObjects)
-        {
-            shaderObject.Dispose();
-        }
+            (Direct3D9Factory.InvalidCallHResult, 3, 1, false, false),
+            (result, _createPixelShaderCallCount, _releaseCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
+        device.Dispose();
+        Assert.AreEqual(3, _releaseCount);
     }
 
     [TestMethod]
@@ -163,18 +126,12 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
     {
         using FakeDeviceObject deviceObject = new();
         using Direct3D9Device device = new(deviceObject.Device, null, 0, Devtype.Hal, 0, default);
-        int callCount = 0;
 
-        int result = device.InitializeTextPixelShaders((uint _, out Direct3D9PixelShader? shader) =>
-        {
-            callCount++;
-            shader = null;
-            return 0;
-        });
+        int result = device.InitializeTextPixelShadersFromResources();
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, 0, false, false),
-            (result, callCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
+            (result, _createPixelShaderCallCount, device.IsTextPixelShaderInitialized, device.CanDrawText));
     }
 
     private static Direct3D9Device CreateEligibleDevice(
@@ -213,8 +170,11 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
     {
         int index = _createPixelShaderCallCount++;
         ShaderVersions[index] = shaderFunction[0];
+        int length = 1;
+        while (shaderFunction[length - 1] != 0x0000FFFFu) length++;
+        CreatedBytecode.Add(new ReadOnlySpan<uint>(shaderFunction, length).ToArray());
         *pixelShader = (IDirect3DPixelShader9*) PixelShadersToReturn[index];
-        return 0;
+        return _createPixelShaderCallCount == _failAtCall ? Direct3D9Factory.InvalidCallHResult : 0;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
@@ -254,11 +214,12 @@ public sealed unsafe class Direct3D9TextPixelShaderInitializationTests
         private nint _memory;
         internal IDirect3DPixelShader9* PixelShader;
 
-        public FakePixelShaderObject()
+        internal FakePixelShaderObject(int index)
         {
             _memory = (nint) NativeMemory.AllocZeroed((nuint) sizeof(nint) * 4);
             void** memory = (void**) _memory;
             PixelShader = (IDirect3DPixelShader9*) memory;
+            PixelShadersToReturn[index] = (nint) PixelShader;
             void** vtable = memory + 1;
             PixelShader->LpVtbl = vtable;
             vtable[2] = (void*) (delegate* unmanaged[Stdcall]<IDirect3DPixelShader9*, uint>) &ReleasePixelShader;

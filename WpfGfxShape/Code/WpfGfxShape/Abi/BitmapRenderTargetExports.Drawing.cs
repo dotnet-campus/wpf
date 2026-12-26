@@ -125,29 +125,19 @@ internal static unsafe partial class BitmapRenderTargetExports
             if (result < 0) return result;
             var scan = bgr24 ? GetBgr24Scan(target) : null;
             using var renderer = new Direct3D9SoftwareImageRenderer(pixels, size, stride, width, height, code == 26, bgr24, scan);
-            return DrawSoftwarePath(clip, fill, pen == 0 ? 0 : stroke,
-                realizer => FillInternalShape(self, renderer, context, brushContext,
-                    shape, realizer, native.WorldToDevice, state, clip),
-                realizer =>
-                {
-                    int hr = NativeStrokeReader.Widen(shape, pen, native.WorldToDevice, out var strokeCoverage);
-                    return hr < 0 ? hr : FillInternalShape(self, renderer, context, brushContext, 0, realizer,
-                        native.WorldToDevice, state, clip, strokeCoverage);
-                });
+            int hr = fill == 0 ? 0 : FillInternalShape(self, renderer, context, brushContext,
+                shape, fill, native.WorldToDevice, state, clip);
+            if (hr < 0 || pen == 0 || stroke == 0) return hr;
+
+            hr = NativeStrokeReader.Widen(shape, pen, native.WorldToDevice, out var strokeCoverage);
+            return hr < 0 ? hr : FillInternalShape(self, renderer, context, brushContext, 0, stroke,
+                native.WorldToDevice, state, clip, strokeCoverage);
         }
         finally
         {
             Direct3D9Factory.Release(surfaceLock);
             Direct3D9Factory.Release(target);
         }
-    }
-
-    private static int DrawSoftwarePath(Direct3D9SurfaceRect clip,
-        nint fill, nint stroke, Func<nint, int> fillPath, Func<nint, int> strokePath)
-    {
-        if (clip.Right <= clip.Left || clip.Bottom <= clip.Top) return 0;
-        int hr = fill == 0 ? 0 : fillPath(fill);
-        return hr < 0 || stroke == 0 ? hr : strokePath(stroke);
     }
 
     // Generated geometry has already been transformed and widened. Keep that production
@@ -323,6 +313,14 @@ internal static unsafe partial class BitmapRenderTargetExports
         var clip = context.AliasedClip ?? new Direct3D9SurfaceRect(0, 0, int.MaxValue, int.MaxValue);
         return ConsumeSoftwareRealization(renderer, realizer, 0, 0, 0, 0,
             Matrix4x4.Identity, state, clip, coverage, context);
+    }
+
+    internal static int DrawGlyphBrush(Direct3D9SoftwareImageRenderer renderer, nint brush, SoftwareImageDrawingContext drawing)
+    {
+        uint type = ((delegate* unmanaged<nint, uint>)(*(void***)brush)[3])(brush);
+        return type == (uint)Direct3D9BrushType.Bitmap
+            ? FillInternalBitmapBrush(renderer, brush, drawing.WorldToDevice, null, drawing, CreateSoftwareRenderState(drawing))
+            : ImmediateSolidBrushRealizer.DrawBorrowedSolid(renderer, brush, null, drawing);
     }
 
     private static int FillInternalBitmapBrush(Direct3D9SoftwareImageRenderer renderer, nint brush,

@@ -73,10 +73,9 @@ internal static class WindowRoundedRectangleGeometry
                     for (int shift = 0; shift < 32; shift += 8)
                         shaded |= ((((color >> shift) & 255) * alpha + 127) / 255) << shift;
                     MilPoint2D a = new(start, y), b = new(x, y), c = new(start, y + 1), d = new(x, y + 1);
-                    using var operations = new GeneratedHardwareBitmapOperations(device, target, source.PipelineColorSource,
+                    var operations = new GeneratedHardwareBitmapOperations(device, source.PipelineColorSource,
                         GeneratedImageTransform.Identity, viewport, compositing, [a, b, c, c, b, d], shaded, solid: true);
-                    int hr = target.ProductionDrawBitmap(new Direct3D9BitmapDrawState(Matrix4x4.Identity, new(0, 0, 1, 1)),
-                        operations.BitmapSource, 0, operations.Operations);
+                    int hr = target.ProductionDrawBitmap(new(0, 0, 1, 1), operations);
                     if (hr < 0) return hr;
                 }
             }

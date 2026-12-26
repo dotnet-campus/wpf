@@ -68,15 +68,14 @@ internal sealed class GeneratedPixelShaderResource() : GeneratedEffectResource(M
         if (!ReadCommand(value, out MilPixelShaderCommand command, true) || command.RenderMode > MilShaderRenderMode.HardwareOnly
             || command.BytecodeSize != value.Length - 12 || command.BytecodeSize % 4 != 0) return Malformed;
         byte[] bytecode = value[12..].ToArray();
-        return CommitDependencies([], () =>
-        {
-            var previous = _generation;
-            RenderMode = command.RenderMode;
-            CompileSoftwareShader = command.CompileSoftwareShader != 0;
-            Bytecode = bytecode;
-            _generation = new(RenderMode, CompileSoftwareShader, bytecode);
-            previous.Release();
-        });
+        var previous = BeginDependencyUpdate([]);
+        var oldGeneration = _generation;
+        RenderMode = command.RenderMode;
+        CompileSoftwareShader = command.CompileSoftwareShader != 0;
+        Bytecode = bytecode;
+        _generation = new(RenderMode, CompileSoftwareShader, bytecode);
+        oldGeneration.Release();
+        return CompleteDependencyUpdate(previous);
     }
 
     protected override void OnFinalRelease() { base.OnFinalRelease(); Bytecode = default; _generation.Release(); BadShaderNotification = null; }
@@ -91,7 +90,9 @@ internal sealed class GeneratedImplicitInputBrushResource() : GeneratedEffectRes
             || !TryResolve(table, command.OpacityAnimation, MilResourceType.DoubleResource, out var animation)
             || !TryResolve(table, command.Transform, IsTransform, out var transform)
             || !TryResolve(table, command.RelativeTransform, IsTransform, out var relative)) return Malformed;
-        return CommitDependencies([animation, transform, relative], () => Data = command);
+        var previous = BeginDependencyUpdate([animation, transform, relative]);
+        Data = command;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -104,11 +105,10 @@ internal sealed class GeneratedBlurEffectResource() : GeneratedEffectResource(Mi
     {
         if (!ReadCommand(value, out MilBlurEffectCommand command) || command.Kernel > MilKernelType.Box || command.Bias > MilEffectRenderingBias.Quality
             || !TryResolve(table, command.RadiusAnimation, MilResourceType.DoubleResource, out var animation)) return Malformed;
-        return CommitDependencies([animation], () =>
-        {
-            Data = command;
-            _radiusAnimation = animation as GeneratedValueResource<double>;
-        });
+        var previous = BeginDependencyUpdate([animation]);
+        Data = command;
+        _radiusAnimation = animation as GeneratedValueResource<double>;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -129,15 +129,14 @@ internal sealed class GeneratedDropShadowEffectResource() : GeneratedEffectResou
             || !TryResolve(table, command.DirectionAnimation, MilResourceType.DoubleResource, out var direction)
             || !TryResolve(table, command.OpacityAnimation, MilResourceType.DoubleResource, out var opacity)
             || !TryResolve(table, command.BlurAnimation, MilResourceType.DoubleResource, out var blur)) return Malformed;
-        return CommitDependencies([depth, color, direction, opacity, blur], () =>
-        {
-            Data = command;
-            _depth = depth as GeneratedValueResource<double>;
-            _color = color as GeneratedValueResource<MilColorF>;
-            _direction = direction as GeneratedValueResource<double>;
-            _opacity = opacity as GeneratedValueResource<double>;
-            _blur = blur as GeneratedValueResource<double>;
-        });
+        var previous = BeginDependencyUpdate([depth, color, direction, opacity, blur]);
+        Data = command;
+        _depth = depth as GeneratedValueResource<double>;
+        _color = color as GeneratedValueResource<MilColorF>;
+        _direction = direction as GeneratedValueResource<double>;
+        _opacity = opacity as GeneratedValueResource<double>;
+        _blur = blur as GeneratedValueResource<double>;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -180,7 +179,9 @@ internal sealed class GeneratedShaderEffectResource() : GeneratedEffectResource(
                 || !TryResolve(table, samplerHandles[i], IsBrush, out samplers[i])) return Malformed;
         }
         GeneratedShaderEffectData data = new(command, floatRegisters, floatValues, intRegisters, intValues, boolRegisters, boolValues, samplerInfo, samplerHandles, samplers, shader);
-        return CommitDependencies([shader, .. samplers], () => Data = data);
+        var previous = BeginDependencyUpdate([shader, .. samplers]);
+        Data = data;
+        return CompleteDependencyUpdate(previous);
     }
 
     private static T[] Take<T>(ref ReadOnlySpan<byte> payload, uint size) where T : unmanaged

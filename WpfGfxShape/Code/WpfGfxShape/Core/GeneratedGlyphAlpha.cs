@@ -28,8 +28,43 @@ internal sealed unsafe class GeneratedGlyphAlpha
     private readonly byte[] _alpha;
     private readonly Rectangle _bounds;
     private GeneratedGlyphAlpha(byte[] alpha, Rectangle bounds) { _alpha = alpha; _bounds = bounds; }
+    internal Direct3D9SurfaceRect TextureBounds => new(_bounds.Left, _bounds.Top, _bounds.Right, _bounds.Bottom);
     internal MilRectD Bounds => new(_bounds.Left, _bounds.Top,
         (double)_bounds.Right - _bounds.Left, (double)_bounds.Bottom - _bounds.Top);
+
+    internal static GeneratedGlyphAlpha FromTexture(byte[] texture, Direct3D9SurfaceRect bounds)
+    {
+        var alpha = new GeneratedGlyphAlpha(texture, new Rectangle
+        {
+            Left = bounds.Left, Top = bounds.Top, Right = bounds.Right, Bottom = bounds.Bottom
+        });
+        alpha.InitializeGamma(1);
+        return alpha;
+    }
+
+    internal uint ApplyClearTypeOver(int x, int y, uint source, uint destination)
+    {
+        int offset = ((y - _bounds.Top) * (_bounds.Right - _bounds.Left) + x - _bounds.Left) * 3;
+        uint red = _alpha[offset], green = _alpha[offset + 1], blue = _alpha[offset + 2];
+        uint opacity = source >> 24;
+        if ((red | green | blue) == 0 || opacity == 0) return destination;
+        if ((red & green & blue & opacity) == 255) return source;
+
+        uint reciprocal = 0xff0000 / opacity;
+        uint alpha = (green * opacity) >> 8;
+        uint result = (alpha + (((destination >> 24) * (255 - alpha)) >> 8)) << 24;
+        for (int component = 0; component < 3; component++)
+        {
+            int shift = component * 8;
+            uint color = ((byte)(source >> shift) * reciprocal) >> 16;
+            uint coverage = (_alpha[offset + 2 - component] * opacity) >> 8;
+            var row = _gamma[coverage];
+            uint corrected = row.F1 + ((row.F2 * color) >> 8);
+            uint background = (byte)(destination >> shift);
+            result |= (((background * (255 - corrected)) >> 8) + ((color * corrected) >> 8)) << shift;
+        }
+        return result;
+    }
 
     internal float Sample(int x, int y)
     {
@@ -158,7 +193,7 @@ internal sealed unsafe class GeneratedGlyphAlpha
                 hr = ((delegate* unmanaged[Stdcall]<nint, uint, Rectangle*, byte*, uint, int>)(*(void***)analysis)[4])
                     (analysis, 1, &bounds, pointer, (uint)pixels.Length);
             if (hr < 0) return hr;
-            alpha = new(pixels, bounds);
+            alpha = FromTexture(pixels, new(bounds.Left, bounds.Top, bounds.Right, bounds.Bottom));
             nint parameters = 0;
             try
             {
@@ -169,9 +204,6 @@ internal sealed unsafe class GeneratedGlyphAlpha
                 hr = ((delegate* unmanaged[Stdcall]<nint, nint, float*, float*, float*, int>)(*(void***)analysis)[5])
                     (analysis, parameters, &gamma, &contrast, &clearType);
                 if (hr < 0) return hr;
-                // Offscreen targets use default display settings: AllowGamma remains false.
-                // glyphrunslave.cpp GetGammaTable therefore selects index zero, independently of analysis gamma.
-                alpha.InitializeGamma(1);
                 for (int i = 0; i < pixels.Length; i++)
                 {
                     float value = pixels[i] * (1f / 255);

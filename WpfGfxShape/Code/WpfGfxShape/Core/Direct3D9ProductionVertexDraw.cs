@@ -15,11 +15,12 @@ internal sealed class Direct3D9ProductionVertexDraw
         _device = device;
     }
 
-    internal int Draw(Direct3D9BuilderDrawBatch batch) => Draw(batch, null);
+    // A failed device draw may already have submitted part of a split batch.
+    internal bool SubmissionAttempted { get; private set; }
 
-    internal unsafe int Draw(Direct3D9BuilderDrawBatch batch, Action? onSubmit)
+    internal unsafe int Draw(Direct3D9BuilderPrimitiveKind kind, ReadOnlySpan<Direct3D9ExpandedVertex> vertices,
+        ReadOnlySpan<ushort> indices)
     {
-        ReadOnlySpan<Direct3D9ExpandedVertex> vertices = batch.Vertices.Span;
         if (vertices.IsEmpty)
         {
             return Direct3D9Factory.SuccessHResult;
@@ -33,9 +34,8 @@ internal sealed class Direct3D9ProductionVertexDraw
 
         fixed (Direct3D9ExpandedVertex* vertexData = vertices)
         {
-            if (batch.Kind == Direct3D9BuilderPrimitiveKind.IndexedTriangleList)
+            if (kind == Direct3D9BuilderPrimitiveKind.IndexedTriangleList)
             {
-                ReadOnlySpan<ushort> indices = batch.Indices.Span;
                 if (indices.IsEmpty || indices.Length % 3 != 0)
                 {
                     return Direct3D9Factory.InvalidArgumentHResult;
@@ -43,7 +43,7 @@ internal sealed class Direct3D9ProductionVertexDraw
 
                 fixed (ushort* indexData = indices)
                 {
-                    onSubmit?.Invoke();
+                    SubmissionAttempted = true;
                     return _device.DrawIndexedTriangleListUp(
                         checked((uint) vertices.Length),
                         checked((uint) indices.Length / 3),
@@ -53,7 +53,7 @@ internal sealed class Direct3D9ProductionVertexDraw
                 }
             }
 
-            uint primitiveCount = batch.Kind switch
+            uint primitiveCount = kind switch
             {
                 Direct3D9BuilderPrimitiveKind.TriangleList when vertices.Length % 3 == 0 => checked((uint) vertices.Length / 3),
                 Direct3D9BuilderPrimitiveKind.TriangleStrip when vertices.Length >= 3 => checked((uint) vertices.Length - 2),
@@ -65,20 +65,19 @@ internal sealed class Direct3D9ProductionVertexDraw
                 return Direct3D9Factory.InvalidArgumentHResult;
             }
 
-            Primitivetype primitiveType = batch.Kind switch
+            Primitivetype primitiveType = kind switch
             {
                 Direct3D9BuilderPrimitiveKind.TriangleList => Primitivetype.Trianglelist,
                 Direct3D9BuilderPrimitiveKind.TriangleStrip => Primitivetype.Trianglestrip,
                 Direct3D9BuilderPrimitiveKind.LineList => Primitivetype.Linelist,
                 _ => throw new InvalidOperationException("Unsupported production primitive kind."),
             };
-            onSubmit?.Invoke();
-            result = _device.DrawPrimitiveUp(
+            SubmissionAttempted = true;
+            return _device.DrawPrimitiveUp(
                 primitiveType,
                 primitiveCount,
                 vertexData,
                 (uint) Unsafe.SizeOf<Direct3D9ExpandedVertex>());
-            return result;
         }
     }
 }

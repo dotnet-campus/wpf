@@ -9,6 +9,40 @@ namespace WpfGfxShape.Tests;
 [SupportedOSPlatform("windows5.1.2600")]
 public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
 {
+    private Direct3D9Device? _device;
+    private FakeSoftwareVideoBitmapSource? _source;
+    private FakeSoftwareVideoBitmapSource Source => _source ??= new();
+    private static readonly MilRectD Frame = new(0, 0, 4, 3);
+    private static SoftwareImageDrawingContext Context(Direct3D9SurfaceRect? clip = null) =>
+        new(GeneratedImageTransform.Identity, clip, 1, MilCompositingMode.SourceCopy, PrefilterEnabled: true);
+
+    private int DrawBitmap(Direct3D9SoftwareRenderTargetSurface target, Direct3D9SurfaceRect clip) =>
+        target.DrawBitmap(Source.Pointer, Frame, Context(clip));
+    private Direct3D9SoftwarePixelBuffer _buffer = null!;
+
+    private unsafe Direct3D9Device Device => _device ??= new(
+        null, null, 0, Silk.NET.Direct3D9.Devtype.SW, 0, new Silk.NET.Direct3D9.PresentParameters(windowed: true));
+
+    [TestCleanup]
+    public void DisposeDevice()
+    {
+        _source?.Dispose();
+        _device?.Dispose();
+        if (_buffer is not null) Assert.IsFalse(_buffer.IsLocked);
+    }
+
+    private void QueueResource(List<string> calls, string name = "Cleanup")
+    {
+        PendingResource resource = new(Device.ResourceManager, calls, name);
+        Device.ResourceManager.UnusedNotification(resource);
+    }
+
+    private sealed class PendingResource(Direct3D9ResourceManager manager, List<string> calls, string name)
+        : Direct3D9Resource(manager)
+    {
+        protected override void ReleaseD3DResources() => calls.Add(name);
+    }
+
     [TestMethod]
     public void WhenRenderingThreeDThenTargetRemainsLockedUntilEndAndResourcesAreCleanedAfterEachOperation()
     {
@@ -26,19 +60,22 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             });
 
+        QueueResource(calls);
         int beginResult = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(-1, 1, 3, 5),
             useZBuffer: true,
             z: 0.5f);
+        QueueResource(calls);
         int drawResult = renderTarget.DrawMesh3D(() =>
         {
             calls.Add("Draw");
             return 0;
         });
+        QueueResource(calls);
         int endResult = renderTarget.End3D();
 
         Assert.AreEqual(
-            (0, 0, 0, false, true, "TargetLock|Create|Ensure|SurfaceLock:0,1,3,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup|EndSurface|SurfaceLock:0,1,3,3|SurfaceUnlock|TargetUnlock|Cleanup"),
+            (0, 0, 0, false, true, "Create|Ensure|SurfaceLock:0,1,3,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup|EndSurface|SurfaceLock:0,1,3,3|SurfaceUnlock|Cleanup"),
             (beginResult, drawResult, endResult, renderTarget.In3D, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -48,7 +85,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         byte[] target = CreatePixels();
         List<string> calls = [];
         Direct3D9Software3DSurface software3DSurface = CreateSoftware3DSurface(new byte[target.Length], calls);
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
             target,
             calls,
             (out Direct3D9Software3DSurface? surface) =>
@@ -59,6 +96,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         calls.Clear();
 
+        QueueResource(calls);
         int result = renderTarget.DrawMesh3D(() =>
         {
             calls.Add("UnexpectedDraw");
@@ -74,7 +112,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         byte[] target = CreatePixels();
         List<string> calls = [];
         Direct3D9Software3DSurface software3DSurface = CreateSoftware3DSurface(new byte[target.Length], calls);
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
             target,
             calls,
             (out Direct3D9Software3DSurface? surface) =>
@@ -85,6 +123,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         calls.Clear();
 
+        QueueResource(calls);
         int result = renderTarget.DrawMesh3D(() =>
         {
             calls.Add("Draw");
@@ -114,10 +153,11 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         _ = renderTarget.DrawMesh3D(() => Direct3D9Factory.GenericFailureHResult);
         calls.Clear();
 
+        QueueResource(calls);
         int result = renderTarget.End3D();
 
         Assert.AreEqual(
-            (0, false, "EndSurface|TargetUnlock|Cleanup"),
+            (0, false, "EndSurface|Cleanup"),
             (result, renderTarget.In3D, string.Join('|', calls)));
     }
 
@@ -175,7 +215,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         int endResult = renderTarget.End3D();
 
         Assert.AreEqual(
-            (0, 0, 0, false, false, "TargetLock|CreateUnavailable|TargetUnlock|TargetUnlock"),
+            (0, 0, 0, false, false, "CreateUnavailable"),
             (beginResult, drawResult, endResult, renderTarget.In3D, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -200,8 +240,64 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             z: 1f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, false, "TargetLock|CreateFailure|TargetUnlock"),
+            (Direct3D9Factory.GenericFailureHResult, false, "CreateFailure"),
             (result, renderTarget.In3D, string.Join('|', calls)));
+    }
+
+    [TestMethod]
+    public void WhenConstructionThrowsAfterAllocationThenCandidateIsDisposedBeforeUnlockAndRetrySucceeds()
+    {
+        List<string> calls = [];
+        Direct3D9Software3DSurface candidate = CreateSoftware3DSurface(new byte[48], calls);
+        int attempts = 0;
+        using Direct3D9SoftwareRenderTargetSurface target = CreateRenderTarget(CreatePixels(), calls,
+            (out Direct3D9Software3DSurface? surface) =>
+            {
+                if (++attempts == 1)
+                {
+                    surface = candidate;
+                    Marshal.ThrowExceptionForHR(Direct3D9Factory.OutOfMemoryHResult, -1);
+                }
+
+                surface = CreateSoftware3DSurface(new byte[48], calls);
+                return 0;
+            });
+        QueueResource(calls, "Release");
+        Direct3D9SurfaceRect bounds = new(0, 0, 4, 3);
+
+        int failure = target.Begin3D(bounds, false, 1);
+
+        Assert.AreEqual((Direct3D9Factory.OutOfMemoryHResult, false, "Release"),
+            (failure, target.HasSoftware3DSurface, string.Join('|', calls)));
+        Assert.IsFalse(_buffer.IsLocked);
+        QueueResource(calls, "Pending");
+        candidate.Dispose();
+        Assert.AreEqual(1, calls.Count);
+        Assert.AreEqual(0, target.Begin3D(bounds, false, 1));
+        Assert.AreEqual(2, attempts);
+    }
+
+    [TestMethod]
+    public void WhenFormatCheckFailsThenNextBeginRetriesAndCachesOnlySuccessfulSurface()
+    {
+        int checks = 0;
+        using Direct3D9DeviceManager manager = Direct3D9Software3DSurfaceTests.CreateSoftwareDeviceManager(
+            (_, _) => ++checks == 1 ? Direct3D9Factory.GenericFailureHResult : 0);
+        Direct3D9SoftwarePixelBuffer buffer = new(CreatePixels(), 16);
+        using Direct3D9SoftwareRenderTargetSurface target = new(4, 3, buffer,
+            (out Direct3D9Software3DSurface? surface) => Direct3D9Software3DSurface.TryCreate(
+                manager, 4, 3, MilPixelFormat.Pbgra32Bpp,
+                (device, format) => Direct3D9Software3DSurfaceTests.CreateSurface(format, CreatePixels(), [], device: device),
+                out surface));
+        Direct3D9SurfaceRect bounds = new(0, 0, 4, 3);
+
+        Assert.AreEqual(0, checks);
+        Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, target.Begin3D(bounds, false, 1));
+        Assert.IsFalse(buffer.IsLocked || target.HasSoftware3DSurface || target.In3D);
+        Assert.AreEqual(0, target.Begin3D(bounds, false, 1));
+        Assert.AreEqual(0, target.End3D());
+        Assert.AreEqual(0, target.Begin3D(bounds, false, 1));
+        Assert.AreEqual(2, checks);
     }
 
     [TestMethod]
@@ -228,13 +324,14 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             });
 
+        QueueResource(calls);
         int result = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(1, 0, 4, 2),
             useZBuffer: true,
             z: 0.25f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, false, "TargetLock|Create|Ensure|SurfaceLock:1,0,4,2|SurfaceUnlock|DepthFailure|TargetUnlock|Cleanup"),
+            (Direct3D9Factory.GenericFailureHResult, false, "Create|Ensure|SurfaceLock:1,0,4,2|SurfaceUnlock|DepthFailure|Cleanup"),
             (result, renderTarget.In3D, string.Join('|', calls)));
     }
 
@@ -262,20 +359,12 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 24;
-                return 0;
-            },
-            unlockTarget: () => { },
+            buffer: new(target, 24),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? createdSurface) =>
             {
                 createdSurface = software3DSurface;
                 return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
+            });
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 2), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
 
@@ -307,13 +396,14 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return Direct3D9Factory.GenericFailureHResult;
             });
 
+        QueueResource(calls, "Release");
         int result = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
             useZBuffer: false,
             z: 1f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, false, false, "TargetLock|CreateFailure|Release|TargetUnlock"),
+            (Direct3D9Factory.GenericFailureHResult, false, false, "CreateFailure|Release"),
             (result, renderTarget.In3D, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -324,7 +414,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         byte[] surfacePixels = new byte[target.Length];
         List<string> calls = [];
         int createCount = 0;
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
             target,
             calls,
             (out Direct3D9Software3DSurface? surface) =>
@@ -333,17 +423,21 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 surface = CreateSoftware3DSurface(surfacePixels, calls);
                 return 0;
             });
+        QueueResource(calls);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
+        QueueResource(calls);
         _ = renderTarget.End3D();
 
+        QueueResource(calls, "Release");
         int setSurfaceResult = renderTarget.SetSurface(new(6, 2, MilPixelFormat.Bgr32Bpp, 0, 144));
+        QueueResource(calls);
         int beginResult = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
             useZBuffer: false,
             z: 1f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, 0, 2, true, "TargetLock|Create:1|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|Release|TargetLock|Create:2|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup"),
+            (Direct3D9Factory.InvalidArgumentHResult, 0, 2, true, "Create:1|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|Cleanup|Release|Create:2|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup"),
             (setSurfaceResult, beginResult, createCount, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -357,27 +451,20 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
+            buffer: new(target, 16),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 calls.Add("Create");
                 surface = software3DSurface;
                 return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("UnexpectedRelease"));
+            });
         Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
         var oldView = renderTarget.IntermediateBuffers.GetBuffer(0);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
 
+        QueueResource(calls, "UnexpectedRelease");
         int result = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
@@ -393,7 +480,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         byte[] surfacePixels = new byte[target.Length];
         List<string> calls = [];
         Direct3D9Software3DSurface software3DSurface = CreateSoftware3DSurface(surfacePixels, calls);
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(
             target,
             calls,
             (out Direct3D9Software3DSurface? surface) =>
@@ -402,17 +489,20 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 surface = software3DSurface;
                 return 0;
             });
+        QueueResource(calls);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
+        QueueResource(calls);
         _ = renderTarget.End3D();
 
         int setSurfaceResult = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Bgr32Bpp, 120, 144));
+        QueueResource(calls);
         int beginResult = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
             useZBuffer: false,
             z: 1f);
 
         Assert.AreEqual(
-            (0, 0, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|TargetLock|Ensure|SurfaceLock:0,0,2,2|SurfaceUnlock|Depth:1:False|Cleanup"),
+            (0, 0, "Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|Cleanup|Ensure|SurfaceLock:0,0,2,2|SurfaceUnlock|Depth:1:False|Cleanup"),
             (setSurfaceResult, beginResult, string.Join('|', calls)));
     }
 
@@ -464,14 +554,17 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 surface = software3DSurface;
                 return 0;
             });
+        QueueResource(calls);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
+        QueueResource(calls);
         _ = renderTarget.End3D();
         Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
 
+        QueueResource(calls, "Release");
         int result = renderTarget.SetSurface(new(7, 6, pixelFormat, 120, 144));
 
         Assert.AreEqual(
-            (expectedResult, oldState, false, "TargetLock|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|TargetUnlock|Cleanup|Release"),
+            (expectedResult, oldState, false, "Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|EndSurface|Cleanup|Release"),
             (result, renderTarget.State, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -486,22 +579,13 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int targetStride) =>
-            {
-                calls.Add("TargetLock");
-                pixels = new byte[bufferLength];
-                targetStride = stride;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("TargetUnlock"),
+            buffer: _buffer = new(new byte[bufferLength], stride),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 calls.Add("UnexpectedCreate");
                 surface = null;
                 return 0;
-            },
-            cleanup3DResources: _ => calls.Add("UnexpectedCleanup"),
-            releaseSoftware3DSurface: _ => calls.Add("UnexpectedRelease"));
+            });
 
         int result = renderTarget.Begin3D(
             new Direct3D9SurfaceRect(0, 0, 4, 3),
@@ -509,7 +593,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             z: 1f);
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, false, false, "TargetLock|TargetUnlock"),
+            (Direct3D9Factory.InvalidArgumentHResult, false, false, string.Empty),
             (result, renderTarget.In3D, renderTarget.HasSoftware3DSurface, string.Join('|', calls)));
     }
 
@@ -523,23 +607,10 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
+            buffer: new(target, 16),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 surface = software3DSurface;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("Release"),
-            initializeBaseRenderTarget: () =>
-            {
-                calls.Add("Init");
                 return 0;
             });
         Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
@@ -549,6 +620,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         calls.Clear();
         Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
 
+        QueueResource(calls, "Release");
         int result = renderTarget.SetSurface(new(uint.MaxValue, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
@@ -558,7 +630,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     }
 
     [TestMethod]
-    public void WhenBaseRenderTargetInitializationFailsThenFirstFailureCleansBindingAndPreservesOldState()
+    public void WhenHeightExceedsSignedBoundsThenBindingRetainsUnsignedHeightAndCachedSurface()
     {
         byte[] target = CreatePixels();
         byte[] surfacePixels = new byte[target.Length];
@@ -567,37 +639,23 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
+            buffer: new(target, 16),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 surface = software3DSurface;
                 return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("Release"),
-            initializeBaseRenderTarget: () =>
-            {
-                calls.Add("Init");
-                return Direct3D9Factory.GenericFailureHResult;
             });
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
-        Direct3D9SoftwareRenderTargetState oldState = renderTarget.State;
+        QueueResource(calls, "Release");
+        int result = renderTarget.SetSurface(new(7, uint.MaxValue, MilPixelFormat.Bgr32Bpp, 120, 144));
 
-        int generation = renderTarget.IntermediateBuffers.Generation;
-        int result = renderTarget.SetSurface(new(7, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, oldState, false, false, generation + 2, "Init|Release"),
-            (result, renderTarget.State, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.HasAllocation,
-                renderTarget.IntermediateBuffers.Generation, string.Join('|', calls)));
+        Assert.AreEqual((0, 7u, uint.MaxValue, true, true, 0),
+            (result, renderTarget.State.Width, renderTarget.State.Height, renderTarget.HasSoftware3DSurface,
+                renderTarget.IntermediateBuffers.HasAllocation, calls.Count));
+        renderTarget.Dispose();
+        CollectionAssert.AreEqual(new[] { "Release" }, calls);
     }
 
     [TestMethod]
@@ -610,23 +668,16 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
+            buffer: new(target, 16),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 surface = software3DSurface;
                 return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => calls.Add("Release"));
+            });
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
         _ = renderTarget.End3D();
         calls.Clear();
+        QueueResource(calls, "UnexpectedRelease");
         int result = renderTarget.SetSurface(new(0, 6, MilPixelFormat.Bgr32Bpp, 120, 144));
 
         Assert.AreEqual(
@@ -639,33 +690,16 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     public void WhenClearingPremultipliedTargetThenClipIsFilledBeforeUnlockWithoutDirtyNotification()
     {
         byte[] target = Enumerable.Repeat((byte) 0x11, 48).ToArray();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
+        Direct3D9SoftwarePixelBuffer buffer = new(target, 16);
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = new(4, 3, buffer);
 
         int result = renderTarget.Clear(
             new MilColorF(0.5f, 1f, 0f, 0f),
             new Direct3D9SurfaceRect(1, 1, 5, 4));
 
         Assert.AreEqual(
-            (0, "Lock|Unlock", "11111111-00008080-00008080-00008080", "11111111-00008080-00008080-00008080"),
-            (result, string.Join('|', calls), FormatRow(target, 16), FormatRow(target, 32)));
+            (0, false, "11111111-00008080-00008080-00008080", "11111111-00008080-00008080-00008080"),
+            (result, buffer.IsLocked, FormatRow(target, 16), FormatRow(target, 32)));
     }
 
     [DataTestMethod]
@@ -679,28 +713,14 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 2,
             height: 2,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 12;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
+            buffer: _buffer = new(target, 12),
             pixelFormat: pixelFormat);
 
         int result = renderTarget.Clear(new MilColorF(0.5f, 1f, 0f, 0f));
 
         Assert.AreEqual(
-            (0, "Lock|Unlock", "0000FF80-0000FF80-11111111", "0000FF80-0000FF80-11111111"),
-            (result, string.Join('|', calls), FormatPixels(target, 0, 12), FormatPixels(target, 12, 12)));
+            (0, false, "0000FF80-0000FF80-11111111", "0000FF80-0000FF80-11111111"),
+            (result, _buffer.IsLocked, FormatPixels(target, 0, 12), FormatPixels(target, 12, 12)));
     }
 
     [TestMethod]
@@ -710,20 +730,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
+            buffer: new(target, 16));
 
         int result = renderTarget.Clear(
             new MilColorF(1f, 0f, 1f, 0f),
@@ -742,21 +749,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 12;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
+            buffer: _buffer = new(target, 12),
             pixelFormat: MilPixelFormat.Bgr24Bpp);
 
         int result = renderTarget.Clear(
@@ -764,73 +757,39 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
             new Direct3D9SurfaceRect(-4, 0, 0, 3));
 
         Assert.AreEqual(
-            (0, "Lock|Unlock", new string('1', 72)),
-            (result, string.Join('|', calls), Convert.ToHexString(target)));
+            (0, false, new string('1', 72)),
+            (result, _buffer.IsLocked, Convert.ToHexString(target)));
     }
 
     [TestMethod]
-    public void WhenClearColorIsNullThenUnlockIsAttemptedWithoutLocking()
+    public void WhenClearColorIsNullThenTargetIsNeitherLockedNorUnlocked()
     {
         List<string> calls = [];
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = [];
-                stride = 0;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
-
+            buffer: _buffer = new([], 0));
+        Assert.AreEqual(0, _buffer.Lock());
         int result = renderTarget.Clear(null);
-
-        Assert.AreEqual((0, "Unlock"), (result, string.Join('|', calls)));
+        Assert.AreEqual((0, true), (result, _buffer.IsLocked));
+        _buffer.Unlock();
     }
 
     [TestMethod]
-    public void WhenClearingComplexPixelFormatThenRasterizerFailureIsReturnedBeforeUnlock()
+    public void WhenClearingBgr24ThenOnlyClippedPixelsChangeAndPaddingIsPreserved()
     {
-        byte[] target = new byte[36];
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 12;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            pixelFormat: MilPixelFormat.Bgr24Bpp,
-            clearSoftwareRenderTarget: (_, _, _, _, clip) =>
-            {
-                calls.Add($"Rasterizer:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return Direct3D9Factory.GenericFailureHResult;
-            });
+        byte[] target = new byte[14];
+        Array.Fill(target, (byte)17);
+        Direct3D9SoftwarePixelBuffer buffer = new(target, 8);
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = new(
+            2, 2,
+            buffer,
+            pixelFormat: MilPixelFormat.Bgr24Bpp);
 
-        int result = renderTarget.Clear(new MilColorF(1f, 0f, 1f, 0f));
+        int result = renderTarget.Clear(new MilColorF(1f, 1f, 0f, 0f), new Direct3D9SurfaceRect(1, 0, 3, 2));
 
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, "Lock|Rasterizer:0,0,4,3|Unlock"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual((0, false), (result, buffer.IsLocked));
+        CollectionAssert.AreEqual(new byte[] { 17, 17, 17, 0, 0, 255, 17, 17, 17, 17, 17, 0, 0, 255 }, target);
     }
 
     [TestMethod]
@@ -841,101 +800,57 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            clearSoftwareRenderTarget: (_, _, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return 0;
-            });
+            buffer: _buffer = new(target, 16));
 
         int result = renderTarget.Clear(new MilColorF(1f, 1f, 1f, 1f));
 
-        Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, "Lock|Unlock"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, false), (result, _buffer.IsLocked));
     }
 
     [TestMethod]
     public void WhenDrawingBitmapThenClipIsIntersectedAndRasterizerRunsBeforeUnlock()
     {
         byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (pixels, stride, state, clip) =>
-            {
-                calls.Add($"Rasterizer:{ReferenceEquals(target, pixels)}:{stride}:{state.PixelFormat}:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return 0;
-            });
+        byte[] expected = (byte[])target.Clone();
+        for (int row = 1; row < 3; row++)
+            MemoryMarshal.Cast<byte, uint>(expected.AsSpan(row * 16, 12)).Fill(0xff123456);
+        Source.Buffer = _buffer = new(target, 16);
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer);
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(-2, 1, 3, 5));
+        int result = DrawBitmap(renderTarget, new(-2, 1, 3, 5));
 
-        Assert.AreEqual(
-            (0, new Direct3D9SurfaceRect(0, 1, 3, 3), "Lock|Rasterizer:True:16:Pbgra32Bpp:0,1,3,3|Unlock"),
-            (result, renderTarget.GetCurrentClip(), string.Join('|', calls)));
+        Assert.AreEqual((0, new Direct3D9SurfaceRect(0, 1, 3, 3), true),
+            (result, renderTarget.GetCurrentClip(), Source.LockedDuringRead));
+        CollectionAssert.AreEqual(expected, target);
+    }
+
+    [TestMethod]
+    public void WhenBitmapTargetsBgr24ThenClippedScanPreservesPadding()
+    {
+        byte[] pixels = new byte[14];
+        using var target = new Direct3D9SoftwareRenderTargetSurface(2, 2, new(pixels, 8), pixelFormat: MilPixelFormat.Bgr24Bpp);
+        Assert.AreEqual(0, DrawBitmap(target, new(1, 0, 2, 2)));
+        CollectionAssert.AreEqual(new byte[] { 0, 0, 0, 0x56, 0x34, 0x12, 0, 0, 0, 0, 0, 0x56, 0x34, 0x12 }, pixels);
     }
 
     [TestMethod]
     public void WhenBitmapClipBecomesEmptyThenOldCurrentClipIsClearedWithoutLockingAgain()
     {
         byte[] target = CreatePixels();
-        int lockCount = 0;
+        Direct3D9SoftwarePixelBuffer buffer = new(target, 16);
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                lockCount++;
-                pixels = target;
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) => Direct3D9Factory.SuccessHResult);
+            buffer: buffer);
 
-        int firstResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(1, 1, 3, 3));
-        int secondResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(5, 1, 7, 3));
+        int firstResult = DrawBitmap(renderTarget, new(1, 1, 3, 3));
+        Assert.AreEqual(0, buffer.Lock());
+        int secondResult = DrawBitmap(renderTarget, new(5, 1, 7, 3));
 
         Assert.AreEqual(
-            (Direct3D9Factory.SuccessHResult, Direct3D9Factory.SuccessHResult, default(Direct3D9SurfaceRect), 1),
-            (firstResult, secondResult, renderTarget.GetCurrentClip(), lockCount));
+            (Direct3D9Factory.SuccessHResult, Direct3D9Factory.SuccessHResult, default(Direct3D9SurfaceRect), true),
+            (firstResult, secondResult, renderTarget.GetCurrentClip(), buffer.IsLocked));
+        buffer.Unlock();
     }
 
     [TestMethod]
@@ -945,25 +860,11 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 8 * 4;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) => Direct3D9Factory.SuccessHResult);
-        _ = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+            buffer: new(target, 8 * 4));
+        _ = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
         int bindResult = renderTarget.SetSurface(new(2, 2, MilPixelFormat.Pbgra32Bpp, 96, 96));
-        int drawResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        int drawResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
         Assert.AreEqual(
             (Direct3D9Factory.SuccessHResult, Direct3D9Factory.SuccessHResult, new Direct3D9SurfaceRect(0, 0, 2, 2)),
@@ -991,187 +892,63 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenBitmapClipIsEmptyThenInstructionIsConsumedWithoutLocking()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("UnexpectedLock");
-                pixels = [];
-                stride = 0;
-                return Direct3D9Factory.GenericFailureHResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedRasterizer");
-                return Direct3D9Factory.GenericFailureHResult;
-            });
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new([], 0));
+        Assert.AreEqual(0, _buffer.Lock());
+        int result = DrawBitmap(renderTarget, new(5, 1, 7, 3));
+        Assert.IsTrue(_buffer.IsLocked);
+        _buffer.Unlock();
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(5, 1, 7, 3));
-
-        Assert.AreEqual((0, "Unlock"), (result, string.Join('|', calls)));
+        Assert.AreEqual((0, 0), (result, Source.Calls.Count));
     }
 
     [TestMethod]
     public void WhenBitmapRasterizerFailsThenFirstFailureIsReturnedBeforeUnlock()
     {
         byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return Direct3D9Factory.OutOfMemoryHResult;
-            });
+        Source.CopyResult = Direct3D9Factory.OutOfMemoryHResult;
+        Source.Buffer = _buffer = new(target, 16);
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer);
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
-        Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, "Lock|Rasterizer|Unlock"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual((Direct3D9Factory.OutOfMemoryHResult, true, false),
+            (result, Source.LockedDuringRead, _buffer.IsLocked));
     }
 
     [TestMethod]
     public void WhenBitmapRasterizerInitializationFailsThenCachedRasterizerCanBeRetried()
     {
         byte[] target = CreatePixels();
-        List<string> calls = [];
-        int rasterizerCallCount = 0;
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                rasterizerCallCount++;
-                calls.Add($"Rasterizer:{rasterizerCallCount}");
-                return rasterizerCallCount == 1
-                    ? Direct3D9Factory.GenericFailureHResult
-                    : Direct3D9Factory.SuccessHResult;
-            });
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(target, 16));
+        Source.FormatResult = Direct3D9Factory.GenericFailureHResult;
+        int firstResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
+        Source.FormatResult = 0;
+        int secondResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
-        int firstResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-        int secondResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, Direct3D9Factory.SuccessHResult, "Lock|Rasterizer:1|Unlock|Lock|Rasterizer:2|Unlock"),
-            (firstResult, secondResult, string.Join('|', calls)));
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, 0, 2), (firstResult, secondResult, Source.Calls.Count));
     }
 
     [TestMethod]
     public void WhenBitmapRasterizerMatrixInitializationCannotRenderThenCachedRasterizerCanBeRetried()
     {
         byte[] target = CreatePixels();
-        List<string> calls = [];
-        int rasterizerCallCount = 0;
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                rasterizerCallCount++;
-                calls.Add($"Rasterizer:{rasterizerCallCount}");
-                return rasterizerCallCount == 1
-                    ? Direct3D9Factory.NonInvertibleMatrixHResult
-                    : Direct3D9Factory.SuccessHResult;
-            });
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(target, 16));
+        Source.FormatResult = Direct3D9Factory.NonInvertibleMatrixHResult;
+        int firstResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
+        Source.FormatResult = 0;
+        int secondResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
-        int firstResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-        int secondResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.SuccessHResult, Direct3D9Factory.SuccessHResult, "Lock|Rasterizer:1|Unlock|Lock|Rasterizer:2|Unlock"),
-            (firstResult, secondResult, string.Join('|', calls)));
+        Assert.AreEqual((0, 0, 2), (firstResult, secondResult, Source.Calls.Count));
     }
 
     [TestMethod]
-    [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult)]
-    [DataRow(Direct3D9Factory.BadNumberHResult)]
-    public void WhenBitmapLockReturnsNoRenderResultThenFailureIsPreserved(int lockResult)
+    public void WhenBitmapLockConflictsThenFailureIsPreserved()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = [];
-                stride = 0;
-                return lockResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedRasterizer");
-                return Direct3D9Factory.SuccessHResult;
-            });
-
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((lockResult, "Lock|Unlock"), (result, string.Join('|', calls)));
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(CreatePixels(), 16));
+        Assert.AreEqual(0, _buffer.Lock());
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
+        Assert.AreEqual((Direct3D9Factory.WgxInvalidCallHResult, true, 0), (result, _buffer.IsLocked, Source.Calls.Count));
+        _buffer.Unlock();
     }
 
     [TestMethod]
@@ -1180,506 +957,176 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     public void WhenBitmapCannotRenderThenInstructionIsConsumedBeforeUnlock(int noRenderResult)
     {
         byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return noRenderResult;
-            });
+        Source.Buffer = _buffer = new(target, 16);
+        Source.FormatResult = noRenderResult;
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer);
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.SuccessHResult, "Lock|Rasterizer|Unlock"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual((0, true), (result, Source.LockedDuringRead));
     }
 
     [TestMethod]
-    public void WhenClearLockFailsThenFirstFailureIsReturnedAndUnlockIsStillAttempted()
+    public void WhenClearLockFailsThenFirstFailureIsReturnedWithoutUnlocking()
     {
         List<string> calls = [];
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = [];
-                stride = 0;
-                return Direct3D9Factory.OutOfMemoryHResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { });
+            buffer: _buffer = new(CreatePixels(), 16));
+        Assert.AreEqual(0, _buffer.Lock());
 
         int result = renderTarget.Clear(new MilColorF(1f, 1f, 1f, 1f));
 
         Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, "Lock|Unlock"),
-            (result, string.Join('|', calls)));
+            (Direct3D9Factory.WgxInvalidCallHResult, true),
+            (result, _buffer.IsLocked));
+        _buffer.Unlock();
+        Assert.AreEqual(0, renderTarget.Clear(new MilColorF(1f, 1f, 1f, 1f)));
     }
 
     [TestMethod]
     public void WhenDrawingPathWithFillAndStrokeThenStagesShareOneLockAndUseIntersectedClip()
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (pixels, stride, state, clip) =>
-            {
-                calls.Add($"Fill:{ReferenceEquals(target, pixels)}:{stride}:{state.PixelFormat}:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return 0;
-            },
-            widenPath: () =>
-            {
-                calls.Add("Widen");
-                return 0;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, clip) =>
-            {
-                calls.Add($"Stroke:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return 0;
-            });
+        byte[] pixels = new byte[48];
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(pixels, 16));
+        int result = DrawStrokedPath(target, Context(new(-2, 1, 3, 5)));
+        Assert.AreEqual((0, new Direct3D9SurfaceRect(0, 1, 3, 3), false), (result, target.GetCurrentClip(), _buffer.IsLocked));
+        CollectionAssert.AreEqual(new uint[] { 0, 0, 0, 0, 0xffff0000, 0xffff0000, 0xffff0000, 0,
+            0xff0000ff, 0xff0000ff, 0xff0000ff, 0 }, MemoryMarshal.Cast<byte, uint>(pixels).ToArray());
+    }
 
-        int result = renderTarget.DrawPath(new Direct3D9SurfaceRect(-2, 1, 3, 5), hasFillBrush: true, hasPen: true, hasStrokeBrush: true);
-
-        Assert.AreEqual(
-            (0, "Lock|Fill:True:16:Pbgra32Bpp:0,1,3,3|Widen|Stroke:0,1,3,3|Unlock"),
-            (result, string.Join('|', calls)));
+    private static int DrawStrokedPath(Direct3D9SoftwareRenderTargetSurface target, SoftwareImageDrawingContext context)
+    {
+        GeneratedPenResource pen = new(1, 10, MilPenCap.Flat, MilPenCap.Flat, MilPenCap.Flat, MilPenJoin.Miter);
+        return target.DrawPath(context, null, GradientTexture.CreateConstant(0xff0000ff),
+            stroke: ([new([new(0, 1.5), new(4, 1.5)], false)], pen, GradientTexture.CreateConstant(0xffff0000)));
     }
 
     [TestMethod]
     public void WhenPathFillFailsThenStrokeStagesAreSkippedAndFirstFailureIsReturnedBeforeUnlock()
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Fill");
-                return Direct3D9Factory.OutOfMemoryHResult;
-            },
-            widenPath: () =>
-            {
-                calls.Add("UnexpectedWiden");
-                return 0;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedStroke");
-                return 0;
-            });
-
-        int result = renderTarget.DrawPath(new Direct3D9SurfaceRect(0, 0, 4, 3), hasFillBrush: true, hasPen: true, hasStrokeBrush: true);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, "Lock|Fill|Unlock"),
-            (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(new byte[24], 8),
+            pixelFormat: MilPixelFormat.Bgr16Bpp565);
+        int result = DrawStrokedPath(target, Context());
+        Assert.AreEqual((Direct3D9Factory.NotImplementedHResult, false), (result, _buffer.IsLocked));
+        CollectionAssert.AreEqual(new byte[24], _buffer.Pixels);
     }
 
     [TestMethod]
-    [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult)]
-    [DataRow(Direct3D9Factory.BadNumberHResult)]
-    public void WhenPathStageCannotRenderThenInstructionIsConsumedAfterUnlock(int noRenderResult)
+    [DataRow(float.NaN)]
+    [DataRow(float.PositiveInfinity)]
+    public void WhenPathStageCannotRenderThenInstructionIsConsumedAfterUnlock(float thickness)
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            widenPath: () =>
-            {
-                calls.Add("Widen");
-                return noRenderResult;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedStroke");
-                return 0;
-            });
-
-        int result = renderTarget.DrawPath(new Direct3D9SurfaceRect(0, 0, 4, 3), hasFillBrush: false, hasPen: true, hasStrokeBrush: true);
-
-        Assert.AreEqual((0, "Lock|Widen|Unlock"), (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(new byte[48], 16));
+        int result = target.DrawPath(Context(), null, null, stroke: ([new([new(0, 1), new(4, 1)], false)],
+            new(thickness, 10, default, default, default, default), GradientTexture.CreateConstant(0xffff0000)));
+        Assert.AreEqual((0, false), (result, _buffer.IsLocked));
+        CollectionAssert.AreEqual(new byte[48], _buffer.Pixels);
     }
 
     [TestMethod]
     public void WhenDrawingInfinitePathThenSharedPathPipelineOnlyFillsIntersectedClip()
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (pixels, stride, state, clip) =>
-            {
-                calls.Add($"Fill:{ReferenceEquals(target, pixels)}:{stride}:{state.PixelFormat}:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return 0;
-            },
-            widenPath: () =>
-            {
-                calls.Add("UnexpectedWiden");
-                return 0;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedStroke");
-                return 0;
-            });
-
-        int result = renderTarget.DrawInfinitePath(new Direct3D9SurfaceRect(-2, 1, 3, 5));
-
-        Assert.AreEqual(
-            (0, "Lock|Fill:True:16:Pbgra32Bpp:0,1,3,3|Unlock"),
-            (result, string.Join('|', calls)));
+        byte[] pixels = new byte[48];
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(pixels, 16));
+        int result = target.DrawInfinitePath(Context(new(-2, 1, 3, 5)), GradientTexture.CreateConstant(0xff0000ff));
+        Assert.AreEqual(0, result);
+        CollectionAssert.AreEqual(new uint[] { 0, 0, 0, 0, 0xff0000ff, 0xff0000ff, 0xff0000ff, 0,
+            0xff0000ff, 0xff0000ff, 0xff0000ff, 0 }, MemoryMarshal.Cast<byte, uint>(pixels).ToArray());
     }
 
     [TestMethod]
-    [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult)]
-    [DataRow(Direct3D9Factory.BadNumberHResult)]
-    public void WhenInfinitePathCannotRenderThenInstructionIsConsumedAfterUnlock(int noRenderResult)
+    [DataRow(4, 0)]
+    [DataRow(0, 3)]
+    public void WhenInfinitePathClipIsEmptyThenInstructionIsConsumedWithoutLocking(int left, int top)
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Fill");
-                return noRenderResult;
-            });
-
-        int result = renderTarget.DrawInfinitePath(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((0, "Lock|Fill|Unlock"), (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new([], 0));
+        int result = target.DrawInfinitePath(Context(new(left, top, 6, 6)), GradientTexture.CreateConstant(0xff000000));
+        Assert.AreEqual((0, false), (result, _buffer.IsLocked));
     }
 
     [TestMethod]
-    public void WhenDrawingGlyphsThenBrushIsRealizedBeforeLockAndRasterizerReceivesClipOpacityAndClearTypeSupport()
+    public unsafe void WhenDrawingGlyphsThenBitmapOpacityAndClipApplyToClearTypePixels()
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 0.625f;
-            },
-            drawGlyphsSoftwareRenderTarget: (pixels, stride, state, clip, alphaScale, supportsClearType) =>
-            {
-                calls.Add($"Draw:{ReferenceEquals(target, pixels)}:{stride}:{state.PixelFormat}:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}:{alphaScale}:{supportsClearType}");
-                return 0;
-            },
-            forceClearType: true);
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(-2, 1, 3, 5));
-
-        Assert.AreEqual(
-            (0, "Realize|Brush|Opacity|Lock|Draw:True:16:Pbgra32Bpp:0,1,3,3:0.625:True|Unlock"),
-            (result, string.Join('|', calls)));
+        byte[] target = new byte[48];
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(target, 16), forceClearType: true);
+        using var bitmap = new SoftwareBitmapOwner();
+        new Span<byte>(bitmap.Bitmap->Pixels, (int)bitmap.Bitmap->Size).Fill(255);
+        nint brush = Abi.NativeImmediateSolidRealization.CreateBitmap(bitmap.Mil, opacity: 0.625f);
+        try
+        {
+            var glyph = GeneratedGlyphAlpha.FromTexture([255, 255, 255, 255, 255, 255], new(0, 0, 1, 2));
+            int result = renderTarget.DrawGlyphs(new(-2, 1, 3, 5), brush, 0, 0, 0, glyph);
+            Assert.AreEqual((0, new Direct3D9SurfaceRect(0, 1, 3, 3), 0, 158),
+                (result, renderTarget.GetCurrentClip(), (int)target[3], (int)target[19]));
+        }
+        finally { Abi.NativeImmediateSolidRealization.ReleaseOwner(brush); }
     }
 
     [TestMethod]
     public void WhenDrawingGlyphsToStraightAlphaTargetThenClearTypeIsSupported()
     {
-        byte[] target = CreatePixels();
-        bool? targetSupportsClearType = null;
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = target;
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            pixelFormat: MilPixelFormat.Bgra32Bpp,
-            ensureGlyphBrushRealization: () => Direct3D9Factory.SuccessHResult,
-            hasRealizedGlyphBrush: () => true,
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, supportsClearType) =>
-            {
-                targetSupportsClearType = supportsClearType;
-                return Direct3D9Factory.SuccessHResult;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((Direct3D9Factory.SuccessHResult, true), (result, targetSupportsClearType));
+        byte[] target = new byte[48];
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, new(target, 16), pixelFormat: MilPixelFormat.Bgra32Bpp);
+        int result = DrawSolidGlyphs(renderTarget);
+        Assert.AreEqual((0, 0x00fd0000u), (result, BitConverter.ToUInt32(target)));
     }
 
     [TestMethod]
-    public void WhenGlyphBrushIsEmptyThenInstructionIsConsumedWithSafeUnlock()
+    public void WhenGlyphBrushIsEmptyThenInstructionIsConsumedWithoutLocking()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("UnexpectedLock");
-                pixels = CreatePixels();
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return false;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 1f;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((0, "Realize|Brush|Opacity|Unlock"), (result, string.Join('|', calls)));
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(CreatePixels(), 16));
+        Assert.AreEqual(0, _buffer.Lock());
+        nint brush = Abi.NativeImmediateSolidRealization.Create(null);
+        try
+        {
+            int result = renderTarget.DrawGlyphs(new(0, 0, 4, 3), brush, 0, 0, 0, RedSubpixel());
+            Assert.AreEqual((0, true), (result, _buffer.IsLocked));
+        }
+        finally
+        {
+            Abi.NativeImmediateSolidRealization.ReleaseOwner(brush);
+            _buffer.Unlock();
+        }
     }
 
     [TestMethod]
     [DataRow(Direct3D9Factory.NonInvertibleMatrixHResult)]
     [DataRow(Direct3D9Factory.BadNumberHResult)]
-    public void WhenGlyphBrushRealizationCannotRenderThenInstructionIsConsumedBeforeBrushAccess(int noRenderResult)
+    public unsafe void WhenGlyphBrushRealizationCannotRenderThenInstructionIsConsumedBeforeBrushAccess(int noRenderResult)
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("UnexpectedLock");
-                pixels = CreatePixels();
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return noRenderResult;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("UnexpectedBrush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("UnexpectedOpacity");
-                return 1f;
-            });
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(CreatePixels(), 16), associatedDisplayIndex: 7);
+        nint* table = stackalloc nint[11];
+        table[6] = (nint)(delegate* unmanaged[Thiscall]<nint*, uint, uint, nint, nint, nint, int>)&FailRealization;
+        table[10] = (nint)(delegate* unmanaged[Thiscall]<nint*, byte, nint>)&UnexpectedBrush;
+        nint* instance = stackalloc nint[] { (nint)table, noRenderResult, 0 };
+        int result = target.DrawGlyphs(new(0, 0, 4, 3), (nint)instance, 1, 2, 3, RedSubpixel());
+        Assert.AreEqual((0, (nint)1), (result, instance[2]));
+    }
 
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvThiscall)])]
+    private static unsafe int FailRealization(nint* self, uint cache, uint display, nint brushContext, nint context, nint creator)
+    {
+        self[2] = cache == 0 && display == 7 && brushContext == 1 && context == 2 && creator == 3 ? 1 : -1;
+        return (int)self[1];
+    }
 
-        Assert.AreEqual((0, "Realize|Unlock"), (result, string.Join('|', calls)));
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvThiscall)])]
+    private static unsafe nint UnexpectedBrush(nint* self, byte transparent)
+    {
+        self[2] = -2;
+        return 0;
     }
 
     [TestMethod]
-    public void WhenGlyphTargetLockFailsThenFailureIsPreservedAndTargetIsSafelyUnlocked()
+    public void WhenGlyphTargetLockFailsThenFailureIsPreservedWithoutUnlocking()
     {
-        const int expectedResult = unchecked((int) 0x80004005);
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = [];
-                stride = 0;
-                return expectedResult;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 1f;
-            },
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, _) =>
-            {
-                calls.Add("UnexpectedDraw");
-                return 0;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((expectedResult, "Realize|Brush|Opacity|Lock|Unlock"), (result, string.Join('|', calls)));
+        Direct3D9SoftwarePixelBuffer buffer = new(CreatePixels(), 16);
+        Assert.AreEqual(0, buffer.Lock());
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = new(4, 3, buffer);
+        int result = DrawSolidGlyphs(renderTarget);
+        Assert.AreEqual((Direct3D9Factory.WgxInvalidCallHResult, true), (result, buffer.IsLocked));
+        buffer.Unlock();
     }
 
     [TestMethod]
@@ -1687,82 +1134,24 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [DataRow(Direct3D9Factory.BadNumberHResult)]
     public void WhenGlyphRasterizerCannotRenderThenInstructionIsConsumedAfterUnlock(int noRenderResult)
     {
-        byte[] target = CreatePixels();
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () => 0,
-            hasRealizedGlyphBrush: () => true,
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, _) =>
-            {
-                calls.Add("Draw");
-                return noRenderResult;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((0, "Lock|Draw|Unlock"), (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(CreatePixels(), 16));
+        Source.SizeResult = noRenderResult;
+        Source.Buffer = _buffer;
+        nint brush = Abi.NativeImmediateSolidRealization.CreateBitmap(Source.Pointer);
+        try
+        {
+            int result = target.DrawGlyphs(new(0, 0, 4, 3), brush, 0, 0, 0, RedSubpixel());
+            Assert.AreEqual((0, true, false), (result, Source.LockedDuringRead, _buffer.IsLocked));
+        }
+        finally { Abi.NativeImmediateSolidRealization.ReleaseOwner(brush); }
     }
 
     [TestMethod]
     public void WhenPathLockSucceedsWithNullPixelsThenUnexpectedFailureSkipsAllPathStagesBeforeUnlock()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = null!;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedFill");
-                return 0;
-            },
-            widenPath: () =>
-            {
-                calls.Add("UnexpectedWiden");
-                return 0;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedStroke");
-                return 0;
-            });
-
-        int result = renderTarget.DrawPath(new Direct3D9SurfaceRect(0, 0, 4, 3), hasFillBrush: true, hasPen: true, hasStrokeBrush: true);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.UnexpectedHResult, "Lock|Unlock"),
-            (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(null!, 16));
+        int result = DrawStrokedPath(target, Context());
+        Assert.AreEqual((Direct3D9Factory.UnexpectedHResult, false), (result, _buffer.IsLocked));
     }
 
     [TestMethod]
@@ -1772,96 +1161,16 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         int stride,
         int bufferLength)
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int targetStride) =>
-            {
-                calls.Add("Lock");
-                pixels = new byte[bufferLength];
-                targetStride = stride;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            fillPathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedFill");
-                return 0;
-            },
-            widenPath: () =>
-            {
-                calls.Add("UnexpectedWiden");
-                return 0;
-            },
-            strokePathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedStroke");
-                return 0;
-            });
-
-        int result = renderTarget.DrawPath(new Direct3D9SurfaceRect(0, 0, 4, 3), hasFillBrush: true, hasPen: true, hasStrokeBrush: true);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, "Lock|Unlock"),
-            (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(new byte[bufferLength], stride));
+        int result = DrawStrokedPath(target, Context());
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, false), (result, _buffer.IsLocked));
     }
 
     [TestMethod]
     public void WhenGlyphLockSucceedsWithNullPixelsThenUnexpectedFailureSkipsRasterizerBeforeUnlock()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = null!;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 1f;
-            },
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, _) =>
-            {
-                calls.Add("UnexpectedDraw");
-                return 0;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.UnexpectedHResult, "Realize|Brush|Opacity|Lock|Unlock"),
-            (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(null!, 16));
+        Assert.AreEqual(Direct3D9Factory.UnexpectedHResult, DrawSolidGlyphs(target));
     }
 
     [TestMethod]
@@ -1871,163 +1180,50 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         int stride,
         int bufferLength)
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int targetStride) =>
-            {
-                calls.Add("Lock");
-                pixels = new byte[bufferLength];
-                targetStride = stride;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 1f;
-            },
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, _) =>
-            {
-                calls.Add("UnexpectedDraw");
-                return 0;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, "Realize|Brush|Opacity|Lock|Unlock"),
-            (result, string.Join('|', calls)));
+        using var target = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(new byte[bufferLength], stride));
+        Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, DrawSolidGlyphs(target));
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareVideoRendererReturnsFrameThenDrawEndReleaseAndStateRestoreMatchNativeOrder()
     {
-        using FakeSoftwareVideoBitmapSource bitmapSource = new();
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        List<string> calls = [];
+        byte[] pixels = CreatePixels();
+        using var target = CreateRenderTarget(pixels, []);
+        var context = Context();
+        int result = target.DrawVideo(context, Source.Renderer, 0, new(0, 0, 1, 1));
 
-        int result = renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    calls.Add("Begin");
-                    value = bitmapSource.Pointer;
-                    return 0;
-                },
-                () =>
-                {
-                    calls.Add($"End:{renderState.PrefilterEnabled}");
-                    return Direct3D9Factory.GenericFailureHResult;
-                }),
-            0,
-            value =>
-            {
-                calls.Add($"Draw:{value == bitmapSource.Pointer}:{renderState.PrefilterEnabled}");
-                return Direct3D9Factory.InvalidCallHResult;
-            });
-
-        Assert.AreEqual(
-            (Direct3D9Factory.InvalidCallHResult, "Begin|Draw:True:False|End:False", true, 1),
-            (result, string.Join('|', calls), renderState.PrefilterEnabled, bitmapSource.ReleaseCount));
+        Assert.AreEqual((0, "Begin:0|Rasterizer|End|Release", true, 1, 0xff123456u),
+            (result, string.Join('|', Source.Calls), context.PrefilterEnabled, Source.ReleaseCount, BitConverter.ToUInt32(pixels)));
     }
 
     [TestMethod]
     public void WhenSoftwareVideoRendererReturnsNoFrameThenEndRenderRunsWithoutChangingPrefilterState()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        List<string> calls = [];
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    calls.Add("Begin");
-                    value = 0;
-                    return 0;
-                },
-                () =>
-                {
-                    calls.Add("End");
-                    return Direct3D9Factory.GenericFailureHResult;
-                }),
-            0,
-            _ =>
-            {
-                calls.Add("UnexpectedDraw");
-                return Direct3D9Factory.GenericFailureHResult;
-            });
-
-        Assert.AreEqual((0, "Begin|End", true), (result, string.Join('|', calls), renderState.PrefilterEnabled));
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
+        Source.EmptyFrame = true;
+        var context = Context();
+        int result = renderTarget.DrawVideo(context, Source.Renderer, 0, Frame);
+        Assert.AreEqual((0, "Begin:0|End", true), (result, string.Join('|', Source.Calls), context.PrefilterEnabled));
     }
 
     [TestMethod]
     public void WhenSoftwareVideoBeginRenderFailsThenFailureIsPreservedWithoutEndRenderOrDraw()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        int callbackCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    callbackCalls++;
-                    value = 0;
-                    return Direct3D9Factory.GenericFailureHResult;
-                },
-                () =>
-                {
-                    callbackCalls++;
-                    return 0;
-                }),
-            0,
-            _ =>
-            {
-                callbackCalls++;
-                return 0;
-            });
-
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, 1, true),
-            (result, callbackCalls, renderState.PrefilterEnabled));
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
+        Source.BeginResult = Direct3D9Factory.GenericFailureHResult;
+        var context = Context();
+        int result = renderTarget.DrawVideo(context, Source.Renderer, 0, Frame);
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, "Begin:0|Release", true),
+            (result, string.Join('|', Source.Calls), context.PrefilterEnabled));
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareVideoUsesDirectBitmapThenAddRefAndReleaseAreBalanced()
     {
         using FakeSoftwareVideoBitmapSource bitmapSource = new();
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            surfaceRenderer: null,
-            bitmapSource.Pointer,
-            value => value == bitmapSource.Pointer ? 0 : Direct3D9Factory.InvalidArgumentHResult);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
+        var renderState = Context();
+        int result = renderTarget.DrawVideo(renderState, 0, bitmapSource.Pointer, Frame);
 
         Assert.AreEqual((0, 1, 1, true),
             (result, bitmapSource.AddRefCount, bitmapSource.ReleaseCount, renderState.PrefilterEnabled));
@@ -2036,35 +1232,20 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenSoftwareVideoDirectBitmapIsNullThenEmptyFrameSucceedsWithoutDrawingOrChangingPrefilterState()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        int drawCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            surfaceRenderer: null,
-            bitmapSource: 0,
-            _ =>
-            {
-                drawCalls++;
-                return Direct3D9Factory.GenericFailureHResult;
-            });
-
-        Assert.AreEqual((0, 0, true), (result, drawCalls, renderState.PrefilterEnabled));
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
+        var context = Context();
+        int result = renderTarget.DrawVideo(context, 0, 0, Frame);
+        Assert.AreEqual((0, default(Direct3D9SurfaceRect), true), (result, renderTarget.GetCurrentClip(), context.PrefilterEnabled));
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareVideoDirectBitmapDrawFailsThenFailureIsPreservedAndReferenceIsReleased()
     {
         using FakeSoftwareVideoBitmapSource bitmapSource = new();
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = false };
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            surfaceRenderer: null,
-            bitmapSource.Pointer,
-            _ => Direct3D9Factory.GenericFailureHResult);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
+        var renderState = Context() with { PrefilterEnabled = false };
+        bitmapSource.CopyResult = Direct3D9Factory.GenericFailureHResult;
+        int result = renderTarget.DrawVideo(renderState, 0, bitmapSource.Pointer, Frame);
 
         Assert.AreEqual(
             (Direct3D9Factory.GenericFailureHResult, 1, 1, false),
@@ -2074,108 +1255,38 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public unsafe void WhenSoftwareVideoRendererDrawFailsThenCleanupOrderMatchesNativeCode()
     {
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        List<string> calls = [];
-        using FakeSoftwareVideoBitmapSource bitmapSource = new(
-            onRelease: () => calls.Add($"Release:{renderState.PrefilterEnabled}"));
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        using var target = CreateRenderTarget(CreatePixels(), []);
+        var context = Context();
+        Source.CopyResult = Direct3D9Factory.GenericFailureHResult;
+        int result = target.DrawVideo(context, Source.Renderer, 0, Frame);
 
-        int result = renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    calls.Add("Begin");
-                    value = bitmapSource.Pointer;
-                    return 0;
-                },
-                () =>
-                {
-                    calls.Add($"End:{renderState.PrefilterEnabled}");
-                    return Direct3D9Factory.InvalidCallHResult;
-                }),
-            bitmapSource: 0,
-            _ =>
-            {
-                calls.Add($"Draw:{renderState.PrefilterEnabled}");
-                return Direct3D9Factory.GenericFailureHResult;
-            });
-
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, "Begin|Draw:False|End:False|Release:False", true),
-            (result, string.Join('|', calls), renderState.PrefilterEnabled));
+        Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, "Begin:0|Rasterizer|End|Release", true),
+            (result, string.Join('|', Source.Calls), context.PrefilterEnabled));
     }
 
     [TestMethod]
-    public void WhenSoftwareVideoIsDrawnDuringThreeDThenInvalidCallIsReturnedWithoutCallbacks()
+    public void WhenVideoFrameIsEmptyThenBeginAndEndDoNotRequireBitmapLock()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
-        int callbackCalls = 0;
-
-        int result = renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    callbackCalls++;
-                    value = 0;
-                    return 0;
-                },
-                () =>
-                {
-                    callbackCalls++;
-                    return 0;
-                }),
-            0,
-            _ =>
-            {
-                callbackCalls++;
-                return 0;
-            });
-
-        Assert.AreEqual((Direct3D9Factory.WgxInvalidCallHResult, 0, true),
-            (result, callbackCalls, renderState.PrefilterEnabled));
+        using var target = CreateRenderTarget(CreatePixels(), []);
+        Assert.AreEqual(0, target.Begin3D(new(0, 0, 4, 3), false, 1f));
+        Source.EmptyFrame = true;
+        int result = target.DrawVideo(Context(), Source.Renderer, 0, Frame);
+        Assert.AreEqual((0, "Begin:0|End", true), (result, string.Join('|', Source.Calls), target.In3D));
     }
 
     [TestMethod]
     public void WhenSoftwareVideoIsDrawnAfterDisposeThenObjectDisposedExceptionIsThrownBeforeCallbacks()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
-        Direct3D9VideoRenderState renderState = new() { PrefilterEnabled = true };
-        int callbackCalls = 0;
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
         renderTarget.Dispose();
-
-        Action drawVideo = () => renderTarget.DrawVideo(
-            renderState,
-            new Direct3D9SoftwareVideoSurfaceRenderer(
-                (out nint value) =>
-                {
-                    callbackCalls++;
-                    value = 0;
-                    return 0;
-                },
-                () =>
-                {
-                    callbackCalls++;
-                    return 0;
-                }),
-            0,
-            _ =>
-            {
-                callbackCalls++;
-                return 0;
-            });
-
-        Assert.ThrowsExactly<ObjectDisposedException>(drawVideo);
-        Assert.AreEqual((0, true), (callbackCalls, renderState.PrefilterEnabled));
+        Assert.ThrowsExactly<ObjectDisposedException>(() => renderTarget.DrawVideo(Context(), Source.Renderer, 0, Frame));
+        Assert.AreEqual(0, Source.Calls.Count);
     }
 
     [TestMethod]
     public void WhenRenderTargetTypeIsRequestedThenSoftwareRasterTypeIsReturned()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
 
         InternalRenderTargetType result = renderTarget.GetRenderTargetType();
 
@@ -2185,7 +1296,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenRealizationCacheIndexIsRequestedThenSoftwareCacheIndexIsReturned()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
 
         uint result = renderTarget.GetRealizationCacheIndex();
 
@@ -2195,7 +1306,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenRenderTargetTypeIsRequestedAfterDisposeThenObjectDisposedExceptionIsThrown()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
         renderTarget.Dispose();
 
         Action getRenderTargetType = () => renderTarget.GetRenderTargetType();
@@ -2206,7 +1317,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenRealizationCacheIndexIsRequestedAfterDisposeThenObjectDisposedExceptionIsThrown()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
         renderTarget.Dispose();
 
         Action getRealizationCacheIndex = () => renderTarget.GetRealizationCacheIndex();
@@ -2217,7 +1328,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenQueuedPresentCountIsRequestedThenSoftwareTargetReturnsZero()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
 
         int result = renderTarget.GetNumQueuedPresents(out uint queuedPresentCount);
 
@@ -2227,7 +1338,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [TestMethod]
     public void WhenQueuedPresentCountIsRequestedAfterDisposeThenObjectDisposedExceptionIsThrown()
     {
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), [], CreateUnavailableSurface);
+        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateRenderTarget(CreatePixels(), []);
         renderTarget.Dispose();
 
         Action getNumQueuedPresents = () => renderTarget.GetNumQueuedPresents(out _);
@@ -2245,32 +1356,25 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         Direct3D9SoftwareRenderTargetSurface renderTarget = new(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("TargetLock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("TargetUnlock"),
+            buffer: _buffer = new(target, 16),
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 calls.Add("Create");
                 surface = software3DSurface;
                 return 0;
-            },
-            cleanup3DResources: _ => calls.Add("Cleanup"),
-            releaseSoftware3DSurface: _ => calls.Add("Release"));
+            });
         Assert.AreEqual(0, renderTarget.SetSurface(new(4, 3, MilPixelFormat.Pbgra32Bpp, 96, 96)));
         var view = renderTarget.IntermediateBuffers.GetBuffer(0);
+        QueueResource(calls);
         _ = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: false, z: 1f);
+        QueueResource(calls, "Release");
 
         renderTarget.Dispose();
         renderTarget.Dispose();
         Action resize = () => renderTarget.Resize(4, 3);
 
         Assert.AreEqual(
-            (false, false, false, "TargetLock|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|TargetUnlock|Release",
+            (false, false, false, "Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:1:False|Cleanup|Release",
                 typeof(ObjectDisposedException), typeof(ObjectDisposedException)),
             (renderTarget.In3D, renderTarget.HasSoftware3DSurface, renderTarget.IntermediateBuffers.HasAllocation, string.Join('|', calls),
                 Assert.ThrowsExactly<ObjectDisposedException>(resize).GetType(),
@@ -2278,242 +1382,170 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     }
 
     [TestMethod]
+    [DataRow(false, (int)MilPixelFormat.Bgr32Bpp101010)]
+    [DataRow(true, (int)MilPixelFormat.Prgba128BppFloat)]
+    public void WhenSurfaceIsReboundThenIntermediateUsesCurrentColorSpace(bool blending, int expectedFormat)
+    {
+        using var target = CreateIntermediateRenderTarget();
+        Assert.AreEqual(0, target.SetSurface(new(4, 3, MilPixelFormat.Bgr32Bpp101010, 96, 96)));
+        var flags = blending ? Direct3D9IntermediateRenderTargetUsageFlags.ForBlending : Direct3D9IntermediateRenderTargetUsageFlags.None;
+        int result = target.CreateRenderTargetBitmap(2, 2, new(flags, MilBitmapWrapMode.Extend),
+            Direct3D9RenderTargetInitializationFlags.SoftwareOnly, out var bitmap);
+
+        using (bitmap)
+        {
+            Assert.AreEqual(0, result);
+            Assert.IsNotNull(bitmap);
+            Assert.AreEqual((MilPixelFormat)expectedFormat, bitmap.CreationRequest.PixelFormat);
+        }
+    }
+
+    [TestMethod]
     public void WhenSoftwareIntermediateRenderTargetSizeExceedsFloatLimitThenCreationIsRejectedBeforeFactory()
     {
         using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget();
-        bool factoryCalled = false;
+        int result = renderTarget.CreateRenderTargetBitmap((1u << 24) + 1, 5, default,
+            Direct3D9RenderTargetInitializationFlags.SoftwareOnly, out var bitmap);
 
-        int result = renderTarget.CreateRenderTargetBitmap(
-            (1u << 24) + 1,
-            5,
-            new Direct3D9IntermediateRenderTargetUsage(Direct3D9IntermediateRenderTargetUsageFlags.None, MilBitmapWrapMode.Extend),
-            Direct3D9RenderTargetInitializationFlags.SoftwareOnly,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest _, out nint internalSurface) =>
-            {
-                factoryCalled = true;
-                internalSurface = 0;
-                return 0;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.UnsupportedTextureSizeHResult, false, null),
-            (result, factoryCalled, renderTargetBitmap));
+        Assert.AreEqual((Direct3D9Factory.UnsupportedTextureSizeHResult, null), (result, bitmap));
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareIntermediateRenderTargetIsCreatedForBlendingThenRequestAndOwnershipMatchNativeChain()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget(
-            MilPixelFormat.Rgba128BppFloat,
-            associatedDisplayIndex: 7);
-        Direct3D9SoftwareRenderTargetBitmapCreationRequest capturedRequest = default;
-
-        int result = renderTarget.CreateRenderTargetBitmap(
-            11,
-            13,
-            new Direct3D9IntermediateRenderTargetUsage(Direct3D9IntermediateRenderTargetUsageFlags.ForBlending, MilBitmapWrapMode.Tile),
-            Direct3D9RenderTargetInitializationFlags.NeedDestinationAlpha,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest request, out nint surface) =>
+        using var target = CreateIntermediateRenderTarget(MilPixelFormat.Rgba128BppFloat, associatedDisplayIndex: 7);
+        const Direct3D9RenderTargetInitializationFlags flags = Direct3D9RenderTargetInitializationFlags.NeedDestinationAlpha;
+        Assert.AreEqual(0, target.CreateRenderTargetBitmap(11, 13,
+            new(Direct3D9IntermediateRenderTargetUsageFlags.ForBlending, MilBitmapWrapMode.Tile), flags, out var bitmap));
+        Assert.IsNotNull(bitmap);
+        using (bitmap)
+        {
+            Assert.AreEqual(new Direct3D9SoftwareRenderTargetBitmapCreationRequest(11, 13, MilPixelFormat.Prgba128BppFloat, 96, 96, 7, flags), bitmap.CreationRequest);
+            Assert.AreEqual(0, bitmap.GetBitmap(out nint source));
+            try
             {
-                capturedRequest = request;
-                surface = internalSurface.Pointer;
-                return 0;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap);
-
-        Assert.IsNotNull(renderTargetBitmap);
-        Assert.AreEqual(
-            (0, 11u, 13u, MilPixelFormat.Prgba128BppFloat, 96f, 96f, 7u, Direct3D9RenderTargetInitializationFlags.NeedDestinationAlpha, 1, 1),
-            (result, capturedRequest.Width, capturedRequest.Height, capturedRequest.PixelFormat,
-             capturedRequest.DpiX, capturedRequest.DpiY, capturedRequest.AssociatedDisplayIndex,
-             capturedRequest.InitializationFlags, internalSurface.AddRefCount, internalSurface.ReleaseCount));
-        Assert.AreEqual(capturedRequest, renderTargetBitmap.CreationRequest);
-
-        renderTargetBitmap.Dispose();
-        Assert.AreEqual(2, internalSurface.ReleaseCount);
+                Assert.IsTrue(Abi.SoftwareBitmap.IsOwnMilBitmap(source));
+                var data = (Abi.SoftwareBitmap.Bitmap*)(source - sizeof(nint));
+                Assert.AreEqual((11u, 13u, 96d, 96d, 128u, 2),
+                    (data->Width, data->Height, data->DpiX, data->DpiY, data->BitsPerPixel, data->References));
+                bitmap.Dispose();
+                Assert.AreEqual(1, data->References);
+            }
+            finally { Direct3D9Factory.Release(source); }
+        }
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareIntermediateRenderTargetIsNotForBlendingThenTargetFormatIsPreserved()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget(MilPixelFormat.Bgra32Bpp);
-        Direct3D9SoftwareRenderTargetBitmapCreationRequest capturedRequest = default;
-
-        int result = renderTarget.CreateRenderTargetBitmap(
-            3,
-            4,
-            new Direct3D9IntermediateRenderTargetUsage(Direct3D9IntermediateRenderTargetUsageFlags.ForUseIn3D, MilBitmapWrapMode.Extend),
-            Direct3D9RenderTargetInitializationFlags.None,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest request, out nint surface) =>
-            {
-                capturedRequest = request;
-                surface = internalSurface.Pointer;
-                return 0;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap);
-
-        using (renderTargetBitmap)
+        using var target = CreateIntermediateRenderTarget(MilPixelFormat.Bgra32Bpp);
+        Assert.AreEqual(0, target.CreateRenderTargetBitmap(3, 4,
+            new(Direct3D9IntermediateRenderTargetUsageFlags.ForUseIn3D, MilBitmapWrapMode.Extend), default, out var bitmap));
+        Assert.IsNotNull(bitmap);
+        using (bitmap)
         {
-            Assert.AreEqual((0, MilPixelFormat.Bgra32Bpp), (result, capturedRequest.PixelFormat));
+            Assert.AreEqual(0, bitmap.GetBitmapSource(out nint source));
+            try
+            {
+                int format = 0;
+                Assert.AreEqual(0, ((delegate* unmanaged[Stdcall]<nint, int*, int>)(*(void***)source)[4])(source, &format));
+                Assert.AreEqual(MilPixelFormat.Bgra32Bpp, (MilPixelFormat)format);
+            }
+            finally { Direct3D9Factory.Release(source); }
         }
     }
 
     [TestMethod]
-    public unsafe void WhenSoftwareIntermediateSurfaceFactoryFailsWithAReferenceThenOutputIsEmptyAndReferenceIsReleased()
+    public void WhenIntermediateByteSizeOverflowsThenCreationReturnsTheBitmapError()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget();
-
-        int result = renderTarget.CreateRenderTargetBitmap(
-            3,
-            4,
-            default,
-            Direct3D9RenderTargetInitializationFlags.None,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest _, out nint surface) =>
-            {
-                surface = internalSurface.Pointer;
-                return Direct3D9Factory.OutOfMemoryHResult;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap);
-
-        Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, null, 0, 1),
-            (result, renderTargetBitmap, internalSurface.AddRefCount, internalSurface.ReleaseCount));
+        using var target = CreateIntermediateRenderTarget();
+        int result = target.CreateRenderTargetBitmap(65536, 65536, default, default, out var bitmap);
+        Assert.AreEqual((unchecked((int)0x80070216), null), (result, bitmap));
     }
 
     [TestMethod]
-    public void WhenSoftwareIntermediateSurfaceFactorySucceedsWithoutAReferenceThenUnexpectedFailureIsReturned()
+    [DataRow(0u, 4u)]
+    [DataRow(3u, 0u)]
+    public void WhenIntermediateHasZeroExtentThenOutputRemainsEmpty(uint width, uint height)
     {
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget();
-
-        int result = renderTarget.CreateRenderTargetBitmap(
-            3,
-            4,
-            default,
-            Direct3D9RenderTargetInitializationFlags.None,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest _, out nint surface) =>
-            {
-                surface = 0;
-                return 0;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap);
-
-        Assert.AreEqual((Direct3D9Factory.UnexpectedHResult, null), (result, renderTargetBitmap));
+        using var target = CreateIntermediateRenderTarget();
+        int result = target.CreateRenderTargetBitmap(width, height, default, default, out var bitmap);
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, null), (result, bitmap));
     }
 
     [TestMethod]
-    public unsafe void WhenSoftwareIntermediateWrapperFailsThenSurfaceIsReleasedAndOutputRemainsEmpty()
+    public void WhenIntermediateCreationFailsThenTheSameSurfaceCanRetry()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        using Direct3D9SoftwareRenderTargetSurface renderTarget = CreateIntermediateRenderTarget();
-
-        int result = renderTarget.CreateRenderTargetBitmap(
-            3,
-            4,
-            default,
-            Direct3D9RenderTargetInitializationFlags.None,
-            (Direct3D9SoftwareRenderTargetBitmapCreationRequest _, out nint surface) =>
-            {
-                surface = internalSurface.Pointer;
-                return 0;
-            },
-            out Direct3D9SoftwareRenderTargetBitmap? renderTargetBitmap,
-            (nint _, Direct3D9SoftwareRenderTargetBitmapCreationRequest _, out Direct3D9SoftwareRenderTargetBitmap? bitmap) =>
-            {
-                bitmap = null;
-                return Direct3D9Factory.GenericFailureHResult;
-            });
-
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, null, 0, 1),
-            (result, renderTargetBitmap, internalSurface.AddRefCount, internalSurface.ReleaseCount));
+        using var target = CreateIntermediateRenderTarget();
+        Assert.AreEqual(Direct3D9Factory.InvalidArgumentHResult, target.CreateRenderTargetBitmap(0, 4, default, default, out _));
+        int result = target.CreateRenderTargetBitmap(3, 4, default, default, out var bitmap);
+        using (bitmap)
+        {
+            Assert.AreEqual(0, result);
+            Assert.IsNotNull(bitmap);
+        }
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareRenderTargetBitmapIsCreatedThenItOwnsInternalSurfaceUntilDisposed()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(internalSurface.Pointer);
+        using SoftwareBitmapOwner owner = new();
+        Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
+        Assert.AreEqual(2, owner.Bitmap->References);
 
-        renderTargetBitmap.Dispose();
-        renderTargetBitmap.Dispose();
+        target.Dispose();
+        target.Dispose();
 
-        Assert.AreEqual((1, 1), (internalSurface.AddRefCount, internalSurface.ReleaseCount));
+        Assert.AreEqual(1, owner.Bitmap->References);
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareRenderTargetBitmapSourcesAreRequestedThenEachResultOwnsAReference()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        using Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(internalSurface.Pointer);
+        using SoftwareBitmapOwner owner = new();
+        using Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
 
-        int bitmapSourceResult = renderTargetBitmap.GetBitmapSource(out nint bitmapSource);
-        int cacheableSourceResult = renderTargetBitmap.GetCacheableBitmapSource(out nint cacheableBitmapSource);
-        int bitmapResult = renderTargetBitmap.GetBitmap(out nint bitmap);
-
-        Assert.AreEqual(
-            (0, 0, 0, internalSurface.Pointer, internalSurface.Pointer, internalSurface.Pointer, 4),
-            (bitmapSourceResult, cacheableSourceResult, bitmapResult, bitmapSource, cacheableBitmapSource, bitmap, internalSurface.AddRefCount));
-
-        Direct3D9Factory.Release(bitmapSource);
-        Direct3D9Factory.Release(cacheableBitmapSource);
-        Direct3D9Factory.Release(bitmap);
+        int sourceResult = target.GetBitmapSource(out nint source);
+        int cacheableResult = target.GetCacheableBitmapSource(out nint cacheable);
+        int bitmapResult = target.GetBitmap(out nint bitmap);
+        target.Dispose();
+        try
+        {
+            Assert.AreEqual(
+                (0, 0, 0, owner.Mil, owner.Mil, owner.Mil, 4),
+                (sourceResult, cacheableResult, bitmapResult, source, cacheable, bitmap, owner.Bitmap->References));
+        }
+        finally
+        {
+            Direct3D9Factory.Release(source);
+            Direct3D9Factory.Release(cacheable);
+            Direct3D9Factory.Release(bitmap);
+        }
+        Assert.AreEqual(1, owner.Bitmap->References);
     }
 
     [TestMethod]
     public unsafe void WhenSoftwareRenderTargetBitmapIsDisposedThenQueriesThrowWithoutAddingReferences()
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(internalSurface.Pointer);
-        renderTargetBitmap.Dispose();
+        using SoftwareBitmapOwner owner = new();
+        Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
+        target.Dispose();
 
-        Action getBitmapSource = () => renderTargetBitmap.GetBitmapSource(out _);
-        Action getCacheableBitmapSource = () => renderTargetBitmap.GetCacheableBitmapSource(out _);
-        Action getBitmap = () => renderTargetBitmap.GetBitmap(out _);
-
-        Assert.AreEqual(
-            (typeof(ObjectDisposedException), typeof(ObjectDisposedException), typeof(ObjectDisposedException), 1),
-            (Assert.ThrowsExactly<ObjectDisposedException>(getBitmapSource).GetType(),
-             Assert.ThrowsExactly<ObjectDisposedException>(getCacheableBitmapSource).GetType(),
-             Assert.ThrowsExactly<ObjectDisposedException>(getBitmap).GetType(),
-             internalSurface.AddRefCount));
+        Assert.ThrowsExactly<ObjectDisposedException>(() => target.GetBitmapSource(out _));
+        Assert.ThrowsExactly<ObjectDisposedException>(() => target.GetCacheableBitmapSource(out _));
+        Assert.ThrowsExactly<ObjectDisposedException>(() => target.GetBitmap(out _));
+        Assert.AreEqual(1, owner.Bitmap->References);
     }
 
     [TestMethod]
     public void WhenBitmapLockSucceedsWithNullPixelsThenUnexpectedFailureIsReturnedBeforeRasterizerAndUnlock()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("Lock");
-                pixels = null!;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedRasterizer");
-                return 0;
-            });
-
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        var calls = Source.Calls;
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(null!, 16));
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
         Assert.AreEqual(
-            (Direct3D9Factory.UnexpectedHResult, "Lock|Unlock"),
+            (Direct3D9Factory.UnexpectedHResult, string.Empty),
             (result, string.Join('|', calls)));
     }
 
@@ -2524,65 +1556,24 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         int stride,
         int bufferLength)
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = new(
-            width: 4,
-            height: 3,
-            lockTarget: (out byte[] pixels, out int targetStride) =>
-            {
-                calls.Add("Lock");
-                pixels = new byte[bufferLength];
-                targetStride = stride;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("Unlock"),
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return 0;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("UnexpectedRasterizer");
-                return 0;
-            });
-
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        var calls = Source.Calls;
+        using var renderTarget = new Direct3D9SoftwareRenderTargetSurface(4, 3, _buffer = new(new byte[bufferLength], stride));
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
         Assert.AreEqual(
-            (Direct3D9Factory.InvalidArgumentHResult, "Lock|Unlock"),
+            (Direct3D9Factory.InvalidArgumentHResult, string.Empty),
             (result, string.Join('|', calls)));
     }
 
     [TestMethod]
     public void WhenStagedTargetBitmapSucceedsThenLockIsReleasedOnceAfterRasterizer()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            },
-            drawBitmapSoftwareRenderTarget: (_, _, _, clip) =>
-            {
-                calls.Add($"Rasterizer:{clip.Left},{clip.Top},{clip.Right},{clip.Bottom}");
-                return 0;
-            });
+        using var renderTarget = CreateStagedLockRenderTarget();
+        Source.Buffer = _buffer;
+        int result = DrawBitmap(renderTarget, new(-2, 1, 3, 5));
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(-2, 1, 3, 5));
-
-        Assert.AreEqual(
-            (0, "Lock|Stride|Data|Rasterizer:0,1,3,3|Release"),
-            (result, string.Join('|', calls)));
+        Assert.AreEqual((0, new Direct3D9SurfaceRect(0, 1, 3, 3), true, false),
+            (result, renderTarget.GetCurrentClip(), Source.LockedDuringRead, _buffer.IsLocked));
     }
 
     [TestMethod]
@@ -2590,125 +1581,38 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
     [DataRow(Direct3D9Factory.BadNumberHResult)]
     public void WhenStagedTargetBitmapCannotRenderThenInstructionIsConsumedAndLockIsReleasedOnce(int noRenderResult)
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            },
-            drawBitmapSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return noRenderResult;
-            });
+        var calls = Source.Calls;
+        using var renderTarget = CreateStagedLockRenderTarget();
+        Source.CopyResult = noRenderResult;
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual((0, "Lock|Stride|Data|Rasterizer|Release"), (result, string.Join('|', calls)));
+        Assert.AreEqual((0, "Rasterizer", false), (result, string.Join('|', calls), _buffer.IsLocked));
     }
 
     [TestMethod]
     public void WhenStagedTargetClearSucceedsThenLockIsReleasedOnce()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            });
+        using var renderTarget = CreateStagedLockRenderTarget();
 
         int result = renderTarget.Clear(new MilColorF(1f, 0f, 0f, 0f));
 
-        Assert.AreEqual((0, "Lock|Stride|Data|Release"), (result, string.Join('|', calls)));
+        Assert.AreEqual((0, false, "000000FF"), (result, _buffer.IsLocked, Convert.ToHexString(_buffer.Pixels, 0, 4)));
     }
 
     [TestMethod]
     public void WhenStagedTargetPathSucceedsThenLockIsReleasedOnceAfterRasterizer()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            },
-            fillPathSoftwareRenderTarget: (_, _, _, _) =>
-            {
-                calls.Add("Fill");
-                return 0;
-            });
-
-        int result = renderTarget.DrawPath(
-            new Direct3D9SurfaceRect(0, 0, 4, 3),
-            hasFillBrush: true,
-            hasPen: false,
-            hasStrokeBrush: false);
-
-        Assert.AreEqual((0, "Lock|Stride|Data|Fill|Release"), (result, string.Join('|', calls)));
+        using var renderTarget = CreateStagedLockRenderTarget();
+        int result = renderTarget.DrawPath(Context(), null, GradientTexture.CreateConstant(0xff123456));
+        Assert.AreEqual((0, 0xff123456u, false), (result, BitConverter.ToUInt32(_buffer.Pixels), _buffer.IsLocked));
     }
 
     [TestMethod]
     public void WhenStagedTargetGlyphsSucceedThenLockIsReleasedOnceAfterRasterizer()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            },
-            drawGlyphsSoftwareRenderTarget: (_, _, _, _, _, _) =>
-            {
-                calls.Add("Glyphs");
-                return 0;
-            },
-            ensureGlyphBrushRealization: () =>
-            {
-                calls.Add("Realize");
-                return 0;
-            },
-            hasRealizedGlyphBrush: () =>
-            {
-                calls.Add("Brush");
-                return true;
-            },
-            getGlyphBrushOpacity: () =>
-            {
-                calls.Add("Opacity");
-                return 1f;
-            });
-
-        int result = renderTarget.DrawGlyphs(new Direct3D9SurfaceRect(0, 0, 4, 3));
-
-        Assert.AreEqual(
-            (0, "Realize|Brush|Opacity|Lock|Stride|Data|Glyphs|Release"),
-            (result, string.Join('|', calls)));
+        using var renderTarget = CreateStagedLockRenderTarget();
+        int result = DrawSolidGlyphs(renderTarget);
+        Assert.AreEqual((0, false), (result, _buffer.IsLocked));
     }
 
     [TestMethod]
@@ -2717,17 +1621,6 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         List<string> calls = [];
         Direct3D9Software3DSurface software3DSurface = CreateSoftware3DSurface(new byte[48], calls);
         Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("Data");
-                return (0, CreatePixels());
-            },
             createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
             {
                 calls.Add("Create");
@@ -2735,245 +1628,246 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return 0;
             });
 
+        QueueResource(calls);
         int beginResult = renderTarget.Begin3D(new Direct3D9SurfaceRect(0, 0, 4, 3), useZBuffer: true, z: 0.5f);
+        Assert.IsTrue(_buffer.IsLocked);
         bool in3DAfterBegin = renderTarget.In3D;
+        Assert.IsTrue(_buffer.IsLocked);
         string callsAfterBegin = string.Join('|', calls);
+        QueueResource(calls);
         int drawResult = renderTarget.DrawMesh3D(() =>
         {
             calls.Add("Draw");
             return 0;
         });
+        Assert.IsTrue(_buffer.IsLocked);
+        Assert.IsTrue(_buffer.IsLocked);
         string callsAfterDraw = string.Join('|', calls);
+        QueueResource(calls);
         int endResult = renderTarget.End3D();
 
         Assert.AreEqual(
             (0, 0, 0, true, false,
-                "Lock|Stride|Data|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup",
-                "Lock|Stride|Data|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup",
-                "Lock|Stride|Data|Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup|EndSurface|SurfaceLock:0,0,4,3|SurfaceUnlock|Release|Cleanup"),
-            (beginResult, drawResult, endResult, in3DAfterBegin, callsAfterBegin.Contains("Release", StringComparison.Ordinal),
+                "Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup",
+                "Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup",
+                "Create|Ensure|SurfaceLock:0,0,4,3|SurfaceUnlock|Depth:0.5:True|Cleanup|Draw|Cleanup|EndSurface|SurfaceLock:0,0,4,3|SurfaceUnlock|Cleanup"),
+            (beginResult, drawResult, endResult, in3DAfterBegin, _buffer.IsLocked,
                 callsAfterBegin, callsAfterDraw, string.Join('|', calls)));
     }
 
     [TestMethod]
-    public void WhenStagedTargetStrideQueryFailsThenLockIsReleasedImmediatelyAndOuterUnlockIsSafe()
+    public void WhenAnotherSurfaceOwnsBufferThenFailedClearPreservesItsLock()
     {
-        List<string> calls = [];
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (Direct3D9Factory.OutOfMemoryHResult, 64);
-            },
-            getDataPointer: () =>
-            {
-                calls.Add("UnexpectedData");
-                return (0, CreatePixels());
-            });
+        Direct3D9SoftwarePixelBuffer buffer = new(CreatePixels(), 16);
+        using Direct3D9SoftwareRenderTargetSurface other = new(4, 3, buffer);
+        MilColorF color = new(1f, 1f, 1f, 1f);
+        using Direct3D9SoftwareRenderTargetSurface drawing = new(4, 3, buffer);
+        Source.Buffer = buffer;
+        Source.CompetingTarget = other;
+        int drawResult = DrawBitmap(drawing, new(0, 0, 4, 3));
+        Assert.AreEqual(Direct3D9Factory.WgxInvalidCallHResult, Source.CompetingClearResult);
+        Assert.IsTrue(Source.LockedDuringRead);
 
-        int result = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        Assert.AreEqual((0, false, 0), (drawResult, buffer.IsLocked, other.Clear(color)));
+    }
+
+    [TestMethod]
+    public void WhenStrideIsTooSmallThenLockIsReleasedAndSmallerTargetCanRetry()
+    {
+        Direct3D9SoftwarePixelBuffer buffer = new(CreatePixels(), 12);
+        using Direct3D9SoftwareRenderTargetSurface renderTarget = new(4, 3, buffer);
+
+        int result = DrawBitmap(renderTarget, new(0, 0, 4, 3));
+
+        Assert.AreEqual((Direct3D9Factory.InvalidArgumentHResult, false), (result, buffer.IsLocked));
+        Assert.AreEqual(0, renderTarget.Resize(3, 3));
+        Assert.AreEqual(0, renderTarget.Clear(new MilColorF(1, 1, 1, 1)));
+        Assert.IsFalse(buffer.IsLocked);
+    }
+
+    [TestMethod]
+    public void WhenBitmapLockConflictsThenOwnerRetainsLockUntilRetry()
+    {
+        var calls = Source.Calls;
+        using var renderTarget = CreateStagedLockRenderTarget();
+        Assert.AreEqual(0, _buffer.Lock());
+        int firstResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
+        Assert.IsTrue(_buffer.IsLocked);
+        _buffer.Unlock();
+        int secondResult = DrawBitmap(renderTarget, new(0, 0, 4, 3));
 
         Assert.AreEqual(
-            (Direct3D9Factory.OutOfMemoryHResult, "Lock|Stride|Release"),
-            (result, string.Join('|', calls)));
+            (Direct3D9Factory.WgxInvalidCallHResult, 0, "Rasterizer", false),
+            (firstResult, secondResult, string.Join('|', calls), _buffer.IsLocked));
     }
 
     [TestMethod]
-    public void WhenStagedTargetDataQueryFailsThenFirstFailureIsPreservedAndLockStateIsClearedForRetry()
+    [DataRow(0x0c)]
+    [DataRow(0x0f)]
+    [DataRow(0x10)]
+    public unsafe void WhenSoftwareRenderTargetBitmapHasNoMediaControlThenSourcesSkipWriteLock(int format)
     {
-        List<string> calls = [];
-        int dataQueryCount = 0;
-        Direct3D9SoftwareRenderTargetSurface renderTarget = CreateStagedLockRenderTarget(
-            calls,
-            getStride: () =>
-            {
-                calls.Add("Stride");
-                return (0, 16);
-            },
-            getDataPointer: () =>
-            {
-                dataQueryCount++;
-                calls.Add($"Data:{dataQueryCount}");
-                return dataQueryCount == 1
-                    ? (Direct3D9Factory.GenericFailureHResult, null)
-                    : (0, CreatePixels());
-            });
+        using SoftwareBitmapOwner owner = new(format);
+        using Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
+        uint token = Direct3D9Bitmap.GetUniquenessToken(owner.Mil);
 
-        int firstResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
-        int secondResult = renderTarget.DrawBitmap(new Direct3D9SurfaceRect(0, 0, 4, 3));
+        int result = target.GetBitmapSource(out nint source);
+        int cachedResult = target.GetCacheableBitmapSource(out nint cached);
+        try
+        {
+            Assert.AreEqual((0, 0, owner.Mil, owner.Mil), (result, cachedResult, source, cached));
+            Assert.AreEqual((0, token), (owner.Bitmap->Locks, Direct3D9Bitmap.GetUniquenessToken(owner.Mil)));
+        }
+        finally
+        {
+            Direct3D9Factory.Release(source);
+            Direct3D9Factory.Release(cached);
+        }
+    }
 
-        Assert.AreEqual(
-            (Direct3D9Factory.GenericFailureHResult, 0, "Lock|Stride|Data:1|Release|Lock|Stride|Data:2|Rasterizer|Release"),
-            (firstResult, secondResult, string.Join('|', calls)));
+
+    [TestMethod]
+    public unsafe void WhenSoftwareRenderTargetBitmapIsAlreadyLockedThenSourcePreservesTheExistingLock()
+    {
+        using SoftwareBitmapOwner owner = new();
+        using Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
+        Assert.AreEqual(0, Direct3D9Bitmap.LockEntireBitmap(owner.Mil, null, MilBitmapLockFlags.Write, out nint bitmapLock));
+        try
+        {
+            int locks = owner.Bitmap->Locks;
+            int result = target.GetBitmapSource(out nint source);
+            try
+            {
+                Assert.AreEqual((0, owner.Mil, locks), (result, source, owner.Bitmap->Locks));
+            }
+            finally { Direct3D9Factory.Release(source); }
+        }
+        finally { Direct3D9Factory.Release(bitmapLock); }
+        Assert.AreEqual(0, owner.Bitmap->Locks);
     }
 
     [TestMethod]
-    public unsafe void WhenSoftwareBitmapTintFormatIsUnsupportedThenDataIsNotAccessedAndLockIsReleased()
+    [DataRow(0x0c)]
+    [DataRow(0x0f)]
+    [DataRow(0x10)]
+    public unsafe void WhenSoftwareRenderTargetBitmapHasNoMediaControlThenSourcePreservesPixels(int format)
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        List<string> calls = [];
-        using Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(
-            internalSurface.Pointer,
-            shouldTintBitmapSource: () => true,
-            lockBitmap: (nint _, out nint bitmapLock) =>
-            {
-                calls.Add("Lock");
-                bitmapLock = 42;
-                return 0;
-            },
-            getPixelFormat: _ =>
-            {
-                calls.Add("Format");
-                return (0, MilPixelFormat.Bgr24Bpp);
-            },
-            getDataPointer: _ =>
-            {
-                calls.Add("UnexpectedData");
-                return (0, 0u, 0);
-            },
-            release: _ => calls.Add("Release"));
+        using SoftwareBitmapOwner owner = new(format);
+        using Direct3D9SoftwareRenderTargetBitmap target = new(owner.Mil);
+        Span<byte> pixels = new(owner.Bitmap->Pixels, (int)owner.Bitmap->Size);
+        pixels.Fill(0x75);
 
-        int result = renderTargetBitmap.GetBitmapSource(out nint bitmapSource);
-
-        Assert.AreEqual((0, internalSurface.Pointer, "Lock|Format|Release"), (result, bitmapSource, string.Join('|', calls)));
-        Direct3D9Factory.Release(bitmapSource);
+        int result = target.GetBitmapSource(out nint source);
+        try
+        {
+            Assert.AreEqual((0, owner.Mil), (result, source));
+            Assert.IsFalse(pixels.ContainsAnyExcept((byte)0x75));
+        }
+        finally { Direct3D9Factory.Release(source); }
     }
 
-    [TestMethod]
-    public unsafe void WhenSoftwareBitmapTintLockReturnsNoReferenceThenTintIsSkippedAndBitmapIsReturned()
+    private static GeneratedGlyphAlpha RedSubpixel() => GeneratedGlyphAlpha.FromTexture([255, 0, 0], new(0, 0, 1, 1));
+
+    internal static int DrawSolidGlyphs(Direct3D9SoftwareRenderTargetSurface target)
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        List<string> calls = [];
-        using Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(
-            internalSurface.Pointer,
-            shouldTintBitmapSource: () => true,
-            lockBitmap: (nint _, out nint bitmapLock) =>
-            {
-                calls.Add("Lock");
-                bitmapLock = 0;
-                return 0;
-            },
-            getPixelFormat: _ =>
-            {
-                calls.Add("UnexpectedFormat");
-                return (0, MilPixelFormat.Pbgra32Bpp);
-            },
-            release: _ => calls.Add("UnexpectedRelease"));
-
-        int result = renderTargetBitmap.GetBitmapSource(out nint bitmapSource);
-
-        Assert.AreEqual((0, internalSurface.Pointer, "Lock"), (result, bitmapSource, string.Join('|', calls)));
-        Direct3D9Factory.Release(bitmapSource);
+        nint realizer = Abi.NativeImmediateSolidRealization.Create(new MilColorF(1, 1, 1, 1));
+        try { return target.DrawGlyphs(new(0, 0, 4, 3), realizer, 0, 0, 0, RedSubpixel()); }
+        finally { Abi.NativeImmediateSolidRealization.ReleaseOwner(realizer); }
     }
 
-    [TestMethod]
-    public unsafe void WhenSoftwareBitmapTintIsEnabledThenBitmapIsLockedTintedReleasedAndReturned()
+    private sealed unsafe class SoftwareBitmapOwner : IDisposable
     {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        List<string> calls = [];
-        using Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(
-            internalSurface.Pointer,
-            shouldTintBitmapSource: () => true,
-            lockBitmap: (nint bitmap, out nint bitmapLock) =>
-            {
-                calls.Add($"Lock:{bitmap}:3");
-                bitmapLock = 42;
-                return 0;
-            },
-            getPixelFormat: bitmapLock =>
-            {
-                calls.Add($"Format:{bitmapLock}");
-                return (0, MilPixelFormat.Pbgra32Bpp);
-            },
-            getDataPointer: bitmapLock =>
-            {
-                calls.Add($"Data:{bitmapLock}");
-                return (0, 128u, (nint) 84);
-            },
-            getSize: (nint bitmapLock, out uint width, out uint height) =>
-            {
-                calls.Add($"Size:{bitmapLock}");
-                width = 7;
-                height = 5;
-                return 0;
-            },
-            getStride: bitmapLock =>
-            {
-                calls.Add($"Stride:{bitmapLock}");
-                return (0, 28u);
-            },
-            tintBitmap: (data, width, height, stride) => calls.Add($"Tint:{data}:{width}:{height}:{stride}"),
-            release: bitmapLock => calls.Add($"Release:{bitmapLock}"));
+        internal SoftwareBitmapOwner(int formatCode = 0x10)
+        {
+            Guid format = new($"6fddc324-4e03-4bfe-b185-3d77768dc9{formatCode:x2}");
+            Assert.AreEqual(0, Abi.SoftwareBitmap.Create(2, 2, 96, 96, format, out nint bitmap));
+            Bitmap = (Abi.SoftwareBitmap.Bitmap*)bitmap;
+        }
 
-        int result = renderTargetBitmap.GetBitmapSource(out nint bitmapSource);
+        internal Abi.SoftwareBitmap.Bitmap* Bitmap { get; }
+        internal nint Mil => (nint)(&Bitmap->MilVtable);
 
-        Assert.AreEqual(
-            (0, internalSurface.Pointer, $"Lock:{internalSurface.Pointer}:3|Format:42|Data:42|Size:42|Stride:42|Tint:84:7:5:28|Release:42"),
-            (result, bitmapSource, string.Join('|', calls)));
-        Direct3D9Factory.Release(bitmapSource);
-    }
-
-    [TestMethod]
-    public unsafe void WhenSoftwareBitmapTintStepFailsThenFailureIsSilentAndLockIsReleased()
-    {
-        using FakeSoftwareVideoBitmapSource internalSurface = new();
-        List<string> calls = [];
-        using Direct3D9SoftwareRenderTargetBitmap renderTargetBitmap = new(
-            internalSurface.Pointer,
-            shouldTintBitmapSource: () => true,
-            lockBitmap: (nint _, out nint bitmapLock) =>
-            {
-                calls.Add("Lock");
-                bitmapLock = 42;
-                return 0;
-            },
-            getPixelFormat: _ =>
-            {
-                calls.Add("Format");
-                return (0, MilPixelFormat.Bgra32Bpp);
-            },
-            getDataPointer: _ =>
-            {
-                calls.Add("Data");
-                return (Direct3D9Factory.GenericFailureHResult, 0u, 0);
-            },
-            getSize: (nint _, out uint width, out uint height) =>
-            {
-                calls.Add("UnexpectedSize");
-                width = 0;
-                height = 0;
-                return 0;
-            },
-            getStride: _ =>
-            {
-                calls.Add("UnexpectedStride");
-                return (0, 0u);
-            },
-            tintBitmap: (_, _, _, _) => calls.Add("UnexpectedTint"),
-            release: _ => calls.Add("Release"));
-
-        int result = renderTargetBitmap.GetBitmapSource(out nint bitmapSource);
-
-        Assert.AreEqual((0, internalSurface.Pointer, "Lock|Format|Data|Release"), (result, bitmapSource, string.Join('|', calls)));
-        Direct3D9Factory.Release(bitmapSource);
+        public void Dispose() => Direct3D9Factory.Release((nint)Bitmap);
     }
 
     private sealed unsafe class FakeSoftwareVideoBitmapSource : IDisposable
     {
-        private readonly Action? _onRelease;
         private nint _memory;
+        internal List<string> Calls { get; } = [];
+        internal int BeginResult { get; set; }
+        internal bool EmptyFrame { get; set; }
+        internal int SizeResult { get; set; }
+        internal int FormatResult { get; set; }
+        internal int CopyResult { get; set; }
+        internal nint Renderer => _memory + 2 * sizeof(nint);
+        internal Direct3D9SoftwarePixelBuffer? Buffer { get; set; }
+        internal bool LockedDuringRead { get; private set; }
+        internal int? CompetingClearResult { get; private set; }
+        internal Direct3D9SoftwareRenderTargetSurface? CompetingTarget { get; set; }
 
-        internal FakeSoftwareVideoBitmapSource(Action? onRelease = null)
+        internal FakeSoftwareVideoBitmapSource()
         {
-            _onRelease = onRelease;
-            _memory = (nint) NativeMemory.AllocZeroed((nuint) sizeof(nint) * 7);
-            void** memory = (void**) _memory;
-            void** vtable = memory + 1;
+            _memory = (nint)NativeMemory.AllocZeroed((nuint)sizeof(nint) * 20);
+            void** memory = (void**)_memory;
+            void** vtable = memory + 6;
             memory[0] = vtable;
-            memory[6] = (void*) GCHandle.ToIntPtr(GCHandle.Alloc(this));
-            vtable[1] = (void*) (delegate* unmanaged[Stdcall]<void***, uint>) &AddRef;
-            vtable[2] = (void*) (delegate* unmanaged[Stdcall]<void***, uint>) &Release;
+            memory[1] = memory[3] = (void*)GCHandle.ToIntPtr(GCHandle.Alloc(this));
+            vtable[1] = (delegate* unmanaged[Stdcall]<void***, uint>)&AddRef;
+            vtable[2] = (delegate* unmanaged[Stdcall]<void***, uint>)&Release;
+            vtable[3] = (delegate* unmanaged[Stdcall]<nint, uint*, uint*, int>)&GetSize;
+            vtable[4] = (delegate* unmanaged[Stdcall]<nint, MilPixelFormat*, int>)&GetFormat;
+            vtable[7] = (delegate* unmanaged[Stdcall]<nint, nint, uint, uint, uint*, int>)&CopyPixels;
+            void** renderer = memory + 14;
+            memory[2] = renderer;
+            renderer[4] = (delegate* unmanaged[Stdcall]<nint, nint, nint*, int>)&Begin;
+            renderer[5] = (delegate* unmanaged[Stdcall]<nint, int>)&End;
+        }
+
+        private static FakeSoftwareVideoBitmapSource Owner(nint self) =>
+            (FakeSoftwareVideoBitmapSource)GCHandle.FromIntPtr(((nint*)self)[1]).Target!;
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int Begin(nint self, nint device, nint* source)
+        {
+            var owner = Owner(self);
+            owner.Calls.Add($"Begin:{device}");
+            *source = owner.EmptyFrame ? 0 : owner.Pointer;
+            return owner.BeginResult;
+        }
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int End(nint self)
+        {
+            Owner(self).Calls.Add("End");
+            return Direct3D9Factory.InvalidCallHResult;
+        }
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int GetSize(nint self, uint* width, uint* height)
+        {
+            *width = 4;
+            *height = 3;
+            var owner = Owner(self);
+            owner.LockedDuringRead = owner.Buffer?.IsLocked == true;
+            return owner.SizeResult;
+        }
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int GetFormat(nint self, MilPixelFormat* format)
+        {
+            var owner = Owner(self);
+            owner.Calls.Add("Rasterizer");
+            owner.CompetingClearResult = owner.CompetingTarget?.Clear(new MilColorF(1, 1, 1, 1));
+            owner.LockedDuringRead = owner.Buffer?.IsLocked == true;
+            *format = MilPixelFormat.Pbgra32Bpp;
+            return owner.FormatResult;
+        }
+
+        [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+        private static int CopyPixels(nint self, nint region, uint stride, uint size, uint* pixels)
+        {
+            new Span<uint>(pixels, (int)size / 4).Fill(0xff123456);
+            return Owner(self).CopyResult;
         }
 
         internal int AddRefCount => checked((int) ((nint*) _memory)[4]);
@@ -2989,7 +1883,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 return;
             }
 
-            GCHandle.FromIntPtr(((nint*) _memory)[6]).Free();
+            GCHandle.FromIntPtr(((nint*) _memory)[1]).Free();
             NativeMemory.Free((void*) _memory);
             _memory = 0;
         }
@@ -3005,8 +1899,7 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         private static uint Release(void*** instance)
         {
             ((nint*) instance)[5]++;
-            GCHandle handle = GCHandle.FromIntPtr(((nint*) instance)[6]);
-            ((FakeSoftwareVideoBitmapSource) handle.Target!)._onRelease?.Invoke();
+            Owner((nint)instance).Calls.Add("Release");
             return 1;
         }
     }
@@ -3018,56 +1911,14 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         return string.Join('-', Enumerable.Range(0, byteCount / 4).Select(index => Convert.ToHexString(pixels, offset + (index * 4), 4)));
     }
 
-    private static int CreateUnavailableSurface(out Direct3D9Software3DSurface? surface)
-    {
-        surface = null;
-        return Direct3D9Factory.NotAvailableHResult;
-    }
-
-    private static Direct3D9SoftwareRenderTargetSurface CreateStagedLockRenderTarget(
-        List<string> calls,
-        Func<(int Result, int Stride)> getStride,
-        Func<(int Result, byte[]? Pixels)> getDataPointer,
-        Direct3D9DrawBitmapSoftwareRenderTarget? drawBitmapSoftwareRenderTarget = null,
-        Direct3D9DrawPathSoftwareRenderTarget? fillPathSoftwareRenderTarget = null,
-        Direct3D9DrawGlyphsSoftwareRenderTarget? drawGlyphsSoftwareRenderTarget = null,
-        Func<int>? ensureGlyphBrushRealization = null,
-        Func<bool>? hasRealizedGlyphBrush = null,
-        Func<float>? getGlyphBrushOpacity = null,
+    private Direct3D9SoftwareRenderTargetSurface CreateStagedLockRenderTarget(
         Direct3D9CreateSoftware3DSurface? createSoftware3DSurface = null)
     {
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = null!;
-                stride = 0;
-                return Direct3D9Factory.UnexpectedHResult;
-            },
-            unlockTarget: () => calls.Add("UnexpectedLegacyUnlock"),
-            createSoftware3DSurface: createSoftware3DSurface ?? CreateUnavailableSurface,
-            cleanup3DResources: _ => calls.Add("Cleanup"),
-            releaseSoftware3DSurface: _ => calls.Add("ReleaseSurface"),
-            drawBitmapSoftwareRenderTarget: drawBitmapSoftwareRenderTarget ?? ((_, _, _, _) =>
-            {
-                calls.Add("Rasterizer");
-                return 0;
-            }),
-            fillPathSoftwareRenderTarget: fillPathSoftwareRenderTarget,
-            ensureGlyphBrushRealization: ensureGlyphBrushRealization,
-            hasRealizedGlyphBrush: hasRealizedGlyphBrush,
-            getGlyphBrushOpacity: getGlyphBrushOpacity,
-            drawGlyphsSoftwareRenderTarget: drawGlyphsSoftwareRenderTarget,
-            stagedLockTarget: new Direct3D9SoftwareRenderTargetLockCallbacks(
-                Lock: () =>
-                {
-                    calls.Add("Lock");
-                    return 0;
-                },
-                GetStride: getStride,
-                GetDataPointer: getDataPointer,
-                Release: () => calls.Add("Release")));
+            buffer: _buffer = new(CreatePixels(), 16),
+            createSoftware3DSurface: createSoftware3DSurface);
     }
 
     private static Direct3D9SoftwareRenderTargetSurface CreateIntermediateRenderTarget(
@@ -3077,42 +1928,24 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = CreatePixels();
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: CreateUnavailableSurface,
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
+            buffer: new(CreatePixels(), 16),
             pixelFormat: pixelFormat,
             associatedDisplayIndex: associatedDisplayIndex);
     }
 
-    private static Direct3D9SoftwareRenderTargetSurface CreateRenderTarget(
+    private Direct3D9SoftwareRenderTargetSurface CreateRenderTarget(
         byte[] target,
         List<string> calls,
-        Direct3D9CreateSoftware3DSurface createSurface)
+        Direct3D9CreateSoftware3DSurface? createSurface = null)
     {
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                calls.Add("TargetLock");
-                pixels = target;
-                stride = 16;
-                return 0;
-            },
-            unlockTarget: () => calls.Add("TargetUnlock"),
-            createSurface,
-            cleanup3DResources: _ => calls.Add("Cleanup"),
-            releaseSoftware3DSurface: _ => calls.Add("Release"));
+            buffer: _buffer = new(target, 16),
+            createSurface);
     }
 
-    private static Direct3D9Software3DSurface CreateSoftware3DSurface(
+    private Direct3D9Software3DSurface CreateSoftware3DSurface(
         byte[] surfacePixels,
         List<string> calls,
         Func<float, bool, int>? begin3D = null)
@@ -3150,7 +1983,8 @@ public sealed class Direct3D9SoftwareRenderTargetSurfaceTests
                 calls.Add("EndSurface");
                 return 0;
             },
-            blendWithSoftwareTarget: (_, _) => 0);
+            blendWithSoftwareTarget: (_, _) => 0,
+            device: Device);
     }
 
     private static byte[] CreatePixels()

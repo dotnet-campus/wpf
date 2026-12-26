@@ -909,7 +909,25 @@ public sealed class Direct3D9Software3DSurfaceTests
         Assert.AreEqual((Direct3D9Factory.GenericFailureHResult, null), (result, surface));
     }
 
-    private static Direct3D9Software3DSurface CreateSurface(
+    [TestMethod]
+    public void WhenDisposedTwiceThenOnlyFirstDisposeDrainsResourcesAndDeviceRemainsUsable()
+    {
+        using Direct3D9Device device = CreateDevice();
+        Direct3D9Software3DSurface surface = CreateSurface(MilPixelFormat.Pbgra32Bpp, CreatePixels(4, 3), [], device: device);
+        int releases = 0;
+        device.ResourceManager.UnusedNotification(new TestResource(device.ResourceManager, () => releases++));
+        surface.Dispose();
+        Assert.AreEqual(1, releases);
+
+        device.ResourceManager.UnusedNotification(new TestResource(device.ResourceManager, () => releases++));
+        surface.Dispose();
+        Assert.AreEqual(1, releases);
+        using Direct3D9Software3DSurface other = CreateSurface(MilPixelFormat.Pbgra32Bpp, CreatePixels(4, 3), [], device: device);
+        other.CleanupFreedResources();
+        Assert.AreEqual(2, releases);
+    }
+
+    internal static Direct3D9Software3DSurface CreateSurface(
         MilPixelFormat pixelFormat,
         byte[] surface,
         List<string> calls,
@@ -962,19 +980,11 @@ public sealed class Direct3D9Software3DSurfaceTests
             new PresentParameters(windowed: true));
     }
 
-    private static unsafe Direct3D9DeviceManager CreateSoftwareDeviceManager(
+    internal static unsafe Direct3D9DeviceManager CreateSoftwareDeviceManager(
         Func<Direct3D9Device, Format, int> checkRenderTargetFormat)
     {
         return new Direct3D9DeviceManager(
-            (parameters, unusable, disposed) => new Direct3D9Device(
-                null,
-                null,
-                parameters.AdapterOrdinal,
-                parameters.DeviceType,
-                parameters.BehaviorFlags,
-                parameters.PresentParameters,
-                unusable,
-                disposed),
+            (parameters, unusable, disposed) => Direct3D9StateTestDevice.CreateManaged(parameters, unusable, disposed).Device,
             checkRenderTargetFormat: checkRenderTargetFormat);
     }
 

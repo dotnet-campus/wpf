@@ -12,14 +12,9 @@ public sealed unsafe class Direct3D9TransformStateTests
     [TestMethod]
     public void WhenInitializingTransformsThenWorldViewAndProjectionAreIdentityInOrder()
     {
-        List<(Transformstatetype State, Matrix4x4 Matrix)> calls = [];
-
-        int result = Direct3D9TransformState.InitializeIdentityTransforms(
-            (state, matrix) =>
-            {
-                calls.Add((state, matrix));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new();
+        int result = Direct3D9TransformState.InitializeIdentityTransforms(test.Device);
+        var calls = test.Transforms;
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(
@@ -35,16 +30,9 @@ public sealed unsafe class Direct3D9TransformStateTests
     [TestMethod]
     public void WhenSettingTransformFailsThenFirstFailureIsReturnedAndLaterTransformsAreSkipped()
     {
-        List<Transformstatetype> states = [];
-
-        int result = Direct3D9TransformState.InitializeIdentityTransforms(
-            (state, _) =>
-            {
-                states.Add(state);
-                return state == Transformstatetype.View
-                    ? Direct3D9Factory.GenericFailureHResult
-                    : 0;
-            });
+        using Direct3D9StateTestDevice test = new() { FailAt = $"transform-{(uint) Transformstatetype.View}" };
+        int result = Direct3D9TransformState.InitializeIdentityTransforms(test.Device);
+        var states = test.Transforms.Select(item => item.State).ToArray();
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(

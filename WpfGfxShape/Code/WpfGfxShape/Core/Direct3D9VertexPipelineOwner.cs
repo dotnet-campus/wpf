@@ -2,76 +2,46 @@ using System.Numerics;
 
 namespace WpfGfxShape.Core;
 
-internal delegate int Direct3D9CreateVertexBufferBuilder(
-    Func<int> realizePipeline,
-    out Direct3D9VertexBufferBuilder? builder);
-
-internal delegate int Direct3D9CreateVertexConverter(
-    out Direct3D9ExpandedVertexConverter? converter);
-
 internal sealed class Direct3D9VertexPipelineOwner : IDisposable
 {
-    private readonly Direct3D9CreateVertexBufferBuilder? _createBuilder;
-    private readonly Direct3D9CreateVertexConverter? _createConverter;
-    private readonly Direct3D9DrawBuilderBatch? _drawBatch;
-    private readonly Direct3D9PackBuilderVertices? _packVertices;
     private Direct3D9VertexBufferBuilder? _builder;
     private Direct3D9VertexBufferBuilder? _cachedVertexBuffer;
+    private readonly Direct3D9ProductionVertexDraw _productionDraw;
+    private readonly Direct3D9VertexFormatAttribute _input, _output, _antiAlias;
     private bool _disposed;
 
-    internal Direct3D9VertexPipelineOwner(Direct3D9CreateVertexBufferBuilder createBuilder)
+    internal Direct3D9VertexPipelineOwner(Direct3D9ProductionVertexDraw draw,
+        Direct3D9VertexFormatAttribute input, Direct3D9VertexFormatAttribute output, Direct3D9VertexFormatAttribute antiAlias)
     {
-        ArgumentNullException.ThrowIfNull(createBuilder);
-        _createBuilder = createBuilder;
-    }
-
-    internal Direct3D9VertexPipelineOwner(
-        Direct3D9CreateVertexConverter createConverter,
-        Direct3D9DrawBuilderBatch drawBatch,
-        Direct3D9PackBuilderVertices? packVertices = null)
-    {
-        ArgumentNullException.ThrowIfNull(createConverter);
-        ArgumentNullException.ThrowIfNull(drawBatch);
-        _createConverter = createConverter;
-        _drawBatch = drawBatch;
-        _packVertices = packVertices;
+        ArgumentNullException.ThrowIfNull(draw);
+        _productionDraw = draw;
+        _input = input;
+        _output = output;
+        _antiAlias = antiAlias;
     }
 
     internal Direct3D9VertexBufferBuilder? Builder => _builder;
 
     internal Direct3D9VertexBufferBuilder? CachedVertexBuffer => _cachedVertexBuffer;
 
-    internal int CreateBuilder(Func<int> realizePipeline)
+    internal int CreateBuilder(Direct3D9Pipeline? pipeline)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        ArgumentNullException.ThrowIfNull(realizePipeline);
         ReleaseBuilder();
 
-        Direct3D9VertexBufferBuilder? builder;
-        int result;
-        if (_createBuilder is not null)
-        {
-            result = _createBuilder(realizePipeline, out builder);
-        }
-        else
-        {
-            result = _createConverter!(out Direct3D9ExpandedVertexConverter? converter);
-            builder = result < 0 || converter is null
-                ? null
-                : new Direct3D9VertexBufferBuilder(converter, _drawBatch!, realizePipeline, _packVertices);
-        }
+        int result = Direct3D9ExpandedVertexConverter.Create(_input, _output, _antiAlias, out var converter);
 
         if (result < 0)
         {
             return result;
         }
 
-        if (builder is null)
+        if (converter is null)
         {
             return Direct3D9Factory.InternalErrorHResult;
         }
 
-        _builder = builder;
+        _builder = new(converter, _productionDraw, pipeline);
         return Direct3D9Factory.SuccessHResult;
     }
 

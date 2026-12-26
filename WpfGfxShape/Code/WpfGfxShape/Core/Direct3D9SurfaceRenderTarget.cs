@@ -238,7 +238,10 @@ internal delegate int Direct3D9ApplyEffect(
 
 internal readonly record struct Direct3D9BitmapDrawState(
     Matrix4x4 WorldToDevice,
-    Direct3D9PointAndSizeRect? SourceRect = null);
+    Direct3D9PointAndSizeRect? SourceRect = null,
+    Direct3D9SurfaceRect? Clip = null,
+    MilCompositingMode CompositingMode = MilCompositingMode.SourceOver,
+    bool PrefilterEnabled = false);
 
 internal delegate int Direct3D9GetScratchBitmapBrush(out nint scratchBrush);
 
@@ -295,8 +298,6 @@ internal delegate int Direct3D9SoftwareFillBitmapPath(
     int reasonForFallback);
 
 internal delegate int Direct3D9EnsurePathBrushRealization(nint brushRealizer);
-
-internal delegate int Direct3D9CreateInfinitePathShape(MilRectF renderTargetBounds, out nint shape);
 
 internal delegate int Direct3D9GetPathShapeBounds(nint shape, out MilRectF bounds);
 
@@ -916,7 +917,128 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         return 0;
     }
 
-    internal int DrawBitmap(Func<int> drawBitmap) => ExecuteDisplayDrawing(drawBitmap);
+    internal int ProductionDrawBitmap(Direct3D9BitmapDrawState drawState, nint bitmapSource, nint effects)
+    {
+        if (!CanDrawDisplay()) return 0;
+        using Direct3D9DeviceEntryGuard entry = new(_device);
+        using Direct3D9UseContextGuard use = new(_device);
+        if ((_swapChain is not null || _renderTargetSurface is not null) && !IsValid)
+            return CompleteDisplayDrawing(0);
+
+        int result = _device.GetScratchDrawBitmapBrushNoAddRef(out var brush);
+        if (result < 0) return result;
+        MilRectF bounds;
+        if (drawState.SourceRect is { } rect)
+            bounds = new(rect.X, rect.Y, rect.X + rect.Width, rect.Y + rect.Height);
+        else
+        {
+            result = GetBitmapSourceBounds(bitmapSource, out bounds);
+            if (result < 0) return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+        }
+
+        var state = new Direct3D9ContextState(Matrix4x4.Identity, Matrix4x4.Identity,
+            Matrix4x4.Identity, Matrix4x4.Identity, Cull.None, Cmpfunc.Always, false, AliasedClip: drawState.Clip);
+        result = EnsureState(state);
+        if (result < 0 || result == Direct3D9Factory.ClippedToEmptyHResult)
+            return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+
+        brush!.SetBitmap(bitmapSource, drawState.WorldToDevice);
+        try
+        {
+            if (effects != 0) Direct3D9Factory.AddRef(effects);
+            using Direct3D9UseContextGuard fill = new(_device);
+            result = EnsureState(state);
+            if (result >= 0 && result != Direct3D9Factory.ClippedToEmptyHResult)
+                result = FillBitmap(brush, bounds, drawState, effects);
+        }
+        finally
+        {
+            Direct3D9Factory.Release(effects);
+            brush.ClearBitmap();
+        }
+        return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+    }
+
+    private int FillBitmap(Direct3D9DrawBitmapBrush brush, MilRectF bounds, Direct3D9BitmapDrawState state, nint effects)
+    {
+        var m = brush.BitmapToSamplingSpace;
+        var transform = new GeneratedImageTransform(m.M11, m.M22, m.M41, m.M42, m.M12, m.M21);
+        var clip = GetEffectiveBitmapClip(state.Clip ?? _bounds);
+        var deviceBounds = GeneratedHardwareBitmapOperations.GetBounds(bounds, transform);
+        if (!TryIntersectBoundsWithSurface(deviceBounds, clip, MilAntiAliasMode.None, out var rendering)) return 0;
+        MilRectF sampling = new(rendering.Left + 0.5f, rendering.Top + 0.5f, rendering.Right - 0.5f, rendering.Bottom - 0.5f);
+        Direct3D9PathBrushContext context = new(m, rendering, sampling, CanFallback: true);
+        Matrix3x2 mapping = new(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42);
+        var delayed = new Direct3D9DelayedBounds();
+        delayed.SetBoundsRectAndInverseTransform(sampling, mapping);
+        Direct3D9BitmapColorSourceTextureRealizer? owner = null;
+        try
+        {
+            int result = Direct3D9ProductionPipelineBuilder.DeriveBitmapSource(_device, brush.BitmapSource, mapping,
+                delayed, _pixelFormat, state.PrefilterEnabled, context.CanFallback, out owner, out var color);
+            if (result < 0) return result;
+            var bitmap = new GeneratedHardwareBitmapOperations(_device, color!, transform, clip, state.CompositingMode);
+            using Direct3D9PathGeometryGenerator geometry = new(bitmap, bounds);
+            if (effects == 0) return ExecutePathPipeline(geometry, bitmap.CreateFixedFunctionPipeline());
+            result = Direct3D9ProductionPipelineBuilder.BuildBitmapEffects(_device, color!, state.CompositingMode,
+                effects, context, _pixelFormat, state.PrefilterEnabled, out var description);
+            return result < 0 ? result : ExecutePathPipeline(geometry, description);
+        }
+        catch (OutOfMemoryException)
+        {
+            return Direct3D9Factory.OutOfMemoryHResult;
+        }
+        finally { owner?.Dispose(); }
+    }
+
+    internal int ProductionDrawBitmap(Direct3D9PointAndSizeRect sourceRect, GeneratedHardwareBitmapOperations bitmap,
+        bool useEffectiveTargetClip = false, GeneratedBitmapSampling? sampling = null, nint bitmapSource = 0)
+    {
+        if (!CanDrawDisplay()) return 0;
+        using Direct3D9DeviceEntryGuard entry = new(_device);
+        using Direct3D9UseContextGuard use = new(_device);
+        if ((_swapChain is not null || _renderTargetSurface is not null) && !IsValid)
+            return CompleteDisplayDrawing(0);
+
+        Direct3D9DrawBitmapBrush? brush = null;
+        if (bitmapSource != 0)
+        {
+            int hr = _device.GetScratchDrawBitmapBrushNoAddRef(out brush);
+            if (hr < 0) return hr;
+        }
+        MilRectF bounds = new(sourceRect.X, sourceRect.Y, sourceRect.X + sourceRect.Width, sourceRect.Y + sourceRect.Height);
+        int result = EnsureState(bitmap.State);
+        if (result < 0 || result == Direct3D9Factory.ClippedToEmptyHResult)
+            return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+
+        brush?.SetBitmap(bitmapSource, Matrix4x4.Identity);
+        try
+        {
+            using Direct3D9UseContextGuard fill = new(_device);
+            result = EnsureState(bitmap.State);
+            if (result == Direct3D9Factory.ClippedToEmptyHResult) result = 0;
+            else if (result >= 0)
+            {
+                var clip = useEffectiveTargetClip ? GetEffectiveBitmapClip(bitmap.Clip) : bitmap.Clip;
+                result = 0;
+                if (TryIntersectBoundsWithSurface(bitmap.GetBounds(bounds), clip, MilAntiAliasMode.None, out var renderingBounds))
+                {
+                    if (sampling is not null)
+                        sampling.BrushContext = new(brush!.BitmapToSamplingSpace, renderingBounds,
+                            new(renderingBounds.Left, renderingBounds.Top, renderingBounds.Right, renderingBounds.Bottom), CanFallback: true);
+                    using Direct3D9PathGeometryGenerator geometry = new(bitmap, bounds);
+                    result = ExecutePathPipeline(geometry, bitmap.CreateFixedFunctionPipeline());
+                }
+            }
+            if (result == Direct3D9Factory.NotImplementedHResult && sampling is { NeedsSoftwareTiles: true })
+                result = DrawHighQualityBitmapSoftwareTiles(brush!.BitmapSource, sampling.Rectangle, sampling.Transform, sampling.Clip);
+        }
+        finally
+        {
+            brush?.ClearBitmap();
+        }
+        return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+    }
 
     internal int ProductionDrawBitmap(Direct3D9PipelineColorSource source, MilRectD rectangle,
         GeneratedImageTransform transform, Direct3D9SurfaceRect? clip, MilCompositingMode compositing)
@@ -983,51 +1105,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         return CompleteDisplayDrawing(hr);
     }
 
-    internal int ProductionDrawBitmap(
-        Direct3D9BitmapDrawState drawState,
-        nint bitmapSource,
-        nint effects,
-        Direct3D9ProductionBitmapDrawOperations operations,
-        bool useEffectiveTargetClip = false)
-    {
-        ArgumentNullException.ThrowIfNull(operations);
-        return DrawBitmap(
-            drawState,
-            bitmapSource,
-            effects,
-            operations.GetScratchBitmapBrush,
-            operations.SetScratchBitmapBrush,
-            operations.ClearScratchBitmapBrush,
-            operations.CreateBrushRealizer,
-            operations.CreateBitmapShape,
-            operations.EnsureState,
-            operations.ClipToSafeDeviceBounds,
-            (shape, shapeToDevice, bounds, brush, worldToDevice, currentEffects) =>
-                ProductionFillPathWithBrush(
-                    shape,
-                    shapeToDevice,
-                    bounds,
-                    brush,
-                    worldToDevice,
-                    currentEffects,
-                    operations.AntiAliasMode,
-                    useEffectiveTargetClip ? GetEffectiveBitmapClip(operations.CurrentClip) : operations.CurrentClip,
-                    operations.ApplyGuidelines,
-                    operations.ApplyBrushClip,
-                    operations.GetBoundsInDeviceSpace,
-                    operations.CreateHardwareBrush,
-                    operations.CreateAntialiasedGeometryGenerator,
-                    operations.CreateAliasedGeometryGenerator,
-                    (geometryGenerator, hardwareBrush, acceleratedEffects, brushContext) =>
-                        ProductionAcceleratedFillPath(
-                            operations.CompositingMode,
-                            geometryGenerator,
-                            hardwareBrush,
-                            acceleratedEffects,
-                            brushContext)),
-            operations.SoftwareFillPath);
-    }
-
     internal int DrawBitmap(
         Direct3D9BitmapDrawState drawState,
         nint bitmapSource,
@@ -1089,49 +1166,9 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(fillPathWithBrush);
         ArgumentNullException.ThrowIfNull(softwareFillPath);
 
-        nint shape = 0;
-        return DrawBitmap(
-            drawState,
-            bitmapSource,
-            effects,
-            getScratchBitmapBrush,
-            setScratchBitmapBrush,
-            clearScratchBitmapBrush,
-            createBrushRealizer,
-            sourceRect =>
-            {
-                int result = createBitmapShape(sourceRect, out shape);
-                if (result < 0)
-                {
-                    return result;
-                }
-
-                return shape == 0 ? Direct3D9Factory.InternalErrorHResult : 0;
-            },
-            ensureState,
-            (sourceRect, brushRealizer, shapeToDevice, baseSamplingToDevice) =>
-            {
-                return FillPath(
-                    shape,
-                    shapeToDevice,
-                    sourceRect,
-                    brushRealizer.GetRealizedBrush(false),
-                    baseSamplingToDevice,
-                    clipToSafeDeviceBounds,
-                    (bool convertNullToTransparent, out nint brush, out nint realizedEffects) =>
-                    {
-                        brush = brushRealizer.GetRealizedBrush(convertNullToTransparent);
-                        realizedEffects = brushRealizer.Effects;
-                        return 0;
-                    },
-                    ensureState,
-                    fillPathWithBrush,
-                    (currentShape, currentShapeToDevice, _, reasonForFallback) => softwareFillPath(
-                        currentShape,
-                        currentShapeToDevice,
-                        brushRealizer,
-                        reasonForFallback));
-            });
+        return DrawBitmapCore(drawState, bitmapSource, effects, getScratchBitmapBrush, setScratchBitmapBrush,
+            clearScratchBitmapBrush, createBrushRealizer, ensureState, null, createBitmapShape,
+            clipToSafeDeviceBounds, fillPathWithBrush, softwareFillPath);
     }
 
     internal int DrawBitmap(
@@ -1145,20 +1182,11 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Func<int> ensureState,
         Func<MilRectF, Direct3D9ImmediateBrushRealizer, Matrix4x4, Matrix4x4, int> fillPath)
     {
-        return DrawBitmap(
-            drawState,
-            bitmapSource,
-            effects,
-            getScratchBitmapBrush,
-            setScratchBitmapBrush,
-            clearScratchBitmapBrush,
-            createBrushRealizer,
-            static _ => 0,
-            ensureState,
-            fillPath);
+        return DrawBitmapCore(drawState, bitmapSource, effects, getScratchBitmapBrush, setScratchBitmapBrush,
+            clearScratchBitmapBrush, createBrushRealizer, ensureState, fillPath);
     }
 
-    private int DrawBitmap(
+    private int DrawBitmapCore(
         Direct3D9BitmapDrawState drawState,
         nint bitmapSource,
         nint effects,
@@ -1166,9 +1194,12 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9SetScratchBitmapBrush setScratchBitmapBrush,
         Action<nint> clearScratchBitmapBrush,
         Func<nint, Direct3D9ImmediateBrushRealizer> createBrushRealizer,
-        Func<MilRectF, int> prepareShape,
         Func<int> ensureState,
-        Func<MilRectF, Direct3D9ImmediateBrushRealizer, Matrix4x4, Matrix4x4, int> fillPath)
+        Func<MilRectF, Direct3D9ImmediateBrushRealizer, Matrix4x4, Matrix4x4, int>? fillPath,
+        Direct3D9CreateBitmapShape? createBitmapShape = null,
+        Direct3D9ClipToSafeDeviceBounds? clipToSafeDeviceBounds = null,
+        Direct3D9FillPathWithBrush? fillPathWithBrush = null,
+        Direct3D9SoftwareFillBitmapPath? softwareFillPath = null)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentOutOfRangeException.ThrowIfZero(bitmapSource);
@@ -1176,9 +1207,8 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(setScratchBitmapBrush);
         ArgumentNullException.ThrowIfNull(clearScratchBitmapBrush);
         ArgumentNullException.ThrowIfNull(createBrushRealizer);
-        ArgumentNullException.ThrowIfNull(prepareShape);
         ArgumentNullException.ThrowIfNull(ensureState);
-        ArgumentNullException.ThrowIfNull(fillPath);
+        if (createBitmapShape is null) ArgumentNullException.ThrowIfNull(fillPath);
         if (!_isRenderingEnabled)
         {
             return 0;
@@ -1216,10 +1246,12 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             }
         }
 
-        result = prepareShape(sourceRect);
-        if (result < 0)
+        nint shape = 0;
+        if (createBitmapShape is not null)
         {
-            return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+            result = createBitmapShape(sourceRect, out shape);
+            if (result < 0) return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
+            if (shape == 0) return Direct3D9Factory.InternalErrorHResult;
         }
 
         result = ensureState();
@@ -1244,11 +1276,11 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 ?? throw new InvalidOperationException("The immediate brush realizer factory returned null.");
             brushRealizer.SetBrush(scratchBrush, effects, skipMetaFixups: true);
 
-            result = fillPath(
-                sourceRect,
-                brushRealizer,
-                drawState.WorldToDevice,
-                drawState.WorldToDevice);
+            result = fillPath is not null
+                ? fillPath(sourceRect, brushRealizer, drawState.WorldToDevice, drawState.WorldToDevice)
+                : FillPathCore(shape, drawState.WorldToDevice, sourceRect, brushRealizer.GetRealizedBrush(false),
+                    drawState.WorldToDevice, clipToSafeDeviceBounds!, null, null, ensureState, fillPathWithBrush,
+                    null, bitmapBrush: brushRealizer, bitmapFallback: softwareFillPath);
             return CompleteDisplayDrawing(NormalizeNoRenderResult(result));
         }
         finally
@@ -1261,12 +1293,11 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         }
     }
 
-    internal int DrawMesh3D(Func<int> drawMesh3D) => ExecuteDisplayDrawing(drawMesh3D);
-
     internal int ProductionDrawMesh3D(
         Direct3D9ContextState contextState,
         Direct3D9ProductionMeshDrawOperations operations)
     {
+        if (!CanDrawDisplay()) return 0;
         ArgumentNullException.ThrowIfNull(operations);
         if (!_in3D)
         {
@@ -1276,7 +1307,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         return DrawMesh3DCore(
             contextState,
             operations.EnsureBrushRealizations,
-            operations.EnsureState ?? EnsureState,
+            operations.EnsureState,
             operations.ApplyProjectedMeshTo2DState,
             operations.DeriveMeshShader,
             operations.IsMeshBoundsDebugEnabled,
@@ -1291,7 +1322,10 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Func<int> fixedFunctionDrawMesh3D,
         Func<int> finishShader)
     {
-        return ExecuteDisplayDrawing(() => Direct3D9MeshShaderRenderer.Render(
+        if (!CanDrawDisplay()) return 0;
+        using Direct3D9DeviceEntryGuard entry = new(_device);
+        using Direct3D9UseContextGuard use = new(_device);
+        return CompleteDisplayDrawing(Direct3D9MeshShaderRenderer.Render(
             beginShader,
             canRunShaderPath,
             shaderDrawMesh3D,
@@ -1312,18 +1346,10 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(shaderFactory);
         ArgumentNullException.ThrowIfNull(drawData);
 
-        return DrawMesh3D(
-            contextState,
-            ensureBrushRealizations,
-            applyProjectedMeshTo2DState,
-            (Direct3D9ProjectedMeshState projectedMeshState, out Direct3D9DerivedMeshShader? shader) =>
-                shaderFactory.Derive(
-                    shaderType,
-                    getSurfaceSource,
-                    projectedMeshState,
-                    drawData,
-                    _device,
-                    out shader));
+        ArgumentNullException.ThrowIfNull(ensureBrushRealizations);
+        ArgumentNullException.ThrowIfNull(applyProjectedMeshTo2DState);
+        return DrawMesh3DCore(contextState, ensureBrushRealizations, null, applyProjectedMeshTo2DState,
+            null, null, null, null, shaderFactory, shaderType, getSurfaceSource, drawData);
     }
 
     internal int DrawMesh3D(
@@ -1342,7 +1368,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         return DrawMesh3DCore(
             contextState,
             ensureBrushRealizations,
-            EnsureState,
+            null,
             applyProjectedMeshTo2DState,
             deriveMeshShader,
             isMeshBoundsDebugEnabled,
@@ -1353,14 +1379,23 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
     private int DrawMesh3DCore(
         Direct3D9ContextState contextState,
         Func<int> ensureBrushRealizations,
-        Func<Direct3D9ContextState, int> ensureState,
+        Func<Direct3D9ContextState, int>? ensureState,
         Direct3D9ApplyProjectedMeshTo2DState applyProjectedMeshTo2DState,
-        Direct3D9DeriveMeshShader deriveMeshShader,
+        Direct3D9DeriveMeshShader? deriveMeshShader,
         Func<bool>? isMeshBoundsDebugEnabled,
         Direct3D9GetMeshBounds? getMeshBounds,
-        Func<Direct3D9Box, int>? drawMeshBounds)
+        Func<Direct3D9Box, int>? drawMeshBounds,
+        Direct3D9FixedFunctionMeshShaderFactory? shaderFactory = null,
+        Direct3D9MeshShaderType shaderType = default,
+        Direct3D9GetMeshShaderSurfaceSource? getSurfaceSource = null,
+        Direct3D9FixedFunctionMeshDrawData? drawData = null)
     {
-        return ExecuteDisplayDrawing(() =>
+        if (!CanDrawDisplay()) return 0;
+        using Direct3D9DeviceEntryGuard entry = new(_device);
+        using Direct3D9UseContextGuard use = new(_device);
+        return CompleteDisplayDrawing(DrawMesh());
+
+        int DrawMesh()
         {
             if (_bounds.Right <= _bounds.Left || _bounds.Bottom <= _bounds.Top)
             {
@@ -1378,7 +1413,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return NormalizeMeshResult(result);
             }
 
-            result = ensureState(contextState);
+            result = ensureState is null ? EnsureState(contextState) : ensureState(contextState);
             if (result == Direct3D9Factory.ClippedToEmptyHResult)
             {
                 return 0;
@@ -1406,7 +1441,9 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return 0;
             }
 
-            result = deriveMeshShader(projectedMeshState, out Direct3D9DerivedMeshShader? shader);
+            result = shaderFactory is null
+                ? deriveMeshShader!(projectedMeshState, out Direct3D9DerivedMeshShader? shader)
+                : shaderFactory.Derive(shaderType, getSurfaceSource!, projectedMeshState, drawData!, _device, out shader);
             if (result < 0)
             {
                 shader?.Dispose();
@@ -1441,7 +1478,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
 
                 return result;
             }
-        });
+        }
     }
 
     internal int FillPath(
@@ -1454,16 +1491,25 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9GetRealizedBrush getRealizedBrush,
         Func<int> ensureState,
         Direct3D9FillPathWithBrush fillPathWithBrush,
-        Direct3D9SoftwareFillPath softwareFillPath)
+        Direct3D9SoftwareFillPath softwareFillPath) =>
+        FillPathCore(shape, shapeToDevice, shapeBounds, brushRealizer, worldToDevice, clipToSafeDeviceBounds,
+            getRealizedBrush, null, ensureState, fillPathWithBrush, softwareFillPath);
+
+    private int FillPathCore(nint shape, Matrix4x4? shapeToDevice, MilRectF shapeBounds, nint brushRealizer,
+        Matrix4x4 worldToDevice, Direct3D9ClipToSafeDeviceBounds clipToSafeDeviceBounds,
+        Direct3D9GetRealizedBrush? getRealizedBrush, Direct3D9GetPathRealizedBrush? getPathBrush,
+        Func<int> ensureState, Direct3D9FillPathWithBrush? fillPathWithBrush, Direct3D9SoftwareFillPath? softwareFillPath,
+        Direct3D9ProductionPathDrawOperations? path = null, Direct3D9ImmediateBrushRealizer? bitmapBrush = null,
+        Direct3D9SoftwareFillBitmapPath? bitmapFallback = null)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentOutOfRangeException.ThrowIfZero(shape);
         ArgumentOutOfRangeException.ThrowIfZero(brushRealizer);
         ArgumentNullException.ThrowIfNull(clipToSafeDeviceBounds);
-        ArgumentNullException.ThrowIfNull(getRealizedBrush);
+        if (getPathBrush is null && bitmapBrush is null) ArgumentNullException.ThrowIfNull(getRealizedBrush);
         ArgumentNullException.ThrowIfNull(ensureState);
-        ArgumentNullException.ThrowIfNull(fillPathWithBrush);
-        ArgumentNullException.ThrowIfNull(softwareFillPath);
+        if (path is null) ArgumentNullException.ThrowIfNull(fillPathWithBrush);
+        if (bitmapBrush is null) ArgumentNullException.ThrowIfNull(softwareFillPath);
 
         using Direct3D9UseContextGuard useContext = new(_device);
 
@@ -1480,7 +1526,19 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
 
         if (result >= 0)
         {
-            result = getRealizedBrush(false, out nint brush, out nint effects);
+            nint brush, effects;
+            if (bitmapBrush is not null)
+            {
+                brush = bitmapBrush.GetRealizedBrush(false);
+                effects = bitmapBrush.Effects;
+                result = 0;
+            }
+            else
+            {
+                result = getPathBrush is null
+                    ? getRealizedBrush!(false, out brush, out effects)
+                    : getPathBrush(brushRealizer, false, out brush, out effects);
+            }
             if (result >= 0 && brush != 0)
             {
                 result = ensureState();
@@ -1490,20 +1548,23 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 }
                 else if (result >= 0)
                 {
-                    result = fillPathWithBrush(
-                        currentShape,
-                        currentShapeToDevice,
-                        currentBounds,
-                        brush,
-                        worldToDevice,
-                        effects);
+                    if (path is not null)
+                        result = ProductionFillPathWithBrush(currentShape, currentShapeToDevice, currentBounds,
+                            brush, worldToDevice, effects, path.AntiAliasMode, path.CurrentClip, path.ApplyGuidelines,
+                            path.ApplyBrushClip, path.GetBoundsInDeviceSpace, path.CreateHardwareBrush,
+                            path.CreateAntialiasedGeometryGenerator, path.CreateAliasedGeometryGenerator,
+                            path.CompositingMode);
+                    else
+                        result = fillPathWithBrush!(currentShape, currentShapeToDevice, currentBounds, brush, worldToDevice, effects);
                 }
             }
         }
 
         if (result == Direct3D9Factory.NotImplementedHResult)
         {
-            result = softwareFillPath(currentShape, currentShapeToDevice, brushRealizer, result);
+            result = bitmapBrush is null
+                ? softwareFillPath!(currentShape, currentShapeToDevice, brushRealizer, result)
+                : bitmapFallback!(currentShape, currentShapeToDevice, bitmapBrush, result);
         }
 
         return NormalizeNoRenderResult(result);
@@ -1620,7 +1681,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9CreatePathHardwareBrush createHardwareBrush,
         Direct3D9CreateTypedPathGeometryGenerator createAntialiasedGeometryGenerator,
         Direct3D9CreateTypedPathGeometryGenerator createAliasedGeometryGenerator,
-        Direct3D9ExecuteTypedAcceleratedFillPath acceleratedFillPath)
+        MilCompositingMode compositingMode)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentOutOfRangeException.ThrowIfZero(shape);
@@ -1631,7 +1692,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(createHardwareBrush);
         ArgumentNullException.ThrowIfNull(createAntialiasedGeometryGenerator);
         ArgumentNullException.ThrowIfNull(createAliasedGeometryGenerator);
-        ArgumentNullException.ThrowIfNull(acceleratedFillPath);
 
         Direct3D9PathClipperState clipperState = new(shape, shapeToDevice, shapeBounds);
         int result = applyGuidelines(clipperState, out clipperState);
@@ -1691,7 +1751,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return Direct3D9Factory.InternalErrorHResult;
             }
 
-            return acceleratedFillPath(geometryGenerator, hardwareBrush, effects, brushContext);
+            return ProductionAcceleratedFillPath(compositingMode, geometryGenerator, hardwareBrush, effects, brushContext);
         }
         finally
         {
@@ -1712,24 +1772,12 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(hardwareBrush);
         ArgumentNullException.ThrowIfNull(effectContext);
 
-        int result = ExecutePathPipeline(
-            compositingMode,
-            geometryGenerator,
-            hardwareBrush,
-            effects,
-            effectContext,
-            static (Direct3D9PathHardwareBrush brush, MilCompositingMode mode, Direct3D9EffectList? currentEffects, Direct3D9PathBrushContext context, out Direct3D9PathPipelineDescription? description) =>
-                brush.CreateShaderPipeline(mode, currentEffects, context, out description));
-        return result == Direct3D9Factory.NotImplementedHResult
-            ? ExecutePathPipeline(
-                compositingMode,
-                geometryGenerator,
-                hardwareBrush,
-                effects,
-                effectContext,
-                static (Direct3D9PathHardwareBrush brush, MilCompositingMode mode, Direct3D9EffectList? currentEffects, Direct3D9PathBrushContext context, out Direct3D9PathPipelineDescription? description) =>
-                    brush.CreateFixedFunctionPipeline(mode, currentEffects, context, out description))
-            : result;
+        int result = hardwareBrush.CreateShaderPipeline(compositingMode, effects, effectContext, out var description);
+        if (result >= 0) result = ExecutePathPipeline(geometryGenerator, description);
+        if (result != Direct3D9Factory.NotImplementedHResult) return result;
+
+        result = hardwareBrush.CreateFixedFunctionPipeline(compositingMode, effects, effectContext, out description);
+        return result < 0 ? result : ExecutePathPipeline(geometryGenerator, description);
     }
 
     internal int ProductionAcceleratedFillPath(
@@ -1744,40 +1792,18 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         ArgumentNullException.ThrowIfNull(hardwareBrush);
         ArgumentNullException.ThrowIfNull(effectContext);
 
-        int result = ExecutePathPipeline(
-            compositingMode,
-            geometryGenerator,
-            hardwareBrush,
-            effects,
-            effectContext,
-            static (Direct3D9PathHardwareBrush brush, MilCompositingMode mode, nint currentEffects, Direct3D9PathBrushContext context, out Direct3D9PathPipelineDescription? description) =>
-                brush.CreateShaderPipeline(mode, currentEffects, context, out description));
-        return result == Direct3D9Factory.NotImplementedHResult
-            ? ExecutePathPipeline(
-                compositingMode,
-                geometryGenerator,
-                hardwareBrush,
-                effects,
-                effectContext,
-                static (Direct3D9PathHardwareBrush brush, MilCompositingMode mode, nint currentEffects, Direct3D9PathBrushContext context, out Direct3D9PathPipelineDescription? description) =>
-                    brush.CreateFixedFunctionPipeline(mode, currentEffects, context, out description))
-            : result;
+        int result = hardwareBrush.CreateShaderPipeline(compositingMode, effects, effectContext, out var description);
+        if (result >= 0) result = ExecutePathPipeline(geometryGenerator, description);
+        if (result != Direct3D9Factory.NotImplementedHResult) return result;
+
+        result = hardwareBrush.CreateFixedFunctionPipeline(compositingMode, effects, effectContext, out description);
+        return result < 0 ? result : ExecutePathPipeline(geometryGenerator, description);
     }
 
     private static int ExecutePathPipeline(
-        MilCompositingMode compositingMode,
         Direct3D9PathGeometryGenerator geometryGenerator,
-        Direct3D9PathHardwareBrush hardwareBrush,
-        Direct3D9EffectList? effects,
-        Direct3D9PathBrushContext effectContext,
-        Direct3D9CreateOwnedEffectPathPipelineDescription createPipeline)
+        Direct3D9PathPipelineDescription? description)
     {
-        int result = createPipeline(hardwareBrush, compositingMode, effects, effectContext, out Direct3D9PathPipelineDescription? description);
-        if (result < 0)
-        {
-            return result;
-        }
-
         if (description is null)
         {
             return Direct3D9Factory.InternalErrorHResult;
@@ -1786,47 +1812,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9Pipeline? pipeline = null;
         try
         {
-            result = description.Initializer.Initialize(
-                geometryGenerator,
-                description.OutsideBounds,
-                description.NeedInside,
-                out pipeline);
-            if (result < 0)
-            {
-                return result;
-            }
-
-            return pipeline?.Execute() ?? Direct3D9Factory.InternalErrorHResult;
-        }
-        finally
-        {
-            pipeline?.ReleaseExpensiveResources();
-        }
-    }
-
-    private static int ExecutePathPipeline(
-        MilCompositingMode compositingMode,
-        Direct3D9PathGeometryGenerator geometryGenerator,
-        Direct3D9PathHardwareBrush hardwareBrush,
-        nint effects,
-        Direct3D9PathBrushContext effectContext,
-        Direct3D9CreateOwnedPathPipelineDescription createPipeline)
-    {
-        int result = createPipeline(hardwareBrush, compositingMode, effects, effectContext, out Direct3D9PathPipelineDescription? description);
-        if (result < 0)
-        {
-            return result;
-        }
-
-        if (description is null)
-        {
-            return Direct3D9Factory.InternalErrorHResult;
-        }
-
-        Direct3D9Pipeline? pipeline = null;
-        try
-        {
-            result = description.Initializer.Initialize(
+            int result = description.Initializer.Initialize(
                 geometryGenerator,
                 description.OutsideBounds,
                 description.NeedInside,
@@ -1968,7 +1954,13 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         }
     }
 
-    internal int DrawPath(Func<int> drawPath) => ExecuteDisplayDrawing(drawPath);
+    internal int ProductionDrawInfinitePath(Matrix4x4 worldToDevice, nint fillBrushRealizer,
+        Direct3D9ProductionPathDrawOperations operations)
+    {
+        if (!CanDrawDisplay()) return 0;
+        using var rectangle = CreateDeviceRectangle();
+        return ProductionDrawPathInternal(worldToDevice, null, rectangle.ShapePointer, 0, 0, fillBrushRealizer, operations);
+    }
 
     internal int ProductionDrawPath(
         Matrix4x4 worldToDevice,
@@ -1976,11 +1968,18 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         nint pen,
         nint strokeBrushRealizer,
         nint fillBrushRealizer,
+        Direct3D9ProductionPathDrawOperations operations) =>
+        ProductionDrawPathInternal(worldToDevice, worldToDevice, shape, pen, strokeBrushRealizer, fillBrushRealizer, operations);
+
+    private int ProductionDrawPathInternal(Matrix4x4 worldToDevice, Matrix4x4? shapeToDevice,
+        nint shape, nint pen, nint strokeBrushRealizer, nint fillBrushRealizer,
         Direct3D9ProductionPathDrawOperations operations)
     {
         ArgumentNullException.ThrowIfNull(operations);
-        return DrawPath(
+        bool enabled = _isRenderingEnabled;
+        int result = DrawPathInternal(
             worldToDevice,
+            shapeToDevice,
             shape,
             pen,
             strokeBrushRealizer,
@@ -1991,30 +1990,10 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             operations.GetRealizedBrush,
             operations.ClipToSafeDeviceBounds,
             operations.EnsureState,
-            (currentShape, currentShapeToDevice, bounds, brush, currentWorldToDevice, effects) =>
-                ProductionFillPathWithBrush(
-                    currentShape,
-                    currentShapeToDevice,
-                    bounds,
-                    brush,
-                    currentWorldToDevice,
-                    effects,
-                    operations.AntiAliasMode,
-                    operations.CurrentClip,
-                    operations.ApplyGuidelines,
-                    operations.ApplyBrushClip,
-                    operations.GetBoundsInDeviceSpace,
-                    operations.CreateHardwareBrush,
-                    operations.CreateAntialiasedGeometryGenerator,
-                    operations.CreateAliasedGeometryGenerator,
-                    (geometryGenerator, hardwareBrush, currentEffects, brushContext) =>
-                        ProductionAcceleratedFillPath(
-                            operations.CompositingMode,
-                            geometryGenerator,
-                            hardwareBrush,
-                            currentEffects,
-                            brushContext)),
-            operations.SoftwareFillPath);
+            null,
+            operations.SoftwareFillPath,
+            operations);
+        return enabled ? CompleteDisplayDrawing(result) : result;
     }
 
     internal int DrawPath(
@@ -2077,28 +2056,24 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         nint fillBrushRealizer,
         Direct3D9EnsurePathBrushRealization ensureBrushRealization,
         Direct3D9GetPathShapeBounds getShapeBounds,
-        Direct3D9WidenPathShape widenShape,
+        Direct3D9WidenPathShape? widenShape,
         Direct3D9GetPathRealizedBrush getRealizedBrush,
         Direct3D9ClipToSafeDeviceBounds clipToSafeDeviceBounds,
         Func<int> ensureState,
-        Direct3D9FillPathWithBrush fillPathWithBrush,
+        Direct3D9FillPathWithBrush? fillPathWithBrush,
         Direct3D9SoftwareFillPath softwareFillPath,
-        Direct3D9CreateInfinitePathShape? createInfinitePathShape = null,
-        MilRectF infinitePathBounds = default)
+        Direct3D9ProductionPathDrawOperations? path = null)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (createInfinitePathShape is null)
-        {
-            ArgumentOutOfRangeException.ThrowIfZero(shape);
-        }
+        ArgumentOutOfRangeException.ThrowIfZero(shape);
 
         ArgumentNullException.ThrowIfNull(ensureBrushRealization);
         ArgumentNullException.ThrowIfNull(getShapeBounds);
-        ArgumentNullException.ThrowIfNull(widenShape);
+        if (shapeToDevice.HasValue) ArgumentNullException.ThrowIfNull(widenShape);
         ArgumentNullException.ThrowIfNull(getRealizedBrush);
         ArgumentNullException.ThrowIfNull(clipToSafeDeviceBounds);
         ArgumentNullException.ThrowIfNull(ensureState);
-        ArgumentNullException.ThrowIfNull(fillPathWithBrush);
+        if (path is null) ArgumentNullException.ThrowIfNull(fillPathWithBrush);
         ArgumentNullException.ThrowIfNull(softwareFillPath);
         if (!_isRenderingEnabled)
         {
@@ -2111,20 +2086,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         if ((_swapChain is not null || _renderTargetSurface is not null) && !IsValid)
         {
             return 0;
-        }
-
-        if (createInfinitePathShape is not null)
-        {
-            int result = createInfinitePathShape(infinitePathBounds, out shape);
-            if (result < 0)
-            {
-                return NormalizeNoRenderResult(result);
-            }
-
-            if (shape == 0)
-            {
-                return Direct3D9Factory.InternalErrorHResult;
-            }
         }
 
         if (fillBrushRealizer != 0)
@@ -2141,21 +2102,9 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return NormalizeNoRenderResult(result);
             }
 
-            result = FillPath(
-                shape,
-                shapeToDevice,
-                fillBounds,
-                fillBrushRealizer,
-                worldToDevice,
-                clipToSafeDeviceBounds,
-                (bool convertNullToTransparent, out nint brush, out nint effects) => getRealizedBrush(
-                    fillBrushRealizer,
-                    convertNullToTransparent,
-                    out brush,
-                    out effects),
-                ensureState,
-                fillPathWithBrush,
-                softwareFillPath);
+            result = FillPathCore(
+                shape, shapeToDevice, fillBounds, fillBrushRealizer, worldToDevice,
+                clipToSafeDeviceBounds, null, getRealizedBrush, ensureState, fillPathWithBrush, softwareFillPath, path);
             if (result < 0)
             {
                 return NormalizeNoRenderResult(result);
@@ -2170,7 +2119,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return NormalizeNoRenderResult(result);
             }
 
-            result = widenShape(shape, pen, shapeToDevice, _bounds, out nint widenedShape);
+            result = widenShape!(shape, pen, shapeToDevice, _bounds, out nint widenedShape);
             if (result < 0)
             {
                 return NormalizeNoRenderResult(result);
@@ -2187,21 +2136,9 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
                 return NormalizeNoRenderResult(result);
             }
 
-            result = FillPath(
-                widenedShape,
-                null,
-                widenedBounds,
-                strokeBrushRealizer,
-                worldToDevice,
-                clipToSafeDeviceBounds,
-                (bool convertNullToTransparent, out nint brush, out nint effects) => getRealizedBrush(
-                    strokeBrushRealizer,
-                    convertNullToTransparent,
-                    out brush,
-                    out effects),
-                ensureState,
-                fillPathWithBrush,
-                softwareFillPath);
+            result = FillPathCore(
+                widenedShape, null, widenedBounds, strokeBrushRealizer, worldToDevice,
+                clipToSafeDeviceBounds, null, getRealizedBrush, ensureState, fillPathWithBrush, softwareFillPath, path);
             if (result < 0)
             {
                 return NormalizeNoRenderResult(result);
@@ -2210,8 +2147,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
 
         return 0;
     }
-
-    internal int DrawInfinitePath(Func<int> drawInfinitePath) => ExecuteDisplayDrawing(drawInfinitePath);
 
     internal int ComposeEffect(
         Direct3D9EffectComposeState composeState,
@@ -2286,7 +2221,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
     internal int DrawInfinitePath(
         Matrix4x4 worldToDevice,
         nint fillBrushRealizer,
-        Direct3D9CreateInfinitePathShape createInfinitePathShape,
         Direct3D9EnsurePathBrushRealization ensureBrushRealization,
         Direct3D9GetPathShapeBounds getShapeBounds,
         Direct3D9GetPathRealizedBrush getRealizedBrush,
@@ -2297,34 +2231,26 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentOutOfRangeException.ThrowIfZero(fillBrushRealizer);
-        ArgumentNullException.ThrowIfNull(createInfinitePathShape);
         if (!_isRenderingEnabled)
         {
             return 0;
         }
 
-        MilRectF renderTargetBounds = new(_bounds.Left, _bounds.Top, _bounds.Right, _bounds.Bottom);
+        using var rectangle = CreateDeviceRectangle();
         return CompleteDisplayDrawing(DrawPathInternal(
-            worldToDevice,
-            null,
-            0,
-            0,
-            0,
-            fillBrushRealizer,
-            ensureBrushRealization,
-            getShapeBounds,
-            static (nint _, nint _, Matrix4x4? _, Direct3D9SurfaceRect _, out nint widenedShape) =>
-            {
-                widenedShape = 0;
-                return Direct3D9Factory.InternalErrorHResult;
-            },
-            getRealizedBrush,
-            clipToSafeDeviceBounds,
-            ensureState,
-            fillPathWithBrush,
-            softwareFillPath,
-            createInfinitePathShape,
-            renderTargetBounds));
+            worldToDevice, null, rectangle.ShapePointer, 0, 0, fillBrushRealizer,
+            ensureBrushRealization, getShapeBounds, null, getRealizedBrush,
+            clipToSafeDeviceBounds, ensureState, fillPathWithBrush, softwareFillPath));
+    }
+
+    private Abi.NativeGeneratedPath CreateDeviceRectangle()
+    {
+        var rect = _bounds;
+        SoftwareStrokeContours.Figure figure = new([
+            new(rect.Left, rect.Top), new(rect.Right, rect.Top),
+            new(rect.Right, rect.Bottom), new(rect.Left, rect.Bottom)], true);
+        return new(new GeneratedNativeStroke([figure], 0, 1, MilPenCap.Flat, MilPenCap.Flat,
+            MilPenCap.Flat, MilPenJoin.Miter, 0, [], GeneratedImageTransform.Identity, true, MilFillMode.Winding));
     }
 
     internal bool WasUsedToCreateHardwareRenderTarget
@@ -3230,8 +3156,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             && bounds.Top < targetBounds.Bottom
             && bounds.Bottom > targetBounds.Top);
 
-    internal int DrawGlyphs(Func<int> drawGlyphs) => ExecuteDisplayDrawing(drawGlyphs);
-
     internal int ProductionDrawGlyphs(
         Direct3D9GlyphDrawState drawState,
         Direct3D9GlyphRun glyphRun,
@@ -3274,36 +3198,8 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             operations.ScaleX,
             operations.ScaleY);
 
-        return DrawGlyphs(
-            drawState,
-            operations.EnsureHardwareBrushRealization,
-            operations.EnsureState,
-            supportsClearType =>
-            {
-                int result = operations.GlyphBank.GetOrCreate(
-                    glyphRun,
-                    key,
-                    operations.CreateRealization,
-                    out Direct3D9GlyphRealization? realization);
-                if (result < 0)
-                {
-                    return result;
-                }
-
-                if (realization is null)
-                {
-                    return Direct3D9Factory.InternalErrorHResult;
-                }
-
-                using Direct3D9GlyphRunPainter painter = new(
-                    glyphRun,
-                    realization,
-                    blendMode == Direct3D9GlyphBlendMode.ClearType && supportsClearType,
-                    operations.PaintRealization,
-                    operations.ReleasePainter);
-                return painter.Paint();
-            },
-            operations.SoftwareRenderer);
+        return DrawGlyphsWithRenderer(drawState, operations.EnsureHardwareBrushRealization,
+            operations.EnsureState, operations.SoftwareRenderer, glyphRun: glyphRun, key: key, runOperations: operations);
     }
 
     internal int ProductionDrawGlyphs(
@@ -3316,30 +3212,29 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             return _isRenderingEnabled ? CompleteDisplayDrawing(0) : 0;
         }
 
-        return DrawGlyphs(
-            drawState,
-            operations.EnsureHardwareBrushRealization,
-            operations.EnsureState,
-            supportsClearType =>
-            {
-                int result = operations.CreateHardwareRenderer(supportsClearType, out Direct3D9ProductionGlyphRenderer? renderer);
-                if (result < 0)
-                {
-                    renderer?.Dispose();
-                    return result;
-                }
+        return DrawGlyphsWithRenderer(drawState, operations.EnsureHardwareBrushRealization,
+            operations.EnsureState, operations.SoftwareRenderer, operations: operations);
+    }
 
-                if (renderer is null)
-                {
-                    return Direct3D9Factory.InternalErrorHResult;
-                }
+    private static int PaintGlyphs(Direct3D9ProductionGlyphDrawOperations operations, bool supportsClearType)
+    {
+        int result = operations.CreateHardwareRenderer(supportsClearType, out var renderer);
+        using (renderer)
+        {
+            return result < 0 ? result : renderer?.Paint() ?? Direct3D9Factory.InternalErrorHResult;
+        }
+    }
 
-                using (renderer)
-                {
-                    return renderer.Paint();
-                }
-            },
-            operations.SoftwareRenderer);
+    private static int PaintGlyphRun(Direct3D9GlyphRunDrawOperations operations, Direct3D9GlyphRun glyphRun,
+        Direct3D9GlyphBankKey key, bool supportsClearType)
+    {
+        int result = operations.GlyphBank.GetOrCreate(glyphRun, key, operations.CreateRealization, out var realization);
+        if (result < 0) return result;
+        if (realization is null) return Direct3D9Factory.InternalErrorHResult;
+        using Direct3D9GlyphRunPainter painter = new(glyphRun, realization,
+            operations.RecommendedBlendMode == Direct3D9GlyphBlendMode.ClearType && supportsClearType,
+            operations.PaintRealization, operations.ReleasePainter);
+        return painter.Paint();
     }
 
     internal int DrawGlyphs(
@@ -3426,14 +3321,19 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9GlyphDrawState drawState,
         Direct3D9EnsureGlyphBrushRealization ensureHardwareBrushRealization,
         Func<int> ensureState,
-        Func<bool, int> drawHardwareGlyphs,
-        Func<bool, int, int> drawSoftwareGlyphs)
+        Func<bool, int>? drawHardwareGlyphs,
+        Func<bool, int, int>? drawSoftwareGlyphs,
+        Direct3D9SoftwareGlyphRenderer? softwareRenderer = null,
+        Direct3D9ProductionGlyphDrawOperations? operations = null,
+        Direct3D9GlyphRun? glyphRun = null,
+        Direct3D9GlyphBankKey key = default,
+        Direct3D9GlyphRunDrawOperations? runOperations = null)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentNullException.ThrowIfNull(ensureHardwareBrushRealization);
         ArgumentNullException.ThrowIfNull(ensureState);
-        ArgumentNullException.ThrowIfNull(drawHardwareGlyphs);
-        ArgumentNullException.ThrowIfNull(drawSoftwareGlyphs);
+        if (operations is null && runOperations is null) ArgumentNullException.ThrowIfNull(drawHardwareGlyphs);
+        if (softwareRenderer is null) ArgumentNullException.ThrowIfNull(drawSoftwareGlyphs);
         if (!_isRenderingEnabled)
         {
             return 0;
@@ -3446,6 +3346,10 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         {
             return 0;
         }
+
+        int DrawSoftware(int reason) => softwareRenderer is null
+            ? drawSoftwareGlyphs!(drawState.TargetSupportsClearType, reason)
+            : SoftwareDrawGlyphs(softwareRenderer, drawState.TargetSupportsClearType, reason);
 
         bool attemptHardwareText = drawState.CanDrawText;
         if (attemptHardwareText
@@ -3464,7 +3368,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             {
                 if (realizationResult is Direct3D9Factory.DeviceCannotRenderTextHResult or Direct3D9Factory.NotImplementedHResult)
                 {
-                    return NormalizeNoRenderResult(drawSoftwareGlyphs(drawState.TargetSupportsClearType, realizationResult));
+                    return NormalizeNoRenderResult(DrawSoftware(realizationResult));
                 }
 
                 return NormalizeNoRenderResult(realizationResult);
@@ -3493,18 +3397,23 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         {
             if (result is Direct3D9Factory.DeviceCannotRenderTextHResult or Direct3D9Factory.NotImplementedHResult)
             {
-                result = drawSoftwareGlyphs(drawState.TargetSupportsClearType, result);
+                result = DrawSoftware(result);
             }
 
             return NormalizeNoRenderResult(result);
         }
 
-        result = attemptHardwareText
-            ? drawHardwareGlyphs(drawState.TargetSupportsClearType)
-            : Direct3D9Factory.DeviceCannotRenderTextHResult;
+        if (!attemptHardwareText)
+            result = Direct3D9Factory.DeviceCannotRenderTextHResult;
+        else if (runOperations is not null)
+            result = PaintGlyphRun(runOperations, glyphRun!, key, drawState.TargetSupportsClearType);
+        else if (operations is not null)
+            result = PaintGlyphs(operations, drawState.TargetSupportsClearType);
+        else
+            result = drawHardwareGlyphs!(drawState.TargetSupportsClearType);
         if (result is Direct3D9Factory.DeviceCannotRenderTextHResult or Direct3D9Factory.NotImplementedHResult)
         {
-            result = drawSoftwareGlyphs(drawState.TargetSupportsClearType, result);
+            result = DrawSoftware(result);
         }
 
         return NormalizeNoRenderResult(result);
@@ -3515,19 +3424,24 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9EnsureGlyphBrushRealization ensureHardwareBrushRealization,
         Func<int> ensureState,
         Func<bool, int> drawHardwareGlyphs,
-        Direct3D9SoftwareGlyphRenderer softwareRenderer)
+        Direct3D9SoftwareGlyphRenderer softwareRenderer) =>
+        DrawGlyphsWithRenderer(drawState, ensureHardwareBrushRealization, ensureState, softwareRenderer, drawHardwareGlyphs);
+
+    private int DrawGlyphsWithRenderer(Direct3D9GlyphDrawState drawState,
+        Direct3D9EnsureGlyphBrushRealization ensureHardwareBrushRealization, Func<int> ensureState,
+        Direct3D9SoftwareGlyphRenderer softwareRenderer, Func<bool, int>? drawHardwareGlyphs = null,
+        Direct3D9ProductionGlyphDrawOperations? operations = null, Direct3D9GlyphRun? glyphRun = null,
+        Direct3D9GlyphBankKey key = default, Direct3D9GlyphRunDrawOperations? runOperations = null)
     {
         ArgumentNullException.ThrowIfNull(softwareRenderer);
         ArgumentNullException.ThrowIfNull(softwareRenderer.EnsureBrushRealization);
         ArgumentNullException.ThrowIfNull(softwareRenderer.GetSoftwareFallback);
         ArgumentNullException.ThrowIfNull(softwareRenderer.DrawGlyphs);
 
-        return DrawGlyphs(
-            drawState,
-            ensureHardwareBrushRealization,
-            ensureState,
-            drawHardwareGlyphs,
-            (supportsClearType, reason) => SoftwareDrawGlyphs(softwareRenderer, supportsClearType, reason));
+        bool enabled = _isRenderingEnabled;
+        int result = DrawGlyphsCore(drawState, ensureHardwareBrushRealization, ensureState, drawHardwareGlyphs,
+            null, softwareRenderer, operations, glyphRun, key, runOperations);
+        return enabled ? CompleteDisplayDrawing(result) : result;
     }
 
     private int SoftwareDrawGlyphs(
@@ -3552,8 +3466,6 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         return softwareRenderer.DrawGlyphs(targetSupportsClearType, realizedBrushState.EffectAlpha);
     }
 
-    internal int DrawVideo(Func<int> drawVideo) => ExecuteDisplayDrawing(drawVideo);
-
     internal int ProductionDrawVideo(
         Direct3D9VideoRenderState renderState,
         Direct3D9VideoSurfaceRenderer? surfaceRenderer,
@@ -3561,61 +3473,8 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
         Direct3D9ProductionVideoDrawOperations operations)
     {
         ArgumentNullException.ThrowIfNull(operations);
-        return DrawVideo(
-            renderState,
-            surfaceRenderer,
-            bitmapSource,
-            currentBitmapSource => ProductionDrawBitmap(
-                operations.BitmapDrawState,
-                currentBitmapSource,
-                operations.Effects,
-                operations.BitmapOperations));
-    }
-
-    internal int DrawVideo(
-        Direct3D9VideoRenderState renderState,
-        Direct3D9VideoSurfaceRenderer? surfaceRenderer,
-        nint bitmapSource,
-        Direct3D9BitmapDrawState drawState,
-        nint effects,
-        Direct3D9GetScratchBitmapBrush getScratchBitmapBrush,
-        Direct3D9SetScratchBitmapBrush setScratchBitmapBrush,
-        Action<nint> clearScratchBitmapBrush,
-        Func<nint, Direct3D9ImmediateBrushRealizer> createBrushRealizer,
-        Direct3D9CreateBitmapShape createBitmapShape,
-        Func<int> ensureState,
-        Direct3D9ClipToSafeDeviceBounds clipToSafeDeviceBounds,
-        Direct3D9FillPathWithBrush fillPathWithBrush,
-        Direct3D9SoftwareFillBitmapPath softwareFillPath)
-    {
-        return DrawVideo(
-            renderState,
-            surfaceRenderer,
-            bitmapSource,
-            currentBitmapSource => DrawBitmap(
-                drawState,
-                currentBitmapSource,
-                effects,
-                getScratchBitmapBrush,
-                setScratchBitmapBrush,
-                clearScratchBitmapBrush,
-                createBrushRealizer,
-                createBitmapShape,
-                ensureState,
-                clipToSafeDeviceBounds,
-                fillPathWithBrush,
-                softwareFillPath));
-    }
-
-    internal int DrawVideo(
-        Direct3D9VideoRenderState renderState,
-        Direct3D9VideoSurfaceRenderer? surfaceRenderer,
-        nint bitmapSource,
-        Func<nint, int> drawBitmap)
-    {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentNullException.ThrowIfNull(renderState);
-        ArgumentNullException.ThrowIfNull(drawBitmap);
         if (!_isRenderingEnabled)
         {
             return 0;
@@ -3662,7 +3521,7 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             }
 
             renderState.PrefilterEnabled = false;
-            return CompleteDisplayDrawing(drawBitmap(currentBitmapSource));
+            return ProductionDrawBitmap(operations.BitmapDrawState with { PrefilterEnabled = false }, currentBitmapSource, operations.Effects);
         }
         finally
         {
@@ -3709,21 +3568,13 @@ internal sealed unsafe partial class Direct3D9SurfaceRenderTarget : IDisposable
             : result;
     }
 
-    private int ExecuteDisplayDrawing(Func<int> drawingOperation)
+    internal bool CanDrawDisplay()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!_isRenderingEnabled)
-        {
-            return 0;
-        }
-
-        ArgumentNullException.ThrowIfNull(drawingOperation);
-        using Direct3D9DeviceEntryGuard deviceEntry = new(_device);
-        using Direct3D9UseContextGuard useContext = new(_device);
-        return CompleteDisplayDrawing(drawingOperation());
+        return _isRenderingEnabled;
     }
 
-    private int CompleteDisplayDrawing(int result)
+    internal int CompleteDisplayDrawing(int result)
     {
         if (result >= 0)
         {

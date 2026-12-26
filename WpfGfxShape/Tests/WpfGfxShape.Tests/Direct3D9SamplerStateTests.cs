@@ -11,14 +11,12 @@ public sealed class Direct3D9SamplerStateTests
     {
         List<(uint Stage, Samplerstatetype State, uint Value)> calls = [];
 
-        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(
-            4,
-            3,
-            (stage, state, value) =>
-            {
-                calls.Add((stage, state, value));
-                return 0;
-            });
+        using Direct3D9StateTestDevice test = new(sampler: (stage, state, value) =>
+        {
+            calls.Add((stage, state, value));
+            return 0;
+        });
+        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(4, 3, test.Device);
 
         Assert.AreEqual(0, result);
         CollectionAssert.AreEqual(
@@ -31,10 +29,8 @@ public sealed class Direct3D9SamplerStateTests
     [TestMethod]
     public void WhenSettingMaximumAnisotropyReturnsNonzeroSuccessThenLastResultIsPreserved()
     {
-        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(
-            3,
-            4,
-            (stage, _, _) => checked((int) stage + 1));
+        using Direct3D9StateTestDevice test = new(sampler: (stage, _, _) => checked((int) stage + 1));
+        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(3, 4, test.Device);
 
         Assert.AreEqual(3, result);
     }
@@ -42,16 +38,9 @@ public sealed class Direct3D9SamplerStateTests
     [TestMethod]
     public void WhenSettingMaximumAnisotropyFailsThenFirstFailureIsReturnedAndLaterStagesAreSkipped()
     {
-        List<uint> stages = [];
-
-        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(
-            6,
-            4,
-            (stage, _, _) =>
-            {
-                stages.Add(stage);
-                return stage == 2 ? Direct3D9Factory.GenericFailureHResult : 0;
-            });
+        using Direct3D9StateTestDevice test = new() { FailAt = "sampler-2" };
+        int result = Direct3D9SamplerState.InitializeMaximumAnisotropy(6, 4, test.Device);
+        var stages = test.Samplers;
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
         CollectionAssert.AreEqual(new uint[] { 0, 1, 2 }, stages);
@@ -71,23 +60,13 @@ public sealed class Direct3D9SamplerStateTests
         capabilities.MaxTextureBlendStages = 1;
         capabilities.MaxAnisotropy = maximumAnisotropy;
 
-        int result = Direct3D9DefaultState.Initialize(
-            capabilities,
-            (_, _) => 0,
-            (_, _, _) => 0,
-            (_, state, value) =>
-            {
-                Assert.AreEqual(Samplerstatetype.Maxanisotropy, state);
-                actualLevel = value;
-                return 0;
-            },
-            (_, _) => 0,
-            _ => 0,
-            _ => 0,
-            () => 0,
-            () => 0,
-            _ => 0,
-            () => 0);
+        using Direct3D9StateTestDevice test = new(capabilities, sampler: (_, state, value) =>
+        {
+            Assert.AreEqual(Samplerstatetype.Maxanisotropy, state);
+            actualLevel = value;
+            return 0;
+        });
+        int result = Direct3D9DefaultState.Initialize(test.Device);
 
         Assert.AreEqual(0, result);
         Assert.AreEqual(expectedLevel, actualLevel);

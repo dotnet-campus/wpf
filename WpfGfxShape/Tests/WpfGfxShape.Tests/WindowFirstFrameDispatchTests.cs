@@ -44,6 +44,28 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
     }
 
     [TestMethod]
+    [DataRow(GeneratedRenderDataKind.DrawRectangle, 1)]
+    [DataRow(GeneratedRenderDataKind.DrawGeometry, 2)]
+    [DataRow(GeneratedRenderDataKind.DrawRoundedRectangleAnimate, 4)]
+    public unsafe void WhenGradientPacketLacksRequiredSlotsThenMalformedResultIsPreserved(object kind, int count)
+    {
+        using Direct3D9Device device = CreateClearDevice([]);
+        using Direct3D9SurfaceRenderTarget target = new(device, Silk.NET.Direct3D9.MultisampleType.MultisampleNone);
+        var gradient = new GeneratedLinearGradientBrushResource();
+        try
+        {
+            var slots = new GeneratedProtocolResource?[count];
+            slots[0] = gradient;
+            var instruction = new GeneratedRenderDataInstruction((GeneratedRenderDataKind)kind, [gradient], new byte[48], slots);
+            int result = GeneratedHardwareVisualRenderer.Draw([instruction], device, target,
+                GeneratedImageTransform.Identity, new(0, 0, 24, 16), 1, MilCompositingMode.SourceOver);
+
+            Assert.AreEqual(Direct3D9Factory.UceMalformedPacketHResult, result);
+        }
+        finally { gradient.Release(); }
+    }
+
+    [TestMethod]
     public unsafe void WhenWindowRectanglePacketHasNoResourceSlotsThenMalformedResultIsPreserved()
     {
         using Direct3D9Device device = CreateClearDevice([]);

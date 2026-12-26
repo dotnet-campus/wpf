@@ -39,24 +39,12 @@ internal enum Direct3D9VertexFormatAttribute : uint
 [SupportedOSPlatform("windows5.1.2600")]
 internal sealed class Direct3D9PipelineShaderMatrix3x2State
 {
-    private readonly Direct3D9SetVertexShaderFloat4Constants _setVertexShaderConstants;
+    private readonly Direct3D9Device _device;
 
     internal Direct3D9PipelineShaderMatrix3x2State(Direct3D9Device device)
-        : this(GetSetter(device))
-    {
-    }
-
-    private static Direct3D9SetVertexShaderFloat4Constants GetSetter(Direct3D9Device device)
     {
         ArgumentNullException.ThrowIfNull(device);
-        return device.SetVertexShaderConstants;
-    }
-
-    internal Direct3D9PipelineShaderMatrix3x2State(
-        Direct3D9SetVertexShaderFloat4Constants setVertexShaderConstants)
-    {
-        ArgumentNullException.ThrowIfNull(setVertexShaderConstants);
-        _setVertexShaderConstants = setVertexShaderConstants;
+        _device = device;
     }
 
     internal int SetMatrix3x2(nint shader, uint startRegister, Matrix3x2 matrix)
@@ -69,7 +57,7 @@ internal sealed class Direct3D9PipelineShaderMatrix3x2State
             new(matrix.M12, matrix.M22, matrix.M32, 0)
         ];
 
-        return _setVertexShaderConstants(startRegister, constants);
+        return _device.SetVertexShaderConstants(startRegister, constants);
     }
 }
 
@@ -188,7 +176,8 @@ internal static unsafe class Direct3D9BitmapColorSourceDeviceStateFactory
 internal sealed unsafe class Direct3D9BitmapColorSourceDeviceState
 {
     private readonly Direct3D9Device _device;
-    private readonly Direct3D9GetPipelineTexture _getTexture;
+    private readonly IDirect3DBaseTexture9* _texture;
+    private readonly Direct3D9GetPipelineTexture? _getTexture;
     private readonly Direct3D9FilterMode _filterMode;
     private readonly Textureaddress _addressU;
     private readonly Textureaddress _addressV;
@@ -221,7 +210,7 @@ internal sealed unsafe class Direct3D9BitmapColorSourceDeviceState
         }
 
         _device = device;
-        _getTexture = () => texture;
+        _texture = texture;
         _filterMode = GetFilterMode(device, interpolationMode);
         _addressU = addressU;
         _addressV = addressV;
@@ -478,7 +467,7 @@ internal sealed unsafe class Direct3D9BitmapColorSourceDeviceState
             }
         }
 
-        IDirect3DBaseTexture9* texture = _getTexture();
+        IDirect3DBaseTexture9* texture = _getTexture is null ? _texture : _getTexture();
         if (texture is null)
         {
             return Direct3D9Factory.GenericFailureHResult;

@@ -1,105 +1,71 @@
-using System.Numerics;
 using Silk.NET.Direct3D9;
 
 namespace WpfGfxShape.Core;
 
-internal static class Direct3D9DefaultState
+internal static unsafe class Direct3D9DefaultState
 {
-    internal static int Initialize(
-        Caps9 capabilities,
-        Func<Renderstatetype, uint, int> setRenderState,
-        Func<uint, Texturestagestatetype, uint, int> setTextureStageState,
-        Func<uint, Samplerstatetype, uint, int> setSamplerState,
-        Func<Transformstatetype, Matrix4x4, int> setTransform,
-        Func<Material9, int> setMaterial,
-        Func<uint, int> clearTexture,
-        Func<int> clearPixelShader,
-        Func<int> clearPrimaryStreamSource,
-        Func<uint, int> clearAdditionalStreamSource,
-        Func<int> clearIndices,
-        Action? resetScissorAndClipCache = null,
-        Func<int>? clearDepthStencilSurface = null)
+    internal static int Initialize(Direct3D9Device device)
     {
-        ArgumentNullException.ThrowIfNull(setRenderState);
-        ArgumentNullException.ThrowIfNull(setTextureStageState);
-        ArgumentNullException.ThrowIfNull(setSamplerState);
-        ArgumentNullException.ThrowIfNull(setTransform);
-        ArgumentNullException.ThrowIfNull(setMaterial);
-        ArgumentNullException.ThrowIfNull(clearTexture);
-        ArgumentNullException.ThrowIfNull(clearPixelShader);
-        ArgumentNullException.ThrowIfNull(clearPrimaryStreamSource);
-        ArgumentNullException.ThrowIfNull(clearAdditionalStreamSource);
-        ArgumentNullException.ThrowIfNull(clearIndices);
-
-        int result = Direct3D9RenderState.Initialize(
-            capabilities,
-            setRenderState,
-            clearDepthStencilSurface);
+        ArgumentNullException.ThrowIfNull(device);
+        Caps9 capabilities = device.Capabilities;
+        int result = Direct3D9RenderState.Initialize(device);
         if (result < 0)
         {
             return result;
         }
 
         uint maximumTextureBlendStages = Math.Min(8u, capabilities.MaxTextureBlendStages);
-        result = Direct3D9TextureStageState.InitializeColorOperations(
-            maximumTextureBlendStages,
-            setTextureStageState);
+        result = Direct3D9TextureStageState.InitializeColorOperations(maximumTextureBlendStages, device);
         if (result < 0)
         {
             return result;
         }
 
-        uint anisotropicFilterLevel = Math.Min(4u, Math.Max(1u, capabilities.MaxAnisotropy));
+        uint anisotropicFilterLevel = Math.Clamp(capabilities.MaxAnisotropy, 1u, 4u);
         result = Direct3D9SamplerState.InitializeMaximumAnisotropy(
-            maximumTextureBlendStages,
-            anisotropicFilterLevel,
-            setSamplerState);
+            maximumTextureBlendStages, anisotropicFilterLevel, device);
         if (result < 0)
         {
             return result;
         }
 
-        result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(
-            maximumTextureBlendStages,
-            setTextureStageState);
+        result = Direct3D9TextureStageState.InitializeTextureCoordinateIndices(maximumTextureBlendStages, device);
         if (result < 0)
         {
             return result;
         }
 
-        result = Direct3D9TextureStageState.InitializeTextureTransformFlags(
-            maximumTextureBlendStages,
-            setTextureStageState);
+        result = Direct3D9TextureStageState.InitializeTextureTransformFlags(maximumTextureBlendStages, device);
         if (result < 0)
         {
             return result;
         }
 
-        result = Direct3D9TransformState.InitializeIdentityTransforms(setTransform);
+        result = Direct3D9TransformState.InitializeIdentityTransforms(device);
         if (result < 0)
         {
             return result;
         }
 
-        result = Direct3D9MaterialState.InitializeDefaultMaterial(setMaterial);
+        result = Direct3D9MaterialState.InitializeDefaultMaterial(device);
         if (result < 0)
         {
             return result;
         }
 
-        result = Direct3D9TextureState.ClearTextures(maximumTextureBlendStages, clearTexture);
+        result = Direct3D9TextureState.ClearTextures(maximumTextureBlendStages, device);
         if (result < 0)
         {
             return result;
         }
 
-        result = clearPixelShader();
+        result = device.ForceSetPixelShader(null);
         if (result < 0)
         {
             return result;
         }
 
-        result = clearPrimaryStreamSource();
+        result = device.ForceSetStreamSource(null, 0);
         if (result < 0)
         {
             return result;
@@ -107,20 +73,20 @@ internal static class Direct3D9DefaultState
 
         for (uint stream = 1; stream < capabilities.MaxStreams; stream++)
         {
-            result = clearAdditionalStreamSource(stream);
+            result = device.SetStreamSource(stream, null, 0, 0);
             if (result < 0)
             {
                 return result;
             }
         }
 
-        result = clearIndices();
+        result = device.ForceSetIndices(null);
         if (result < 0)
         {
             return result;
         }
 
-        resetScissorAndClipCache?.Invoke();
+        device.ResetScissorAndClipCache();
         return 0;
     }
 }

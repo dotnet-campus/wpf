@@ -9,10 +9,17 @@ internal static class Direct3D9TransformState
 {
     private const Transformstatetype World = (Transformstatetype) 256;
 
-    internal static int InitializeIdentityTransforms(
-        Func<Transformstatetype, Matrix4x4, int> setTransform)
+    internal static int InitializeIdentityTransforms(Direct3D9Device device)
     {
-        return SetTransforms(Matrix4x4.Identity, setTransform);
+        ArgumentNullException.ThrowIfNull(device);
+        int result = device.ForceSetTransform(World, Matrix4x4.Identity);
+        if (result < 0)
+        {
+            return result;
+        }
+
+        result = device.ForceSetTransform(Transformstatetype.View, Matrix4x4.Identity);
+        return result < 0 ? result : device.ForceSetTransform(Transformstatetype.Projection, Matrix4x4.Identity);
     }
 
     internal static int Set2DTransformsForFixedFunction(

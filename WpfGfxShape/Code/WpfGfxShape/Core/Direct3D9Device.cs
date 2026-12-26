@@ -141,8 +141,6 @@ internal delegate int Direct3D9GetNumQueuedPresents(out uint queuedPresentCount)
 
 internal delegate int Direct3D9CreateGpuQuery(out Direct3D9GpuQuery? query);
 
-internal delegate int Direct3D9CreateTextPixelShader(uint resourceId, out Direct3D9PixelShader? pixelShader);
-
 internal enum Direct3D9TextureBlendMode
 {
     Default = 0,
@@ -262,7 +260,7 @@ internal readonly struct Direct3D9VertexXyzNormalDiffuseSpecularUv4
 }
 
 [SupportedOSPlatform("windows5.1.2600")]
-internal sealed unsafe class Direct3D9Device : IDisposable
+internal sealed unsafe partial class Direct3D9Device : IDisposable
 {
     private const Transformstatetype WorldTransform = (Transformstatetype) 256;
     private const uint ReadScanlineCapability = 0x00020000;
@@ -278,6 +276,21 @@ internal sealed unsafe class Direct3D9Device : IDisposable
 
     private readonly Direct3D9ResourceManager _resourceManager;
     private Direct3D9BitmapSoftwareTiles? _bitmapSoftwareTiles;
+    private Direct3D9DrawBitmapBrush? _drawBitmapScratchBrush;
+
+    internal int GetScratchDrawBitmapBrushNoAddRef(out Direct3D9DrawBitmapBrush? brush)
+    {
+        try
+        {
+            brush = _drawBitmapScratchBrush ??= new Direct3D9DrawBitmapBrush();
+            return Direct3D9Factory.SuccessHResult;
+        }
+        catch (OutOfMemoryException)
+        {
+            brush = null;
+            return Direct3D9Factory.OutOfMemoryHResult;
+        }
+    }
 
     internal int GetBitmapSoftwareTiles(out Direct3D9BitmapSoftwareTiles? tiles)
     {
@@ -298,7 +311,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     };
     private readonly Action<Direct3D9Device>? _unusableNotification;
     private readonly Action<Direct3D9Device>? _disposedNotification;
-    private Action<uint>? _unexpectedAdapterErrorNotification;
+    internal Direct3D9RegistryDatabase? RegistryDatabase { private get; set; }
     private readonly Func<nint, int>? _checkDeviceState;
     private readonly Func<uint, Devtype, Format, Format, Format, int>? _checkDepthStencilMatch;
     private readonly Func<uint, uint, Format, MultisampleType, uint, bool, int>? _createRenderTargetForFormatTest;
@@ -414,7 +427,6 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     private uint _frameNumber;
     private readonly List<Direct3D9GpuMarker> _activeGpuMarkers = [];
     private readonly List<Direct3D9GpuMarker> _freeGpuMarkers = [];
-    private readonly Direct3D9PixelShader?[] _legacyTextPixelShaders = new Direct3D9PixelShader?[TextPixelShaderCount];
     private readonly Direct3D9CachedPixelShader?[] _textPixelShaders = new Direct3D9CachedPixelShader?[TextPixelShaderCount];
     private readonly Direct3D9ShaderCache _shaderCache;
     private ulong _lastGpuMarkerId;
@@ -1037,43 +1049,6 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         IsTextPixelShaderInitializationEligible = InitializeGlyphAlphaTextureFormat() >= 0;
     }
 
-    internal int InitializeTextPixelShaders(Direct3D9CreateTextPixelShader createPixelShader)
-    {
-        ArgumentNullException.ThrowIfNull(createPixelShader);
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        if (!IsTextPixelShaderInitializationEligible)
-        {
-            return Direct3D9Factory.GenericFailureHResult;
-        }
-
-        uint firstResourceId = Capabilities.PixelShaderVersion >= PixelShaderVersion20
-            ? GlyphAlphaTextureFormat == Direct3D9GlyphAlphaTextureFormat.L8 ? 112u : 108u
-            : GlyphAlphaTextureFormat == Direct3D9GlyphAlphaTextureFormat.L8 ? 104u : 100u;
-
-        ReleaseTextPixelShaders();
-        for (int index = 0; index < _legacyTextPixelShaders.Length; index++)
-        {
-            int result = createPixelShader(firstResourceId + (uint) index, out Direct3D9PixelShader? pixelShader);
-            if (result < 0)
-            {
-                pixelShader?.Dispose();
-                ReleaseTextPixelShaders();
-                return result;
-            }
-            if (pixelShader is null)
-            {
-                ReleaseTextPixelShaders();
-                throw new InvalidOperationException("Direct3D text pixel shader creation returned a null shader.");
-            }
-
-            _legacyTextPixelShaders[index] = pixelShader;
-        }
-
-        IsTextPixelShaderInitialized = true;
-        CanDrawText = true;
-        return 0;
-    }
-
     internal int InitializeTextPixelShadersFromResources()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
@@ -1394,11 +1369,6 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         _resourceManager.Use(resource);
     }
 
-    internal void SetUnexpectedAdapterErrorNotification(Action<uint>? notification)
-    {
-        _unexpectedAdapterErrorNotification = notification;
-    }
-
     internal void MarkUnusable(
         int reasonHResult = Direct3D9Factory.DisplayStateInvalidHResult,
         bool mayBeMultithreadedCall = false)
@@ -1410,7 +1380,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
                 int submittedReason = UnusableReasonHResult < 0 ? UnusableReasonHResult : reasonHResult;
                 if (submittedReason == Direct3D9Factory.DriverInternalErrorHResult)
                 {
-                    _unexpectedAdapterErrorNotification?.Invoke(AdapterOrdinal);
+                    _ = RegistryDatabase?.HandleAdapterUnexpectedError(AdapterOrdinal);
                 }
 
                 UnusableReasonHResult = Direct3D9Factory.DisplayStateInvalidHResult;
@@ -2501,7 +2471,9 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        int result = (_setDepthStencilSurface ?? SetNativeDepthStencilSurface)(depthStencilSurface);
+        int result = _setDepthStencilSurface is null
+            ? SetNativeDepthStencilSurface(depthStencilSurface)
+            : _setDepthStencilSurface(depthStencilSurface);
         if (result >= 0)
         {
             _depthStencilSurface = depthStencilSurface;
@@ -2682,7 +2654,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint) state, 210u);
 
         int stateIndex = checked((int) state);
-        int result = (_setRenderState ?? SetNativeRenderState)(state, value);
+        int result = _setRenderState is null ? SetNativeRenderState(state, value) : _setRenderState(state, value);
         _renderStates[stateIndex] = result >= 0 ? value : 0;
         _areRenderStatesKnown[stateIndex] = result >= 0;
         return result;
@@ -2755,7 +2727,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
 
     internal int ForceSetTransform(Transformstatetype state, Matrix4x4 matrix)
     {
-        int result = (_setTransform ?? SetNativeTransform)(state, matrix);
+        int result = _setTransform is null ? SetNativeTransform(state, matrix) : _setTransform(state, matrix);
         if (result >= 0)
         {
             _twoDimensionalTransformsApplied = false;
@@ -2841,7 +2813,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        int result = (_setPixelShader ?? SetNativePixelShader)(pixelShader);
+        int result = _setPixelShader is null ? SetNativePixelShader(pixelShader) : _setPixelShader(pixelShader);
         _isPixelShaderKnown = result >= 0;
         _pixelShader = result >= 0 ? pixelShader : null;
         return result;
@@ -2935,7 +2907,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        int result = (_setVertexShader ?? SetNativeVertexShader)(vertexShader);
+        int result = _setVertexShader is null ? SetNativeVertexShader(vertexShader) : _setVertexShader(vertexShader);
         _isVertexShaderKnown = result >= 0;
         _vertexShader = result >= 0 ? vertexShader : null;
         return result;
@@ -3027,7 +2999,9 @@ internal sealed unsafe class Direct3D9Device : IDisposable
             return ForceSetStreamSource(streamData, stride);
         }
 
-        int result = (_setStreamSource ?? SetNativeStreamSource)(streamNumber, streamData, offsetInBytes, stride);
+        int result = _setStreamSource is null
+            ? SetNativeStreamSource(streamNumber, streamData, offsetInBytes, stride)
+            : _setStreamSource(streamNumber, streamData, offsetInBytes, stride);
         if (streamNumber == 0)
         {
             _streamSourceVertexBuffer = null;
@@ -3042,7 +3016,9 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
 
-        int result = (_setStreamSource ?? SetNativeStreamSource)(0, streamData, 0, stride);
+        int result = _setStreamSource is null
+            ? SetNativeStreamSource(0, streamData, 0, stride)
+            : _setStreamSource(0, streamData, 0, stride);
         _streamSourceVertexBuffer = result >= 0 ? streamData : null;
         _streamSourceVertexStride = result >= 0 ? stride : 0;
         _isStreamSourceKnown = result >= 0;
@@ -3072,7 +3048,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     internal int ForceSetIndices(IDirect3DIndexBuffer9* indexData)
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
-        return (_setIndices ?? SetNativeIndices)(indexData);
+        return _setIndices is null ? SetNativeIndices(indexData) : _setIndices(indexData);
     }
 
     private int SetNativeIndices(IDirect3DIndexBuffer9* indexData)
@@ -3171,13 +3147,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
 
         if (result >= 0)
         {
-            result = Direct3D9Level1DeviceTest.SetAlphaSolidBrushState(
-                Capabilities.MaxTextureBlendStages,
-                SetRenderState,
-                () => SetPixelShader(null),
-                () => SetVertexShader(null),
-                SetTextureStageState,
-                stage => SetTexture(stage, null));
+            result = SetAlphaSolidBrushState();
         }
 
         if (result >= 0)
@@ -3757,12 +3727,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
 
     internal int DisableTextureStage(uint stage)
     {
-        ObjectDisposedException.ThrowIf(_isDisposed, this);
-        uint maximumTextureBlendStages = Math.Min(8u, Capabilities.MaxTextureBlendStages);
-        return Direct3D9TextureStageState.DisableTextureStage(
-            stage,
-            maximumTextureBlendStages,
-            SetTextureStageState);
+        return SetTextureStageState(stage, Texturestagestatetype.Colorop, (uint) Textureop.Disable);
     }
 
     internal int DisableTextureTransform(uint stage)
@@ -3816,7 +3781,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         }
 
         int stateIndex = checked((int) (stage * 33 + (uint) state));
-        int result = (_setTextureStageState ?? SetNativeTextureStageState)(stage, state, value);
+        int result = SetUncachedTextureStageState(stage, state, value);
         _textureStageStates[stateIndex] = result >= 0 ? value : 0;
         _areTextureStageStatesKnown[stateIndex] = result >= 0;
         return result;
@@ -3846,8 +3811,13 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         return result;
     }
 
-    private int SetNativeTextureStageState(uint stage, Texturestagestatetype state, uint value)
+    internal int SetUncachedTextureStageState(uint stage, Texturestagestatetype state, uint value)
     {
+        if (_setTextureStageState is not null)
+        {
+            return _setTextureStageState(stage, state, value);
+        }
+
         ObjectDisposedException.ThrowIf(_device is null, this);
 
         void** vtable = _device->LpVtbl;
@@ -3893,7 +3863,9 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint) state, 14u);
 
         int stateIndex = checked((int) (sampler * 14 + (uint) state));
-        int result = (_setSamplerState ?? SetNativeSamplerState)(sampler, state, value);
+        int result = _setSamplerState is null
+            ? SetNativeSamplerState(sampler, state, value)
+            : _setSamplerState(sampler, state, value);
         _samplerStates[stateIndex] = result >= 0 ? value : 0;
         _areSamplerStatesKnown[stateIndex] = result >= 0;
         return result;
@@ -3941,7 +3913,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(stage, (uint) _textures.Length);
 
-        int result = (_setTexture ?? SetNativeTexture)(stage, texture);
+        int result = _setTexture is null ? SetNativeTexture(stage, texture) : _setTexture(stage, texture);
         _textures[stage] = result >= 0 ? (nint) texture : 0;
         _areTexturesKnown[stage] = result >= 0;
         return result;
@@ -4250,14 +4222,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
             return HandleDeviceInternalError(result);
         }
 
-        result = Direct3D9Level1DeviceTest.SetNearestNeighborDiffuseTextureState(
-            Capabilities.MaxTextureBlendStages,
-            blendMode,
-            () => SetPixelShader(null),
-            () => SetVertexShader(null),
-            SetSamplerState,
-            SetRenderState,
-            SetTextureStageState);
+        result = SetTextureState(blendMode, Direct3D9TextureBlendArgument.Diffuse, MilBitmapInterpolationMode.NearestNeighbor, 0);
         if (result < 0)
         {
             return HandleDeviceInternalError(result);
@@ -5307,12 +5272,6 @@ internal sealed unsafe class Direct3D9Device : IDisposable
     {
         IsTextPixelShaderInitialized = false;
         CanDrawText = false;
-        for (int index = 0; index < _legacyTextPixelShaders.Length; index++)
-        {
-            _legacyTextPixelShaders[index]?.Dispose();
-            _legacyTextPixelShaders[index] = null;
-        }
-
         Array.Clear(_textPixelShaders);
     }
 
@@ -5337,6 +5296,7 @@ internal sealed unsafe class Direct3D9Device : IDisposable
         try
         {
             ReleaseTextPixelShaders();
+            _drawBitmapScratchBrush = null;
             _shaderCache.Invalidate();
             ResetGpuMarkers();
 

@@ -51,6 +51,7 @@ internal static class SoftwareAnimationPath
             return new((float)q.X, (float)q.Y);
         }
         var segments = new List<(Segment Value, double Length)>();
+        double totalLength = 0;
         foreach (var figure in figures)
         {
             if (figure.Points.Length == 0) continue;
@@ -63,6 +64,7 @@ internal static class SoftwareAnimationPath
                     : new Segment(current, Map(controls[0]), Map(controls[1]), end, true);
                 double length = segment.Length(1);
                 if (length != 0) segments.Add((segment, length));
+                totalLength += length;
                 current = end;
             }
             foreach (var segment in figure.Segments ?? []) Add(segment.Points);
@@ -71,10 +73,11 @@ internal static class SoftwareAnimationPath
                 var segment = new Segment(current, current, start, start, false);
                 double length = segment.Length(1);
                 if (length != 0) segments.Add((segment, length));
+                totalLength += length;
             }
         }
         if (segments.Count == 0) return false;
-        double target = Math.Clamp((float)fraction, 0, 1) * segments.Sum(s => s.Length);
+        double target = Math.Clamp((float)fraction, 0, 1) * totalLength;
         for (int i = 0; i < segments.Count; i++)
         {
             var (segment, length) = segments[i];

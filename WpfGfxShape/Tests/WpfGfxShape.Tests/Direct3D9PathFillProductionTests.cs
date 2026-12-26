@@ -51,15 +51,10 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                 geometry = CreateGeometry(geometryName, calls);
                 return 0;
             },
-            (geometry, hardwareBrush, effects, context) => renderTarget.ProductionAcceleratedFillPath(
-                MilCompositingMode.SourceOver,
-                geometry,
-                hardwareBrush,
-                effects,
-                context));
+            MilCompositingMode.SourceOver);
 
         Assert.AreEqual(
-            (0, $"Brush|{expectedGeometry}|Shader|Fixed:3|CreateConverter|Geometry:{geometryName}|Realize|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush|ReleaseGeometry:{geometryName}"),
+            (0, $"Brush|{expectedGeometry}|Shader|Fixed:3|Geometry:{geometryName}|Realize|State|Draw:TriangleList:3|ReleaseColors|ReleaseBrush|ReleaseGeometry:{geometryName}"),
             (result, string.Join('|', calls)));
     }
 
@@ -90,7 +85,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             new Direct3D9PathBrushContext(Matrix4x4.Identity, default, default, true));
 
         Assert.AreEqual(
-            (0, "Shader|Fixed:0|CreateConverter|ComplexScan|Realize|State|Draw:LineList:2|ReleaseColors"),
+            (0, "Shader|Fixed:0|ComplexScan|Realize|State|Draw:LineList:2|ReleaseColors"),
             (result, string.Join('|', calls)));
     }
 
@@ -128,11 +123,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
                 calls.Add("Empty");
                 return Direct3D9Factory.EmptyFillHResult;
             },
-            (_, _, _, _) =>
-            {
-                calls.Add("Draw");
-                return 0;
-            });
+            MilCompositingMode.SourceOver);
 
         Assert.AreEqual((0, "Empty|ReleaseBrush"), (result, string.Join('|', calls)));
     }
@@ -167,25 +158,6 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
 
     private static Direct3D9ProductionPipelineInitializer CreateInitializer(List<string> calls)
     {
-        Direct3D9VertexPipelineOwner owner = new(
-            (out Direct3D9ExpandedVertexConverter? converter) =>
-            {
-                calls.Add("CreateConverter");
-                return Direct3D9ExpandedVertexConverter.Create(
-                    Direct3D9VertexFormatAttribute.Xy | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Xyz | Direct3D9VertexFormatAttribute.Diffuse,
-                    Direct3D9VertexFormatAttribute.Diffuse,
-                    out converter);
-            },
-            batch =>
-            {
-                calls.Add($"Draw:{batch.Kind}:{batch.Vertices.Length}");
-                return 0;
-            });
-        return new Direct3D9ProductionPipelineInitializer(
-            [new Direct3D9PipelineColorSource(Direct3D9ColorSourceType.Texture, () => { calls.Add("Realize"); return 0; })],
-            owner,
-            () => { calls.Add("State"); return 0; },
-            () => calls.Add("ReleaseColors"));
+        return Direct3D9ProductionPipelineFixture.Create(calls, "Realize");
     }
 }

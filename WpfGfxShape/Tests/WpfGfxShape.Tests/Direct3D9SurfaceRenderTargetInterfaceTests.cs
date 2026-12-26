@@ -48,7 +48,7 @@ public sealed partial class Direct3D9SurfaceRenderTargetTests
             MultisampleType.MultisampleNone,
             presentParameters: new PresentParameters(swapEffect: Swapeffect.Copy, windowed: true));
         Assert.AreEqual(0, renderTarget.Resize(16, 12));
-        Assert.AreEqual(0, renderTarget.DrawBitmap(static () => 0));
+        Assert.AreEqual(0, new DrawObservation(device).Draw(renderTarget, "Bitmap"));
         Direct3D9SurfaceRect dirtyRect = new(1, 2, 7, 9);
         Assert.AreEqual(0, renderTarget.InvalidateRect(dirtyRect));
 

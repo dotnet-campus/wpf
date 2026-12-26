@@ -40,6 +40,16 @@ internal static unsafe partial class SoftwareBitmap
         internal static readonly void** Unknown = CreateBlackSourceUnknownTable();
     }
 
+    internal static int CreateMilBitmap(uint width, uint height, double dpiX, double dpiY, MilPixelFormat format, out nint source)
+    {
+        Span<byte> bytes = stackalloc byte[16];
+        new Guid("6fddc324-4e03-4bfe-b185-3d77768dc900").TryWriteBytes(bytes);
+        bytes[15] = (byte)format;
+        int result = Create(width, height, dpiX, dpiY, new Guid(bytes), out nint bitmap);
+        source = result < 0 ? 0 : (nint)(&((Bitmap*)bitmap)->MilVtable);
+        return result;
+    }
+
     internal static int CreateBlackSource(uint width, uint height, out nint source)
     {
         source = 0;

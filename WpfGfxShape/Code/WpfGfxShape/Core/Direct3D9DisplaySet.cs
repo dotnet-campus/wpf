@@ -180,7 +180,7 @@ internal sealed class Direct3D9DisplaySet : IDisposable
     private readonly Func<uint>? _displayUniquenessProvider;
     private readonly Func<uint>? _externalUpdateCountProvider;
     private Func<Direct3D9DisplaySet?>? _latestDisplaySetProvider;
-    private Direct3D9SoftwareRasterizerRegistration? _softwareRasterizerRegistration;
+    private int? _softwareRasterizerRegistrationResult;
     private Direct3D9DisplaySetInitialization? _direct3DInitialization;
     private uint _displayUniqueness;
     private uint _externalUpdateCount;
@@ -339,23 +339,18 @@ internal sealed class Direct3D9DisplaySet : IDisposable
         }
     }
 
-    internal void EnsureSoftwareRasterizerRegistered(
-        Direct3D9SoftwareRasterizerLoader loader,
-        Func<nint, int> registerSoftwareDevice)
+    internal void EnsureSoftwareRasterizerRegistered(Direct3D9Objects objects)
     {
-        ArgumentNullException.ThrowIfNull(loader);
-        ArgumentNullException.ThrowIfNull(registerSoftwareDevice);
-
-        Direct3D9SoftwareRasterizerRegistration registration;
-        lock (_syncRoot)
+        if (DangerousHasDisplayStateChanged())
         {
-            registration = _softwareRasterizerRegistration ??= new(
-                loader,
-                registerSoftwareDevice,
-                this);
+            System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Direct3D9Factory.DisplayStateInvalidHResult);
         }
 
-        registration.EnsureRegistered();
+        lock (_syncRoot)
+        {
+            _softwareRasterizerRegistrationResult ??= objects.RegisterSoftwareDevice();
+            System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(_softwareRasterizerRegistrationResult.Value);
+        }
     }
 
     internal bool DangerousHasDisplayStateChanged()

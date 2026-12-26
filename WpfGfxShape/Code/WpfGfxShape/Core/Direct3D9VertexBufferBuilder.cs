@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace WpfGfxShape.Core;
 
 internal enum Direct3D9BuilderPrimitiveKind
@@ -8,20 +10,11 @@ internal enum Direct3D9BuilderPrimitiveKind
     LineList,
 }
 
-internal readonly record struct Direct3D9BuilderDrawBatch(
-    Direct3D9BuilderPrimitiveKind Kind,
-    ReadOnlyMemory<Direct3D9ExpandedVertex> Vertices,
-    ReadOnlyMemory<ushort> Indices);
-
-internal delegate int Direct3D9DrawBuilderBatch(Direct3D9BuilderDrawBatch batch);
-internal delegate int Direct3D9PackBuilderVertices(Direct3D9BuilderPrimitiveKind kind, Memory<Direct3D9ExpandedVertex> vertices, int groupSize);
-
 internal sealed class Direct3D9VertexBufferBuilder
 {
     private readonly Direct3D9ExpandedVertexConverter _converter;
-    private readonly Func<int>? _realizePipeline;
-    private readonly Direct3D9DrawBuilderBatch _drawBatch;
-    private readonly Direct3D9PackBuilderVertices? _packVertices;
+    private Direct3D9Pipeline? _pipeline;
+    private readonly Direct3D9ProductionVertexDraw _productionDraw;
     private readonly List<Direct3D9ExpandedVertex> _indexedTriangleVertices = [];
     private readonly List<ushort> _indices = [];
     private readonly List<Direct3D9ExpandedVertex> _triangleListVertices = [];
@@ -37,22 +30,15 @@ internal sealed class Direct3D9VertexBufferBuilder
     private float _currentStratumTop = float.MaxValue;
     private float _currentStratumBottom = float.MinValue;
     private float _lastTrapezoidRight = float.MinValue;
-    private bool _pipelineRealized;
     private bool _ended;
     private bool _hasFlushed;
 
-    internal Direct3D9VertexBufferBuilder(
-        Direct3D9ExpandedVertexConverter converter,
-        Direct3D9DrawBuilderBatch drawBatch,
-        Func<int>? realizePipeline = null,
-        Direct3D9PackBuilderVertices? packVertices = null)
+    internal Direct3D9VertexBufferBuilder(Direct3D9ExpandedVertexConverter converter,
+        Direct3D9ProductionVertexDraw draw, Direct3D9Pipeline? pipeline)
     {
-        ArgumentNullException.ThrowIfNull(converter);
-        ArgumentNullException.ThrowIfNull(drawBatch);
         _converter = converter;
-        _drawBatch = drawBatch;
-        _realizePipeline = realizePipeline;
-        _packVertices = packVertices;
+        _productionDraw = draw;
+        _pipeline = pipeline;
     }
 
     internal bool HasOutsideBounds => _outsideBounds.HasValue;
@@ -102,7 +88,6 @@ internal sealed class Direct3D9VertexBufferBuilder
     {
         ResetGeometry();
         _hasFlushed = false;
-        _pipelineRealized = false;
     }
 
     internal int PrepareStratum(float top, float bottom, bool trapezoid = false, float trapezoidLeft = 0, float trapezoidRight = 0)
@@ -357,9 +342,6 @@ internal sealed class Direct3D9VertexBufferBuilder
         result = PackWaffleCoordinates(_triangleListVertices, 3);
         if (result >= 0) result = PackWaffleCoordinates(_triangleStripVertices, 6);
         if (result >= 0) result = PackWaffleCoordinates(_lineListVertices, 2);
-        if (result >= 0) result = Pack(Direct3D9BuilderPrimitiveKind.TriangleList, _triangleListVertices, 3);
-        if (result >= 0) result = Pack(Direct3D9BuilderPrimitiveKind.TriangleStrip, _triangleStripVertices, 6);
-        if (result >= 0) result = Pack(Direct3D9BuilderPrimitiveKind.LineList, _lineListVertices, 2);
         if (result < 0)
         {
             return result;
@@ -388,12 +370,12 @@ internal sealed class Direct3D9VertexBufferBuilder
     {
         vertexBuffer = null;
         int result = Direct3D9Factory.SuccessHResult;
-        if (!_pipelineRealized && _realizePipeline is not null)
+        if (_pipeline is not null)
         {
-            result = _realizePipeline();
+            result = _pipeline.RealizeColorSourcesAndSendState();
             if (result >= 0)
             {
-                _pipelineRealized = true;
+                _pipeline = null;
             }
         }
 
@@ -431,24 +413,24 @@ internal sealed class Direct3D9VertexBufferBuilder
             int result = _converter.TransferAndExpandVerticesGeneral(_precomputedVertices, converted, transformPosition: true);
             return result < 0
                 ? result
-                : _drawBatch(new Direct3D9BuilderDrawBatch(Direct3D9BuilderPrimitiveKind.IndexedTriangleList, converted, _precomputedIndices!));
+                : _productionDraw.Draw(Direct3D9BuilderPrimitiveKind.IndexedTriangleList, converted, _precomputedIndices);
         }
 
         int drawResult = Draw(Direct3D9BuilderPrimitiveKind.IndexedTriangleList, _indexedTriangleVertices, _indices);
-        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.TriangleList, _triangleListVertices, []);
-        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.TriangleStrip, _triangleStripVertices, []);
-        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.LineList, _lineListVertices, []);
+        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.TriangleList, _triangleListVertices);
+        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.TriangleStrip, _triangleStripVertices);
+        if (drawResult >= 0) drawResult = Draw(Direct3D9BuilderPrimitiveKind.LineList, _lineListVertices);
         return drawResult;
     }
 
-    private int Draw(Direct3D9BuilderPrimitiveKind kind, List<Direct3D9ExpandedVertex> vertices, List<ushort> indices)
+    private int Draw(Direct3D9BuilderPrimitiveKind kind, List<Direct3D9ExpandedVertex> vertices, List<ushort>? indices = null)
     {
-        if (vertices.Count == 0 || kind == Direct3D9BuilderPrimitiveKind.IndexedTriangleList && indices.Count == 0)
+        if (vertices.Count == 0 || indices is { Count: 0 })
         {
             return Direct3D9Factory.SuccessHResult;
         }
 
-        return _drawBatch(new Direct3D9BuilderDrawBatch(kind, vertices.ToArray(), indices.ToArray()));
+        return _productionDraw.Draw(kind, CollectionsMarshal.AsSpan(vertices), CollectionsMarshal.AsSpan(indices));
     }
 
     private int Expand(List<Direct3D9ExpandedVertex> vertices)
@@ -458,15 +440,7 @@ internal sealed class Direct3D9VertexBufferBuilder
             return Direct3D9Factory.SuccessHResult;
         }
 
-        Direct3D9ExpandedVertex[] expanded = vertices.ToArray();
-        int result = _converter.ExpandVertices(expanded);
-        if (result >= 0)
-        {
-            vertices.Clear();
-            vertices.AddRange(expanded);
-        }
-
-        return result;
+        return _converter.ExpandVertices(CollectionsMarshal.AsSpan(vertices));
     }
 
     private int PackWaffleCoordinates(List<Direct3D9ExpandedVertex> vertices, int groupSize)
@@ -535,29 +509,6 @@ internal sealed class Direct3D9VertexBufferBuilder
         }
 
         return Direct3D9Factory.SuccessHResult;
-    }
-
-    private int Pack(Direct3D9BuilderPrimitiveKind kind, List<Direct3D9ExpandedVertex> vertices, int groupSize)
-    {
-        if (_packVertices is null || vertices.Count == 0)
-        {
-            return Direct3D9Factory.SuccessHResult;
-        }
-
-        if (vertices.Count % groupSize != 0)
-        {
-            return Direct3D9Factory.InvalidArgumentHResult;
-        }
-
-        Direct3D9ExpandedVertex[] packed = vertices.ToArray();
-        int result = _packVertices(kind, packed, groupSize);
-        if (result >= 0)
-        {
-            vertices.Clear();
-            vertices.AddRange(packed);
-        }
-
-        return result;
     }
 
     private int AllocateVertices(

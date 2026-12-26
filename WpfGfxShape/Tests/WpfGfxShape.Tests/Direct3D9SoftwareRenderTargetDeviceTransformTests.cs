@@ -107,20 +107,7 @@ public sealed class Direct3D9SoftwareRenderTargetDeviceTransformTests
         return new Direct3D9SoftwareRenderTargetSurface(
             width: 4,
             height: 3,
-            lockTarget: (out byte[] pixels, out int stride) =>
-            {
-                pixels = new byte[48];
-                stride = 16;
-                return Direct3D9Factory.SuccessHResult;
-            },
-            unlockTarget: () => { },
-            createSoftware3DSurface: (out Direct3D9Software3DSurface? surface) =>
-            {
-                surface = null;
-                return Direct3D9Factory.NotAvailableHResult;
-            },
-            cleanup3DResources: _ => { },
-            releaseSoftware3DSurface: _ => { },
+            buffer: new(new byte[48], 16),
             dpiX: dpiX,
             dpiY: dpiY);
     }

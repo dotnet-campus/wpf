@@ -1,20 +1,32 @@
+using System.Numerics;
+
 namespace WpfGfxShape.Core;
 
-internal sealed record Direct3D9ProductionBitmapDrawOperations(
-    Direct3D9GetScratchBitmapBrush GetScratchBitmapBrush,
-    Direct3D9SetScratchBitmapBrush SetScratchBitmapBrush,
-    Action<nint> ClearScratchBitmapBrush,
-    Func<nint, Direct3D9ImmediateBrushRealizer> CreateBrushRealizer,
-    Direct3D9CreateBitmapShape CreateBitmapShape,
-    Func<int> EnsureState,
-    Direct3D9ClipToSafeDeviceBounds ClipToSafeDeviceBounds,
-    Direct3D9SoftwareFillBitmapPath SoftwareFillPath,
-    Direct3D9ApplyPathGuidelines ApplyGuidelines,
-    Direct3D9ApplyPathBrushClip ApplyBrushClip,
-    Direct3D9GetPathBoundsInDeviceSpace GetBoundsInDeviceSpace,
-    Direct3D9CreatePathHardwareBrush CreateHardwareBrush,
-    Direct3D9CreateTypedPathGeometryGenerator CreateAntialiasedGeometryGenerator,
-    Direct3D9CreateTypedPathGeometryGenerator CreateAliasedGeometryGenerator,
-    MilCompositingMode CompositingMode,
-    MilAntiAliasMode AntiAliasMode,
-    Direct3D9SurfaceRect CurrentClip);
+internal sealed class Direct3D9DrawBitmapBrush
+{
+    internal uint Uniqueness { get; private set; } = 1;
+    internal nint BitmapSource { get; private set; }
+    internal MilBitmapWrapMode WrapMode { get; private set; } = MilBitmapWrapMode.Tile;
+    internal Matrix4x4 BitmapToSamplingSpace { get; private set; } = Matrix4x4.Identity;
+    internal bool IsSampleSpace { get; private set; }
+
+    internal void SetBitmap(nint bitmapSource, Matrix4x4 worldToDevice)
+    {
+        UpdateUniqueCount();
+        BitmapSource = bitmapSource;
+        WrapMode = MilBitmapWrapMode.Extend;
+        BitmapToSamplingSpace = worldToDevice;
+        IsSampleSpace = true;
+    }
+
+    internal void ClearBitmap()
+    {
+        UpdateUniqueCount();
+        BitmapSource = 0;
+    }
+
+    private void UpdateUniqueCount()
+    {
+        Uniqueness = Uniqueness == uint.MaxValue ? 1 : Uniqueness + 1;
+    }
+}

@@ -223,14 +223,15 @@ internal abstract class GeneratedFixed3DResource : GeneratedDependencyResource
 {
     private readonly int _size; private readonly Generated3DDependency[] _descriptors;
     internal GeneratedFixed3DResource(MilResourceType type, int size, params Generated3DDependency[] descriptors) : base(type) { _size = size; _descriptors = descriptors; }
-    protected abstract Action PrepareState(ReadOnlySpan<byte> value);
+    protected abstract void CommitState(ReadOnlySpan<byte> value);
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value)
     {
         if (value.Length != _size) return Direct3D9Factory.UceMalformedPacketHResult;
         GeneratedProtocolResource?[] dependencies = new GeneratedProtocolResource?[_descriptors.Length];
         for (int i = 0; i < _descriptors.Length; i++) { Generated3DDependency descriptor = _descriptors[i]; uint handle = MemoryMarshal.Read<uint>(value[descriptor.Offset..]); if (!TryResolve(table, handle, descriptor.Accepts, out dependencies[i])) return Direct3D9Factory.UceMalformedPacketHResult; }
-        Action commitState = PrepareState(value);
-        return CommitDependencies(dependencies, commitState);
+        var previous = BeginDependencyUpdate(dependencies);
+        CommitState(value);
+        return CompleteDependencyUpdate(previous);
     }
     internal static bool IsTransform3D(MilResourceType type) => type is >= MilResourceType.Transform3DGroup and <= MilResourceType.MatrixTransform3D;
     internal static bool IsModel3D(MilResourceType type) => type is >= MilResourceType.Model3DGroup and <= MilResourceType.GeometryModel3D;
@@ -243,13 +244,12 @@ internal abstract class GeneratedFixed3DResource<TCommand>(MilResourceType type,
 {
     internal TCommand Data { get; private set; }
 
-    protected override Action PrepareState(ReadOnlySpan<byte> value)
+    protected override void CommitState(ReadOnlySpan<byte> value)
     {
         Span<byte> packet = stackalloc byte[Marshal.SizeOf<TCommand>()];
         packet.Clear();
         value.CopyTo(packet[8..]);
-        TCommand data = MemoryMarshal.Read<TCommand>(packet);
-        return () => Data = data;
+        Data = MemoryMarshal.Read<TCommand>(packet);
     }
 }
 
@@ -284,7 +284,10 @@ internal sealed class Generated3DGroupResource : GeneratedDependencyResource
         List<GeneratedProtocolResource> children = []; foreach (uint handle in MemoryMarshal.Cast<byte, uint>(payload)) { if (handle == 0 || !TryResolve(table, handle, _accepts, out GeneratedProtocolResource? child) || child is null) return Direct3D9Factory.UceMalformedPacketHResult; children.Add(child); dependencies.Add(child); }
         GeneratedProtocolResource[] committed = [.. children];
         GeneratedProtocolResource? committedTransform = _singleDependencyOffset.HasValue ? dependencies[0] : null;
-        return CommitDependencies([.. dependencies], () => { Children = committed; Transform = committedTransform; });
+        var previous = BeginDependencyUpdate(CollectionsMarshal.AsSpan(dependencies));
+        Children = committed;
+        Transform = committedTransform;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -296,6 +299,11 @@ internal sealed class GeneratedMeshGeometry3DResource : GeneratedDependencyResou
     {
         if (value.Length < 16) return Direct3D9Factory.UceMalformedPacketHResult; uint ps = MemoryMarshal.Read<uint>(value); uint ns = MemoryMarshal.Read<uint>(value[4..]); uint ts = MemoryMarshal.Read<uint>(value[8..]); uint isz = MemoryMarshal.Read<uint>(value[12..]); long total = 16L + ps + ns + ts + isz;
         if (total != value.Length || ps % 12 != 0 || ns % 12 != 0 || ts % 8 != 0 || isz % 4 != 0) return Direct3D9Factory.UceMalformedPacketHResult; int offset = 16; MilPoint3F[] positions = MemoryMarshal.Cast<byte, MilPoint3F>(value.Slice(offset, (int)ps)).ToArray(); offset += (int)ps; MilPoint3F[] normals = MemoryMarshal.Cast<byte, MilPoint3F>(value.Slice(offset, (int)ns)).ToArray(); offset += (int)ns; MilPoint2F[] texture = MemoryMarshal.Cast<byte, MilPoint2F>(value.Slice(offset, (int)ts)).ToArray(); offset += (int)ts; uint[] indices = MemoryMarshal.Cast<byte, uint>(value.Slice(offset, (int)isz)).ToArray();
-        return CommitDependencies([], () => { Positions = positions; Normals = normals; TextureCoordinates = texture; TriangleIndices = indices; });
+        var previous = BeginDependencyUpdate([]);
+        Positions = positions;
+        Normals = normals;
+        TextureCoordinates = texture;
+        TriangleIndices = indices;
+        return CompleteDependencyUpdate(previous);
     }
 }

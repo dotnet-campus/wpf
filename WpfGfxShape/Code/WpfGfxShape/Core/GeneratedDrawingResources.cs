@@ -90,10 +90,11 @@ internal abstract class GeneratedDrawingDependencyResource : GeneratedDependency
 {
     protected GeneratedDrawingDependencyResource(MilResourceType type) : base(type) { }
     internal IReadOnlyList<GeneratedProtocolResource?> Slots { get; private set; } = [];
-    protected new int CommitDependencies(ReadOnlySpan<GeneratedProtocolResource?> dependencies, Action commit)
+    protected GeneratedProtocolResource[] BeginDrawingUpdate(GeneratedProtocolResource?[] slots)
     {
-        var slots = dependencies.ToArray();
-        return base.CommitDependencies(dependencies, () => { commit(); Slots = slots; });
+        var previous = BeginDependencyUpdate(slots);
+        Slots = slots;
+        return previous;
     }
     protected override void OnFinalRelease()
     {
@@ -123,7 +124,12 @@ internal sealed class GeneratedDashStyleResource : GeneratedDrawingDependencyRes
     {
         if (value.Length < 16) return Direct3D9Factory.UceMalformedPacketHResult; double offset = MemoryMarshal.Read<double>(value); uint size = MemoryMarshal.Read<uint>(value[12..]); ReadOnlySpan<byte> payload = value[16..];
         if (size != payload.Length || payload.Length % sizeof(double) != 0 || !TryResolve(table, MemoryMarshal.Read<uint>(value[8..]), MilResourceType.DoubleResource, out GeneratedProtocolResource? animation)) return Direct3D9Factory.UceMalformedPacketHResult;
-        double[] dashes = MemoryMarshal.Cast<byte, double>(payload).ToArray(); GeneratedProtocolResource?[] dependencies = [animation]; return CommitDependencies(dependencies, () => { Offset = offset; Dashes = dashes; OffsetAnimation = animation as GeneratedValueResource<double>; });
+        double[] dashes = MemoryMarshal.Cast<byte, double>(payload).ToArray();
+        var previous = BeginDrawingUpdate([animation]);
+        Offset = offset;
+        Dashes = dashes;
+        OffsetAnimation = animation as GeneratedValueResource<double>;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -158,14 +164,13 @@ internal sealed class GeneratedPenResource : GeneratedDrawingDependencyResource
         if (!Valid(start) || !Valid(end) || !Valid(dash) || !Valid(join) || !TryResolve(table, MemoryMarshal.Read<uint>(value[16..]), IsBrush, out dependencies[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[20..]), MilResourceType.DoubleResource, out dependencies[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[40..]), MilResourceType.DashStyle, out dependencies[2])) return Direct3D9Factory.UceMalformedPacketHResult;
         double thickness = MemoryMarshal.Read<double>(value);
         double miterLimit = MemoryMarshal.Read<double>(value[8..]);
-        return CommitDependencies(dependencies, () =>
-        {
-            Thickness = thickness; MiterLimit = miterLimit;
-            StartLineCap = start; EndLineCap = end; DashCap = dash; LineJoin = join;
-            Brush = dependencies[0];
-            ThicknessAnimation = dependencies[1] as GeneratedValueResource<double>;
-            DashStyle = dependencies[2] as GeneratedDashStyleResource;
-        });
+        var previous = BeginDrawingUpdate(dependencies);
+        Thickness = thickness; MiterLimit = miterLimit;
+        StartLineCap = start; EndLineCap = end; DashCap = dash; LineJoin = join;
+        Brush = dependencies[0];
+        ThicknessAnimation = dependencies[1] as GeneratedValueResource<double>;
+        DashStyle = dependencies[2] as GeneratedDashStyleResource;
+        return CompleteDependencyUpdate(previous);
     }
 }
 
@@ -174,21 +179,29 @@ internal sealed class GeneratedGeometryDrawingResource : GeneratedDrawingDepende
     internal GeneratedGeometryDrawingResource() : base(MilResourceType.GeometryDrawing) { }
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value) => ProcessThree(table, value, IsBrush, static type => type == MilResourceType.Pen, IsGeometry);
     private int ProcessThree(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value, Func<MilResourceType, bool> first, Func<MilResourceType, bool> second, Func<MilResourceType, bool> third)
-    { if (value.Length != 12) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[3]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value), first, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[4..]), second, out d[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[8..]), third, out d[2])) return Direct3D9Factory.UceMalformedPacketHResult; return CommitDependencies(d, static () => { }); }
+    { if (value.Length != 12) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[3]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value), first, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[4..]), second, out d[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[8..]), third, out d[2])) return Direct3D9Factory.UceMalformedPacketHResult;
+        return CompleteDependencyUpdate(BeginDrawingUpdate(d));
+    }
 }
 
 internal sealed class GeneratedGlyphRunDrawingResource : GeneratedDrawingDependencyResource
 {
     internal GeneratedGlyphRunDrawingResource() : base(MilResourceType.GlyphRunDrawing) { }
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value)
-    { if (value.Length != 8) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value), MilResourceType.GlyphRun, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[4..]), IsBrush, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult; return CommitDependencies(d, static () => { }); }
+    { if (value.Length != 8) return Direct3D9Factory.UceMalformedPacketHResult; GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value), MilResourceType.GlyphRun, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[4..]), IsBrush, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult;
+        return CompleteDependencyUpdate(BeginDrawingUpdate(d));
+    }
 }
 
 internal sealed class GeneratedImageDrawingResource : GeneratedDrawingDependencyResource
 {
     internal GeneratedImageDrawingResource() : base(MilResourceType.ImageDrawing) { } internal MilRectD Rect { get; private set; }
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value)
-    { if (value.Length != 40) return Direct3D9Factory.UceMalformedPacketHResult; MilRectD rect = MemoryMarshal.Read<MilRectD>(value); GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value[32..]), IsImageSource, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[36..]), MilResourceType.RectResource, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult; return CommitDependencies(d, () => Rect = rect); }
+    { if (value.Length != 40) return Direct3D9Factory.UceMalformedPacketHResult; MilRectD rect = MemoryMarshal.Read<MilRectD>(value); GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value[32..]), IsImageSource, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[36..]), MilResourceType.RectResource, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult;
+        var previous = BeginDrawingUpdate(d);
+        Rect = rect;
+        return CompleteDependencyUpdate(previous);
+    }
 }
 
 internal sealed class GeneratedVideoDrawingResource : GeneratedDrawingDependencyResource
@@ -196,7 +209,11 @@ internal sealed class GeneratedVideoDrawingResource : GeneratedDrawingDependency
     internal GeneratedVideoDrawingResource() : base(MilResourceType.VideoDrawing) { }
     internal MilRectD Rect { get; private set; }
     internal override int ProcessUpdate(GeneratedProtocolHandleTable table, ReadOnlySpan<byte> value)
-    { if (value.Length != 40) return Direct3D9Factory.UceMalformedPacketHResult; MilRectD rect = MemoryMarshal.Read<MilRectD>(value); GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value[32..]), MilResourceType.MediaPlayer, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[36..]), MilResourceType.RectResource, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult; return CommitDependencies(d, () => Rect = rect); }
+    { if (value.Length != 40) return Direct3D9Factory.UceMalformedPacketHResult; MilRectD rect = MemoryMarshal.Read<MilRectD>(value); GeneratedProtocolResource?[] d = new GeneratedProtocolResource?[2]; if (!TryResolve(table, MemoryMarshal.Read<uint>(value[32..]), MilResourceType.MediaPlayer, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[36..]), MilResourceType.RectResource, out d[1])) return Direct3D9Factory.UceMalformedPacketHResult;
+        var previous = BeginDrawingUpdate(d);
+        Rect = rect;
+        return CompleteDependencyUpdate(previous);
+    }
 }
 
 internal sealed class GeneratedDrawingGroupResource : GeneratedDrawingDependencyResource
@@ -212,6 +229,10 @@ internal sealed class GeneratedDrawingGroupResource : GeneratedDrawingDependency
         if (!TryResolve(table, MemoryMarshal.Read<uint>(value[12..]), IsGeometry, out d[0]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[16..]), MilResourceType.DoubleResource, out d[1]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[20..]), IsBrush, out d[2]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[24..]), IsTransform, out d[3]) || !TryResolve(table, MemoryMarshal.Read<uint>(value[28..]), MilResourceType.GuidelineSet, out d[4])) return Direct3D9Factory.UceMalformedPacketHResult;
         for (int i = 0; i < handles.Length; i++) { if (handles[i] == 0 || !TryResolve(table, handles[i], IsDrawing, out d[i + 5])) return Direct3D9Factory.UceMalformedPacketHResult; }
         double opacity = MemoryMarshal.Read<double>(value);
-        return CommitDependencies(d, () => { Opacity = opacity; EdgeMode = edge; BitmapScalingMode = scaling; ClearTypeHint = clearType; Children = d[5..].Cast<GeneratedProtocolResource>().ToArray(); });
+        var children = d[5..].Cast<GeneratedProtocolResource>().ToArray();
+        var previous = BeginDrawingUpdate(d);
+        Opacity = opacity; EdgeMode = edge; BitmapScalingMode = scaling; ClearTypeHint = clearType;
+        Children = children;
+        return CompleteDependencyUpdate(previous);
     }
 }

@@ -46,30 +46,19 @@ internal readonly record struct Direct3D9DeviceAndPresentParameters(
     uint AdapterOrdinalInGroup,
     Displaymode DisplayMode);
 
-internal delegate int Direct3D9GetDeviceCaps(uint adapterOrdinal, Devtype deviceType, out Caps9 capabilities);
-
 internal sealed class Direct3D9DeviceManager : IDisposable
 {
     private readonly object _syncRoot = new();
     private readonly Func<Direct3D9DeviceCreationParameters, Action<Direct3D9Device>, Action<Direct3D9Device>, Direct3D9Device> _deviceFactory;
-    private readonly Func<uint>? _adapterCountProvider;
-    private readonly Func<uint, Displaymode>? _displayModeProvider;
-    private readonly Func<uint, Devtype, Format, Format, int>? _checkDeviceType;
-    private readonly Func<uint, bool>? _isAdapterEnabled;
-    private readonly Action<uint>? _disableAdapter;
-    private readonly Action<uint>? _handleUnexpectedAdapterError;
-    private readonly Func<Direct3D9Device, int>? _testLevel1Device;
+    private readonly Direct3D9RegistryDatabase? _registryDatabase;
     private readonly Func<uint, Devtype, Format, uint, Resourcetype, Format, int>? _checkDeviceFormat;
     private readonly Func<uint?>? _maximumMultisampleTypeProvider;
     private readonly Func<uint, Devtype, Format, bool, MultisampleType, int>? _checkDeviceMultisampleType;
-    private readonly Func<Direct3D9Device, int>? _initializeDynamicBuffers;
-    private readonly Func<Direct3D9Device, int>? _initializeRenderState;
-    private readonly Func<Direct3D9Device, int>? _initializeTextPixelShaders;
-    private readonly Action? _ensureSoftwareRasterizerRegistered;
+    private readonly bool _initializeDynamicBuffers;
+    private readonly bool _initializeRenderState;
+    private readonly Direct3D9Objects? _objects;
     private readonly Func<Direct3D9DisplaySet>? _latestDisplaySetProvider;
-    private readonly Func<uint, int>? _adapterDisplayModeProbe;
     private readonly Func<nint, bool>? _isWindow;
-    private readonly Direct3D9GetDeviceCaps? _getDeviceCaps;
     private readonly Func<Direct3D9Device, Format, int>? _checkRenderTargetFormat;
     private readonly Func<bool>? _isHardwareTextDisabled;
     private readonly List<Direct3D9Device> _usableDevices = [];
@@ -137,48 +126,30 @@ internal sealed class Direct3D9DeviceManager : IDisposable
 
     internal Direct3D9DeviceManager(
         Func<Direct3D9DeviceCreationParameters, Action<Direct3D9Device>, Action<Direct3D9Device>, Direct3D9Device> deviceFactory,
-        Func<uint>? adapterCountProvider = null,
-        Func<uint, Displaymode>? displayModeProvider = null,
-        Func<uint, Devtype, Format, Format, int>? checkDeviceType = null,
-        Func<uint, bool>? isAdapterEnabled = null,
-        Action<uint>? disableAdapter = null,
-        Action<uint>? handleUnexpectedAdapterError = null,
-        Func<Direct3D9Device, int>? testLevel1Device = null,
+        Direct3D9RegistryDatabase? registryDatabase = null,
         Func<uint, Devtype, Format, uint, Resourcetype, Format, int>? checkDeviceFormat = null,
         Func<uint?>? maximumMultisampleTypeProvider = null,
         Func<uint, Devtype, Format, bool, MultisampleType, int>? checkDeviceMultisampleType = null,
-        Func<Direct3D9Device, int>? initializeDynamicBuffers = null,
-        Func<Direct3D9Device, int>? initializeRenderState = null,
-        Func<Direct3D9Device, int>? initializeTextPixelShaders = null,
-        Action? ensureSoftwareRasterizerRegistered = null,
+        bool initializeDynamicBuffers = false,
+        bool initializeRenderState = false,
+        Direct3D9Objects? objects = null,
         Func<bool>? hasDisplayStateChanged = null,
         Func<Direct3D9DisplaySet>? latestDisplaySetProvider = null,
-        Func<uint, int>? adapterDisplayModeProbe = null,
         Func<nint, bool>? isWindow = null,
-        Direct3D9GetDeviceCaps? getDeviceCaps = null,
         Func<Direct3D9Device, Format, int>? checkRenderTargetFormat = null,
         Func<bool>? isHardwareTextDisabled = null)
     {
         ArgumentNullException.ThrowIfNull(deviceFactory);
         _deviceFactory = deviceFactory;
-        _adapterCountProvider = adapterCountProvider;
-        _displayModeProvider = displayModeProvider;
-        _checkDeviceType = checkDeviceType;
-        _isAdapterEnabled = isAdapterEnabled;
-        _disableAdapter = disableAdapter;
-        _handleUnexpectedAdapterError = handleUnexpectedAdapterError;
-        _testLevel1Device = testLevel1Device;
+        _registryDatabase = registryDatabase;
         _checkDeviceFormat = checkDeviceFormat;
         _maximumMultisampleTypeProvider = maximumMultisampleTypeProvider;
         _checkDeviceMultisampleType = checkDeviceMultisampleType;
         _initializeDynamicBuffers = initializeDynamicBuffers;
         _initializeRenderState = initializeRenderState;
-        _initializeTextPixelShaders = initializeTextPixelShaders;
-        _ensureSoftwareRasterizerRegistered = ensureSoftwareRasterizerRegistered;
+        _objects = objects;
         _latestDisplaySetProvider = latestDisplaySetProvider;
-        _adapterDisplayModeProbe = adapterDisplayModeProbe;
         _isWindow = isWindow;
-        _getDeviceCaps = getDeviceCaps;
         _checkRenderTargetFormat = checkRenderTargetFormat;
         _isHardwareTextDisabled = isHardwareTextDisabled;
         _latestDisplaySet = new Direct3D9DisplaySet(hasDisplayStateChanged);
@@ -245,19 +216,19 @@ internal sealed class Direct3D9DeviceManager : IDisposable
             uint adapterOrdinal = request.DisplayAdapterOrdinal ?? D3D9.AdapterDefault;
             if (request.DeviceType == Devtype.Hal)
             {
-                if (_adapterCountProvider is not null && adapterOrdinal >= _adapterCountProvider())
+                if (_objects is not null && adapterOrdinal >= _objects.GetAdapterCount())
                 {
                     System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Direct3D9Factory.NoHardwareDeviceHResult);
                 }
 
-                if (_isAdapterEnabled?.Invoke(adapterOrdinal) == false)
+                if (_registryDatabase?.IsAdapterEnabled(adapterOrdinal) == false)
                 {
                     System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Direct3D9Factory.NoHardwareDeviceHResult);
                 }
             }
             else if (request.DeviceType == Devtype.SW)
             {
-                _ensureSoftwareRasterizerRegistered?.Invoke();
+                if (_objects is not null) _displaySet!.EnsureSoftwareRasterizerRegistered(_objects);
             }
 
             ValidateFocusWindow(request.FocusWindow);
@@ -311,7 +282,7 @@ internal sealed class Direct3D9DeviceManager : IDisposable
             try
             {
                 InitializeDisplaySet(null);
-                _ensureSoftwareRasterizerRegistered?.Invoke();
+                if (_objects is not null) _displaySet!.EnsureSoftwareRasterizerRegistered(_objects);
                 if (_softwareDevice is not null)
                 {
                     return _softwareDevice;
@@ -346,9 +317,9 @@ internal sealed class Direct3D9DeviceManager : IDisposable
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             Caps9? queriedCapabilities = null;
-            if (_getDeviceCaps is not null)
+            if (_objects is not null)
             {
-                int result = _getDeviceCaps(adapterOrdinal, Devtype.Hal, out Caps9 capabilities);
+                int result = _objects.GetDeviceCaps(adapterOrdinal, Devtype.Hal, out Caps9 capabilities);
                 if (result < 0)
                 {
                     return false;
@@ -494,7 +465,7 @@ internal sealed class Direct3D9DeviceManager : IDisposable
         try
         {
             device = _deviceFactory(creationParameters, OnDeviceUnusable, OnDeviceDisposed);
-            device.SetUnexpectedAdapterErrorNotification(_handleUnexpectedAdapterError);
+            device.RegistryDatabase = _registryDatabase;
         }
         catch (Exception exception) when (exception.HResult == Direct3D9Factory.DeviceLostHResult)
         {
@@ -509,11 +480,14 @@ internal sealed class Direct3D9DeviceManager : IDisposable
             InitializeDeviceTier(device);
             ApplyDeviceDriverWorkarounds(device);
             GatherSupportedTextureFormats(device);
-            device.InitializeTextRenderingPrerequisites(_isHardwareTextDisabled?.Invoke() == true);
-            InitializeTextPixelShaders(device);
             GatherSupportedMultisampleTypes(device);
-            InitializeDynamicBuffers(device);
             InitializeRenderState(device);
+            device.InitializeTextRenderingPrerequisites(_isHardwareTextDisabled?.Invoke() == true);
+            if (device.IsTextPixelShaderInitializationEligible)
+            {
+                System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(device.InitializeTextPixelShadersFromResources());
+            }
+            InitializeDynamicBuffers(device);
             TestLevel1Device(device);
             return device;
         }
@@ -589,24 +563,22 @@ internal sealed class Direct3D9DeviceManager : IDisposable
 
     private Caps9 GetAdapterCapabilities(uint adapterOrdinal, Devtype deviceType, Caps9 fallback)
     {
-        if (_getDeviceCaps is null)
+        if (_objects is null)
         {
             return fallback;
         }
 
-        int result = _getDeviceCaps(adapterOrdinal, deviceType, out Caps9 capabilities);
+        int result = _objects.GetDeviceCaps(adapterOrdinal, deviceType, out Caps9 capabilities);
         System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);
         return capabilities;
     }
 
     private void ProbeAdapterDisplayMode(uint adapterOrdinal)
     {
-        if (_adapterDisplayModeProbe is null)
-        {
-            return;
-        }
+        if (_objects is null) return;
 
-        int result = _adapterDisplayModeProbe(adapterOrdinal);
+        // Probe immediately before device creation to avoid D3D resource leaks after resume.
+        int result = _objects.GetAdapterDisplayMode(adapterOrdinal, out _);
         if (result >= 0)
         {
             return;
@@ -664,15 +636,15 @@ internal sealed class Direct3D9DeviceManager : IDisposable
         }
         else
         {
-            displayMode = _displayModeProvider?.Invoke(adapterOrdinal) ?? default;
+            displayMode = _latestDisplaySetProvider is null ? _objects?.GetAdapterDisplayMode(adapterOrdinal) ?? default : default;
         }
 
-        if (_checkDeviceType is not null)
+        if (_objects is not null)
         {
             Format targetFormat = (initializationFlags & Direct3D9RenderTargetInitializationFlags.NeedDestinationAlpha) != 0
                 ? Format.A8R8G8B8
                 : Format.X8R8G8B8;
-            int result = _checkDeviceType(adapterOrdinal, deviceType, displayMode.Format, targetFormat);
+            int result = _objects.CheckDeviceType(adapterOrdinal, deviceType, displayMode.Format, targetFormat);
             System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);
         }
 
@@ -786,36 +758,25 @@ internal sealed class Direct3D9DeviceManager : IDisposable
         device.UpdateMultisampleSupport(support);
     }
 
-    private void InitializeTextPixelShaders(Direct3D9Device device)
-    {
-        if (!device.IsTextPixelShaderInitializationEligible || _initializeTextPixelShaders is null)
-        {
-            return;
-        }
-
-        int result = _initializeTextPixelShaders(device);
-        System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);
-    }
-
     private void InitializeDynamicBuffers(Direct3D9Device device)
     {
-        if (_initializeDynamicBuffers is null)
+        if (!_initializeDynamicBuffers)
         {
             return;
         }
 
-        int result = _initializeDynamicBuffers(device);
+        int result = device.InitializeDynamicBuffers();
         System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);
     }
 
     private void InitializeRenderState(Direct3D9Device device)
     {
-        if (_initializeRenderState is null)
+        if (!_initializeRenderState)
         {
             return;
         }
 
-        int result = _initializeRenderState(device);
+        int result = Direct3D9DefaultState.Initialize(device);
         System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);
     }
 
@@ -832,12 +793,7 @@ internal sealed class Direct3D9DeviceManager : IDisposable
 
     private void TestLevel1Device(Direct3D9Device device)
     {
-        if (_testLevel1Device is null)
-        {
-            return;
-        }
-
-        int result = _testLevel1Device(device);
+        int result = device.TestLevel1Device();
         if (result >= 0)
         {
             return;
@@ -848,7 +804,7 @@ internal sealed class Direct3D9DeviceManager : IDisposable
             and not Direct3D9Factory.OutOfMemoryHResult
             and not Direct3D9Factory.DriverInternalErrorHResult)
         {
-            _disableAdapter?.Invoke(device.AdapterOrdinal);
+            _ = _registryDatabase?.DisableAdapter(device.AdapterOrdinal);
         }
 
         System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(result);

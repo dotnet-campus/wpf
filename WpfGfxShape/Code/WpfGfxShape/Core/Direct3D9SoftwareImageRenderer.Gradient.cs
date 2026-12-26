@@ -12,6 +12,12 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         if (!SupportsGradient || context.CompositingMode is not (MilCompositingMode.SourceCopy or MilCompositingMode.SourceOver))
             return Direct3D9Factory.NotImplementedHResult;
         if (_drawKind != DrawKind.None) return Direct3D9Factory.WgxInvalidCallHResult;
+        return _surface.DrawPath(context, coverage, gradient, outputX, outputY);
+    }
+
+    internal int DrawGradientLocked(GradientTexture gradient, SoftwareImageCoverage? coverage,
+        SoftwareImageDrawingContext context, Direct3D9SurfaceRect clip, int outputX, int outputY)
+    {
         if (context.GeometryMask is { } mask)
             coverage = coverage is null ? mask : SoftwareImageCoverage.Combine(coverage, mask, MilCombineMode.Intersect);
         _context = context with { Gradient = gradient, GeometryMask = coverage };
@@ -20,8 +26,9 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
         _drawKind = DrawKind.Gradient;
         try
         {
-            return _surface.DrawPath(context.AliasedClip ?? TargetBounds,
-                hasFillBrush: true, hasPen: false, hasStrokeBrush: false);
+            int result = PrepareLocked(clip);
+            if (result < 0 || _drawClip.Right <= _drawClip.Left || _drawClip.Bottom <= _drawClip.Top) return result;
+            return DrawGradientLocked();
         }
         finally
         {
@@ -35,13 +42,11 @@ internal sealed unsafe partial class Direct3D9SoftwareImageRenderer
     private int DrawGradientLocked()
     {
         var clip = _drawClip;
-        int result = _surface.SetupPipeline(MilPixelFormat.Pbgra32Bpp, 0, _context.Antialias, false,
-            CompositingMode, (uint)(clip.Right - clip.Left));
+        int result = _surface.SetupPipeline(this);
         if (result < 0) return result;
         for (int y = clip.Top; y < clip.Bottom; y++)
         {
-            result = _surface.OutputSpan(y, clip.Left, clip.Right);
-            if (result < 0) return result;
+            _surface.OutputSpan(y, clip.Left, clip.Right);
         }
         return 0;
     }

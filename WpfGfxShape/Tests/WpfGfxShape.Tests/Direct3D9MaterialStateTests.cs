@@ -9,13 +9,9 @@ public sealed class Direct3D9MaterialStateTests
     [TestMethod]
     public void WhenInitializingDefaultMaterialThenNativeValuesAreUsed()
     {
-        Material9 actual = default;
-
-        int result = Direct3D9MaterialState.InitializeDefaultMaterial(material =>
-        {
-            actual = material;
-            return 0;
-        });
+        using Direct3D9StateTestDevice test = new();
+        int result = Direct3D9MaterialState.InitializeDefaultMaterial(test.Device);
+        Material9 actual = test.Material;
 
         Assert.AreEqual(0, result);
         Assert.AreEqual(1.0f, actual.Diffuse.R);
@@ -40,8 +36,8 @@ public sealed class Direct3D9MaterialStateTests
     [TestMethod]
     public void WhenSettingDefaultMaterialFailsThenFailureIsReturned()
     {
-        int result = Direct3D9MaterialState.InitializeDefaultMaterial(
-            _ => Direct3D9Factory.GenericFailureHResult);
+        using Direct3D9StateTestDevice test = new() { FailAt = "material" };
+        int result = Direct3D9MaterialState.InitializeDefaultMaterial(test.Device);
 
         Assert.AreEqual(Direct3D9Factory.GenericFailureHResult, result);
     }

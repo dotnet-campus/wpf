@@ -60,27 +60,30 @@ internal sealed unsafe class NativeGeneratedPath : IDisposable
                 figure->StartsAtGap = source.StartsAtGap ? (byte)1 : (byte)0;
                 figure->EndsAtGap = source.EndsAtGap ? (byte)1 : (byte)0;
                 figure->Points = (float*)NativeMemory.AllocZeroed((nuint)Math.Max(1, source.Points.Length * 2), sizeof(float));
-                figure->Joins = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, source.Points.Length));
-                figure->SegmentGaps = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, source.Points.Length));
                 for (int j = 0; j < source.Points.Length; j++)
                 {
                     figure->Points[j * 2] = (float)source.Points[j].X;
                     figure->Points[j * 2 + 1] = (float)source.Points[j].Y;
-                    figure->Joins[j] = source.SmoothJoins?[j] == true ? (byte)1 : (byte)0;
-                    figure->SegmentGaps[j] = source.SegmentGaps is { } gaps && j < gaps.Length && gaps[j] ? (byte)1 : (byte)0;
                 }
-                var segments = source.Segments ?? Enumerable.Range(1, Math.Max(0, source.Points.Length - 1))
-                    .Select(j => new SoftwareStrokeContours.Segment([source.Points[j]], source.SmoothJoins?[j] == true,
-                        source.SegmentGaps is { } g && j - 1 < g.Length && g[j - 1])).ToArray();
-                figure->Segments = (uint)segments.Length;
-                figure->Controls = (float*)NativeMemory.AllocZeroed((nuint)Math.Max(1, segments.Length * 6), sizeof(float));
-                figure->Types = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, segments.Length));
-                NativeMemory.Free(figure->Joins);
-                NativeMemory.Free(figure->SegmentGaps);
-                figure->Joins = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, segments.Length + 1));
-                figure->SegmentGaps = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, segments.Length));
-                for (int j = 0; j < segments.Length; j++)
+                var segments = source.Segments;
+                int count = segments?.Length ?? Math.Max(0, source.Points.Length - 1);
+                figure->Segments = (uint)count;
+                figure->Controls = (float*)NativeMemory.AllocZeroed((nuint)Math.Max(1, count), 6 * sizeof(float));
+                figure->Types = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, count));
+                figure->Joins = (byte*)NativeMemory.AllocZeroed((nuint)count + 1);
+                figure->SegmentGaps = (byte*)NativeMemory.AllocZeroed((nuint)Math.Max(1, count));
+                for (int j = 0; j < count; j++)
                 {
+                    if (segments is null)
+                    {
+                        // Joins belong to endpoints; gaps belong to segments.
+                        figure->Types[j] = 1;
+                        figure->Joins[j + 1] = source.SmoothJoins?[j + 1] == true ? (byte)1 : (byte)0;
+                        figure->SegmentGaps[j] = source.SegmentGaps is { } gaps && j < gaps.Length && gaps[j] ? (byte)1 : (byte)0;
+                        figure->Controls[j * 6] = figure->Points[(j + 1) * 2];
+                        figure->Controls[j * 6 + 1] = figure->Points[(j + 1) * 2 + 1];
+                        continue;
+                    }
                     figure->Types[j] = segments[j].Points.Length == 3 ? (byte)2 : (byte)1;
                     figure->Joins[j + 1] = segments[j].Smooth ? (byte)1 : (byte)0;
                     figure->SegmentGaps[j] = segments[j].Gap ? (byte)1 : (byte)0;
