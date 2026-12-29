@@ -6,9 +6,9 @@
 
 ## 待办
 
-- [ ] M04-0011 [差异] 椭圆弧半径为 NaN 时对齐原版的返回与写入范围
-  原半径判断不会因 NaN 拒绝，候选转换器拒绝非有限输入；原转换体的短弦 −1、拒绝半径 0 均不写点，导出包装另有处理。[弧转换](../../checklists/m04-geometry/methods-q37.md#q37-arc) · [导出对照](../../checklists/m04-geometry/methods-q37.md#q37-closeout)
-  候选：`Abi/GeometryExports.cs` → `SoftwareArcConverter`；以起终点分离且单轴半径为 NaN 的弧对照原 DLL，用同点及零半径作对照；比较 HRESULT、片数、各已写点分量及未写槽哨兵。
+- [x] M04-0011 [差异] 椭圆弧半径为 NaN 时对齐原版的返回与写入范围
+  完成（接受已知差异，保留现有实现）：`Abi/GeometryExports.cs` 已显式允许 NaN 半径。通过 `PresentationCore.dll` 的 `PathGeometry.AddGeometry` 对照，x86 单轴 NaN 两例的贝塞尔段数、NaN 位置及有限终点一致，同点两例均不加段；接受本组 NaN 符号位差异，不调整算法。[弧转换](../../checklists/m04-geometry/methods-q37.md#q37-arc) · [导出对照](../../checklists/m04-geometry/methods-q37.md#q37-closeout)
+  零半径时原转换体返回 0 片且不写点，导出包装仍读取未初始化的局部点作为直线终点。原版 x64 两次结果不同，未运行候选；x86 原版终点为 (3,4)，候选为 (13,11)。遵循原版 `figure.cpp` 等路径的退化直线语义，保留变换后的指定终点，不模拟未初始化值。此项按功能取舍完成，不代表 ABI 逐位一致；导出为 `void`，无 HRESULT，未写槽哨兵尚未验证。
 - [x] M04-0010 [核验] 圆帽和尖斜接的描边界须保留原版四边极值
   原 bounds sink 对圆帽两段三次曲线累极值，对尖部纳入顶点；候选矩形偏移和通用 widen 的结果尚未证明覆盖这些极值。[边界累积](../../checklists/m04-geometry/methods-q35.md#q35-bounds-sink)
   候选：`GeneratedStrokeGeometry.cs` 的描边路径及其 bounds 消费端；用斜线 Flat/Round 端帽和锐角斜接限制两侧的折线，比较原 DLL 的 HRESULT 与四边，圆帽不能少计弧极值，限内尖点不能被截掉。

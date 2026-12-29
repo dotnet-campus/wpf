@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace WpfGfxShape.ComAcceptance;
 
-internal static class StrictRenderSupervisor
+internal static partial class StrictRenderSupervisor
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
@@ -31,7 +31,7 @@ internal static class StrictRenderSupervisor
 
     internal static async Task<int> RunAsync(string scene)
     {
-        if (!StrictRenderCase.IsKnown(scene)) return 64;
+        if (!StrictRenderCase.IsKnown(scene) && !IsPublicArc(scene)) return 64;
         selectedCase = scene;
         if (scene is StrictRenderCase.MediaAudioInitializeClose or StrictRenderCase.MediaAudioSeek) StrictAudioInput.Prepare();
         string package = AppContext.BaseDirectory, evidence = Path.Combine(package, "Evidence");
@@ -45,6 +45,7 @@ internal static class StrictRenderSupervisor
         using (var officialStream = File.OpenRead(official)) AcceptancePaths.ValidateIdentity(officialStream, Hash(official));
         AcceptancePaths.ValidateCandidateIdentity(candidate);
         Save(Path.Combine(evidence, "package-manifest.json"), Directory.GetFiles(package, "*", SearchOption.AllDirectories).Where(p => !p.StartsWith(evidence, StringComparison.OrdinalIgnoreCase)).Order().Select(p => new { path = Path.GetRelativePath(package, p), length = new FileInfo(p).Length, sha256 = Hash(p) }).ToArray());
+        if (scene == PublicArc) return await ComparePublicArcAsync(package, evidence, official, candidate).ConfigureAwait(false);
         int original = await RunChildAsync(package, official, Path.Combine(evidence, "original")).ConfigureAwait(false);
         int repeat = await RunChildAsync(package, official, Path.Combine(evidence, "original-repeat")).ConfigureAwait(false);
         int translated = await RunChildAsync(package, candidate, Path.Combine(evidence, "candidate")).ConfigureAwait(false);
@@ -71,7 +72,7 @@ internal static class StrictRenderSupervisor
 
     internal static async Task<int> ObserveAsync(string scene)
     {
-        if (!StrictRenderCase.IsKnown(scene)) return 64;
+        if (!StrictRenderCase.IsKnown(scene) && !IsPublicArc(scene)) return 64;
         string evidence = Path.Combine(AppContext.BaseDirectory, "Evidence");
         Directory.CreateDirectory(evidence);
         Save(Path.Combine(evidence, "observer-before.json"), new { pid = Environment.ProcessId, modules = Modules() });
@@ -93,7 +94,7 @@ internal static class StrictRenderSupervisor
         string results = Path.Combine(AppContext.BaseDirectory, "Results");
         Directory.CreateDirectory(results);
         using var audit = new Process { StartInfo = new ProcessStartInfo(Environment.ProcessPath!) { WorkingDirectory = AppContext.BaseDirectory, UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true } };
-        foreach (string argument in new[] { "--strict-render-audit", AppContext.BaseDirectory, Path.Combine(results, "audit-summary.json") }) audit.StartInfo.ArgumentList.Add(argument);
+        foreach (string argument in new[] { scene == PublicArc ? "--public-arc-audit" : "--strict-render-audit", AppContext.BaseDirectory, Path.Combine(results, "audit-summary.json") }) audit.StartInfo.ArgumentList.Add(argument);
         audit.Start();
         int auditPid = audit.Id;
         Task<string> auditStdout = audit.StandardOutput.ReadToEndAsync(), auditStderr = audit.StandardError.ReadToEndAsync();
@@ -130,6 +131,7 @@ internal static class StrictRenderSupervisor
             string source = Path.Combine(evidence, name);
             if (File.Exists(source) && new FileInfo(source).Length != 0) File.Copy(source, Path.Combine(results, name), true);
         }
+        if (scene == PublicArc) ExportPublicArc(evidence, results);
         int exit = timedOut ? 124 : parent.ExitCode != 0 ? parent.ExitCode : auditExit;
         Save(Path.Combine(results, "execution.json"), new { observerPid = Environment.ProcessId, parentExit = parent.ExitCode, timedOut, auditExit, intendedExit = exit });
         var files = Directory.GetFiles(results).Select(path => new { name = Path.GetFileName(path), bytes = new FileInfo(path).Length }).ToArray();

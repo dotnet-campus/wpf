@@ -11,6 +11,18 @@ internal static class NativeRun
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--m04-0011")
+        {
+            string results = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(AppContext.BaseDirectory, "Results")).FullName;
+            string receipt = System.IO.Path.Combine(results, $"entry-{Environment.ProcessId}.txt");
+            System.IO.File.WriteAllLines(receipt, [AppContext.BaseDirectory, Environment.CurrentDirectory, results, .. args]);
+            string strict = AcceptancePaths.Metadata("StrictRenderOnly");
+            System.IO.File.AppendAllText(receipt, $"StrictRenderOnly={strict}");
+            if (strict != "true") return 64;
+            return StrictRenderSupervisor.ArcProbe.RunAsync(args[1..]).GetAwaiter().GetResult();
+        }
+        if (args is ["--public-arc-audit", string package, string summary] && StrictRenderSupervisor.IsPublicArc(StrictRenderSupervisor.PublicArc))
+            return StrictRenderSupervisor.AuditPublicArc(package, summary);
         if (args.Length > 0 && args[0] == "--strict-render-business")
             return StrictRenderBusiness.Run(args[1..]);
         if (args.Length is 2 or 3 && args[0] == "--strict-render-audit")

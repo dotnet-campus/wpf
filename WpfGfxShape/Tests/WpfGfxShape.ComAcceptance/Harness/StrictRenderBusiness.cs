@@ -18,7 +18,7 @@ internal static partial class StrictRenderBusiness
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static int Run(string[] args)
     {
-        if (args.Length != 4 || !StrictRenderCase.IsKnown(args[1])) return 64;
+        if (args.Length != 4 || (!StrictRenderCase.IsKnown(args[1]) && !StrictRenderSupervisor.IsPublicArc(args[1]))) return 64;
         sceneCase = args[1];
         selected = Path.GetFullPath(args[0]);
         output = Path.GetFullPath(args[2]);
@@ -45,7 +45,7 @@ internal static partial class StrictRenderBusiness
             ExecuteWpf();
             VerifyGraphicsModule();
             Evidence["exitCode"] = 0;
-            Checkpoint("geometry-public-r27-completed");
+            Checkpoint(sceneCase == StrictRenderSupervisor.PublicArc ? "public-arc-completed" : "geometry-public-r27-completed");
             return 0;
         }
         catch (Exception error) when (error is not OutOfMemoryException and not StackOverflowException)
@@ -142,7 +142,12 @@ internal static partial class StrictRenderBusiness
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ExecuteWpf()
     {
-        try { if (StrictRenderCase.IsMedia(sceneCase)) RenderMediaSource(); else RenderGeometry(); }
+        try
+        {
+            if (sceneCase == StrictRenderSupervisor.PublicArc) ObservePublicArcs();
+            else if (StrictRenderCase.IsMedia(sceneCase)) RenderMediaSource();
+            else RenderGeometry();
+        }
         finally
         {
             System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
