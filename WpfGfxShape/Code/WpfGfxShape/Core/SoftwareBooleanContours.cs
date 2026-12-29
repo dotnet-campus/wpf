@@ -1,6 +1,6 @@
 namespace WpfGfxShape.Core;
 
-internal static class SoftwareBooleanContours
+internal static partial class SoftwareBooleanContours
 {
     private readonly record struct Edge(MilPoint2D A, MilPoint2D B);
 
@@ -30,17 +30,25 @@ internal static class SoftwareBooleanContours
         if (extent < 1.1754943508222875e-38) return true;
         double centerX = left + (right - left) * 0.5;
         double centerY = top + (bottom - top) * 0.5;
-        double scale = 67108863 / extent;
+        // Match CScanner's LARGESTINTEGER26 before snapping, including the upper endpoint.
+        double scale = 0x4000000 / extent;
         MilPoint2D ToWorkspace(MilPoint2D point) => Snap(new(
             (point.X - centerX) * scale, (point.Y - centerY) * scale));
-        MilPoint2D FromWorkspace(MilPoint2D point) => new(
-            point.X / scale + centerX, point.Y / scale + centerY);
         // CScanner rounds a bounds-relative copy; output remains in shape space.
         for (int i = 0; i < edges.Count; i++)
         {
             var edge = edges[i];
             edges[i] = new(ToWorkspace(edge.A), ToWorkspace(edge.B));
         }
+        return Scan(edges, split, firstRule, secondRule, mode, figures, null,
+            point => new(point.X / scale + centerX, point.Y / scale + centerY));
+    }
+
+    private static bool Scan(List<Edge> edges, int split, MilFillMode firstRule, MilFillMode secondRule,
+        MilCombineMode mode, List<SoftwareStrokeContours.Figure> figures, List<Fragment>? sources,
+        Func<MilPoint2D, MilPoint2D> fromWorkspace)
+    {
+        Dictionary<Edge, Fragment>? retained = sources is null ? null : [];
         bool Inside(MilPoint2D p)
         {
             bool x = Contains(edges, 0, split, p, firstRule);
@@ -55,14 +63,17 @@ internal static class SoftwareBooleanContours
             };
         }
         var boundary = new HashSet<Edge>();
-        foreach (var edge in edges)
+        for (int index = 0; index < edges.Count; index++)
         {
+            var edge = edges[index];
             double dx = edge.B.X - edge.A.X, dy = edge.B.Y - edge.A.Y;
             double length = Math.Sqrt(dx * dx + dy * dy);
             if (length == 0) continue;
             var cuts = new SortedSet<double> { 0, 1 };
-            foreach (var other in edges)
+            Dictionary<double, MilPoint2D>? intersections = sources is null ? null : [];
+            for (int j = 0; j < edges.Count; j++)
             {
+                var other = edges[j];
                 double ox = other.B.X - other.A.X, oy = other.B.Y - other.A.Y;
                 double px = other.A.X - edge.A.X, py = other.A.Y - edge.A.Y;
                 double determinant = dx * oy - dy * ox;
@@ -70,7 +81,15 @@ internal static class SoftwareBooleanContours
                 {
                     double t = (px * oy - py * ox) / determinant;
                     double u = (px * dy - py * dx) / determinant;
-                    if (t > 0 && t < 1 && u >= 0 && u <= 1) cuts.Add(t);
+                    if (t > 0 && t < 1 && u >= 0 && u <= 1)
+                    {
+                        cuts.Add(t);
+                        // Both incident edges must use the same unrounded intersection.
+                        if (intersections != null)
+                            intersections[t] = u == 0 ? other.A : u == 1 ? other.B : index < j
+                                ? new(edge.A.X + t * dx, edge.A.Y + t * dy)
+                                : new(other.A.X + u * ox, other.A.Y + u * oy);
+                    }
                 }
                 else if (px * dy - py * dx == 0)
                 {
@@ -85,8 +104,8 @@ internal static class SoftwareBooleanContours
             foreach (double cut in cuts)
             {
                 if (cut == 0) continue;
-                var start = Snap(new(edge.A.X + previous * dx, edge.A.Y + previous * dy));
-                var end = Snap(new(edge.A.X + cut * dx, edge.A.Y + cut * dy));
+                var start = intersections != null && intersections.TryGetValue(previous, out var a) ? a : Snap(new(edge.A.X + previous * dx, edge.A.Y + previous * dy));
+                var end = intersections != null && intersections.TryGetValue(cut, out var b) ? b : Snap(new(edge.A.X + cut * dx, edge.A.Y + cut * dy));
                 double interval = cut - previous;
                 previous = cut;
                 if (start == end) continue;
@@ -96,7 +115,15 @@ internal static class SoftwareBooleanContours
                 double distance = Math.Min(length * interval * 1e-5, 1e-4);
                 bool insideLeft = Inside(new(middle.X - dy / length * distance, middle.Y + dx / length * distance));
                 bool insideRight = Inside(new(middle.X + dy / length * distance, middle.Y - dx / length * distance));
-                if (insideLeft != insideRight) boundary.Add(insideLeft ? new(start, end) : new(end, start));
+                if (insideLeft == insideRight) continue;
+                var directed = insideLeft ? new Edge(start, end) : new Edge(end, start);
+                if (boundary.Add(directed) && retained != null && sources != null)
+                {
+                    var source = sources[index];
+                    // CChain clears the curve on a subdivided chord, not on adjacent intact chords.
+                    if (cuts.Count > 2) source = new(null, 0, 0, start == edge.A && source.StartSmooth, end == edge.B && source.EndSmooth);
+                    retained.Add(directed, insideLeft ? source : source.Reverse());
+                }
             }
         }
         while (boundary.Count != 0)
@@ -124,8 +151,13 @@ internal static class SoftwareBooleanContours
                 points.Add(next.B);
             }
             if (points.Count <= 3) continue;
+            if (retained != null)
+            {
+                if (!Restore(points, retained, fromWorkspace, figures)) return false;
+                continue;
+            }
             var contour = new MilPoint2D[points.Count];
-            for (int i = 0; i < contour.Length; i++) contour[i] = FromWorkspace(points[i]);
+            for (int i = 0; i < contour.Length; i++) contour[i] = fromWorkspace(points[i]);
             figures.Add(new(contour, true));
         }
         return true;

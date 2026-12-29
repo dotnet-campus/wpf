@@ -157,6 +157,33 @@ internal static unsafe class GeometryUtility
     internal static int Normalize(List<SoftwareStrokeContours.Figure> figures, MilFillMode rule, out List<SoftwareStrokeContours.Figure> result)
         => SoftwareBooleanContours.TryCombine(figures, rule, [], MilFillMode.Winding, MilCombineMode.Union, out result) ? 0 : BadNumber;
 
+    internal static void EmitCombined(List<SoftwareStrokeContours.Figure> figures, nint callback)
+    {
+        var emit = (delegate* unmanaged[Stdcall]<int, int, float*, uint, byte*, uint, void>)callback;
+        foreach (var figure in figures)
+        {
+            if (figure.Segments is not { Length: > 0 } segments) continue;
+            int count = checked(1 + segments.Sum(segment => segment.Points.Length));
+            var coordinates = new float[checked(count * 2)];
+            var types = new byte[segments.Length];
+            int offset = 0;
+            void Append(MilPoint2D point)
+            {
+                coordinates[offset++] = (float)point.X;
+                coordinates[offset++] = (float)point.Y;
+            }
+            Append(figure.Points[0]);
+            for (int i = 0; i < segments.Length; i++)
+            {
+                var segment = segments[i];
+                types[i] = (byte)((segment.Points.Length == 3 ? 2 : 1) | (segment.Smooth ? 8 : 0));
+                foreach (var point in segment.Points) Append(point);
+            }
+            fixed (float* p = coordinates)
+            fixed (byte* t = types) emit(figure.Fillable ? 1 : 0, figure.Closed ? 1 : 0, p, (uint)count, t, (uint)types.Length);
+        }
+    }
+
     internal static void Emit(List<SoftwareStrokeContours.Figure> figures, nint callback)
     {
         var emit = (delegate* unmanaged[Stdcall]<int, int, float*, uint, byte*, uint, void>)callback;

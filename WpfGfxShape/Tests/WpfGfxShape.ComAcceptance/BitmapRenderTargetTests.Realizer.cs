@@ -85,14 +85,17 @@ public sealed unsafe partial class BitmapRenderTargetTests
     {
         *type = 1;
         *points = (nint)(self->Points + self->Segment + 1);
-        return self->Segment == (self->Reversal ? 1 : 2) ? (byte)1 : (byte)0;
+        return 0;
     }
 
     [UnmanagedCallersOnly]
-    private static byte SetNextPathSegment(PathFigure* self)
+    private static byte SetNextPathSegment(PathFigure* self) => MoveNextSegment(self);
+
+    private static byte MoveNextSegment(PathFigure* self)
     {
+        if (self->Segment >= (self->Reversal ? 1 : 2)) return 0;
         self->Segment++;
-        return self->Segment < 3 ? (byte)1 : (byte)0;
+        return 1;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvThiscall)])]
@@ -121,11 +124,11 @@ public sealed unsafe partial class BitmapRenderTargetTests
     {
         *type = 1;
         *points = (nint)(self->Points + self->Segment + 1);
-        return self->Segment == (self->Reversal ? 1 : 2) ? (byte)1 : (byte)0;
+        return 0;
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvThiscall)])]
-    private static byte SetNextStrokeSegment(PathFigure* self) { self->Segment++; return self->Segment < 3 ? (byte)1 : (byte)0; }
+    private static byte SetNextStrokeSegment(PathFigure* self) => MoveNextSegment(self);
 
     private static int DrawRealizedPath(nint view, nint context, nint realizer, bool finite, nint shape, nint pen = 0)
         => finite

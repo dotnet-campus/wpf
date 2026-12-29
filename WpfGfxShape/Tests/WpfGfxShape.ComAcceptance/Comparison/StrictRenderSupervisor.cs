@@ -29,6 +29,36 @@ internal static partial class StrictRenderSupervisor
     private static string selectedCase = StrictRenderCase.Rectangle;
     private static readonly string[] ContractKeys = ["businessEvents", "imageMetadata", "caseId", "sceneInput", "consumer", "cleanup", "stage", "failureStage", "exception", "exitCode", "originalAssertionsPassed", "pixelByteCount", "mediaAssets", "mediaOperations", "mediaEvents", "mediaContractPassed", "mediaLifecycle", "callbackDrain"];
 
+    private static string[] Keys(string scene) => scene == StrictRenderCase.Butterfly ? [.. ContractKeys, "butterflies"] : ContractKeys;
+
+    private static bool ButterflyReceipt(JsonElement receipt, string dll)
+    {
+        if (!StrictRenderCase.MetadataMatches(receipt, StrictRenderCase.Butterfly) || !ModuleGate(receipt, dll)
+            || !receipt.TryGetProperty("butterflies", out var rows) || rows.GetArrayLength() != 6
+            || Value(receipt, "originalAssertionsPassed") != "true" || Value(receipt, "pixelByteCount") != "4096"
+            || receipt.GetProperty("processArchitecture").GetString() != RuntimeInformation.ProcessArchitecture.ToString()
+            || receipt.GetProperty("mvid").GetGuid() != typeof(StrictRenderSupervisor).Module.ModuleVersionId) return false;
+        foreach (var (key, path) in new[] { ("actualNative", dll), ("harness", typeof(StrictRenderSupervisor).Assembly.Location), ("PresentationCore", Path.Combine(AppContext.BaseDirectory, "PresentationCore.dll")) })
+        {
+            var identity = receipt.GetProperty(key);
+            if (identity.GetProperty("path").GetString() != path || identity.GetProperty("sha256").GetString() != Hash(path)) return false;
+        }
+        for (int i = 0; i < 6; i++)
+        {
+            if (rows[i].GetProperty("column").GetInt32() != i % 3 || rows[i].GetProperty("rule").GetString() != (i < 3 ? "EvenOdd" : "Nonzero")) return false;
+            foreach (string shape in new[] { "source", "outline" })
+            {
+                var measurement = rows[i].GetProperty(shape);
+                var hits = measurement.GetProperty("hits").EnumerateArray().Select(h => h.GetBoolean()).ToArray();
+                double area = measurement.GetProperty("area").GetDouble();
+                if (hits.Length != 7 || !double.IsFinite(area) || area <= 0 || !hits[5] || hits[6]
+                    || measurement.GetProperty("bits").GetString() != BitConverter.DoubleToUInt64Bits(area).ToString("X16")
+                    || measurement.GetProperty("hole").GetBoolean() != (!hits[0] && hits[1] && hits[2] && hits[3] && hits[4])) return false;
+            }
+        }
+        return true;
+    }
+
     internal static async Task<int> RunAsync(string scene)
     {
         if (!StrictRenderCase.IsKnown(scene) && !IsPublicArc(scene)) return 64;
@@ -48,6 +78,23 @@ internal static partial class StrictRenderSupervisor
         if (scene == PublicArc) return await ComparePublicArcAsync(package, evidence, official, candidate).ConfigureAwait(false);
         int original = await RunChildAsync(package, official, Path.Combine(evidence, "original")).ConfigureAwait(false);
         int repeat = await RunChildAsync(package, official, Path.Combine(evidence, "original-repeat")).ConfigureAwait(false);
+        if (scene == StrictRenderCase.Butterfly)
+        {
+            using var firstReceipt = ReadReceipt(Path.Combine(evidence, "original", "result.json"));
+            using var secondReceipt = ReadReceipt(Path.Combine(evidence, "original-repeat", "result.json"));
+            var left = firstReceipt.RootElement;
+            var right = secondReceipt.RootElement;
+            byte[] raw = ReadPixels(Path.Combine(evidence, "original", "pixels.pbgra32"));
+            if (original != 0 || repeat != 0 || !NoGraphics() || !ArcPackage(package, evidence)
+                || !ButterflyReceipt(left, official) || !ButterflyReceipt(right, official)
+                || !Keys(scene).All(key => Value(left, key) == Value(right, key))
+                || raw.Length != 4096 || !raw.AsSpan().SequenceEqual(ReadPixels(Path.Combine(evidence, "original-repeat", "pixels.pbgra32"))))
+            {
+                Save(Path.Combine(evidence, "comparison.json"), new { passed = false, scene, oracleStable = false, candidate = "NotRun", original, repeat });
+                Save(Path.Combine(evidence, "parent-after.json"), new { pid = Environment.ProcessId, modules = Modules() });
+                return 1;
+            }
+        }
         int translated = await RunChildAsync(package, candidate, Path.Combine(evidence, "candidate")).ConfigureAwait(false);
         byte[] a = ReadPixels(Path.Combine(evidence, "original", "pixels.pbgra32")), b = ReadPixels(Path.Combine(evidence, "candidate", "pixels.pbgra32"));
         int differences = Math.Abs(a.Length - b.Length), first = -1;
@@ -57,12 +104,13 @@ internal static partial class StrictRenderSupervisor
         using var br = ReadReceipt(Path.Combine(evidence, "candidate", "result.json"));
         using var rr = ReadReceipt(Path.Combine(evidence, "original-repeat", "result.json"));
         byte[] repeated = ReadPixels(Path.Combine(evidence, "original-repeat", "pixels.pbgra32"));
-        bool oracleStable = repeat == 0 && a.AsSpan().SequenceEqual(repeated) && ContractKeys.All(key => Value(ar.RootElement, key) == Value(rr.RootElement, key)) && ModuleGate(rr.RootElement, official);
+        bool oracleStable = repeat == 0 && a.AsSpan().SequenceEqual(repeated) && Keys(scene).All(key => Value(ar.RootElement, key) == Value(rr.RootElement, key)) && ModuleGate(rr.RootElement, official);
         Save(Path.Combine(evidence, "oracle-stability.json"), new { oracleStable, repeatExit = repeat, bytes = repeated.Length, sha256 = Convert.ToHexString(SHA256.HashData(repeated)) });
-        var contract = ContractKeys.Select(key => new { key, original = Value(ar.RootElement, key), candidate = Value(br.RootElement, key), equal = Value(ar.RootElement, key) == Value(br.RootElement, key) }).ToArray();
+        var contract = Keys(scene).Select(key => new { key, original = Value(ar.RootElement, key), candidate = Value(br.RootElement, key), equal = Value(ar.RootElement, key) == Value(br.RootElement, key) }).ToArray();
         bool moduleGate = ModuleGate(ar.RootElement, official) && ModuleGate(br.RootElement, candidate);
         bool parentGate = !Process.GetCurrentProcess().Modules.Cast<ProcessModule>().Any(m => m.ModuleName.StartsWith("wpfgfx_", StringComparison.OrdinalIgnoreCase) || m.ModuleName.Equals("PresentationCore.dll", StringComparison.OrdinalIgnoreCase));
         bool metadataGate = StrictRenderCase.MetadataMatches(ar.RootElement, scene) && StrictRenderCase.MetadataMatches(br.RootElement, scene) && StrictRenderCase.MetadataMatches(rr.RootElement, scene);
+        if (scene == StrictRenderCase.Butterfly) metadataGate &= ButterflyReceipt(br.RootElement, candidate);
         bool passed = original == 0 && translated == 0 && oracleStable && metadataGate && a.Length == ExpectedBytes(ar.RootElement, scene) && b.Length == ExpectedBytes(br.RootElement, scene) && differences == 0 && contract.All(c => c.equal) && moduleGate && parentGate;
         Save(Path.Combine(evidence, "comparison.json"), new { passed, scene, oracleStable, metadataGate, moduleGate, parentGate, originalExit = original, candidateExit = translated, originalBytes = a.Length, candidateBytes = b.Length, pixelComparisonApplicable = !StrictRenderCase.IsMedia(scene), differingBytes = StrictRenderCase.IsMedia(scene) ? (int?)null : differences, firstDifference = StrictRenderCase.IsMedia(scene) ? (int?)null : first, originalByte = first >= 0 && first < a.Length ? (int?)a[first] : null, candidateByte = first >= 0 && first < b.Length ? (int?)b[first] : null, contract, threshold = 0 });
         Save(Path.Combine(evidence, "parent-after.json"), new { pid = Environment.ProcessId, modules = Modules() });
@@ -158,7 +206,7 @@ internal static partial class StrictRenderSupervisor
         using var a = JsonDocument.Parse(File.ReadAllText(Path.Combine(evidence, "original", "result.json")));
         using var b = JsonDocument.Parse(File.ReadAllText(Path.Combine(evidence, "candidate", "result.json")));
         byte[] left = ReadPixels(Path.Combine(evidence, "original", "pixels.pbgra32")), right = ReadPixels(Path.Combine(evidence, "candidate", "pixels.pbgra32"));
-        string scene = new[] { StrictRenderCase.Rectangle, StrictRenderCase.ClosedBezier, StrictRenderCase.TranslatedScaledBezier, StrictRenderCase.RotatedBezier, StrictRenderCase.ClippedBezier, StrictRenderCase.AlphaOverlap, StrictRenderCase.MediaAudioRatePreflight, StrictRenderCase.MediaAudioSeek, StrictRenderCase.MediaAudioInitializeClose, StrictRenderCase.MediaSource, StrictRenderCase.MediaContinuousSeek, StrictRenderCase.MediaPlayPauseResume, StrictRenderCase.MediaSpeedRatio }.Single(value => StrictRenderCase.CaseId(value) == a.RootElement.GetProperty("caseId").GetString());
+        string scene = new[] { StrictRenderCase.Butterfly, StrictRenderCase.Rectangle, StrictRenderCase.ClosedBezier, StrictRenderCase.TranslatedScaledBezier, StrictRenderCase.RotatedBezier, StrictRenderCase.ClippedBezier, StrictRenderCase.AlphaOverlap, StrictRenderCase.MediaAudioRatePreflight, StrictRenderCase.MediaAudioSeek, StrictRenderCase.MediaAudioInitializeClose, StrictRenderCase.MediaSource, StrictRenderCase.MediaContinuousSeek, StrictRenderCase.MediaPlayPauseResume, StrictRenderCase.MediaSpeedRatio }.Single(value => StrictRenderCase.CaseId(value) == a.RootElement.GetProperty("caseId").GetString());
         using var repeat = JsonDocument.Parse(File.ReadAllText(Path.Combine(evidence, "original-repeat", "result.json")));
         byte[] repeated = ReadPixels(Path.Combine(evidence, "original-repeat", "pixels.pbgra32"));
         checks["caseMetadata"] = StrictRenderCase.MetadataMatches(a.RootElement, scene) && StrictRenderCase.MetadataMatches(b.RootElement, scene) && StrictRenderCase.MetadataMatches(repeat.RootElement, scene);
@@ -181,7 +229,14 @@ internal static partial class StrictRenderSupervisor
                 && Convert.ToHexString(data.AsSpan((12 * 32 + 22) * 4, 4)) == "FFFFFFFF");
         }
         if (scene == StrictRenderCase.AlphaOverlap) checks["alphaRegisteredPixelsPremultipliedNonempty"] = new[] { left, repeated, right }.All(StrictRenderCase.AlphaPixelsMatch);
-        foreach (string key in ContractKeys)
+        if (scene == StrictRenderCase.Butterfly)
+        {
+            checks["frozenPackage"] = ArcPackage(package, evidence);
+            string reference = Path.Combine(package, "Reference", "wpfgfx_cor3.dll");
+            checks["butterflyReceipts"] = ButterflyReceipt(a.RootElement, reference) && ButterflyReceipt(repeat.RootElement, reference)
+                && ButterflyReceipt(b.RootElement, Path.Combine(package, "Native", "wpfgfx_cor3.dll"));
+        }
+        foreach (string key in Keys(scene))
         {
             checks["contract:" + key] = Value(a.RootElement, key) == Value(b.RootElement, key);
             checks["oracle:" + key] = Value(a.RootElement, key) == Value(repeat.RootElement, key);
@@ -244,7 +299,7 @@ internal static partial class StrictRenderSupervisor
             originalByte = firstDiff >= 0 && firstDiff < left.Length ? (int?)left[firstDiff] : null,
             candidateByte = firstDiff >= 0 && firstDiff < right.Length ? (int?)right[firstDiff] : null,
             differingRows = regions,
-            businessReceipts = new[] { a.RootElement, repeat.RootElement, b.RootElement }.Select(r => new { pid = r.GetProperty("pid"), architecture = r.GetProperty("processArchitecture"), actualNative = r.GetProperty("actualNative"), harness = r.GetProperty("harness"), contract = ContractKeys.ToDictionary(k => k, k => Value(r, k)) }).ToArray(),
+            businessReceipts = new[] { a.RootElement, repeat.RootElement, b.RootElement }.Select(r => new { pid = r.GetProperty("pid"), architecture = r.GetProperty("processArchitecture"), actualNative = r.GetProperty("actualNative"), harness = r.GetProperty("harness"), contract = Keys(scene).ToDictionary(k => k, k => Value(r, k)) }).ToArray(),
             alphaPixels = scene == StrictRenderCase.AlphaOverlap ? new[] { left, repeated, right }.Select(data => new[] { 0, (8 * 32 + 8) * 4, (24 * 32 + 24) * 4, (16 * 32 + 16) * 4 }.Select(offset => Convert.ToHexString(data.AsSpan(offset, 4))).ToArray()).ToArray() : null,
             clippedOutPixels = scene == StrictRenderCase.ClippedBezier ? new[] { left, repeated, right }.Select(data => Convert.ToHexString(data.AsSpan((12 * 32 + 22) * 4, 4))).ToArray() : null,
             wholeRawRead = (StrictRenderCase.IsMedia(scene) ? Array.Empty<(string role, byte[] data)>() : new[] { (role: "original", data: left), (role: "original-repeat", data: repeated), (role: "candidate", data: right) })

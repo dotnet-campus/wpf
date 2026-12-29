@@ -8,6 +8,7 @@ namespace WpfGfxShape.ComAcceptance;
 
 internal static class StrictRenderCase
 {
+    internal const string Butterfly = "m04-0007-butterfly";
     internal const string Rectangle = "geometry-public-r27";
     internal const string ClosedBezier = "closed-path-bezier-v1";
     internal const string TranslatedScaledBezier = "closed-path-bezier-translate-scale-v1";
@@ -22,7 +23,7 @@ internal static class StrictRenderCase
     internal const string MediaSpeedRatio = "media-speed-ratio-v1";
     internal static bool IsMedia(string value) => value is MediaAudioRatePreflight or MediaAudioSeek or MediaAudioInitializeClose or MediaSource or MediaContinuousSeek or MediaPlayPauseResume or MediaSpeedRatio;
     internal const string AlphaOverlap = "alpha-overlap-v1";
-    internal static bool IsKnown(string value) => value is Rectangle or ClosedBezier or TranslatedScaledBezier or RotatedBezier or ClippedBezier or AlphaOverlap or MediaAudioRatePreflight or MediaAudioSeek or MediaAudioInitializeClose or MediaSource or MediaContinuousSeek or MediaPlayPauseResume or MediaSpeedRatio;
+    internal static bool IsKnown(string value) => value is Butterfly or Rectangle or ClosedBezier or TranslatedScaledBezier or RotatedBezier or ClippedBezier or AlphaOverlap or MediaAudioRatePreflight or MediaAudioSeek or MediaAudioInitializeClose or MediaSource or MediaContinuousSeek or MediaPlayPauseResume or MediaSpeedRatio;
     internal static string CaseId(string value) => value switch
     {
         MediaAudioRatePreflight => "E2E-media-audio-rate-preflight-v1",
@@ -33,6 +34,7 @@ internal static class StrictRenderCase
         MediaSource => "E2E-media-source-v1",
         MediaContinuousSeek => "E2E-media-continuous-seek-v1",
         AlphaOverlap => "E2E-alpha-overlap-v1",
+        Butterfly => "E2E-m04-0007-butterfly-v1",
         Rectangle => "E2E-05-fixed-geometry-v1",
         ClosedBezier => "E2E-closed-path-bezier-v1",
         TranslatedScaledBezier => "E2E-closed-path-bezier-translate-scale-v1",
@@ -54,6 +56,7 @@ internal static class StrictRenderCase
         MediaPlayPauseResume => "public MediaPlayer;AVI DIB24 purevideo 10fps;4s/2x1/red-then-blue;Open/Opened/Play/Rendering-position-advance/Pause/3-Rendering-observations/Resume-via-Play/Rendering-position-advance/rapid-Pause-Play/Rendering-position-advance/Close;each-observation-bound=5s;Pause-return=submission;pause-completion=Unknown;freeze-and-resume-continuity=Undecidable;no-pixel-certification;raw-strict-no-normalization",
         MediaContinuousSeek => "public MediaPlayer;AVI DIB24 purevideo 10fps;4s/2x1/red-then-blue;Open/Opened/Pause/ScrubbingEnabled=true/PositionTicks=5000000,25000000,10000000/no-wait-between-submissions/ApplicationIdle-observation/Close/ApplicationIdle;completion=Unknown;paused-state=Unknown;no-frame-completion-signal;no-pixel-certification",
         MediaSource => "public MediaPlayer;AVI DIB24 purevideo 10fps;A=1s/2x1/red;B=2s/4x2/green;OpenA/Opened/OpenB/Opened/OpenNull/dispatcher-barrier/OpenA/Opened/Close/dispatcher-barrier;same-code;no-play;no-visual-cache",
+        Butterfly => "M0,0L16,16 0,16 16,0Z M7,12L7,14 9,14 9,12Z;columns:none,+M8,8L16,16 0,16Z,reverse;rows:EvenOdd,Nonzero;identity;absolute=.01;source+outline:8,13 6,13 10,13 8,11 8,15 8,3 2,8;32x32 Pbgra32 stride128 96dpi white #FF2060C0 source tiles scale=.5 offset=(8*column,1+10*row)",
         Rectangle => "32x32;Pbgra32;stride128;96dpi;legacy-fixed-geometry-v1",
         _ => throw new ArgumentException("Unknown strict scene.", nameof(value))
     };
@@ -84,6 +87,38 @@ internal static partial class StrictRenderBusiness
 {
     private static string sceneCase = StrictRenderCase.Rectangle;
 
+    private static void DrawButterflies(DrawingContext dc)
+    {
+        Point[] samples = [new(8, 13), new(6, 13), new(10, 13), new(8, 11), new(8, 15), new(8, 3), new(2, 8)];
+        static PathFigure Ring(Point start, params Point[] points) => new(start, [new PolyLineSegment(points, true)], true) { IsFilled = true };
+        object Measure(PathGeometry path)
+        {
+            bool[] hits = samples.Select(point => path.FillContains(point, 0.01, ToleranceType.Absolute)).ToArray();
+            double area = path.GetArea(0.01, ToleranceType.Absolute);
+            return new { hits, hole = !hits[0] && hits[1] && hits[2] && hits[3] && hits[4], area, bits = BitConverter.DoubleToUInt64Bits(area).ToString("X16") };
+        }
+
+        var observations = new List<object>();
+        var brush = new SolidColorBrush(Color.FromRgb(32, 96, 192));
+        foreach (var rule in new[] { FillRule.EvenOdd, FillRule.Nonzero })
+        for (int column = 0; column < 3; column++)
+        {
+            var path = new PathGeometry { FillRule = rule };
+            path.Figures.Add(Ring(new(0, 0), new(16, 16), new(0, 16), new(16, 0)));
+            path.Figures.Add(Ring(new(7, 12), new(7, 14), new(9, 14), new(9, 12)));
+            if (column == 1) path.Figures.Add(Ring(new(8, 8), new(16, 16), new(0, 16)));
+            if (column == 2) path.Figures.Add(Ring(new(8, 8), new(0, 16), new(16, 16)));
+            var source = Measure(path);
+            var outline = path.GetOutlinedPathGeometry(0.01, ToleranceType.Absolute);
+            observations.Add(new { rule = rule.ToString(), column, source, outline = Measure(outline) });
+            dc.PushTransform(new MatrixTransform(0.5, 0, 0, 0.5, 8 * column, 1 + 10 * (int)rule));
+            dc.DrawGeometry(brush, null, path);
+            dc.Pop();
+        }
+        Evidence["butterflies"] = observations;
+        Checkpoint("butterfly-measurements");
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void RenderGeometry()
     {
@@ -96,7 +131,8 @@ internal static partial class StrictRenderBusiness
         using (DrawingContext dc = visual.RenderOpen())
         {
             if (sceneCase != StrictRenderCase.AlphaOverlap) dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, 32, 32));
-            if (sceneCase == StrictRenderCase.AlphaOverlap)
+            if (sceneCase == StrictRenderCase.Butterfly) DrawButterflies(dc);
+            else if (sceneCase == StrictRenderCase.AlphaOverlap)
             {
                 dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(85, 255, 0, 0)), null, new Rect(4, 4, 16, 16));
                 dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(153, 0, 0, 255)), null, new Rect(12, 12, 16, 16));

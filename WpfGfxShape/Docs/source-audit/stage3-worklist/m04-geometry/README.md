@@ -15,7 +15,7 @@
 - [ ] M04-0009 [差异] 启用端点标记的开放路径须输出标记并同步裁剪主笔划
   原版在 `LINE_SHAPES_ENABLED` 下为开放路径配置并描画标记；候选 `NativeStrokeReader` 的此次对照入口不消费非空标记槽，不外推其他入口。[标记描边](../../checklists/m04-geometry/methods-q35.md#q35-widener-aux)
   候选：`Abi/NativeStrokeReader.cs` 及其描边调用方；在标记生效的参考配置下分别设首标记、尾标记及无标记，要求标记侧轮廓、主线裁剪端点、外接界和 HRESULT 与原 DLL 一致。
-- [ ] M04-0008 [核验] 路径枚举的非末段停止点须触发该段的末端裁剪
+- [x] M04-0008 [核验] 路径枚举的非末段停止点须触发该段的末端裁剪
   原 `CFigureData` 返回是否到达已保存段索引，widener 据此使用末端裁剪；候选 `Segment` 返回是否末段，Stop 只存布尔值，实际消费者待验。[段枚举](../../checklists/m04-geometry/methods-q13.md#q13-closure-traversal) · [裁剪消费](../../checklists/m04-geometry/methods-q35.md#q35-widener-figure)
   候选：`Abi/NativeGeneratedPath.cs` 的 `Segment` / Stop；用至少三段的直线与三次曲线混合路径在中段设停并消费裁剪，要求裁剪落在同一段、末点一致，清除 Stop 后不残留裁剪。
 - [ ] M04-0007 [核验] 自交且有重合反向边时按原版规则保留内部区域

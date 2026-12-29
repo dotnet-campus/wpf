@@ -27,13 +27,21 @@ internal static class SoftwareBezierFlattener
             yield return end;
             yield break;
         }
+        foreach (var sample in FlattenWithParameters(start, first, second, end, 0.25, deviceTransform))
+            yield return sample.Position;
+    }
+
+    internal static IEnumerable<(Point Position, double T)> FlattenWithParameters(Point start, Point first,
+        Point second, Point end, double absoluteTolerance, GeneratedImageTransform? deviceTransform = null)
+    {
         double Error(Point value)
         {
             if (deviceTransform is not { } matrix) return value.Norm;
             return Math.Max(Math.Abs(value.X * matrix.ScaleX + value.Y * matrix.M21),
                 Math.Abs(value.X * matrix.M12 + value.Y * matrix.ScaleY));
         }
-        const double tolerance = 0.25 * 6;
+        double tolerance = absoluteTolerance * 6;
+        double parameter = 0;
         Point e0 = start, e1 = end - start;
         Point e2 = (first - second * 2 + end) * 6;
         Point e3 = (start - first * 2 + second) * 6;
@@ -56,7 +64,8 @@ internal static class SoftwareBezierFlattener
             e2 = e2 + previous - e3;
             e3 = previous;
             steps--;
-            yield return e0;
+            parameter += stepSize;
+            yield return (e0, parameter);
             if (Error(e2) > tolerance && stepSize > 1e-3) Halve();
             else
             {
@@ -72,6 +81,6 @@ internal static class SoftwareBezierFlattener
                 }
             }
         }
-        yield return end;
+        yield return (end, 1);
     }
 }

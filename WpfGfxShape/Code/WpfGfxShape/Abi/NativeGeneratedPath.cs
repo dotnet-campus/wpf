@@ -28,8 +28,8 @@ internal sealed unsafe class NativeGeneratedPath : IDisposable
         internal uint Segments;
         internal byte* Joins;
         internal byte* SegmentGaps;
-        internal uint Count, Current;
-        internal byte Closed, StartsAtGap, EndsAtGap, Stop, Fillable;
+        internal uint Count, Current, StopIndex;
+        internal byte Closed, StartsAtGap, EndsAtGap, Fillable;
     }
 
 
@@ -54,6 +54,7 @@ internal sealed unsafe class NativeGeneratedPath : IDisposable
                 var source = snapshot.Figures[i];
                 Figure* figure = &_shape->Figures[i];
                 figure->Table = FigureTable;
+                figure->StopIndex = uint.MaxValue;
                 figure->Count = (uint)source.Points.Length;
                 figure->Closed = source.Closed ? (byte)1 : (byte)0;
                 figure->Fillable = source.Fillable ? (byte)1 : (byte)0;
@@ -222,7 +223,7 @@ internal sealed unsafe class NativeGeneratedPath : IDisposable
     {
         *type = self->Types[self->Current];
         *data = (nint)(self->Controls + self->Current * 6);
-        return self->Current + 1 >= self->Segments ? (byte)1 : (byte)0;
+        return self->Current >= self->StopIndex ? (byte)1 : (byte)0;
     }
     [UnmanagedCallersOnly] private static byte Next(Figure* self)
     {
@@ -232,9 +233,9 @@ internal sealed unsafe class NativeGeneratedPath : IDisposable
     }
     [UnmanagedCallersOnly] private static nint SegmentStart(Figure* self) => self->Current == 0 ? (nint)self->Points
         : (nint)(self->Controls + (self->Current - 1) * 6 + (self->Types[self->Current - 1] == 2 ? 4 : 0));
-    [UnmanagedCallersOnly] private static void Stop(Figure* self) => self->Stop = 1;
-    [UnmanagedCallersOnly] private static void ResetStop(Figure* self) => self->Stop = 0;
-    [UnmanagedCallersOnly] private static byte Stopped(Figure* self) => self->Stop;
+    [UnmanagedCallersOnly] private static void Stop(Figure* self) => self->StopIndex = self->Current;
+    [UnmanagedCallersOnly] private static void ResetStop(Figure* self) => self->StopIndex = uint.MaxValue;
+    [UnmanagedCallersOnly] private static byte Stopped(Figure* self) => self->StopIndex != uint.MaxValue ? (byte)1 : (byte)0;
     [UnmanagedCallersOnly] private static nint StartPoint(Figure* self) => (nint)self->Points;
     [UnmanagedCallersOnly] private static nint EndPoint(Figure* self) => (nint)(self->Points + (self->Count == 0 ? 0 : self->Count - 1) * 2);
     [UnmanagedCallersOnly] private static byte Last(Figure* self) { self->Current = self->Segments > 0 ? self->Segments - 1 : 0; return self->Segments > 0 ? (byte)1 : (byte)0; }

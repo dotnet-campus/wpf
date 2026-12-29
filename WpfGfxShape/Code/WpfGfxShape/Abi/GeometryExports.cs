@@ -78,21 +78,13 @@ internal static unsafe class GeometryExports
             if (hr < 0) return hr;
             hr = Read(secondData, secondSize, secondRule, out var second);
             if (hr < 0) return hr;
-            hr = Figures(first, firstMatrix, tolerance, relative, out var a);
-            if (hr < 0) return hr;
-            hr = Figures(second, secondMatrix, tolerance, relative, out var b);
-            if (hr < 0) return hr;
-            if (!SoftwareBooleanContours.TryCombine(a, firstRule, b, secondRule, mode, out var result)) return BadNumber;
-            var transform = Transform(resultMatrix);
-            if (!Finite(transform)) return BadNumber;
-            for (int i = 0; i < result.Count; i++)
-            {
-                var points = result[i].Points.Select(p => { var q = transform.Apply(p.X, p.Y); return new MilPoint2D((float)q.X, (float)q.Y); }).ToArray();
-                if (points.Any(p => !float.IsFinite((float)p.X) || !float.IsFinite((float)p.Y))) return BadNumber;
-                result[i] = result[i] with { Points = points };
-            }
+            if (!Finite(firstMatrix->Value) || !Finite(secondMatrix->Value) || !Finite(resultMatrix->Value)
+                || !SoftwareStrokeContours.TryRead(first, out var a, preserveGaps: true)
+                || !SoftwareStrokeContours.TryRead(second, out var b, preserveGaps: true)
+                || !SoftwareBooleanContours.TryCombineWithCurves(a, firstRule, firstMatrix->Value, b, secondRule,
+                    secondMatrix->Value, resultMatrix->Value, mode, tolerance, relative != 0, out var result)) return BadNumber;
             *output = MilFillMode.Winding;
-            Emit(result, callback);
+            EmitCombined(result, callback);
             return 0;
         }
         catch (OutOfMemoryException) { return unchecked((int)0x8007000E); }

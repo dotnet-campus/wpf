@@ -49,12 +49,11 @@ internal static unsafe class NativeShapeReader
             var points = new List<MilPoint2D> { DevicePoint(previous) };
             if (((delegate* unmanaged<nint, byte>)methods[15])(figure) != 0)
             {
-                bool last;
                 do
                 {
                     byte type = 0;
                     nint data = 0;
-                    last = ((delegate* unmanaged<nint, byte*, nint*, byte>)methods[16])(figure, &type, &data) != 0;
+                    _ = ((delegate* unmanaged<nint, byte*, nint*, byte>)methods[16])(figure, &type, &data);
                     if (data == 0) return Direct3D9Factory.InvalidArgumentHResult;
                     float* values = (float*)data;
                     if ((type & 3) == 1)
@@ -78,9 +77,7 @@ internal static unsafe class NativeShapeReader
                         previous = lastPoint;
                     }
                     else return Direct3D9Factory.NotImplementedHResult;
-                    if (!last && ((delegate* unmanaged<nint, byte>)methods[17])(figure) == 0)
-                        return Direct3D9Factory.InvalidArgumentHResult;
-                } while (!last);
+                } while (((delegate* unmanaged<nint, byte>)methods[17])(figure) != 0);
             }
             figures.Add(points.ToArray());
         }
@@ -104,18 +101,15 @@ internal static unsafe class NativeShapeReader
         if (start == null) return Direct3D9Factory.InvalidArgumentHResult;
         var vertices = new List<MilPoint2D> { new(start[0], start[1]) };
         if (((delegate* unmanaged<nint, byte>)methods[15])(figure) == 0) return Direct3D9Factory.InvalidArgumentHResult;
-        bool last;
         do
         {
             byte type = 0;
             nint data = 0;
-            last = ((delegate* unmanaged<nint, byte*, nint*, byte>)methods[16])(figure, &type, &data) != 0;
+            _ = ((delegate* unmanaged<nint, byte*, nint*, byte>)methods[16])(figure, &type, &data);
             if (data == 0 || (type & 3) != 1 || vertices.Count > 4) return Direct3D9Factory.InvalidArgumentHResult;
             float* values = (float*)data;
             vertices.Add(new(values[0], values[1]));
-            if (!last && ((delegate* unmanaged<nint, byte>)methods[17])(figure) == 0)
-                return Direct3D9Factory.InvalidArgumentHResult;
-        } while (!last);
+        } while (((delegate* unmanaged<nint, byte>)methods[17])(figure) != 0);
         if (vertices.Count == 5 && vertices[0].Equals(vertices[4])) vertices.RemoveAt(4);
         if (vertices.Count != 4) return Direct3D9Factory.InvalidArgumentHResult;
         for (int i = 0; i < 4; i++)
