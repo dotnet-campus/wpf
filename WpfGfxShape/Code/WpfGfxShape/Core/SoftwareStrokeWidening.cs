@@ -5,7 +5,8 @@ internal static class SoftwareStrokeWidening
     internal static bool TryCreate(IEnumerable<SoftwareStrokeContours.Figure> figures, GeneratedPenResource pen,
         GeneratedImageTransform transform, out SoftwareImageCoverage? coverage, out MilRectD bounds,
         bool createCoverage = true, GeneratedImageTransform? toleranceTransform = null,
-        Direct3D9SurfaceRect? clip = null, List<SoftwareStrokeContours.Figure>? outputContours = null)
+        Direct3D9SurfaceRect? clip = null, List<SoftwareStrokeContours.Figure>? outputContours = null,
+        GeneratedGeometryBounds? accumulator = null)
     {
         coverage = null; bounds = default;
         var arcTransform = toleranceTransform ?? transform;
@@ -17,8 +18,16 @@ internal static class SoftwareStrokeWidening
             figures = runs;
         }
         var parts = new List<SoftwareImageCoverage>();
-        double left = double.PositiveInfinity, top = double.PositiveInfinity;
-        double right = double.NegativeInfinity, bottom = double.NegativeInfinity;
+        accumulator ??= new GeneratedGeometryBounds();
+        bool RoundCap(MilPoint2D center, double tx, double ty, double direction)
+        {
+            const double k = 0.5522847498307936;
+            (double X, double Y) Map(double normal, double tangent) => transform.Apply(
+                center.X + radius * (direction * tangent * tx - normal * ty),
+                center.Y + radius * (direction * tangent * ty + normal * tx));
+            return accumulator.Curve(Map(1, 0), Map(1, k), Map(k, 1), Map(0, 1))
+                && accumulator.Curve(Map(0, 1), Map(-k, 1), Map(-1, k), Map(-1, 0));
+        }
         bool Polygon(List<MilPoint2D> points, MilPoint2D[]? inner = null)
         {
             MilPoint2D[] contour = createCoverage || outputContours is not null ? new MilPoint2D[points.Count] : [];
@@ -27,9 +36,7 @@ internal static class SoftwareStrokeWidening
                 var p = points[i];
                 var device = transform.Apply(p.X, p.Y);
                 if (contour.Length != 0) contour[i] = new(device.X, device.Y);
-                if (!double.IsFinite(device.X) || !double.IsFinite(device.Y)) return false;
-                left = Math.Min(left, device.X); top = Math.Min(top, device.Y);
-                right = Math.Max(right, device.X); bottom = Math.Max(bottom, device.Y);
+                if (!accumulator.Point(device)) return false;
             }
             if (createCoverage)
             {
@@ -113,6 +120,11 @@ internal static class SoftwareStrokeWidening
                         : (figure.EndsAtGap ? pen.DashCap : pen.EndLineCap);
                     if (cap == MilPenCap.Flat) continue;
                     double direction = end == 0 ? -1 : 1;
+                    if (cap == MilPenCap.Round)
+                    {
+                        if (!RoundCap(center, figure.PointTangent?.X ?? 1, figure.PointTangent?.Y ?? 0, direction)) return false;
+                        if (!createCoverage && outputContours is null) continue;
+                    }
                     var a = new MilPoint2D(center.X, center.Y + radius);
                     var b = new MilPoint2D(center.X, center.Y - radius);
                     var tip = new MilPoint2D(center.X + direction * radius, center.Y);
@@ -240,6 +252,11 @@ internal static class SoftwareStrokeWidening
                     var cap = end == 0
                         ? (figure.StartsAtGap ? pen.DashCap : pen.StartLineCap)
                         : (figure.EndsAtGap ? pen.DashCap : pen.EndLineCap);
+                    if (cap == MilPenCap.Round)
+                    {
+                        if (!RoundCap(center, t.X, t.Y, direction)) return false;
+                        if (!createCoverage && outputContours is null) continue;
+                    }
                     var a = new MilPoint2D(center.X + n.X, center.Y + n.Y);
                     var b = new MilPoint2D(center.X - n.X, center.Y - n.Y);
                     var tip = new MilPoint2D(center.X + t.X * radius * direction, center.Y + t.Y * radius * direction);
@@ -260,13 +277,13 @@ internal static class SoftwareStrokeWidening
         }
         foreach (var part in parts)
             coverage = coverage is null ? part : SoftwareImageCoverage.Combine(coverage, part, MilCombineMode.Union);
-        if (double.IsPositiveInfinity(left))
+        if (accumulator.Bounds is not { } result)
         {
             if (createCoverage) coverage = SoftwareImageCoverage.Combine(null, null, MilCombineMode.Union);
             return true;
         }
-        bounds = new(left, top, right - left, bottom - top);
-        return double.IsFinite(left) && double.IsFinite(top) && double.IsFinite(bounds.Width) && double.IsFinite(bounds.Height);
+        bounds = result;
+        return double.IsFinite(bounds.Width) && double.IsFinite(bounds.Height);
     }
 
     private static void AppendArc(List<MilPoint2D> points, MilPoint2D center, MilPoint2D start, MilPoint2D end, int direction, GeneratedImageTransform transform)

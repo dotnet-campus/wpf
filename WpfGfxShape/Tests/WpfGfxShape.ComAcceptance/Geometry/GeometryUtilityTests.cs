@@ -179,6 +179,35 @@ public sealed unsafe class GeometryUtilityTests
         return output;
     }
 
+    [TestMethod]
+    [DataRow("diagonal", 0u, 4.0)]
+    [DataRow("diagonal", 2u, 4.0)]
+    [DataRow("acute", 0u, 3.0)]
+    [DataRow("acute", 0u, 5.0)]
+    public void WhenOpenPathIsStrokedThenBoundsMatchOriginal(string scenario, uint cap, double limit)
+    {
+        byte[] packet = Packet(scenario);
+        double[] Observe(string path)
+        {
+            var getBounds = (delegate* unmanaged[Stdcall]<Pen*, double*, Matrix*, uint, byte*, uint, Matrix*, double, byte, byte, double*, int>)
+                NativeLibrary.GetExport(NativeLibrary.Load(path), "MilUtility_PathGeometryBounds");
+            Matrix identity = new() { M11 = 1, M22 = 1 };
+            Pen pen = new() { Width = 4, Start = cap, End = cap, Miter = limit };
+            double* edges = stackalloc double[4];
+            fixed (byte* data = packet)
+            {
+                int hr = getBounds(&pen, null, &identity, 0, data, (uint)packet.Length, &identity, 0.01, 0, 0, edges);
+                Assert.AreEqual(0, hr, path);
+            }
+            return new ReadOnlySpan<double>(edges, 4).ToArray();
+        }
+
+        var original = Observe(AcceptancePaths.OriginalDll);
+        var candidate = Observe(AcceptancePaths.AotDll);
+        for (int i = 0; i < original.Length; i++)
+            Assert.AreEqual(original[i], candidate[i], 0.00001, $"Edge {i}: expected [{string.Join(", ", original)}], actual [{string.Join(", ", candidate)}]");
+    }
+
     private static byte[] Packet(string scenario)
     {
         var figures = new List<(Point Start, Point[] Points, uint Type)>();
@@ -186,7 +215,9 @@ public sealed unsafe class GeometryUtilityTests
         {
             double x = scenario == "other" ? 5 : scenario == "nonfinite" ? double.NaN : 0;
             Point start = new(x, 0);
-            if (scenario == "curves") figures.Add((start, [new(0, 15), new(10, -5), new(10, 10), new(15, 10), new(15, 0), start], 6));
+            if (scenario == "diagonal") figures.Add((start, [new(12, 9)], 5));
+            else if (scenario == "acute") figures.Add((start, [new(20, 5), new(0, 10)], 5));
+            else if (scenario == "curves") figures.Add((start, [new(0, 15), new(10, -5), new(10, 10), new(15, 10), new(15, 0), start], 6));
             else if (scenario == "degenerate") figures.Add((start, [start, start, start], 5));
             else figures.Add((start, [new(x + 10, 0), new(x + 10, 10), new(x, 10), start], 5));
             if (scenario is "complex" or "winding") figures.Add((new(2, 2), [new(8, 2), new(8, 8), new(2, 8), new(2, 2)], 5));
@@ -199,7 +230,7 @@ public sealed unsafe class GeometryUtilityTests
         foreach (var figure in figures)
         {
             int length = 56 + figure.Points.Length * 16;
-            Put(position, (uint)previous); Put(position + 4, 12); Put(position + 8, 1); Put(position + 12, (uint)length);
+            Put(position, (uint)previous); Put(position + 4, scenario is "diagonal" or "acute" ? 8u : 12u); Put(position + 8, 1); Put(position + 12, (uint)length);
             var start = figure.Start; MemoryMarshal.Write(data.AsSpan(position + 16), in start);
             Put(position + 32, 40); Put(position + 40, figure.Type); Put(position + 52, (uint)figure.Points.Length);
             for (int i = 0; i < figure.Points.Length; i++) MemoryMarshal.Write(data.AsSpan(position + 56 + i * 16), in figure.Points[i]);

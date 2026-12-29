@@ -16,8 +16,7 @@ internal sealed class GeneratedGeometryBounds
     {
         var accumulator = new GeneratedGeometryBounds { _toleranceTransform = toleranceTransform ?? transform };
         bool success = accumulator.Append(resource, transform, 0);
-        bounds = double.IsPositiveInfinity(accumulator._left) ? default
-            : new(accumulator._left, accumulator._top, accumulator._right - accumulator._left, accumulator._bottom - accumulator._top);
+        bounds = accumulator.Bounds ?? default;
         return success && double.IsFinite(bounds.Width) && double.IsFinite(bounds.Height);
     }
 
@@ -287,7 +286,10 @@ internal sealed class GeneratedGeometryBounds
         return true;
     }
 
-    private bool Point((double X, double Y) point)
+    internal MilRectD? Bounds => double.IsPositiveInfinity(_left) ? null
+        : new MilRectD(_left, _top, _right - _left, _bottom - _top);
+
+    internal bool Point((double X, double Y) point)
     {
         if (!double.IsFinite(point.X) || !double.IsFinite(point.Y)) return false;
         _left = Math.Min(_left, point.X); _right = Math.Max(_right, point.X);
@@ -295,7 +297,7 @@ internal sealed class GeneratedGeometryBounds
         return true;
     }
 
-    private bool Curve((double X, double Y) a, (double X, double Y) b, (double X, double Y) c, (double X, double Y) d)
+    internal bool Curve((double X, double Y) a, (double X, double Y) b, (double X, double Y) c, (double X, double Y) d)
     {
         if (!Point(a) || !Point(d) || !double.IsFinite(b.X) || !double.IsFinite(b.Y)
             || !double.IsFinite(c.X) || !double.IsFinite(c.Y)) return false;

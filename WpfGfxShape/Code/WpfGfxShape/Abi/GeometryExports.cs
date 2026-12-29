@@ -156,13 +156,12 @@ internal static unsafe class GeometryExports
             {
                 hr = Figures(path, geometry, tolerance, relative, out var figures, true);
                 if (hr < 0) return hr;
-                hr = Widen(figures, pen, dashes, out var widened);
+                var stroke = new GeneratedGeometryBounds();
+                hr = Widen(figures, pen, dashes, out _, stroke, Transform(world));
                 if (hr < 0) return hr;
-                var w = Transform(world);
-                var values = widened.SelectMany(f => f.Points).Select(p => w.Apply(p.X, p.Y)).ToArray();
-                if (values.Length > 0)
+                if (stroke.Bounds is { } rect)
                 {
-                    double l = values.Min(p => p.X), t = values.Min(p => p.Y), r = values.Max(p => p.X), b = values.Max(p => p.Y);
+                    double l = rect.X, t = rect.Y, r = l + rect.Width, b = t + rect.Height;
                     if (!empty) { l = Math.Min(l, bounds.X); t = Math.Min(t, bounds.Y); r = Math.Max(r, bounds.X + bounds.Width); b = Math.Max(b, bounds.Y + bounds.Height); }
                     bounds = new(l, t, r - l, b - t); empty = false;
                 }

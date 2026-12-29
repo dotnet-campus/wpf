@@ -139,7 +139,8 @@ internal static unsafe class GeometryUtility
     }
 
     internal static int Widen(List<SoftwareStrokeContours.Figure> figures, Pen* pen, double* dashes,
-        out List<SoftwareStrokeContours.Figure> result)
+        out List<SoftwareStrokeContours.Figure> result, GeneratedGeometryBounds? bounds = null,
+        GeneratedImageTransform? world = null)
     {
         result = [];
         if (pen == null || pen->DashBytes % 8 != 0 || pen->DashBytes > int.MaxValue || (pen->DashBytes != 0 && dashes == null)
@@ -148,7 +149,8 @@ internal static unsafe class GeometryUtility
         if (values.Any(d => !float.IsFinite((float)d))) return BadNumber;
         var dash = values.Length == 0 ? null : new GeneratedDashStyleResource((float)pen->Offset, values);
         var style = new GeneratedPenResource((float)pen->Thickness, Math.Max(1, (float)pen->Miter), pen->Start, pen->End, pen->Dash, pen->Join, dash);
-        if (!SoftwareStrokeWidening.TryCreate(figures, style, GeneratedImageTransform.Identity, out _, out _, false, outputContours: result)) return BadNumber;
+        if (!SoftwareStrokeWidening.TryCreate(figures, style, world ?? GeneratedImageTransform.Identity, out _, out _, false,
+            outputContours: bounds is null ? result : null, accumulator: bounds)) return BadNumber;
         return 0;
     }
 
