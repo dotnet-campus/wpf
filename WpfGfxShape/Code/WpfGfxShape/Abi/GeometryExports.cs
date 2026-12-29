@@ -15,7 +15,7 @@ internal static unsafe class GeometryExports
         *pieces = -1;
         try
         {
-            if (!SoftwareArcConverter.TryConvert(start, end, new(radii.X, radii.Y), rotation, large != 0, sweep != 0, out var controls, out bool line)) return;
+            if (!SoftwareArcConverter.TryConvert(start, end, new(radii.X, radii.Y), rotation, large != 0, sweep != 0, out var controls, out bool line, allowNaNRadius: true)) return;
             *pieces = line ? 0 : controls.Length == 0 ? -1 : controls.Length / 3;
             if (line) controls = [end];
             var transform = Transform(matrix);

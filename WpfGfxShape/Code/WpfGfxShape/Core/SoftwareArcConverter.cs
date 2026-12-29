@@ -3,15 +3,17 @@ namespace WpfGfxShape.Core;
 internal static class SoftwareArcConverter
 {
     internal static bool TryConvert(MilPoint2D start, MilPoint2D end, MilSizeD radius, double rotation,
-        bool large, bool sweep, out MilPoint2D[] controls, out bool line)
+        bool large, bool sweep, out MilPoint2D[] controls, out bool line, bool allowNaNRadius = false)
     {
         controls = [];
         line = false;
         float sx = (float)start.X, sy = (float)start.Y, ex = (float)end.X, ey = (float)end.Y;
         float rx = MathF.Abs((float)radius.Width), ry = MathF.Abs((float)radius.Height);
         float angle = (float)rotation;
+        bool hasNaNRadius = float.IsNaN(rx) || float.IsNaN(ry);
         if (!float.IsFinite(sx) || !float.IsFinite(sy) || !float.IsFinite(ex) || !float.IsFinite(ey)
-            || !float.IsFinite(rx) || !float.IsFinite(ry) || !float.IsFinite(angle)) return false;
+            || float.IsInfinity(rx) || float.IsInfinity(ry) || !float.IsFinite(angle)
+            || (!allowNaNRadius && hasNaNRadius)) return false;
         float x = (ex - sx) * 0.5f, y = (ey - sy) * 0.5f;
         float chord = x * x + y * y;
         if (!float.IsFinite(chord)) return false;
@@ -30,7 +32,7 @@ internal static class SoftwareArcConverter
         }
         x /= rx; y /= ry;
         chord = x * x + y * y;
-        if (!float.IsFinite(chord) || chord == 0) return false;
+        if (!hasNaNRadius && (!float.IsFinite(chord) || chord == 0)) return false;
         float cx, cy;
         if (chord > 1)
         {

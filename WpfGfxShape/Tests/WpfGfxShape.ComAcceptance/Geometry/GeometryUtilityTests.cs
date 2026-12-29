@@ -36,6 +36,31 @@ public sealed unsafe class GeometryUtilityTests
     }
 
     [TestMethod]
+    [DataRow(double.NaN, 5.0, 10.0, 7.0, false, 2)]
+    [DataRow(8.0, double.NaN, 10.0, 7.0, true, 3)]
+    [DataRow(double.NaN, 5.0, 0.0, 0.0, true, -1)]
+    [DataRow(8.0, 5.0, 0.0, 0.0, false, -1)]
+    [DataRow(0.0, 5.0, 10.0, 7.0, false, 0)]
+    public void WhenArcRadiusIsNaNOrDegenerateThenOutputMatchesOriginal(double rx, double ry, double x, double y, bool large, int expectedPieces)
+    {
+        double[] Observe(string path)
+        {
+            var arc = (delegate* unmanaged[Stdcall]<Point, Point, double, byte, byte, Point, Matrix*, Point*, int*, void>)
+                NativeLibrary.GetExport(NativeLibrary.Load(path), "MilUtility_ArcToBezier");
+            Point* points = stackalloc Point[12];
+            for (int i = 0; i < 12; i++) points[i] = new(1000 + i, -1000 - i);
+            int pieces = -99;
+            arc(new(0, 0), new(rx, ry), 30, (byte)(large ? 1 : 0), 1, new(x, y), null, points, &pieces);
+            Assert.AreEqual(expectedPieces, pieces, path);
+            return new ReadOnlySpan<double>(points, 24).ToArray();
+        }
+
+        var original = Observe(AcceptancePaths.OriginalDll);
+        var candidate = Observe(AcceptancePaths.AotDll);
+        CollectionAssert.AreEqual(original, candidate);
+    }
+
+    [TestMethod]
     [DataRow("normal")]
     [DataRow("empty")]
     [DataRow("degenerate")]
